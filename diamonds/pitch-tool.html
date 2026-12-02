@@ -280,6 +280,8 @@ header .sub b{color:var(--brand);font-weight:600}
 .srow.off{display:none}
 .brow .mcol{display:flex;flex-direction:column;align-items:stretch;gap:10px;flex:0 0 92px}
 #toSet{display:none!important}
+#kCapo{font-size:16px;color:var(--brand);font-weight:600}
+#capoLine{font-size:15px;color:var(--muted);min-height:0;margin-top:-4px}
 .prep{position:absolute;inset:0;z-index:7;pointer-events:none;opacity:0;transition:opacity .2s}
 .prep.on{opacity:1}
 .wrap.ss-play{gap:12px}
@@ -306,7 +308,7 @@ header .sub b{color:var(--brand);font-weight:600}
   </div>
 
   <div class="sets locked" id="sets">
-    <div class="krow"><span class="lab">Key</span><div class="keys" id="keys" role="group" aria-label="Key"></div></div>
+    <div class="krow"><span class="lab">Key</span><div class="keys" id="keys" role="group" aria-label="Key"></div><span class="ksoon" id="kCapo"></span></div>
   </div>
   <button class="ss-go locked" id="bigGo" type="button">Start</button>
 
@@ -1300,6 +1302,9 @@ const COURSE = {
     ]
   }
 };
+// capo keys (CJ Dec 2): G shapes with a capo. A♭ capo 1, A capo 2, B♭ capo 3, B capo 4
+[8, 9, 10, 11].forEach(k => { COURSE[k] = { capo: k - 7, shapeKey: 7, anchor: COURSE[7].anchor, triads: COURSE[7].triads }; });
+const capoOf = k => (COURSE[k] && COURSE[k].capo) || 0;
 const SETS = [ // string groups, top first (string index of the lowest string in the group)
   { lo: 3, label: 'High E · B · G' }, { lo: 2, label: 'B · G · D' }, { lo: 1, label: 'G · D · A' }, { lo: 0, label: 'D · A · Low E' }
 ];
@@ -1329,7 +1334,7 @@ const listFor = sec => sec === 'anchor' ? COURSE[P.key].anchor.map(c => Object.a
   : COURSE[P.key].triads.map(t => ({ group: 'triad', name: t.name, frets: triVoice(t, SETS[P.set].lo) || [-1,-1,-1,-1,-1,-1] }));
 let CUR = listFor(P.sec)[P.i] || listFor('anchor')[0];
 const bestKey = c => P.key + ':' + c.group + ':' + c.name + ':' + c.frets.join(',');
-const optMidi = () => (CUR.opt || []).map(o => NQ.OPEN[o[0]] + o[1]);
+const optMidi = () => (CUR.opt || []).map(o => NQ.OPEN[o[0]] + o[1] + st.capo);
 
 // every chord in a section at 80 or more (CJ Dec 2: celebrate it)
 const secDone = sec => listFor(sec).every(c => (P.best[bestKey(c)] || 0) >= 80);
@@ -1370,14 +1375,19 @@ function cardSVG(c) {
 
 // ---------- settings screen ----------
 // spell notes the way the key does (CJ Dec 2): sharp keys use sharps (F♯ in G), flat keys use flats
-function spellKey(k) { const sharp = [7, 2, 9, 4, 11].includes(k);
-  const a = sharp ? ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'] : ['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
-  a.forEach((n, i) => NOTE[i] = n); }
+const SPELL = k => [7, 2, 9, 4, 11].includes(k) ? ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'] : ['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
+let SND = SPELL(7);
+// shapes (and their note names) are spelled in the shape key (G = sharps); sounding names in the real key
+function spellKey(k) { st.capo = capoOf(k); SPELL((k - st.capo + 12) % 12).forEach((n, i) => NOTE[i] = n); SND = SPELL(k); }
+const accHTML = n => n[0] + (n[1] ? `<span class="acc">${n[1] === 'b' ? '♭' : '♯'}</span>` : '');
+const soundName = name => { const m = /^([A-G][#b]?)([^/]*)(?:\/([A-G][#b]?))?$/.exec(name); if (!m) return name;
+  const t = x => SND[(rootPc(x) + st.capo) % 12]; return t(m[1]) + m[2] + (m[3] ? '/' + t(m[3]) : ''); };
 spellKey(P.key);
 const keyHTML = n => n[0] + (n[1] ? `<span class="acc">${n[1] === 'b' ? '♭' : '♯'}</span>` : '');
 function renderSettings() {
   $('keys').innerHTML = KEYS.map((k, i) => `<button type="button" data-k="${i}" aria-pressed="${i === P.key}" ${COURSE[i] ? '' : 'disabled title="Coming soon"'} aria-label="${k.replace('b', ' flat')}">${keyHTML(k)}</button>`).join('');
   $('bigGo').textContent = 'Start';
+  $('kCapo').innerHTML = st.capo ? `Capo ${st.capo} · play the G shapes` : '';
 }
 function renderStrip() {
   document.querySelectorAll('.secs [data-s]').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.s === P.sec)); b.innerHTML = (b.dataset.s === 'anchor' ? 'Open' : 'Triads') + (secDone(b.dataset.s) ? '<span class="ok">✓</span>' : ''); });
@@ -1453,17 +1463,18 @@ let checks = [];
 function renderChecks() { $('chk').innerHTML = CHECKS.map((t, i) => `<li><button type="button" data-c="${i}" aria-pressed="${!!checks[i]}"><i></i>${t}</button></li>`).join(''); }
 $('chk').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b) return; checks[+b.dataset.c] = !checks[+b.dataset.c]; renderChecks(); });
 const KNUM = ['1','2m','3m','4','5','6m','7°'];
-function degreeOf(name) { const sc = [0,2,4,5,7,9,11].map(x => (P.key + x) % 12); return sc.indexOf(rootPc(name)); }
+function degreeOf(name) { const sc = [0,2,4,5,7,9,11].map(x => (P.key + x) % 12); return sc.indexOf((rootPc(name) + st.capo) % 12); }
 function kchartHTML() {
   const sc = [0,2,4,5,7,9,11].map(x => (P.key + x) % 12), q = ['', 'm', 'm', '', '', 'm', '°'], d = degreeOf(CUR.name);
-  const nm = (pc, qq) => { const n = NOTE[pc]; return n[0] + (n[1] ? `<span class="acc">${n[1] === 'b' ? '♭' : '♯'}</span>` : '') + (qq === 'm' ? '<span class="m">m</span>' : qq === '°' ? '<span class="dg"></span>' : ''); };
+  const nm = (pc, qq) => { const n = SND[pc]; return n[0] + (n[1] ? `<span class="acc">${n[1] === 'b' ? '♭' : '♯'}</span>` : '') + (qq === 'm' ? '<span class="m">m</span>' : qq === '°' ? '<span class="dg"></span>' : ''); };
   const num = (n) => n.replace(/m$/, '<span class="m">m</span>').replace('°', '<span class="dg"></span>');
   return KNUM.map((n, i) => `<div class="n${i === d ? ' on' : ''}">${num(n)}</div>`).join('') + sc.map((pc, i) => `<div class="c${i === d ? ' on' : ''}">${nm(pc, q[i])}</div>`).join('');
 }
 function renderHeader() {
   $('kChart').innerHTML = kchartHTML(); renderStrip();
   $('cname').innerHTML = chordHTML(CUR.name);
-  $('capoLine').innerHTML = (CUR.group === 'anchor' ? 'Anchored chord' : 'Triad · ' + SETS[P.set].label) + ' · Key of ' + keyHTML(KEYS[P.key]);
+  $('capoLine').hidden = !st.capo;
+  $('capoLine').innerHTML = st.capo ? `Capo ${st.capo} · sounds like ${chordHTML(soundName(CUR.name))}` : '';
 }
 function buttons() {
   const g = $('go');
@@ -1529,7 +1540,7 @@ function practice() {
 }
 // analysis wrapper: notes that may ring (opt) are not "extra"
 function analyze(x, sr) {
-  const r = NQ.analyzeStrum(x, sr, voicing(), 0), om = optMidi();
+  const r = NQ.analyzeStrum(x, sr, voicing(), st.capo), om = optMidi();
   if (om.length) r.wrong = r.wrong.filter(w => !om.some(m => m % 12 === w.midi % 12));
   return r;
 }
