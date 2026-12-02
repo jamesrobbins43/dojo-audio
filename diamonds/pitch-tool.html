@@ -244,8 +244,10 @@ header .sub b{color:var(--brand);font-weight:600}
 @media (max-width:640px){.crow2{flex-direction:column;align-items:stretch}.cside{flex-direction:row;align-items:center;flex-wrap:wrap}}
 
 /* Practice | diagram | Record (CJ Dec 2): mode buttons on either side of the big diagram */
-.brow.modes{margin:0;border:0;border-radius:0;overflow:visible;display:flex;align-items:center;justify-content:center;gap:clamp(12px,2.5vw,28px);width:100%}
-.brow.modes>button{flex:none;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--muted);font-weight:700;font-size:17px;padding:10px 20px}
+.brow.modes{margin:0;border:0;border-radius:0;overflow:visible;display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%}
+.brow.modes>button{flex:none;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--muted);font-weight:600;font-size:14px;padding:6px 14px;opacity:.4;transition:opacity .15s}
+.brow.modes>button[aria-pressed="true"]{opacity:1}
+.brow.modes>button:hover:not(:disabled):not([aria-pressed="true"]){opacity:.8}
 .brow.modes>button:hover:not(:disabled){border-color:var(--brand);color:var(--fg)}
 .brow.modes>button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#001218}
 .brow .board{margin:0;flex:0 1 auto;width:100%}
