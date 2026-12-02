@@ -1238,7 +1238,7 @@ const COURSE = {
       { name: 'D',    frets: [-1,-1,0,2,3,3], anchor: [4,5], opt: [[1,0]] },
       { name: 'Em',   frets: [0,2,-1,0,3,3],  anchor: [4,5] },
       { name: 'G/B',  frets: [-1,2,0,0,3,3],  anchor: [4,5] },
-      { name: 'D/Gb', frets: [2,-1,0,2,3,3],  anchor: [4,5] }
+      { name: 'D/F#', frets: [2,-1,0,2,3,3],  anchor: [4,5] }
     ],
     // proposed triad group for G (frets 5-10, High E-B-G strings) until CJ sends the exact shapes
     triads: [
@@ -1302,20 +1302,25 @@ function cardSVG(c) {
 }
 
 // ---------- settings screen ----------
+// spell notes the way the key does (CJ Dec 2): sharp keys use sharps (F♯ in G), flat keys use flats
+function spellKey(k) { const sharp = [7, 2, 9, 4, 11].includes(k);
+  const a = sharp ? ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'] : ['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
+  a.forEach((n, i) => NOTE[i] = n); }
+spellKey(P.key);
 const keyHTML = n => n[0] + (n[1] ? `<span class="acc">${n[1] === 'b' ? '♭' : '♯'}</span>` : '');
 function renderSettings() {
   $('keys').innerHTML = KEYS.map((k, i) => `<button type="button" data-k="${i}" aria-pressed="${i === P.key}" ${COURSE[i] ? '' : 'disabled title="Coming soon"'} aria-label="${k.replace('b', ' flat')}">${keyHTML(k)}</button>`).join('');
   $('tSet').innerHTML = SETS.map((s, i) => `<option value="${i}">${s.label}</option>`).join('');
   $('tSet').value = P.set;
   const card = (c, sec, i) => { const b = P.best[bestKey(c)];
-    return `<button type="button" class="cardc${sec === P.sec && i === P.i ? ' sel' : ''}" data-sec="${sec}" data-i="${i}" aria-label="${esc(c.name.replace('b', ' flat').replace('/', ' over '))}">
+    return `<button type="button" class="cardc${sec === P.sec && i === P.i ? ' sel' : ''}" data-sec="${sec}" data-i="${i}" aria-label="${esc(c.name.replace('b', ' flat').replace('#', ' sharp').replace('/', ' over '))}">
       ${b != null ? `<span class="best${b >= 80 ? ' pass' : ''}">${b >= 80 ? '✓ ' : ''}${b}</span>` : ''}<span class="cn">${chordHTML(c.name)}</span>${cardSVG(c)}</button>`; };
   $('cA').innerHTML = listFor('anchor').map((c, i) => card(c, 'anchor', i)).join('');
   $('cT').innerHTML = listFor('triad').map((c, i) => card(c, 'triad', i)).join('');
   $('bigGo').innerHTML = 'Start ' + chordHTML(CUR.name);
 }
 function pick(sec, i) { P.sec = sec; P.i = i; CUR = listFor(sec)[i]; saveP(); renderSettings(); }
-$('keys').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b || b.disabled) return; P.key = +b.dataset.k; pick('anchor', 0); });
+$('keys').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b || b.disabled) return; P.key = +b.dataset.k; spellKey(P.key); pick('anchor', 0); });
 $('tSet').onchange = () => { P.set = +$('tSet').value; saveP(); if (P.sec === 'triad') CUR = listFor('triad')[P.i]; renderSettings(); };
 ['cA', 'cT'].forEach(id => $(id).addEventListener('click', e => { const b = e.target.closest('[data-sec]'); if (!b) return;
   stopDemo(); pick(b.dataset.sec, +b.dataset.i); startExercise(); }));
@@ -1379,7 +1384,7 @@ const KNUM = ['1','2m','3m','4','5','6m','7°'];
 function degreeOf(name) { const sc = [0,2,4,5,7,9,11].map(x => (P.key + x) % 12); return sc.indexOf(rootPc(name)); }
 function kchartHTML() {
   const sc = [0,2,4,5,7,9,11].map(x => (P.key + x) % 12), q = ['', 'm', 'm', '', '', 'm', '°'], d = degreeOf(CUR.name);
-  const nm = (pc, qq) => { const n = KEYS[pc]; return n[0] + (n[1] ? `<span class="acc">${n[1] === 'b' ? '♭' : '♯'}</span>` : '') + (qq === 'm' ? '<span class="m">m</span>' : qq === '°' ? '<span class="dg"></span>' : ''); };
+  const nm = (pc, qq) => { const n = NOTE[pc]; return n[0] + (n[1] ? `<span class="acc">${n[1] === 'b' ? '♭' : '♯'}</span>` : '') + (qq === 'm' ? '<span class="m">m</span>' : qq === '°' ? '<span class="dg"></span>' : ''); };
   const num = (n) => n.replace(/m$/, '<span class="m">m</span>').replace('°', '<span class="dg"></span>');
   return KNUM.map((n, i) => `<div class="n${i === d ? ' on' : ''}">${num(n)}</div>`).join('') + sc.map((pc, i) => `<div class="c${i === d ? ' on' : ''}">${nm(pc, q[i])}</div>`).join('');
 }
