@@ -1408,9 +1408,9 @@ function freshRun() {
   $('passB').className = 'passb'; $('passB').innerHTML = '';
   if (P.mode === 'practice' && !connected) { status('Practice', 'Hear it, play it, then check yourself'); paused = false; done = false; buttons(); $('go').disabled = true; return; }
   $('go').disabled = false;
-  status('Get ready', P.mode === 'practice' ? 'Strum the chord and let it ring' : 'Strum once, then pick each string');
+  status('Get ready', 'Pick each string, then strum the chord');
   running = true; paused = false; done = false; buttons();
-  prep($('stage'), () => { if (!running) return; begin(['strum', ...played()]); });
+  prep($('stage'), () => { if (!running) return; begin([...played(), 'strum']); });
 }
 function startExercise() {
   renderHeader(); ssPlay(); modeUI(); halt(); freshRun();
@@ -1424,7 +1424,7 @@ $('go').onclick = () => {
   if (done) { halt(); return freshRun(); }
   if (paused) { // resume
     paused = false; running = true; buttons();
-    queue = pending || ['strum', ...played()]; pending = null; status('Get ready', ''); begin(queue.slice()); return;
+    queue = pending || [...played(), 'strum']; pending = null; status('Get ready', ''); begin(queue.slice()); return;
   }
   if (!running) return;
   pending = curStep != null ? [curStep, ...queue] : queue.slice();
@@ -1491,7 +1491,7 @@ function relisten() { if (curStep != null) queue.unshift(curStep); next(); }
 function fbStrum() {
   const r = strum.r; reveal = true;
   $('strumRows').innerHTML = strum.j.rows;
-  marks = {}; played().forEach(s => { const q = r.strings[s]; if (q && !q.shared) marks[s] = q.present ? (q.cents != null && Math.abs(q.cents) > 20 ? 'warn' : 'good') : 'bad'; });
+  played().forEach(s => { const q = r.strings[s]; if (q && !q.shared && !q.present) marks[s] = 'bad'; else if (!marks[s] && q && !q.shared) marks[s] = q.cents != null && Math.abs(q.cents) > 20 ? 'warn' : 'good'; });
   cur = -1; drawBoard(); renderStrings(); renderTips(false); pTips(strum.j.tips);
   const miss = played().filter(s => marks[s] === 'bad');
   if (!miss.length && !r.wrong.length) status('Clean strum!', 'Every string rang', true);
@@ -1509,7 +1509,7 @@ const finish0 = finish;
 finish = function () {
   if (P.mode === 'practice') { // no score in Practice: go round again
     cur = -1; drawBoard(); status('Round done', 'Strum again to keep practicing', true);
-    timer = setTimeout(() => { if (!running) return; strum = null; picks = {}; marks = {}; drawBoard(); begin(['strum', ...played()]); }, 2200);
+    timer = setTimeout(() => { if (!running) return; strum = null; picks = {}; marks = {}; drawBoard(); begin([...played(), 'strum']); }, 2200);
     return;
   }
   finish0();
