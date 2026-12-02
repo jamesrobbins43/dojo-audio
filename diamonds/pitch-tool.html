@@ -237,9 +237,9 @@ header .sub b{color:var(--brand);font-weight:600}
 .secs button[aria-pressed="true"]{background:var(--brand);color:#001218}
 #tSetW select{font-size:14px;padding:4px 8px}
 .strip{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;min-width:0;flex:1;padding:22px 2px 2px}
-.strip .cardc{flex:0 0 auto;width:76px;padding:5px 2px 3px;border-radius:10px}
-.strip .cardc .cn{font-size:16px}
-.strip .cardc svg{width:58px}
+.strip .cardc{flex:0 0 auto;width:94px;padding:6px 2px 4px;border-radius:12px}
+.strip .cardc .cn{font-size:19px}
+.strip .cardc svg{width:74px}
 .strip .cardc .best{top:-21px;left:0;right:0;text-align:center;font-size:13px;line-height:16px}
 @media (max-width:640px){.crow2{flex-direction:column;align-items:stretch}.cside{flex-direction:row;align-items:center;flex-wrap:wrap}}
 
@@ -250,10 +250,24 @@ header .sub b{color:var(--brand);font-weight:600}
 .brow.modes>button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#001218}
 .brow .board{margin:0;flex:0 1 auto;width:100%}
 @media (max-width:480px){.brow.modes>button{font-size:15px;padding:8px 12px}}
+/* section complete celebration (CJ Dec 2) */
+.main{position:relative}
+.secs button .ok{font-size:.85em;margin-left:5px}
+.celeb{position:absolute;inset:-8px;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.82);border-radius:16px;overflow:hidden}
+.celeb.on{display:flex}
+.celeb .box{position:relative;z-index:2;text-align:center;max-width:520px;padding:30px 28px;border:2px solid var(--brand);border-radius:18px;background:#000;box-shadow:0 0 40px rgba(24,206,251,.35);animation:cpop .5s cubic-bezier(.2,1.4,.4,1)}
+.celeb .tro{font-size:56px;line-height:1}
+.celeb h2{font-size:clamp(30px,4vw,44px);margin:10px 0 6px;color:var(--brand)}
+.celeb p{color:var(--fg);font-size:18px;margin:0 0 20px}
+.celeb .cb{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.celeb .cb .btn.primary{background:var(--brand);border-color:var(--brand);color:#001218;font-weight:700}
+.celeb i.cf{position:absolute;top:-20px;width:9px;height:15px;border-radius:2px;z-index:1;animation:cfall linear forwards}
+@keyframes cpop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes cfall{to{transform:translateY(110vh) rotate(720deg)}}
 .prep{position:absolute;inset:0;z-index:7;pointer-events:none;opacity:0;transition:opacity .2s}
 .prep.on{opacity:1}
 .wrap.ss-play{gap:12px}
-.board{max-width:min(270px,max(150px,calc((var(--vh,100vh) - 586px) / 1.154)))}
+.board{max-width:min(270px,max(150px,calc((var(--vh,100vh) - 610px) / 1.154)))}
 .ss-play .results{gap:10px}.ss-play .card{padding:10px 16px}.ss-play .card h2{margin-bottom:4px;font-size:19px}.ss-play .row{min-height:26px;padding:2px 0}.ss-play .srow{min-height:28px;padding:2px 6px}.ss-play .sc strong{font-size:30px}.ss-play .sc .ov strong{font-size:48px}.ss-play .passb{margin-top:8px}
 </style>
 <div class="wrap ss-wrap mode-practice" id="wrap">
@@ -305,6 +319,7 @@ header .sub b{color:var(--brand);font-weight:600}
       </div>
     </section>
 
+    <div class="celeb" id="celeb" role="dialog" aria-live="polite"><div class="box"><div class="tro">🎉</div><h2 id="celH">Congratulations!</h2><p id="celP"></p><div class="cb"><button class="btn primary" id="celNext" type="button"></button><button class="btn" id="celX" type="button">Keep practicing</button></div></div></div>
     <section class="results">
       <div class="kchart" id="kChart" aria-label="Chords in the key"></div>
       <div class="card rec-only">
@@ -1303,6 +1318,24 @@ let CUR = listFor(P.sec)[P.i] || listFor('anchor')[0];
 const bestKey = c => P.key + ':' + c.group + ':' + c.name + ':' + c.frets.join(',');
 const optMidi = () => (CUR.opt || []).map(o => NQ.OPEN[o[0]] + o[1]);
 
+// every chord in a section at 80 or more (CJ Dec 2: celebrate it)
+const secDone = sec => listFor(sec).every(c => (P.best[bestKey(c)] || 0) >= 80);
+const SECNAME = { anchor: 'Open', triad: 'Triad' };
+function celebrate(sec) {
+  const k = keyHTML(KEYS[P.key]), other = sec === 'anchor' ? 'triad' : 'anchor';
+  $('celH').textContent = 'Congratulations!';
+  $('celP').innerHTML = `You passed every ${SECNAME[sec]} chord in the key of ${k}.` + (secDone(other) ? ' That is the whole key. Amazing work!' : '');
+  $('celNext').textContent = secDone(other) ? 'Back to Settings' : (other === 'triad' ? 'On to Triads' : 'On to Open chords');
+  $('celNext').onclick = () => { $('celeb').classList.remove('on'); if (secDone(other)) return toSettings(); halt(); pick(other, 0); startExercise(); };
+  const el = $('celeb'); el.querySelectorAll('i.cf').forEach(x => x.remove());
+  const cols = ['#18CEFB', '#FFD23F', '#ffffff', '#18CEFB'];
+  for (let i = 0; i < 70; i++) { const f = document.createElement('i'); f.className = 'cf';
+    f.style.left = Math.random() * 100 + '%'; f.style.background = cols[i % 4]; f.style.animationDuration = (2.2 + Math.random() * 2.2) + 's'; f.style.animationDelay = Math.random() * 1.2 + 's';
+    f.style.transform = `rotate(${Math.random() * 360}deg)`; el.appendChild(f); }
+  el.classList.add('on');
+}
+$('celX').onclick = () => $('celeb').classList.remove('on');
+
 // ---------- small diagram for the cards ----------
 function cardSVG(c) {
   const fr = c.frets, on = fr.filter(f => f > 0), hi = on.length ? Math.max(...on) : 0, base = hi <= 4 ? 1 : Math.min(...on);
@@ -1334,7 +1367,7 @@ function renderSettings() {
   $('bigGo').textContent = 'Start';
 }
 function renderStrip() {
-  document.querySelectorAll('.secs [data-s]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === P.sec)));
+  document.querySelectorAll('.secs [data-s]').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.s === P.sec)); b.innerHTML = (b.dataset.s === 'anchor' ? 'Open' : 'Triads') + (secDone(b.dataset.s) ? '<span class="ok">✓</span>' : ''); });
   $('tSetW').hidden = P.sec !== 'triad';
   $('tSet').innerHTML = SETS.map((s, i) => `<option value="${i}">${s.label}</option>`).join('');
   $('tSet').value = P.set;
@@ -1424,6 +1457,7 @@ function buttons() {
   $('redo').disabled = !(done || running || paused) || P.mode !== 'record';
 }
 function halt() {
+  $('celeb').classList.remove('on');
   running = false; paused = false; done = false; L.armed = false; L.rec = null; queue = []; pending = null; clearTimeout(timer);
   prepCancel($('stage')); cur = -1; closeMic(); $('hold').style.width = '0';
 }
@@ -1541,7 +1575,8 @@ finish = function () {
   done = true; running = false;
   const O = scores();
   if (O != null) {
-    const k = bestKey(CUR); P.best[k] = Math.max(P.best[k] || 0, O); saveP(); renderStrip();
+    const k = bestKey(CUR), was = secDone(P.sec); P.best[k] = Math.max(P.best[k] || 0, O); saveP(); renderStrip();
+    if (!was && secDone(P.sec)) setTimeout(() => celebrate(CUR.group), 900);
     const ok = O >= 80;
     $('passB').className = 'passb on ' + (ok ? 'ok' : 'no');
     $('passB').innerHTML = ok ? '<i>Passed</i><span>Move on to the next chord</span>' : `<i>${80 - O} to go</i><span>80 passes. Check the tips, then go again.</span>`;
