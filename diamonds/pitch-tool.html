@@ -243,6 +243,13 @@ header .sub b{color:var(--brand);font-weight:600}
 .strip .cardc .best{top:-21px;left:0;right:0;text-align:center;font-size:13px;line-height:16px}
 @media (max-width:640px){.crow2{flex-direction:column;align-items:stretch}.cside{flex-direction:row;align-items:center;flex-wrap:wrap}}
 
+/* Practice | diagram | Record (CJ Dec 2): mode buttons on either side of the big diagram */
+.brow.modes{margin:0;border:0;border-radius:0;overflow:visible;display:flex;align-items:center;justify-content:center;gap:clamp(12px,2.5vw,28px);width:100%}
+.brow.modes>button{flex:none;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--muted);font-weight:700;font-size:17px;padding:10px 20px}
+.brow.modes>button:hover:not(:disabled){border-color:var(--brand);color:var(--fg)}
+.brow.modes>button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#001218}
+.brow .board{margin:0;flex:0 1 auto;width:100%}
+@media (max-width:480px){.brow.modes>button{font-size:15px;padding:8px 12px}}
 .prep{position:absolute;inset:0;z-index:7;pointer-events:none;opacity:0;transition:opacity .2s}
 .prep.on{opacity:1}
 .wrap.ss-play{gap:12px}
@@ -275,7 +282,6 @@ header .sub b{color:var(--brand);font-weight:600}
 
   <div class="ss-top">
     <button type="button" class="ss-back" id="toSet" aria-label="Stop and go back to Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Settings</button>
-    <div class="modes" role="group" aria-label="Mode"><button type="button" data-m="practice" aria-pressed="true">Practice</button><button type="button" data-m="record" aria-pressed="false">Record</button></div>
   </div>
 
   <div class="crow2" id="cRow">
@@ -290,7 +296,7 @@ header .sub b{color:var(--brand);font-weight:600}
     <section class="stage" id="stage" data-cin-at=".board">
       <div class="cname" id="cname"></div>
       <div class="csub" id="capoLine"></div>
-      <div class="board" id="board"></div>
+      <div class="brow modes" role="group" aria-label="Mode"><button type="button" data-m="practice" aria-pressed="true">Practice</button><div class="board" id="board"></div><button type="button" data-m="record" aria-pressed="false">Record</button></div>
       <div class="hold" aria-hidden="true"><i id="hold"></i></div>
       <div class="status"><div class="big" id="sBig">Ready</div><div class="small" id="sSmall"></div></div>
       <div class="bar">
