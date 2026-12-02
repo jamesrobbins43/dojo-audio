@@ -215,6 +215,19 @@ header .sub b{color:var(--brand);font-weight:600}
 .mode-practice .rec-only{display:none!important}
 .mode-record .prac-only{display:none!important}
 .credit{font-size:12px;color:#6f665b}
+/* key reference (same graphic as Numbers Play Along): numbers over chord names, blue line under the chord being played */
+.kchart{display:grid;grid-template-columns:repeat(7,auto);column-gap:clamp(10px,2.2vw,30px);row-gap:6px;justify-content:center;text-align:center;line-height:1.05;padding:6px 0 4px}
+.kchart>div{min-width:clamp(30px,3.6vw,52px);position:relative}
+.kchart .n{font-size:clamp(13px,1.4vw,19px);font-weight:500;color:#d9d2c7}
+.kchart .c{font-size:clamp(20px,2.4vw,32px);font-weight:700;padding-bottom:9px}
+.kchart .m{font-size:.8em;font-weight:600}
+.kchart .acc{font-size:.7em;font-weight:400;position:relative;top:-.5em;margin-left:.04em}
+.kchart .dg{display:inline-block;width:.28em;height:.28em;border:max(1.5px,.05em) solid currentColor;border-radius:50%;position:relative;top:-.5em;margin-left:.1em}
+.kchart .c.on::after{content:"";position:absolute;left:18%;right:18%;bottom:0;height:3px;border-radius:2px;background:var(--brand)}
+.kchart .n.on{color:var(--brand)}
+.bar{max-width:640px}
+.bar .btn{padding:9px 13px}
+
 .prep{position:absolute;inset:0;z-index:7;pointer-events:none;opacity:0;transition:opacity .2s}
 .prep.on{opacity:1}
 .wrap.ss-play{gap:12px}
@@ -267,11 +280,12 @@ header .sub b{color:var(--brand);font-weight:600}
       <div class="status"><div class="big" id="sBig">Ready</div><div class="small" id="sSmall"></div></div>
       <div class="bar">
         <div class="l"><button class="btn" id="back" type="button">Back</button><button class="btn" id="go" type="button">Pause</button></div>
-        <div class="r"><button class="btn" id="hear" type="button">Hear it</button><button class="btn rec-only" id="redo" type="button">Redo</button></div>
+        <div class="r"><button class="btn" id="hear" type="button">Hear it</button><button class="btn rec-only" id="redo" type="button">Redo</button><button class="btn" id="nextC" type="button">Next chord</button></div>
       </div>
     </section>
 
     <section class="results">
+      <div class="kchart" id="kChart" aria-label="Chords in the key"></div>
       <div class="card rec-only">
         <div class="extag" id="exTag" hidden>Example</div>
         <div class="sc">
@@ -1361,7 +1375,16 @@ const CHECKS = ['Every string in the shape rings', 'The × strings stay silent',
 let checks = [];
 function renderChecks() { $('chk').innerHTML = CHECKS.map((t, i) => `<li><button type="button" data-c="${i}" aria-pressed="${!!checks[i]}"><i></i>${t}</button></li>`).join(''); }
 $('chk').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b) return; checks[+b.dataset.c] = !checks[+b.dataset.c]; renderChecks(); });
+const KNUM = ['1','2m','3m','4','5','6m','7°'];
+function degreeOf(name) { const sc = [0,2,4,5,7,9,11].map(x => (P.key + x) % 12); return sc.indexOf(rootPc(name)); }
+function kchartHTML() {
+  const sc = [0,2,4,5,7,9,11].map(x => (P.key + x) % 12), q = ['', 'm', 'm', '', '', 'm', '°'], d = degreeOf(CUR.name);
+  const nm = (pc, qq) => { const n = KEYS[pc]; return n[0] + (n[1] ? `<span class="acc">${n[1] === 'b' ? '♭' : '♯'}</span>` : '') + (qq === 'm' ? '<span class="m">m</span>' : qq === '°' ? '<span class="dg"></span>' : ''); };
+  const num = (n) => n.replace(/m$/, '<span class="m">m</span>').replace('°', '<span class="dg"></span>');
+  return KNUM.map((n, i) => `<div class="n${i === d ? ' on' : ''}">${num(n)}</div>`).join('') + sc.map((pc, i) => `<div class="c${i === d ? ' on' : ''}">${nm(pc, q[i])}</div>`).join('');
+}
 function renderHeader() {
+  $('kChart').innerHTML = kchartHTML();
   $('cname').innerHTML = chordHTML(CUR.name);
   $('capoLine').innerHTML = (CUR.group === 'anchor' ? 'Anchored chord' : 'Triad · ' + SETS[P.set].label) + ' · Key of ' + keyHTML(KEYS[P.key]);
 }
@@ -1390,6 +1413,8 @@ function startExercise() {
 function toSettings() { halt(); ssSetup(); renderSettings(); }
 $('toSet').onclick = toSettings;
 $('back').onclick = toSettings;
+// Next chord (CJ Dec 2): the next chord of this section, round to the first after the last
+$('nextC').onclick = () => { const l = listFor(P.sec); halt(); pick(P.sec, (P.i + 1) % l.length); startExercise(); };
 $('go').onclick = () => {
   if (done) { halt(); return freshRun(); }
   if (paused) { // resume
