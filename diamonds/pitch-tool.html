@@ -264,6 +264,18 @@ header .sub b{color:var(--brand);font-weight:600}
 .celeb i.cf{position:absolute;top:-20px;width:9px;height:15px;border-radius:2px;z-index:1;animation:cfall linear forwards}
 @keyframes cpop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
 @keyframes cfall{to{transform:translateY(110vh) rotate(720deg)}}
+/* clean-up pass (CJ Dec 2): fewer lines, fewer boxes, same buttons */
+.crow2{border-bottom:0!important;padding-bottom:0!important;margin-bottom:30px!important;align-items:flex-end}
+.cside{align-items:flex-start;gap:10px;padding-bottom:2px}
+.cside .ss-back{padding:6px 14px 6px 10px;font-size:15px}
+.strip .cardc{border-color:transparent;background:#0f0f0f}
+.strip .cardc:hover{border-color:#3a3a3a}
+.strip .cardc.sel{border-color:var(--brand);background:#000}
+.wrap:not(.nomic) .nomic-only{display:none!important}
+.results .card{background:transparent;border:1px solid #1f1f1f}
+.results .card h2{font-size:17px!important;color:var(--muted);font-weight:600;letter-spacing:.02em}
+.stage .cname{margin-bottom:4px}
+.srow.off{display:none}
 .prep{position:absolute;inset:0;z-index:7;pointer-events:none;opacity:0;transition:opacity .2s}
 .prep.on{opacity:1}
 .wrap.ss-play{gap:12px}
@@ -294,14 +306,11 @@ header .sub b{color:var(--brand);font-weight:600}
   </div>
   <button class="ss-go locked" id="bigGo" type="button">Start</button>
 
-  <div class="ss-top">
-    <button type="button" class="ss-back" id="toSet" aria-label="Stop and go back to Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Settings</button>
-  </div>
-
   <div class="crow2" id="cRow">
     <div class="cside">
+      <button type="button" class="ss-back" id="toSet" aria-label="Stop and go back to Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Settings</button>
       <div class="secs" role="group" aria-label="Chord kind"><button type="button" data-s="anchor" aria-pressed="true">Open</button><button type="button" data-s="triad" aria-pressed="false">Triads</button></div>
-      <label class="opt" id="tSetW"><span class="lab">Strings</span><select id="tSet" aria-label="String group"></select></label>
+      <label class="opt" id="tSetW"><select id="tSet" aria-label="String group"></select></label>
     </div>
     <div class="strip" id="cStrip" role="group" aria-label="Chords"></div>
   </div>
@@ -309,7 +318,7 @@ header .sub b{color:var(--brand);font-weight:600}
   <div class="main">
     <section class="stage" id="stage" data-cin-at=".board">
       <div class="cname" id="cname"></div>
-      <div class="csub" id="capoLine"></div>
+      <div class="csub" id="capoLine" hidden></div>
       <div class="brow modes" role="group" aria-label="Mode"><button type="button" data-m="practice" aria-pressed="true">Practice</button><div class="board" id="board"></div><button type="button" data-m="record" aria-pressed="false">Record</button></div>
       <div class="hold" aria-hidden="true"><i id="hold"></i></div>
       <div class="status"><div class="big" id="sBig">Ready</div><div class="small" id="sSmall"></div></div>
@@ -333,7 +342,7 @@ header .sub b{color:var(--brand);font-weight:600}
         </div>
         <div class="passb" id="passB"></div>
       </div>
-      <div class="card prac-only">
+      <div class="card prac-only nomic-only">
         <h2>Check yourself</h2>
         <ul class="chk" id="chk"></ul>
         <p class="pnote" id="pNote">When all four are true, switch to Record for your score. 80 or more passes.</p>
@@ -342,7 +351,7 @@ header .sub b{color:var(--brand);font-weight:600}
         <h2>Keep it clean</h2>
         <ul class="tips" id="pTips"></ul>
       </div>
-      <div class="card rec-only" id="strumCard">
+      <div class="card rec-only" id="strumCard" hidden>
         <h2 id="strumH">Strum</h2>
         <div id="strumRows"></div>
       </div>
@@ -1391,6 +1400,7 @@ function connUI() {
   $('conn').classList.toggle('folded', ok);
   $('sets').classList.toggle('locked', !ok); $('bigGo').classList.toggle('locked', !ok);
   $('cLine').classList.toggle('nomic', !connected);
+  $('wrap').classList.toggle('nomic', !connected);
   const o = $('input').selectedOptions[0];
   $('cName').textContent = connected ? (o && o.value !== '__ask' ? o.textContent : 'Default microphone') : 'No mic: practice only';
   modeUI();
