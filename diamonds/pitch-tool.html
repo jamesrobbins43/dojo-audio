@@ -288,7 +288,11 @@ header .sub b{color:var(--brand);font-weight:600}
         <ul class="chk" id="chk"></ul>
         <p class="pnote" id="pNote">When all four are true, switch to Record for your score. 80 or more passes.</p>
       </div>
-      <div class="card" id="strumCard">
+      <div class="card prac-only">
+        <h2>Keep it clean</h2>
+        <ul class="tips" id="pTips"></ul>
+      </div>
+      <div class="card rec-only" id="strumCard">
         <h2 id="strumH">Strum</h2>
         <div id="strumRows"></div>
       </div>
@@ -1026,19 +1030,19 @@ function next() {
     arm('strum', 4, (x, sr) => {
       const r = analyze(x, sr);
       strum = { r, j: judgeStrum(r) };
-      if (!queue.length) return finish();
-      timer = setTimeout(next, 600);
+      const w = fbStrum();
+      timer = setTimeout(() => { if (!queue.length) return finish(); next(); }, w);
     });
   } else {
     const s = step;
-    cur = s; drawBoard(); renderStrings();
+    cur = s; delete marks[s]; drawBoard(); renderStrings();
     const fr = chord().frets[s];
     status(`Pick the ${sLabel(s, true)}`, fr > 0 ? `Fret ${fr} · ${noteHTML(shapePc(s))}` : `Open · ${noteHTML(shapePc(s))}`, true);
     arm('pick', 3, (x, sr) => {
       const a = NQ.analyzeNote(x, sr, voicing()[s]);
       const j = judgeNote(s, a);
       picks[s] = { a, j }; lastString = s;
-      timer = setTimeout(next, 500);
+      timer = setTimeout(next, fbPick(s));
     });
   }
 }
@@ -1350,6 +1354,9 @@ function modeUI() {
   $('pNote').textContent = connected ? 'When all four are true, switch to Record for your score. 80 or more passes.' : 'Listen closely to each string. When all four are true, move on to the next chord.';
 }
 document.querySelector('.modes').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b && !b.disabled) setMode(b.dataset.m); });
+const CLEAN = ['Press right behind the fret, on your fingertips.', 'Arch your fingers so they never touch the open strings.', 'Keep the × strings quiet with a fingertip or your thumb.', 'Let it ring. Keep your fingers down until the next chord.'];
+function pTips(t) { const l = t && t.length ? [...new Set(t)].slice(0, 4) : (t ? ['Clean chord. Every string rings true.'] : CLEAN);
+  $('pTips').innerHTML = l.map(x => `<li>${esc(x)}</li>`).join(''); }
 const CHECKS = ['Every string in the shape rings', 'The × strings stay silent', 'No buzz on any string', 'It rings for 4 slow counts'];
 let checks = [];
 function renderChecks() { $('chk').innerHTML = CHECKS.map((t, i) => `<li><button type="button" data-c="${i}" aria-pressed="${!!checks[i]}"><i></i>${t}</button></li>`).join(''); }
@@ -1369,13 +1376,13 @@ function halt() {
 }
 function freshRun() {
   strum = null; picks = {}; marks = {}; lastString = -1; reveal = false; checks = [];
-  renderHeader(); clearScores(); blankRows(); renderStrings(); renderTips(false); renderChecks(); drawBoard();
+  renderHeader(); clearScores(); blankRows(); renderStrings(); renderTips(false); renderChecks(); pTips(null); drawBoard();
   $('passB').className = 'passb'; $('passB').innerHTML = '';
   if (P.mode === 'practice' && !connected) { status('Practice', 'Hear it, play it, then check yourself'); paused = false; done = false; buttons(); $('go').disabled = true; return; }
   $('go').disabled = false;
   status('Get ready', P.mode === 'practice' ? 'Strum the chord and let it ring' : 'Strum once, then pick each string');
   running = true; paused = false; done = false; buttons();
-  prep($('stage'), () => { if (!running) return; P.mode === 'practice' ? practice() : begin(['strum', ...played()]); });
+  prep($('stage'), () => { if (!running) return; begin(['strum', ...played()]); });
 }
 function startExercise() {
   renderHeader(); ssPlay(); modeUI(); halt(); freshRun();
@@ -1387,7 +1394,6 @@ $('go').onclick = () => {
   if (done) { halt(); return freshRun(); }
   if (paused) { // resume
     paused = false; running = true; buttons();
-    if (P.mode === 'practice') { status('Strum the chord', 'Let it ring', true); return practice(); }
     queue = pending || ['strum', ...played()]; pending = null; status('Get ready', ''); begin(queue.slice()); return;
   }
   if (!running) return;
@@ -1408,7 +1414,7 @@ function practice() {
     arm('strum', 3, (x, sr) => {
       if (!running || P.mode !== 'practice') return;
       const r = analyze(x, sr); strum = { r, j: judgeStrum(r) };
-      $('strumRows').innerHTML = strum.j.rows;
+      pTips(strum.j.tips);
       marks = {}; played().forEach(s => { const q = r.strings[s]; if (q && !q.shared) marks[s] = q.present ? (q.cents != null && Math.abs(q.cents) > 20 ? 'warn' : 'good') : 'bad'; });
       drawBoard();
       const miss = played().filter(s => marks[s] === 'bad');
@@ -1438,20 +1444,44 @@ function hear() {
   try { pctx = pctx || new (window.AudioContext || window.webkitAudioContext)(); if (pctx.state === 'suspended') pctx.resume(); } catch (e) { return; }
   const ns = played().map(s => { const m = voicing()[s]; return { m, k: Math.max(GS.lo, Math.min(GS.hi, m)) }; });
   // don't let the mic hear the speakers
-  const wasArmed = L.armed && P.mode === 'practice'; if (wasArmed) { L.armed = false; clearTimeout(timer); }
+  const wasArmed = running && (L.armed || !!L.rec); if (wasArmed) { L.armed = false; L.rec = null; clearTimeout(timer); $('hold').style.width = '0'; }
   Promise.all(ns.map(n => gsBuf(n.k))).then(bs => {
     const t0 = pctx.currentTime + .03;
     const play = (i, at, gain) => { const src = pctx.createBufferSource(), g = pctx.createGain(); src.buffer = bs[i]; src.playbackRate.value = Math.pow(2, (ns[i].m - ns[i].k) / 12); g.gain.value = gain; src.connect(g); g.connect(pctx.destination); src.start(at); src.stop(at + 2.4); };
     bs.forEach((b, i) => play(i, t0 + .035 * i, .45));            // the strum
     bs.forEach((b, i) => play(i, t0 + 2.4 + .7 * i, .6));          // then each string
-    clearTimeout(hearT); hearT = setTimeout(() => { if (running && P.mode === 'practice') practice(); }, (2.4 + .7 * bs.length + 1) * 1000);
-  }).catch(() => { status('Sound did not load', 'Check your connection'); if (wasArmed) practice(); });
+    clearTimeout(hearT); hearT = setTimeout(() => { if (wasArmed && running) relisten(); }, (2.4 + .7 * bs.length + 1) * 1000);
+  }).catch(() => { status('Sound did not load', 'Check your connection'); if (wasArmed) relisten(); });
 }
 $('hear').onclick = hear;
 
 // ---------- Record: score at the end, 80+ passes ----------
+function relisten() { if (curStep != null) queue.unshift(curStep); next(); }
+// immediate feedback after every strum and every string (CJ Dec 2)
+function fbStrum() {
+  const r = strum.r; reveal = true;
+  $('strumRows').innerHTML = strum.j.rows;
+  marks = {}; played().forEach(s => { const q = r.strings[s]; if (q && !q.shared) marks[s] = q.present ? (q.cents != null && Math.abs(q.cents) > 20 ? 'warn' : 'good') : 'bad'; });
+  cur = -1; drawBoard(); renderStrings(); renderTips(false); pTips(strum.j.tips);
+  const miss = played().filter(s => marks[s] === 'bad');
+  if (!miss.length && !r.wrong.length) status('Clean strum!', 'Every string rang', true);
+  else status(miss.length ? `${miss.map(s => sLabel(s)).join(', ')} didn't ring` : 'An extra note rang', strum.j.tips[0] ? esc(strum.j.tips[0]) : '');
+  return 1800;
+}
+function fbPick(s) {
+  const j = picks[s].j; reveal = true; marks[s] = j.cls;
+  cur = -1; drawBoard(); renderStrings(); renderTips(false);
+  const all = (strum ? strum.j.tips : []).concat(Object.keys(picks).map(k => picks[k].j.tip).filter(Boolean)); pTips(all);
+  status(`${sLabel(s)} string: ${j.cls === 'good' ? 'clean' : j.cls === 'warn' ? 'close' : 'check it'}`, j.txt + (j.tip ? '<br>' + esc(j.tip) : ''), j.cls === 'good');
+  return j.cls === 'good' ? 1100 : 2200;
+}
 const finish0 = finish;
 finish = function () {
+  if (P.mode === 'practice') { // no score in Practice: go round again
+    cur = -1; drawBoard(); status('Round done', 'Strum again to keep practicing', true);
+    timer = setTimeout(() => { if (!running) return; strum = null; picks = {}; marks = {}; drawBoard(); begin(['strum', ...played()]); }, 2200);
+    return;
+  }
   finish0();
   done = true; running = false;
   const O = scores();
