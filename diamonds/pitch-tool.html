@@ -228,10 +228,25 @@ header .sub b{color:var(--brand);font-weight:600}
 .bar{max-width:640px}
 .bar .btn{padding:9px 13px}
 
+/* chord checklist strip above the diagram (CJ Dec 2): Open / Triads toggle, all chords in one line, best score on each */
+.crow2{display:none;align-items:center;gap:14px;width:100%}
+.ss-play .crow2{display:flex}
+.cside{display:flex;flex-direction:column;gap:8px;flex:none}
+.secs{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.secs button{border:0;background:transparent;color:var(--muted);font-weight:600;font-size:15px;padding:7px 16px}
+.secs button[aria-pressed="true"]{background:var(--brand);color:#001218}
+#tSetW select{font-size:14px;padding:4px 8px}
+.strip{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;min-width:0;flex:1;padding:2px}
+.strip .cardc{flex:0 0 auto;width:76px;padding:5px 2px 3px;border-radius:10px}
+.strip .cardc .cn{font-size:16px}
+.strip .cardc svg{width:58px}
+.strip .cardc .best{top:3px;right:5px;font-size:11px}
+@media (max-width:640px){.crow2{flex-direction:column;align-items:stretch}.cside{flex-direction:row;align-items:center;flex-wrap:wrap}}
+
 .prep{position:absolute;inset:0;z-index:7;pointer-events:none;opacity:0;transition:opacity .2s}
 .prep.on{opacity:1}
 .wrap.ss-play{gap:12px}
-.board{max-width:min(270px,max(150px,calc((var(--vh,100vh) - 440px) / 1.154)))}
+.board{max-width:min(270px,max(150px,calc((var(--vh,100vh) - 540px) / 1.154)))}
 .ss-play .results{gap:10px}.ss-play .card{padding:10px 16px}.ss-play .card h2{margin-bottom:4px;font-size:19px}.ss-play .row{min-height:26px;padding:2px 0}.ss-play .srow{min-height:28px;padding:2px 6px}.ss-play .sc strong{font-size:30px}.ss-play .sc .ov strong{font-size:48px}.ss-play .passb{margin-top:8px}
 </style>
 <div class="wrap ss-wrap mode-practice" id="wrap">
@@ -255,20 +270,20 @@ header .sub b{color:var(--brand);font-weight:600}
 
   <div class="sets locked" id="sets">
     <div class="krow"><span class="lab">Key</span><div class="keys" id="keys" role="group" aria-label="Key"></div></div>
-    <div class="grp">
-      <div class="gh"><h2>Anchored chords</h2><span class="gsub">Tap a chord to practice it</span></div>
-      <div class="cards" id="cA"></div>
-    </div>
-    <div class="grp">
-      <div class="gh"><h2>Triads</h2><label class="opt"><span class="lab">Strings</span><select id="tSet" aria-label="String group"></select></label></div>
-      <div class="cards" id="cT"></div>
-    </div>
   </div>
   <button class="ss-go locked" id="bigGo" type="button">Start</button>
 
   <div class="ss-top">
     <button type="button" class="ss-back" id="toSet" aria-label="Stop and go back to Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Settings</button>
     <div class="modes" role="group" aria-label="Mode"><button type="button" data-m="practice" aria-pressed="true">Practice</button><button type="button" data-m="record" aria-pressed="false">Record</button></div>
+  </div>
+
+  <div class="crow2" id="cRow">
+    <div class="cside">
+      <div class="secs" role="group" aria-label="Chord kind"><button type="button" data-s="anchor" aria-pressed="true">Open</button><button type="button" data-s="triad" aria-pressed="false">Triads</button></div>
+      <label class="opt" id="tSetW"><span class="lab">Strings</span><select id="tSet" aria-label="String group"></select></label>
+    </div>
+    <div class="strip" id="cStrip" role="group" aria-label="Chords"></div>
   </div>
 
   <div class="main">
@@ -1310,20 +1325,24 @@ spellKey(P.key);
 const keyHTML = n => n[0] + (n[1] ? `<span class="acc">${n[1] === 'b' ? '♭' : '♯'}</span>` : '');
 function renderSettings() {
   $('keys').innerHTML = KEYS.map((k, i) => `<button type="button" data-k="${i}" aria-pressed="${i === P.key}" ${COURSE[i] ? '' : 'disabled title="Coming soon"'} aria-label="${k.replace('b', ' flat')}">${keyHTML(k)}</button>`).join('');
+  $('bigGo').textContent = 'Start';
+}
+function renderStrip() {
+  document.querySelectorAll('.secs [data-s]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === P.sec)));
+  $('tSetW').hidden = P.sec !== 'triad';
   $('tSet').innerHTML = SETS.map((s, i) => `<option value="${i}">${s.label}</option>`).join('');
   $('tSet').value = P.set;
   const card = (c, sec, i) => { const b = P.best[bestKey(c)];
     return `<button type="button" class="cardc${sec === P.sec && i === P.i ? ' sel' : ''}" data-sec="${sec}" data-i="${i}" aria-label="${esc(c.name.replace('b', ' flat').replace('#', ' sharp').replace('/', ' over '))}">
       ${b != null ? `<span class="best${b >= 80 ? ' pass' : ''}">${b >= 80 ? '✓ ' : ''}${b}</span>` : ''}<span class="cn">${chordHTML(c.name)}</span>${cardSVG(c)}</button>`; };
-  $('cA').innerHTML = listFor('anchor').map((c, i) => card(c, 'anchor', i)).join('');
-  $('cT').innerHTML = listFor('triad').map((c, i) => card(c, 'triad', i)).join('');
-  $('bigGo').innerHTML = 'Start ' + chordHTML(CUR.name);
+  $('cStrip').innerHTML = listFor(P.sec).map((c, i) => card(c, P.sec, i)).join('');
+  const s = $('cStrip').querySelector('.sel'); if (s) { const st0 = $('cStrip'); if (s.offsetLeft < st0.scrollLeft || s.offsetLeft + s.offsetWidth > st0.scrollLeft + st0.clientWidth) st0.scrollLeft = s.offsetLeft - 8; }
 }
 function pick(sec, i) { P.sec = sec; P.i = i; CUR = listFor(sec)[i]; saveP(); renderSettings(); }
 $('keys').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b || b.disabled) return; P.key = +b.dataset.k; spellKey(P.key); pick('anchor', 0); });
-$('tSet').onchange = () => { P.set = +$('tSet').value; saveP(); if (P.sec === 'triad') CUR = listFor('triad')[P.i]; renderSettings(); };
-['cA', 'cT'].forEach(id => $(id).addEventListener('click', e => { const b = e.target.closest('[data-sec]'); if (!b) return;
-  stopDemo(); pick(b.dataset.sec, +b.dataset.i); startExercise(); }));
+$('tSet').onchange = () => { P.set = +$('tSet').value; saveP(); if (P.sec === 'triad') { halt(); CUR = listFor('triad')[P.i] || listFor('triad')[0]; startExercise(); } };
+$('cStrip').addEventListener('click', e => { const b = e.target.closest('[data-sec]'); if (!b) return; halt(); pick(b.dataset.sec, +b.dataset.i); startExercise(); });
+document.querySelector('.secs').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (!b || b.dataset.s === P.sec) return; halt(); pick(b.dataset.s, 0); startExercise(); });
 $('bigGo').onclick = () => { stopDemo(); startExercise(); };
 
 // ---------- connect panel: full until connected, then one line; settings stay hidden until then ----------
@@ -1389,7 +1408,7 @@ function kchartHTML() {
   return KNUM.map((n, i) => `<div class="n${i === d ? ' on' : ''}">${num(n)}</div>`).join('') + sc.map((pc, i) => `<div class="c${i === d ? ' on' : ''}">${nm(pc, q[i])}</div>`).join('');
 }
 function renderHeader() {
-  $('kChart').innerHTML = kchartHTML();
+  $('kChart').innerHTML = kchartHTML(); renderStrip();
   $('cname').innerHTML = chordHTML(CUR.name);
   $('capoLine').innerHTML = (CUR.group === 'anchor' ? 'Anchored chord' : 'Triad · ' + SETS[P.set].label) + ' · Key of ' + keyHTML(KEYS[P.key]);
 }
@@ -1516,11 +1535,11 @@ finish = function () {
   done = true; running = false;
   const O = scores();
   if (O != null) {
-    const k = bestKey(CUR); P.best[k] = Math.max(P.best[k] || 0, O); saveP();
+    const k = bestKey(CUR); P.best[k] = Math.max(P.best[k] || 0, O); saveP(); renderStrip();
     const ok = O >= 80;
     $('passB').className = 'passb on ' + (ok ? 'ok' : 'no');
     $('passB').innerHTML = ok ? '<i>Passed</i><span>Move on to the next chord</span>' : `<i>${80 - O} to go</i><span>80 passes. Check the tips, then go again.</span>`;
-    status(ok ? 'Passed!' : 'Done', ok ? 'Great chord. Pick the next one in Settings.' : 'Go again to beat your score', ok);
+    status(ok ? 'Passed!' : 'Done', ok ? 'Great chord. Press Next chord, or tap another one above.' : 'Go again to beat your score', ok);
   }
   buttons();
 };
@@ -1537,9 +1556,8 @@ function startDemo() {
   if (demoDone || $('sets').classList.contains('locked')) return;
   const W = $('wrap'), steps = [
     [() => $('keys'), 'Pick the key your band plays in', true],
-    [() => $('cA').firstElementChild, 'Tap a chord to practice it', false, true],
-    [() => $('cT').firstElementChild, 'Triads are here too, on the top three strings', false, true],
-    [() => $('bigGo'), 'In Practice you see every string ring. Record gives you a score: 80 passes.', false]
+    [() => $('bigGo'), 'Then tap any chord along the top to practice it. Open chords and Triads each have a row.', false],
+    [() => $('bigGo'), 'In Practice you hear and see every string. Record gives you a score: 80 passes.', false]
   ];
   let n = 0;
   (function step() {
