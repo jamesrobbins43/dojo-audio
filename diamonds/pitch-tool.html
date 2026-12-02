@@ -245,13 +245,13 @@ header .sub b{color:var(--brand);font-weight:600}
 
 /* Practice | diagram | Record (CJ Dec 2): mode buttons on either side of the big diagram */
 .brow.modes{margin:0;border:0;border-radius:0;overflow:visible;display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%}
-.brow.modes>button{flex:none;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--muted);font-weight:600;font-size:14px;padding:6px 14px;opacity:.4;transition:opacity .15s}
-.brow.modes>button[aria-pressed="true"]{opacity:1}
-.brow.modes>button:hover:not(:disabled):not([aria-pressed="true"]){opacity:.8}
-.brow.modes>button:hover:not(:disabled){border-color:var(--brand);color:var(--fg)}
-.brow.modes>button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#001218}
+.brow.modes .mcol>button{flex:none;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--muted);font-weight:600;font-size:14px;padding:6px 14px;opacity:.4;transition:opacity .15s}
+.brow.modes .mcol>button[aria-pressed="true"]{opacity:1}
+.brow.modes .mcol>button:hover:not(:disabled):not([aria-pressed="true"]){opacity:.8}
+.brow.modes .mcol>button:hover:not(:disabled){border-color:var(--brand);color:var(--fg)}
+.brow.modes .mcol>button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#001218}
 .brow .board{margin:0;flex:0 1 auto;width:100%}
-@media (max-width:480px){.brow.modes>button{font-size:15px;padding:8px 12px}}
+@media (max-width:480px){.brow.modes .mcol>button{font-size:15px;padding:8px 12px}}
 /* section complete celebration (CJ Dec 2) */
 .main{position:relative}
 .secs button .ok{font-size:.85em;margin-left:5px}
@@ -278,6 +278,7 @@ header .sub b{color:var(--brand);font-weight:600}
 .results .card h2{font-size:17px!important;color:var(--muted);font-weight:600;letter-spacing:.02em}
 .stage .cname{margin-bottom:0;font-size:clamp(30px,3vw,38px)}
 .srow.off{display:none}
+.brow .mcol{display:flex;flex-direction:column;align-items:stretch;gap:10px;flex:0 0 92px}
 .prep{position:absolute;inset:0;z-index:7;pointer-events:none;opacity:0;transition:opacity .2s}
 .prep.on{opacity:1}
 .wrap.ss-play{gap:12px}
@@ -321,7 +322,7 @@ header .sub b{color:var(--brand);font-weight:600}
     <section class="stage" id="stage" data-cin-at=".board">
       <div class="cname" id="cname"></div>
       <div class="csub" id="capoLine" hidden></div>
-      <div class="brow modes" role="group" aria-label="Mode"><button type="button" data-m="practice" aria-pressed="true">Practice</button><div class="board" id="board"></div><button type="button" data-m="record" aria-pressed="false">Record</button></div>
+      <div class="brow modes" role="group" aria-label="Mode"><div class="mcol"><button type="button" data-m="practice" aria-pressed="true">Practice</button><button type="button" data-m="record" aria-pressed="false">Record</button></div><div class="board" id="board"></div><div class="mcol" aria-hidden="true"></div></div>
       <div class="hold" aria-hidden="true"><i id="hold"></i></div>
       <div class="status"><div class="big" id="sBig">Ready</div><div class="small" id="sSmall"></div></div>
       <div class="bar">
