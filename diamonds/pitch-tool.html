@@ -297,6 +297,7 @@ header .sub b{color:var(--brand);font-weight:600}
 .sets,#bigGo{display:none!important}
 .ss-play .conn.folded{display:flex!important}
 .ss-play header{display:block!important}.ss-play header .sub{display:none}.ss-play header h1{font-size:clamp(26px,3vw,34px);margin:0}
+#keyW,#keyW select{width:100%}#keyW select{text-align:left;text-align-last:left}
 #keyW select,#tSetW select{font-size:14px;padding:5px 28px 5px 10px;background-color:rgba(0,0,0,.4);border:1px solid var(--line);border-radius:8px;color:var(--fg)}
 /* fit on one screen (CJ Dec 3): title sits in the input line, no space above */
 .cline .ttl{display:none;font-weight:700;font-size:18px;color:var(--fg);margin-right:10px;flex:none}
@@ -852,7 +853,7 @@ function judgeStrum(r) {
     }
     const expBass = shapePc(pl[0]);
     let name = same ? c.name : NOTE[best.root] + best.q;
-    if (bass !== rootPc(name) && (same ? targetPcs : best.set).includes(bass)) name += '/' + NOTE[bass];
+    if (!name.includes('/') && bass !== rootPc(name) && (same ? targetPcs : best.set).includes(bass)) name += '/' + NOTE[bass];
     const bassOk = bass === expBass;
     rows.push(strumRow('Chord heard', same && bassOk ? 'good' : 'warn', chordHTML(name) + (same && bassOk ? '' : !bassOk ? ` <span class="pend">bass note ${noteHTML(bass)}, should be ${noteHTML(expBass)}</span>` : '')));
     const bassExtra = r.wrong.some(w => (w.midi - cap + 120) % 12 === bass && fr.some((f, i) => f < 0 && w.midi === NQ.OPEN[i] + cap));
@@ -1338,8 +1339,45 @@ const COURSE = {
     ]
   }
 };
-// capo keys (CJ Dec 2): G shapes with a capo. A♭ capo 1, A capo 2, B♭ capo 3, B capo 4
-[8, 9, 10, 11].forEach(k => { COURSE[k] = { capo: k - 7, shapeKey: 7, anchor: COURSE[7].anchor, triads: COURSE[7].triads }; });
+// C, D and E families (CJ Dec 3): anchored shapes from Chord Trainer's "Open - Anchored" (names as plain chords, like G).
+// Triads are MY PROPOSAL (close triads on G-B-E, frets 5-12) until CJ sends the real groups.
+const tri = (names, tops) => names.map((n, i) => { const m = /^([A-G]#?)(m?)$/.exec(n), r = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'].indexOf(m[1]);
+  return { name: n, pcs: [r, (r + (m[2] ? 3 : 4)) % 12, (r + 7) % 12], top: tops[i] }; });
+COURSE[0] = {
+  anchor: [
+    { name: 'C/G', frets: [3,3,2,0,1,0],   anchor: [4] },
+    { name: 'Dm',  frets: [-1,-1,0,2,1,1], anchor: [4] },
+    { name: 'Em',  frets: [0,2,2,0,0,0],   anchor: [] },
+    { name: 'F',   frets: [-1,3,3,0,1,0],  anchor: [4] },
+    { name: 'G',   frets: [3,-1,0,0,1,-1], anchor: [4] },
+    { name: 'Am',  frets: [-1,0,2,0,1,0],  anchor: [4] }
+  ],
+  triads: tri(['C','Dm','Em','F','G','Am'], [[9,8,8],[10,10,10],[9,8,7],[10,10,8],[7,8,7],[9,10,8]])
+};
+COURSE[2] = {
+  anchor: [
+    { name: 'D/A', frets: [-1,0,0,2,3,0],  anchor: [4] },
+    { name: 'Em',  frets: [0,2,-1,0,3,0],  anchor: [4] },
+    { name: 'F#m', frets: [2,-1,2,2,0,0],  anchor: [] },
+    { name: 'G',   frets: [3,-1,0,2,3,0],  anchor: [4] },
+    { name: 'A',   frets: [-1,0,2,2,3,0],  anchor: [4] },
+    { name: 'Bm',  frets: [-1,2,-1,2,3,0], anchor: [4], opt: [[2,0]] }
+  ],
+  triads: tri(['D','Em','F#m','G','A','Bm'], [[7,7,5],[9,8,7],[6,7,5],[7,8,7],[6,5,5],[7,7,7]])
+};
+COURSE[4] = {
+  anchor: [
+    { name: 'E',     frets: [0,2,2,4,0,0],  anchor: [3] },
+    { name: 'F#m/C#', frets: [-1,4,4,2,0,0], anchor: [] },
+    { name: 'G#m',   frets: [4,-1,4,4,0,0], anchor: [3] },
+    { name: 'A',     frets: [-1,0,2,4,0,0], anchor: [3] },
+    { name: 'B',     frets: [-1,2,4,4,0,0], anchor: [3] },
+    { name: 'C#m',   frets: [-1,4,2,4,0,0], anchor: [3] }
+  ],
+  triads: tri(['E','F#m','G#m','A','B','C#m'], [[9,9,7],[11,10,9],[8,9,7],[9,10,9],[8,7,7],[9,9,9]])
+};
+// capo keys (CJ Dec 3): D♭ = C capo 1, E♭ = D capo 1, F = E capo 1, G♭ = E capo 2, A♭/A/B♭/B = G capo 1-4
+[[1,0],[3,2],[5,4],[6,4],[8,7],[9,7],[10,7],[11,7]].forEach(([k, b]) => { COURSE[k] = { capo: k - b, shapeKey: b, anchor: COURSE[b].anchor, triads: COURSE[b].triads }; });
 const capoOf = k => (COURSE[k] && COURSE[k].capo) || 0;
 const SETS = [ // string groups, top first (string index of the lowest string in the group)
   { lo: 3, label: 'High E · B · G' }, { lo: 2, label: 'B · G · D' }, { lo: 1, label: 'G · D · A' }, { lo: 0, label: 'D · A · Low E' }
@@ -1414,7 +1452,7 @@ function cardSVG(c) {
 const SPELL = k => [7, 2, 9, 4, 11].includes(k) ? ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'] : ['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
 let SND = SPELL(7);
 // shapes (and their note names) are spelled in the shape key (G = sharps); sounding names in the real key
-function spellKey(k) { st.capo = capoOf(k); SPELL((k - st.capo + 12) % 12).forEach((n, i) => NOTE[i] = n); SND = SPELL(k); }
+function spellKey(k) { st.capo = capoOf(k); SPELL((k - st.capo + 12) % 12).forEach((n, i) => NOTE[i] = n); SND = SPELL(k); if (k === 6) { SND = SND.slice(); SND[11] = 'Cb'; } }
 const accHTML = n => n[0] + (n[1] ? `<span class="acc">${n[1] === 'b' ? '♭' : '♯'}</span>` : '');
 const soundName = name => { const m = /^([A-G][#b]?)([^/]*)(?:\/([A-G][#b]?))?$/.exec(name); if (!m) return name;
   const t = x => SND[(rootPc(x) + st.capo) % 12]; return t(m[1]) + m[2] + (m[3] ? '/' + t(m[3]) : ''); };
@@ -1425,8 +1463,9 @@ function renderSettings() {
   $('bigGo').textContent = 'Start';
   $('kCapo').innerHTML = st.capo ? `Capo ${st.capo} · play the G shapes` : '';
 }
-const KEYNAME = k => KEYS[k].replace('b', '♭') + (capoOf(k) ? ` · capo ${capoOf(k)}` : '');
-function renderKeySel() { $('keySel').innerHTML = Object.keys(COURSE).map(Number).sort((a, b) => ((a - 7 + 12) % 12) - ((b - 7 + 12) % 12)).map(k => `<option value="${k}">Key of ${KEYNAME(k)}</option>`).join(''); $('keySel').value = P.key; }
+// CJ Dec 3: "A♭ - G Capo 1", all 12 keys in order from C
+const KEYNAME = k => KEYS[k].replace('b', '♭') + (capoOf(k) ? ` - ${KEYS[COURSE[k].shapeKey]} Capo ${capoOf(k)}` : '');
+function renderKeySel() { $('keySel').innerHTML = Object.keys(COURSE).map(Number).sort((a, b) => a - b).map(k => `<option value="${k}">${KEYNAME(k)}</option>`).join(''); $('keySel').value = P.key; }
 $('keySel').onchange = () => { P.key = +$('keySel').value; spellKey(P.key); halt(); pick(P.sec, 0); startExercise(); };
 function renderStrip() {
   renderKeySel();
