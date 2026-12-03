@@ -250,6 +250,10 @@ header .sub b{color:var(--brand);font-weight:600}
 .brow.modes .mcol>button:hover:not(:disabled):not([aria-pressed="true"]){opacity:.8}
 .brow.modes .mcol>button:hover:not(:disabled){border-color:var(--brand);color:var(--fg)}
 .brow.modes .mcol>button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#001218}
+/* CJ Dec 3: Record is red, like Step 2 */
+.brow.modes .mcol>button[data-m="record"]{border-color:#ff4d4d;color:#ff4d4d}
+.brow.modes .mcol>button[data-m="record"]:hover:not(:disabled):not([aria-pressed="true"]){border-color:#ff4d4d;color:#ff4d4d}
+.brow.modes .mcol>button[data-m="record"][aria-pressed="true"]{background:#ff4d4d;border-color:#ff4d4d;color:#fff}
 .brow .board{margin:0;flex:0 1 auto;width:100%}
 @media (max-width:480px){.brow.modes .mcol>button{font-size:15px;padding:8px 12px}}
 /* section complete celebration (CJ Dec 2) */
