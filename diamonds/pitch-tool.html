@@ -956,7 +956,7 @@ function renderTips(final) {
 }
 
 function status(big, small, blue) {
-  $('sBig').textContent = big; $('sBig').classList.toggle('blue', !!blue);
+  $('sBig').textContent = big; $('sBig').classList.toggle('blue', !!blue); $('sBig').style.color = '';
   $('sSmall').innerHTML = small || '';
 }
 
@@ -1711,6 +1711,7 @@ finish = function () {
     $('passB').className = 'passb on ' + (ok ? 'ok' : 'no');
     $('passB').innerHTML = ok ? '<i>Passed</i><span>Move on to the next chord</span>' : `<i>${80 - O} to go</i><span>80 passes. Check the tips, then go again.</span>`;
     status(ok ? 'Passed!' : 'Done', ok ? 'Great chord. Press Next chord, or tap another one above.' : 'Go again to beat your score', ok);
+    if (ok) { $('sBig').style.color = scol(O); const pi = $('passB').querySelector('i'); if (pi) { pi.style.background = scol(O); pi.style.color = '#001218'; } }
   }
   buttons();
 };
