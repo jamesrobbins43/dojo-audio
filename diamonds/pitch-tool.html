@@ -282,6 +282,17 @@ header .sub b{color:var(--brand);font-weight:600}
 #toSet{display:none!important}
 #kCapo{font-size:16px;color:var(--brand);font-weight:600}
 #capoLine{font-size:15px;color:var(--muted);min-height:0;margin-top:-4px}
+/* scoring looks like Step 2: Timing (CJ Dec 3): same colors, Total + parts list */
+:root{--good:#18CEFB;--warn:#e8c548;--bad:#ff5c5c}
+.sc2{display:flex;align-items:center;gap:28px}
+.sc2 .tot{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding-right:28px;border-right:1px solid var(--line)}
+.sc2 .tag{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#9a9188}
+.sc2 .tot strong{font-size:56px;font-weight:700;line-height:1;color:#5d554b}
+.sc2 .tot strong small{font-size:.5em;margin-left:1px}
+.sc2 .parts{display:grid;grid-template-columns:auto auto;column-gap:18px;row-gap:2px;font-size:16px;line-height:1.35;color:#d9d2c7}
+.sc2 .parts .mu{text-align:left;color:var(--muted)}
+.sc2 .parts b{text-align:right;font-weight:700;color:#5d554b}
+.card .how{margin:10px 0 0;font-size:13px;color:var(--muted)}
 .prep{position:absolute;inset:0;z-index:7;pointer-events:none;opacity:0;transition:opacity .2s}
 .prep.on{opacity:1}
 .wrap.ss-play{gap:12px}
@@ -339,13 +350,16 @@ header .sub b{color:var(--brand);font-weight:600}
       <div class="kchart" id="kChart" aria-label="Chords in the key"></div>
       <div class="card rec-only">
         <div class="extag" id="exTag" hidden>Example</div>
-        <div class="sc">
-          <div class="ov"><span class="tag">Overall</span><strong id="scO">—</strong></div>
-          <div><span class="tag">Notes</span><strong id="scN">—</strong></div>
-          <div><span class="tag">Tuning</span><strong id="scT">—</strong></div>
-          <div><span class="tag">Ring</span><strong id="scR">—</strong></div>
-          <div><span class="tag">Clean</span><strong id="scC">—</strong></div>
+        <div class="sc2">
+          <div class="tot"><span class="tag">Total</span><strong id="scO">—</strong></div>
+          <div class="parts">
+            <span class="mu">Notes</span><b id="scN">—</b>
+            <span class="mu">Pitch</span><b id="scT">—</b>
+            <span class="mu">Clarity</span><b id="scC">—</b>
+            <span class="mu">Sustain</span><b id="scR">—</b>
+          </div>
         </div>
+        <p class="how">Total = Notes 30, Pitch 20, Sustain 10, Clarity 5 (weighted). 80 passes.</p>
         <div class="passb" id="passB"></div>
       </div>
       <div class="card prac-only nomic-only">
@@ -860,8 +874,8 @@ function judgeNote(s, a) {
   if (a.ring.seconds < 0.45) return { cls: 'bad', txt: `Choked, rings ${a.ring.seconds.toFixed(1)} s`, tip: `The ${sLabel(s, true)} gets choked. ${fr > 0 ? 'Use your fingertip and press right behind the fret.' : 'A finger is touching it, arch your fingers.'}`, cents: c };
   if (a.noise != null && a.noise > -20) return { cls: 'warn', txt: 'Possible buzz', tip: `The ${sLabel(s, true)} may be buzzing. ${fr > 0 ? 'Press a little harder, close to the fret wire.' : 'Check nothing is lightly touching it.'}`, cents: c };
   if (ac <= 6) return { cls: 'good', txt: `In tune (${fmtC(c)})`, cents: c };
-  if (ac <= 15) return { cls: 'warn', txt: `${fmtC(c)}, a little ${c > 0 ? 'sharp' : 'flat'}`, cents: c, fretSharp: fr > 0 && c > 0 };
-  return { cls: 'bad', txt: `${fmtC(c)} ${c > 0 ? 'sharp' : 'flat'}`, cents: c, fretSharp: fr > 0 && c > 0, tip: fr === 0 ? `Tune the ${sLabel(s, true)} ${c > 0 ? 'down' : 'up'}.` : null };
+  if (ac <= 15) return { cls: 'good', txt: `${fmtC(c)}, a little ${c > 0 ? 'sharp' : 'flat'}`, cents: c, fretSharp: fr > 0 && c > 0 };
+  return { cls: 'warn', txt: `${fmtC(c)} ${c > 0 ? 'sharp' : 'flat'}`, cents: c, fretSharp: fr > 0 && c > 0, tip: fr === 0 ? `Tune the ${sLabel(s, true)} ${c > 0 ? 'down' : 'up'}.` : null };
 }
 
 function renderStrings() {
@@ -1129,11 +1143,12 @@ function finish() {
 }
 
 // ---------- scores (0-100), colored like the Open Chords tool ----------
-const scol = v => v > 90 ? '#18CEFB' : v > 70 ? '#3ccf6e' : v > 50 ? '#f0b429' : '#ff5c5c';
+// CJ Dec 3: same colors as Step 2: Timing: 90+ blue, 80-89 green, 70-79 yellow, under 70 red
+const scol = v => v >= 90 ? '#18CEFB' : v >= 80 ? '#4ade80' : v >= 70 ? '#e8c548' : '#ff5c5c';
 const clamp = v => Math.max(0, Math.min(100, Math.round(v)));
 // tuning: 100 only within 1 cent; 5 cents = 86, 10 = 68, 20 = 33, 30+ = 0
 const tuneScore = c => clamp(100 - Math.max(0, Math.abs(c) - 1) * 3.5);
-function setScore(id, v) { const el = $(id); el.textContent = v == null ? '—' : v; el.style.color = v == null ? '' : scol(v); }
+function setScore(id, v) { const el = $(id); el.innerHTML = v == null ? '—' : v + (id === 'scO' ? '<small>%</small>' : ''); el.style.color = v == null ? '' : scol(v); }
 function clearScores() { ['scO', 'scN', 'scT', 'scR', 'scC'].forEach(id => setScore(id, null)); }
 function scores() {
   const pl = played(), done = pl.filter(s => picks[s]);
@@ -1167,7 +1182,7 @@ function scores() {
   }
   const avg = arr => { if (!arr.length) return null; const w = arr.reduce((a, x) => a + x[1], 0); return clamp(arr.reduce((a, x) => a + x[0] * x[1], 0) / w); };
   const N = avg(parts.n), T = avg(parts.t), R = avg(parts.r), C = avg(parts.c);
-  const ws = [[N, .4], [T, .25], [R, .1], [C, .25]].filter(x => x[0] != null);
+  const ws = [[N, .30], [T, .20], [R, .10], [C, .05]] /* CJ Dec 3: Step 2's weights without Timing */.filter(x => x[0] != null);
   const O = ws.length ? clamp(ws.reduce((a, x) => a + x[0] * x[1], 0) / ws.reduce((a, x) => a + x[1], 0)) : null;
   setScore('scO', O); setScore('scN', N); setScore('scT', T); setScore('scR', R); setScore('scC', C);
   return O;
@@ -1396,7 +1411,7 @@ function renderStrip() {
   $('tSet').value = P.set;
   const card = (c, sec, i) => { const b = P.best[bestKey(c)];
     return `<button type="button" class="cardc${sec === P.sec && i === P.i ? ' sel' : ''}" data-sec="${sec}" data-i="${i}" aria-label="${esc(c.name.replace('b', ' flat').replace('#', ' sharp').replace('/', ' over '))}">
-      ${b != null ? `<span class="best${b >= 80 ? ' pass' : ''}">${b >= 80 ? '✓ ' : ''}${b}</span>` : ''}<span class="cn">${chordHTML(c.name)}</span>${cardSVG(c)}</button>`; };
+      ${b != null ? `<span class="best" style="color:${scol(b)}">${b >= 80 ? '✓ ' : ''}${b}</span>` : ''}<span class="cn">${chordHTML(c.name)}</span>${cardSVG(c)}</button>`; };
   $('cStrip').innerHTML = listFor(P.sec).map((c, i) => card(c, P.sec, i)).join('');
   const s = $('cStrip').querySelector('.sel'); if (s) { const st0 = $('cStrip'); if (s.offsetLeft < st0.scrollLeft || s.offsetLeft + s.offsetWidth > st0.scrollLeft + st0.clientWidth) st0.scrollLeft = s.offsetLeft - 8; }
 }
@@ -1529,7 +1544,7 @@ function practice() {
       if (!running || P.mode !== 'practice') return;
       const r = analyze(x, sr); strum = { r, j: judgeStrum(r) };
       pTips(strum.j.tips);
-      marks = {}; played().forEach(s => { const q = r.strings[s]; if (q && !q.shared) marks[s] = q.present ? (q.cents != null && Math.abs(q.cents) > 20 ? 'warn' : 'good') : 'bad'; });
+      marks = {}; played().forEach(s => { const q = r.strings[s]; if (q && !q.shared) marks[s] = q.present ? (q.cents != null && Math.abs(q.cents) > 15 ? 'warn' : 'good') : 'bad'; });
       drawBoard();
       const miss = played().filter(s => marks[s] === 'bad');
       if (!miss.length && !r.wrong.length) status('Clean!', 'Every string rang. Strum again, or switch to Record.', true);
@@ -1575,7 +1590,7 @@ function relisten() { if (curStep != null) queue.unshift(curStep); next(); }
 function fbStrum() {
   const r = strum.r; reveal = true;
   $('strumRows').innerHTML = strum.j.rows;
-  played().forEach(s => { const q = r.strings[s]; if (q && !q.shared && !q.present) marks[s] = 'bad'; else if (!marks[s] && q && !q.shared) marks[s] = q.cents != null && Math.abs(q.cents) > 20 ? 'warn' : 'good'; });
+  played().forEach(s => { const q = r.strings[s]; if (q && !q.shared && !q.present) marks[s] = 'bad'; else if (!marks[s] && q && !q.shared) marks[s] = q.cents != null && Math.abs(q.cents) > 15 ? 'warn' : 'good'; });
   cur = -1; drawBoard(); renderStrings(); renderTips(false); pTips(strum.j.tips);
   const miss = played().filter(s => marks[s] === 'bad');
   if (!miss.length && !r.wrong.length) status('Clean strum!', 'Every string rang', true);
