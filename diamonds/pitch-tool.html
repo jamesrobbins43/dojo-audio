@@ -1200,6 +1200,10 @@ const clamp = v => Math.max(0, Math.min(100, Math.round(v)));
 // tuning (CJ Dec 4 2026): 100 only within 1 cent, flat or sharp the same; then a gentle drop that gets steeper, 0 at 40 cents
 // CJ Dec 4: never below 10 (floor). 2c 99, 3c 98, 5c 96, 7c 94, 10c 90, 15c 83, 20c 74, 25c 62, 30c 46, 35c 26
 const tuneScore = c => { const a = Math.abs(c); if (a <= 1) return 100; const x = (a - 1) / 39; return x >= 1 ? 10 : Math.max(10, Math.floor(100 * (1 - (Math.exp(2 * x) - 1) / (Math.exp(2) - 1)))); };
+/* Sustain (CJ Dec 4 2026): like Step 2, measured in beats: 100 if the chord still rings at 4& of a bar at 72 bpm (3.5 beats, about 2.9 s).
+   Shorter: gentle drop that gets steeper, never below 10. Stops at 4 = 94, 3 = 78, 2 = 50. A picked string needs 1.2 s. */
+const SUS_STRUM = 3.5 * 60 / 72, SUS_NOTE = 1.2;
+const susScore = (rg, tg) => { const q = rg.seconds / tg; return rg.full || q >= 1 ? 100 : Math.max(10, Math.floor(100 * (1 - (Math.exp(2 * (1 - q)) - 1) / (Math.exp(2) - 1)))); };
 function setScore(id, v) { const el = $(id); el.innerHTML = v == null ? '—' : v + (id === 'scO' ? '<small>%</small>' : ''); el.style.color = v == null ? '' : scol(v); }
 function clearScores() { ['scO', 'scN', 'scT', 'scR', 'scC'].forEach(id => setScore(id, null)); }
 function scores() {
@@ -1212,7 +1216,7 @@ function scores() {
     r.strings.forEach((q, i) => { if (q && q.present) heard.add(shapePc(i)); });
     const miss = r.strings.filter(q => q && !q.shared && !q.present).length;
     parts.n.push([clamp(100 * tones.filter(pc => heard.has(pc)).length / tones.length - 20 * r.wrong.length - 15 * miss), done.length ? 0.4 : 1]);
-    parts.r.push([clamp((r.ring.seconds - 0.5) / 2 * 100), done.length ? 0.5 : 1]);
+    parts.r.push([susScore(r.ring, SUS_STRUM), done.length ? 0.5 : 1]);
     const off = r.strings.filter(q => q && q.present && !q.shared && q.cents != null);
     if (!done.length && off.length) parts.t.push([clamp(off.reduce((a, q) => a + tuneScore(q.cents), 0) / off.length), 1]);
     /* CJ Dec 4 2026: Clarity = how clean the strings sound (extra notes only count in Notes): each string rings 100 or not 0,
@@ -1229,7 +1233,7 @@ function scores() {
     parts.n.push([100 * ok.length / pl.length, strum ? 0.6 : 1]);
     if (ok.length) parts.t.push([ok.reduce((a, s) => a + tuneScore(picks[s].j.cents), 0) / ok.length, 1]);
     else parts.t.push([10, 1]); // CJ Dec 4 2026: Pitch never below 10
-    parts.r.push([done.reduce((a, s) => a + clamp((picks[s].a.ring.seconds - 0.3) / 0.9 * 100), 0) / done.length, strum ? 0.5 : 1]);
+    parts.r.push([done.reduce((a, s) => a + susScore(picks[s].a.ring, SUS_NOTE), 0) / done.length, strum ? 0.5 : 1]);
     /* CJ Dec 4 2026 (Clarity, with grace for normal string noise): each picked string scores clean 100,
        half muted (choked: rings under 0.45 s) 70, muted / no note 0, light buzz 85, strong buzz 60. A slightly quieter string is fine. */
     parts.c.push([done.reduce((a, s) => {
