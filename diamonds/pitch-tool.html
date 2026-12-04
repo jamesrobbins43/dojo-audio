@@ -564,7 +564,27 @@ const NQ = (() => {
     const tuned = strings.filter(s => s && s.present && !s.shared && Math.abs(s.cents) < 50).map(s => s.cents);
     tuned.sort((a, b) => a - b);
     const overall = tuned.length ? tuned[Math.floor(tuned.length / 2)] : null;
-    return { ring: r, strings, wrong, notes, overall };
+    /* CJ Dec 4 2026 (Clarity): buzz = energy that sits on no harmonic of any note that should be sounding
+       (the chord and any extra note heard), just after the attack. dB, higher = more buzz. Same as Step 2. */
+    let noise = null;
+    {
+      let M = 1; while (M < sr * 0.18) M <<= 1;
+      if (x.length >= M) {
+        const st = Math.min(r.peakIdx + Math.round(sr * 0.03), x.length - M);
+        const sp = spectrum(x, st, M);
+        const fz = played.concat(wrong.map(w => w.f));
+        const k0 = Math.max(1, Math.floor(70 * M / sr)), k1 = Math.min(sp.length - 1, Math.floor(6000 * M / sr));
+        let h = 0, o = 0;
+        for (let k = k0; k <= k1; k++) {
+          const fk = k * sr / M, e = Math.pow(10, sp[k] / 10);
+          let on = false;
+          for (const f of fz) { const hn = fk / f, hr = Math.round(hn); if (hr >= 1 && Math.abs(hn - hr) * f < Math.max(4 * sr / M, f * 0.03 * Math.sqrt(hr))) { on = true; break; } }
+          if (on) h += e; else o += e;
+        }
+        noise = 10 * Math.log10((o + 1e-20) / (h + 1e-20));
+      }
+    }
+    return { ring: r, strings, wrong, notes, overall, noise };
   }
 
   // iterative harmonic-sum note picking: returns notes heard (MIDI) lowest first
@@ -745,6 +765,10 @@ const played = () => chord().frets.map((f, s) => f >= 0 ? s : -1).filter(s => s 
 const voicing = () => chord().frets.map((f, s) => f >= 0 ? NQ.OPEN[s] + f + st.capo : null);
 // note names are shown in shape terms (as if no capo)
 const shapePc = s => (NQ.OPEN[s] + chord().frets[s]) % 12;
+/* Clarity buzz thresholds (CJ Dec 4 2026, with grace for normal string noise), dB of energy off the notes' harmonics vs on them.
+   Strum: clean acoustic strums measure about -28 to -9, light buzz from -4, strong from +2 (same as Step 2).
+   Picked string: "Possible buzz" from -20 counts as light, strong from -12. */
+const BZ = { light: -4, hard: 2, pickHard: -12 };
 function sLabel(s, long) {
   const pl = played();
   const both = pl.includes(0) && pl.includes(5);
@@ -1191,7 +1215,14 @@ function scores() {
     parts.r.push([clamp((r.ring.seconds - 0.5) / 2 * 100), done.length ? 0.5 : 1]);
     const off = r.strings.filter(q => q && q.present && !q.shared && q.cents != null);
     if (!done.length && off.length) parts.t.push([clamp(off.reduce((a, q) => a + tuneScore(q.cents), 0) / off.length), 1]);
-    if (!done.length) parts.c.push([clamp(100 - 15 * miss - 15 * r.wrong.length), 1]);
+    /* CJ Dec 4 2026: Clarity = how clean the strings sound (extra notes only count in Notes): each string rings 100 or not 0,
+       and a clear buzz on the strum costs one string's worth (light 85, strong 60). Normal string noise costs nothing. */
+    if (!done.length) {
+      const sv = pl.map(s => { const q = r.strings[s]; return q && !q.shared && !q.present ? 0 : 100; });
+      const bz = r.noise == null ? 0 : r.noise > BZ.hard ? 2 : r.noise > BZ.light ? 1 : 0;
+      if (bz) { const k = sv.indexOf(100); if (k >= 0) sv[k] = bz === 2 ? 60 : 85; }
+      parts.c.push([clamp(sv.reduce((a, v) => a + v, 0) / sv.length), 1]);
+    }
   }
   if (done.length) {
     const ok = done.filter(s => picks[s].a.f && picks[s].j.cents != null && !/Sounds like/.test(picks[s].j.txt));
@@ -1199,13 +1230,12 @@ function scores() {
     if (ok.length) parts.t.push([ok.reduce((a, s) => a + tuneScore(picks[s].j.cents), 0) / ok.length, 1]);
     else parts.t.push([0, 1]);
     parts.r.push([done.reduce((a, s) => a + clamp((picks[s].a.ring.seconds - 0.3) / 0.9 * 100), 0) / done.length, strum ? 0.5 : 1]);
-    // clean: choked/muted 0, possible buzz 60, quiet string -15
-    const lv = done.map(s => picks[s].a.ring.peakRms).sort((a, b) => a - b), med = lv[Math.floor(lv.length / 2)];
+    /* CJ Dec 4 2026 (Clarity, with grace for normal string noise): each picked string scores clean 100,
+       half muted (choked: rings under 0.45 s) 70, muted / no note 0, light buzz 85, strong buzz 60. A slightly quieter string is fine. */
     parts.c.push([done.reduce((a, s) => {
-      const j = picks[s].j;
-      let v = !picks[s].a.f || /Choked|Muted/.test(j.txt) ? 0 : /buzz/.test(j.txt) ? 60 : 100;
-      if (done.length >= 3 && picks[s].a.ring.peakRms < med - 9) v -= 15;
-      return a + Math.max(0, v);
+      const j = picks[s].j, nz = picks[s].a.noise;
+      const v = !picks[s].a.f || /Muted/.test(j.txt) ? 0 : /Choked/.test(j.txt) ? 70 : /buzz/.test(j.txt) ? (nz != null && nz > BZ.pickHard ? 60 : 85) : 100;
+      return a + v;
     }, 0) / done.length, 1]);
   }
   const avg = arr => { if (!arr.length) return null; const w = arr.reduce((a, x) => a + x[1], 0); return clamp(arr.reduce((a, x) => a + x[0] * x[1], 0) / w); };
@@ -1656,6 +1686,10 @@ function practice() {
 function analyze(x, sr) {
   const r = NQ.analyzeStrum(x, sr, voicing(), st.capo), om = optMidi();
   if (om.length) r.wrong = r.wrong.filter(w => !om.some(m => m % 12 === w.midi % 12));
+  /* CJ Dec 4 2026: an extra note that is part of the chord is fine, unless it is lower than the chord's bass note
+     (a low E under C, or an open A or low E under D, must be muted) */
+  const tp = new Set(played().map(shapePc)), bass = Math.min(...voicing().filter(m => m != null));
+  r.wrong = r.wrong.filter(w => !(tp.has((w.midi - st.capo + 120) % 12) && w.midi >= bass));
   return r;
 }
 
