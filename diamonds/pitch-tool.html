@@ -1345,6 +1345,8 @@ const COURSE = {
   }
 };
 // C, D and E families (CJ Dec 3): anchored shapes from Chord Trainer's "Open - Anchored" (names as plain chords, like G).
+// Their 1/3 and 5/7 slash chords (Dec 4) are Claude's proposal: the family's 1 and 5 shapes with the bass moved to the 3rd, like G/B and D/F# in G.
+// Step 2: Timing checks the same shapes (PSHF in its code block).
 // Triads are MY PROPOSAL (close triads on G-B-E, frets 5-12) until CJ sends the real groups.
 const tri = (names, tops) => names.map((n, i) => { const m = /^([A-G]#?)(m?)$/.exec(n), r = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'].indexOf(m[1]);
   return { name: n, pcs: [r, (r + (m[2] ? 3 : 4)) % 12, (r + 7) % 12], top: tops[i] }; });
@@ -1355,7 +1357,9 @@ COURSE[0] = {
     { name: 'Em',  frets: [0,2,2,0,0,0],   anchor: [] },
     { name: 'F',   frets: [-1,3,3,0,1,0],  anchor: [4] },
     { name: 'G',   frets: [3,-1,0,0,1,-1], anchor: [4] },
-    { name: 'Am',  frets: [-1,0,2,0,1,0],  anchor: [4] }
+    { name: 'Am',  frets: [-1,0,2,0,1,0],  anchor: [4] },
+    { name: 'C/E', frets: [0,3,2,0,1,0],   anchor: [4] },
+    { name: 'G/B', frets: [-1,2,0,0,1,-1], anchor: [4] }
   ],
   triads: tri(['C','Dm','Em','F','G','Am'], [[9,8,8],[10,10,10],[9,8,7],[10,10,8],[7,8,7],[9,10,8]])
 };
@@ -1366,7 +1370,9 @@ COURSE[2] = {
     { name: 'F#m', frets: [2,-1,2,2,0,0],  anchor: [] },
     { name: 'G',   frets: [3,-1,0,2,3,0],  anchor: [4] },
     { name: 'A',   frets: [-1,0,2,2,3,0],  anchor: [4] },
-    { name: 'Bm',  frets: [-1,2,-1,2,3,0], anchor: [4], opt: [[2,0]] }
+    { name: 'Bm',  frets: [-1,2,-1,2,3,0], anchor: [4], opt: [[2,0]] },
+    { name: 'D/F#', frets: [2,-1,0,2,3,0], anchor: [4] },
+    { name: 'A/C#', frets: [-1,4,2,2,3,0], anchor: [4] }
   ],
   triads: tri(['D','Em','F#m','G','A','Bm'], [[7,7,5],[9,8,7],[6,7,5],[7,8,7],[6,5,5],[7,7,7]])
 };
@@ -1377,7 +1383,9 @@ COURSE[4] = {
     { name: 'G#m',   frets: [4,-1,4,4,0,0], anchor: [3] },
     { name: 'A',     frets: [-1,0,2,4,0,0], anchor: [3] },
     { name: 'B',     frets: [-1,2,4,4,0,0], anchor: [3] },
-    { name: 'C#m',   frets: [-1,4,2,4,0,0], anchor: [3] }
+    { name: 'C#m',   frets: [-1,4,2,4,0,0], anchor: [3] },
+    { name: 'E/G#',  frets: [4,-1,2,4,0,0], anchor: [3] },
+    { name: 'B/D#',  frets: [-1,6,4,4,0,0], anchor: [3] }
   ],
   triads: tri(['E','F#m','G#m','A','B','C#m'], [[9,9,7],[11,10,9],[8,9,7],[9,10,9],[8,7,7],[9,9,9]])
 };
