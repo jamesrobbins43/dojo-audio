@@ -1198,8 +1198,8 @@ function finish() {
 const scol = v => v >= 90 ? '#18CEFB' : v >= 80 ? '#4ade80' : v >= 70 ? '#e8c548' : '#ff5c5c';
 const clamp = v => Math.max(0, Math.min(100, Math.round(v)));
 // tuning (CJ Dec 4 2026): 100 only within 1 cent, flat or sharp the same; then a gentle drop that gets steeper, 0 at 40 cents
-// 2c 99, 3c 98, 5c 96, 7c 94, 10c 90, 15c 83, 20c 74, 25c 62, 30c 46, 35c 26
-const tuneScore = c => { const a = Math.abs(c); if (a <= 1) return 100; const x = (a - 1) / 39; return x >= 1 ? 0 : Math.max(0, Math.floor(100 * (1 - (Math.exp(2 * x) - 1) / (Math.exp(2) - 1)))); };
+// CJ Dec 4: never below 10 (floor). 2c 99, 3c 98, 5c 96, 7c 94, 10c 90, 15c 83, 20c 74, 25c 62, 30c 46, 35c 26
+const tuneScore = c => { const a = Math.abs(c); if (a <= 1) return 100; const x = (a - 1) / 39; return x >= 1 ? 10 : Math.max(10, Math.floor(100 * (1 - (Math.exp(2 * x) - 1) / (Math.exp(2) - 1)))); };
 function setScore(id, v) { const el = $(id); el.innerHTML = v == null ? '—' : v + (id === 'scO' ? '<small>%</small>' : ''); el.style.color = v == null ? '' : scol(v); }
 function clearScores() { ['scO', 'scN', 'scT', 'scR', 'scC'].forEach(id => setScore(id, null)); }
 function scores() {
@@ -1228,7 +1228,7 @@ function scores() {
     const ok = done.filter(s => picks[s].a.f && picks[s].j.cents != null && !/Sounds like/.test(picks[s].j.txt));
     parts.n.push([100 * ok.length / pl.length, strum ? 0.6 : 1]);
     if (ok.length) parts.t.push([ok.reduce((a, s) => a + tuneScore(picks[s].j.cents), 0) / ok.length, 1]);
-    else parts.t.push([0, 1]);
+    else parts.t.push([10, 1]); // CJ Dec 4 2026: Pitch never below 10
     parts.r.push([done.reduce((a, s) => a + clamp((picks[s].a.ring.seconds - 0.3) / 0.9 * 100), 0) / done.length, strum ? 0.5 : 1]);
     /* CJ Dec 4 2026 (Clarity, with grace for normal string noise): each picked string scores clean 100,
        half muted (choked: rings under 0.45 s) 70, muted / no note 0, light buzz 85, strong buzz 60. A slightly quieter string is fine. */
