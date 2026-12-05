@@ -224,7 +224,9 @@ const BASE={G:{hi:-10.3,lm:-1.3},C:{hi:-10.8,lm:-0.3},D:{hi:-12.2,lm:-4.7},Em:{h
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const ZX=[33,67], ZY=[40,72];   // sweet spot: slightly warm..slightly bright, edge of breakup..crunch
 function place(F,chord,inp){const B=BASE[chord]||BASE.G;
- const g=0.6*(F.fl+30)/16+0.4*(4.2-F.att)/2.6;
+ // CJ Dec 5: gain = distortion content only (the fuzz that fills in between the notes' overtones, 3-6 kHz).
+ // Not pick-vs-sustain loudness, so a compressor on a clean tone doesn't read as dirty.
+ const g=(F.fl+30)/16;
  const y=clamp(10+60*g,0,100);
  let dHi=F.hi-B.hi, dLm=F.lm-B.lm, wl=0.9;
  if(inp==='mic'){ dHi-=2.5; wl=0.3; }   // small built-in mics cut lows and lift upper mids
