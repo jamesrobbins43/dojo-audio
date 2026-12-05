@@ -254,7 +254,7 @@ function feats(x,sr,noise){
 // middle of the map for each chord = average of CJ's Clean, Stage 1 and Stage 2 recordings of it
 const BASE={lead:{hi:-11,lm:-9},G:{hi:-10.3,lm:-1.3},C:{hi:-10.8,lm:-0.3},D:{hi:-12.2,lm:-4.7},Em:{hi:-14.0,lm:-0.6},Am:{hi:-14.1,lm:-4.7}};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-// CJ Dec 5: Rhythm / Lead. Rhythm box (open chords, triads): edge of breakup sits close to clean, crunch on top, LEAD just above it.
+// CJ Dec 5: Rhythm / Lead. Rhythm box (open chords, triads): edge of breakup sits close to clean, crunch on top.
 // CJ Dec 5: tones should lean bright (reverb/delay need brightness to cut): the warm edge sits close to centre.
 // Lead box (single notes): shifted up (more gain) and right (less warm). Lead numbers are a first guess until CJ's single-note samples arrive.
 const ZONES={rhythm:{x:[38,84],y:[14,72],lo:'Edge',hi:'Crunch',name:'SWEET SPOT'},lead:{x:[42,88],y:[40,76],lo:'Mid gain',hi:'Crunch',name:'LEAD ZONE'}};
@@ -306,7 +306,6 @@ function drawMap(svg){
  let s='';
  for(let i=0;i<=100;i+=10){s+=`<line class="grid" x1="${MX(i)}" y1="${MY(0)}" x2="${MX(i)}" y2="${MY(100)}"/><line class="grid" x1="${MX(0)}" y1="${MY(i)}" x2="${MX(100)}" y2="${MY(i)}"/>`}
  s+=`<rect class="zone" x="${MX(ZX[0])}" y="${MY(ZY[1])}" width="${MX(ZX[1])-MX(ZX[0])}" height="${MY(ZY[0])-MY(ZY[1])}" rx="14"/>`;
-  if(ZR==='rhythm') s+=`<text class="ld" x="${MX(50)}" y="${MY(ZY[1]+7)+8}" text-anchor="middle">LEAD</text>`;
  s+=`<line class="ax" x1="${MX(0)}" y1="${MY(50)}" x2="${MX(100)}" y2="${MY(50)}"/><line class="ax" x1="${MX(50)}" y1="${MY(0)}" x2="${MX(50)}" y2="${MY(100)}"/>`;
  // inside the box, at its edges: Warm / Bright, Edge of breakup / Crunch
  const zm=MY((ZY[0]+ZY[1])/2)+8; s+=`<text class="al" x="${MX(ZX[0])+10}" y="${zm}">Warm</text><text class="al" x="${MX(ZX[1])-10}" y="${zm}" text-anchor="end">Bright</text>`;
