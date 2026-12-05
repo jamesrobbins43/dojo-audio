@@ -80,6 +80,9 @@ svg.map{display:block;width:100%;height:auto;max-height:calc(100vh - 290px);min-
 .map .zone{fill:rgba(24,206,251,.16);stroke:none} /* CJ Dec 5: no outline, the colour is enough */
 .map .zl{fill:var(--blue);font:700 22px var(--font);letter-spacing:.06em}
 .map .axn{fill:#3b484d;font:800 40px var(--font);letter-spacing:.08em}
+.map .ex{cursor:pointer;outline:none}.map .ex:focus-visible circle{stroke:var(--blue);stroke-width:4}.map .ex circle{fill:#0b1417;stroke:#5d6f76;stroke-width:2.5}.map .ex:hover circle,.map .ex.on circle{stroke:var(--blue);fill:#0d2a33}
+.map .ex text{font:700 18px var(--font);fill:#8d9aa0;pointer-events:none}.map .ex .ic{fill:#cfd8dc;font:700 18px var(--font);text-anchor:middle;dominant-baseline:central}
+.map .ex:hover text,.map .ex.on text{fill:var(--fg)}
 .map .ld{fill:#ffb347;font:800 24px var(--font);letter-spacing:.12em}
 .map .al{fill:var(--fg);font:700 27px var(--font)}
 .map .el{fill:#e2716f;font:700 24px var(--font)}
@@ -210,7 +213,7 @@ var HTML=`
    <div class="r"><button class="btn" id="again" type="button" hidden>Check again</button></div>
   </div>
  </section>
- <p class="note" id="foot">Test tool. The middle of the map is set from CJ's own amp tones on the chord you pick.</p>
+ <p class="note" id="foot">Tap a ♪ on the map to hear what that area sounds like. Test tool. The middle of the map is set from CJ's own amp tones on the chord you pick.</p>
 </div>`;
 root.innerHTML='<style>'+CSS+'</style>'+HTML;
 const $=id=>root.getElementById(id);
@@ -315,8 +318,8 @@ function drawMap(svg){
  // CJ Dec 5: big faint-gray axis names outside the graph, next to the lines
  s+=`<text class="axn" x="${MX(100)+50}" y="${MY(50)+14}" text-anchor="middle">EQ</text><text class="axn" x="${MX(50)}" y="${MY(100)-14}" text-anchor="middle">GAIN</text>`;
  s+=`<rect x="${MX(0)}" y="${MY(100)}" width="${MX(100)-MX(0)}" height="${MY(0)-MY(100)}" fill="none" stroke="#2b3a40" stroke-width="1.5" rx="6"/>`;
- s+=`<g class="layer"></g><g class="over"></g>`;
- svg.innerHTML=s; return {svg,layer:svg.querySelector('.layer'),over:svg.querySelector('.over')};
+ s+=`<g class="exg"></g><g class="layer"></g><g class="over"></g>`;
+ svg.innerHTML=s; return {svg,ex:svg.querySelector('.exg'),layer:svg.querySelector('.layer'),over:svg.querySelector('.over')};
 }
 let MD=drawMap($('mapD')), MR=drawMap($('mapR'));
 function svgEl(t,a){const e=document.createElementNS('http://www.w3.org/2000/svg',t);for(const k in a)e.setAttribute(k,a[k]);return e}
@@ -566,12 +569,32 @@ async function pracPlay(){
 }
 const toneName=t=>t==='clean'?'Clean':t==='stage1'?'Stage 1':'Stage 2';
 
+// ================= click-to-hear examples on the map (CJ Dec 5) =================
+// For now: CJ's Tone Match tones + EQ'd versions for the extremes. CJ's own example recordings will replace these.
+const EXAMPLES=[
+ {n:'clean',eq:{b:0,m:0,t:0},lab:'Thin'},
+ {n:'stage1',eq:{b:0,m:0,t:0},lab:'Mid gain'},
+ {n:'stage2',eq:{b:0,m:0,t:0},lab:'Crunch'},
+ {n:'stage1',eq:{b:3,m:0,t:-3},lab:'Muddy'},
+ {n:'stage1',eq:{b:-3,m:0,t:3},lab:'Brittle'},
+];
+let exRun=0;
+async function drawExamples(M){ const my=++exRun; M.ex.innerHTML=''; const ch=ST.chord;
+ for(const [i,e] of EXAMPLES.entries()){ let p; try{ p=await measureSample(e.n+'_'+ch,e.eq,ch); }catch(err){ continue; } if(my!==exRun) return;
+  const g=svgEl('g',{class:'ex','data-i':i,tabindex:'0',role:'button','aria-label':'Hear '+e.lab}); const cx=MX(p.x),cy=MY(p.y),right=p.x<75;
+  g.appendChild(svgEl('circle',{cx,cy,r:15})); const ic=svgEl('text',{x:cx,y:cy,class:'ic'}); ic.textContent='♪'; g.appendChild(ic);
+  const t=svgEl('text',{x:cx+(right?22:-22),y:cy+5,'text-anchor':right?'start':'end'}); t.textContent=e.lab; g.appendChild(t); M.ex.appendChild(g); }
+}
+$('mapR').addEventListener('click',e=>{ const g=e.target.closest&&e.target.closest('.ex'); if(!g) return; const ex=EXAMPLES[+g.dataset.i]; audio();
+ root.querySelectorAll('#mapR .ex').forEach(x=>x.classList.toggle('on',x===g)); playSample(ex.n+'_'+ST.chord,ex.eq).then(()=>g.classList.remove('on')); });
+$('mapR').addEventListener('keydown',e=>{ if(e.key==='Enter'){ const g=e.target.closest&&e.target.closest('.ex'); if(g){ e.preventDefault(); g.dispatchEvent(new MouseEvent('click',{bubbles:true})); } } });
+
 // ================= screens =================
 let screen='demo';
 function show(sc){ screen=sc; const z=sc==='run'?ST.role:'rhythm'; if(z!==ZR||sc==='run'){ setZone(z); MD=drawMap($('mapD')); MR=drawMap($('mapR')); } $('scDemo').hidden=sc!=='demo'; $('scSet').hidden=sc!=='set'; $('scRun').hidden=sc!=='run'; if(sc!=='run') footer(false); }
 function footer(hide){ const f=document.querySelector('footer,#footer-sections'); if(f) f.style.display=hide?'none':''; }
 function startRun(){
- stopRec(); stopPlay(); show('run'); $('res').hidden=true; $('warn').textContent=''; $('strums').innerHTML=''; MR.layer.innerHTML=''; overText(MR,'');
+ stopRec(); stopPlay(); show('run'); drawExamples(MR); $('res').hidden=true; $('warn').textContent=''; $('strums').innerHTML=''; MR.layer.innerHTML=''; overText(MR,'');
  const rec=ST.mode==='rec'; $('bench').hidden=rec; $('again').hidden=true; $('pp').hidden=false;
  if(rec){ if(!R.stream){ show('set'); paintSet(); return; } REC.before=null; startRec(); }
  else{ PR.last=null; segSet('toneSeg',PR.tone); $('pp').textContent='▶ Play'; const s=$('status'); s.className='status blue'; s.textContent='Pick a gain, set the knobs, press Play.'; }
