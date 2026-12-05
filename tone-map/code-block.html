@@ -259,7 +259,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // CJ Dec 5: Rhythm / Lead. Rhythm box (open chords, triads): edge of breakup sits close to clean, crunch on top.
 // CJ Dec 5: tones should lean bright (reverb/delay need brightness to cut): the warm edge sits close to centre.
 // Lead box (single notes): shifted up (more gain) and right (less warm). Lead numbers are a first guess until CJ's single-note samples arrive.
-const ZONES={rhythm:{x:[38,84],y:[14,72],lo:'Edge',hi:'Crunch',name:'SWEET SPOT'},lead:{x:[42,88],y:[40,76],lo:'Mid gain',hi:'Crunch',name:'LEAD ZONE'}};
+const ZONES={rhythm:{x:[38,84],y:[12,63],lo:'Edge',hi:'Crunch',name:'SWEET SPOT'},lead:{x:[42,88],y:[32,68],lo:'Mid gain',hi:'Crunch',name:'LEAD ZONE'}};
 let ZR='rhythm',ZX=ZONES.rhythm.x,ZY=ZONES.rhythm.y;
 const ck=()=>ST.role==='lead'&&ST.mode==='rec'?'lead':ST.chord;
 function setZone(r){ ZR=r; ZX=ZONES[r].x; ZY=ZONES[r].y; }
@@ -267,7 +267,9 @@ function place(F,chord,inp){const B=BASE[chord]||BASE.G;   // lead single notes 
  // CJ Dec 5: gain = distortion content only (the fuzz that fills in between the notes' overtones, 3-6 kHz).
  // Not pick-vs-sustain loudness, so a compressor on a clean tone doesn't read as dirty.
  const g=(F.fl+30)/16;
- const y=clamp(-2+65*g,0,100);   // CJ's Stage 1 ~45, Stage 2 ~62, Clean ~9
+ const r=-2+65*g;   // raw: CJ's Clean ~9, Stage 1 ~44, Stage 2 ~62
+ // CJ Dec 5: crunch is the centre of the gain line, so a Stage 2-type crunch (raw 62) sits at 50
+ const y=clamp(r<=62?r*50/62:50+(r-62)*50/38,0,100);
  let dHi=F.hi-B.hi, dLm=F.lm-B.lm, wl=0.9;
  if(inp==='mic'){ dHi-=2.5; wl=0.3; }   // small built-in mics cut lows and lift upper mids
  const x=clamp(50+6*(dHi-wl*dLm),0,100);
@@ -279,14 +281,14 @@ function avgF(list){const o={};for(const k of ['att','fl','hi','lm','lv','fz','m
 function xWord(x){return x<ZX[0]-16?'Very muddy':x<ZX[0]?'Muddy':x<50?'Slightly warm':x<=64?'Balanced':x<=ZX[1]?'Bright':x<ZX[1]+8?'Brittle':'Very brittle'}
 function yWord(y){ const f=(y-ZY[0])/(ZY[1]-ZY[0]);
  // CJ Dec 5: crunch = the upper gain level inside the zone; the middle is "mid gain". Distortion/fuzz above the lead box is too much.
- if(ZR==='lead') return y<ZY[0]-15?'Too clean for lead':y<ZY[0]?'Not quite enough gain for lead':f<.6?'Mid gain':y<=ZY[1]?'Crunch':y<ZY[1]+14?'Distortion / fuzz':'Choked';
- return y<ZY[0]-6?'Thin, no edge':y<ZY[0]?'A bit thin':f<.3?'Edge of breakup':f<.7?'Mid gain':y<=ZY[1]?'Crunch':y<ZY[1]+14?'Lead territory':'Choked'; }
+ if(ZR==='lead') return y<ZY[0]-15?'Too clean for lead':y<ZY[0]?'Not quite enough gain for lead':y<45?'Mid gain':y<=ZY[1]?'Crunch':y<ZY[1]+18?'Distortion / fuzz':'Choked';
+ return y<ZY[0]-6?'Thin, no edge':y<ZY[0]?'A bit thin':f<.3?'Edge of breakup':y<45?'Mid gain':y<=ZY[1]?'Crunch':y<ZY[1]+18?'Lead territory':'Choked'; }
 function amt(d,per){const n=Math.min(2,Math.max(.5,Math.round(d/per*2)/2));return n===.5?'about half a number':n===1?'about 1 number':n===1.5?'about 1½ numbers':'about 2 numbers'}
 function judge(p){
  const tips=[],probs=[];
  const dx=p.x<ZX[0]?ZX[0]-p.x:p.x>ZX[1]?p.x-ZX[1]:0, dy=p.y<ZY[0]?ZY[0]-p.y:p.y>ZY[1]?p.y-ZY[1]:0;
- if(p.y<ZY[0]){probs.push(ZR==='lead'?'Not enough gain for lead':p.y<ZY[0]-6?'Thin':'A bit thin');tips.push('Turn <b>Gain</b> up '+amt(dy+4,12)+'.');tips.push(['sm','Or dig in a little harder with your pick.']);}
- if(p.y>ZY[1]){const lt=ZR==='rhythm'&&p.y<ZY[1]+14;probs.push(lt?'Lead-level gain':p.y>=88?'Choked':ZR==='lead'?'Too much gain (distortion / fuzz)':'Too much gain');tips.push('Turn <b>Gain</b> down '+amt(dy+4,12)+(lt?' for rhythm':'')+'.');tips.push(['sm',lt?'This much gain suits a lead tone. Switch to Lead if that’s what you’re after.':p.y>=88?'Too much gain squeezes the life out of the chord and chokes it. Back off until each string speaks.':'Or roll your guitar’s Volume knob back to about 8.']);}
+ if(p.y<ZY[0]){probs.push(ZR==='lead'?'Not enough gain for lead':p.y<ZY[0]-6?'Thin':'A bit thin');tips.push('Turn <b>Gain</b> up '+amt(dy+4,10)+'.');tips.push(['sm','Or dig in a little harder with your pick.']);}
+ if(p.y>ZY[1]){const lt=ZR==='rhythm'&&p.y<ZY[1]+18;probs.push(lt?'Lead-level gain':p.y>=84?'Choked':ZR==='lead'?'Too much gain (distortion / fuzz)':'Too much gain');tips.push('Turn <b>Gain</b> down '+amt(dy+4,16)+(lt?' for rhythm':'')+'.');tips.push(['sm',lt?'This much gain suits a lead tone. Switch to Lead if that’s what you’re after.':p.y>=84?'Too much gain squeezes the life out of the chord and chokes it. Back off until each string speaks.':'Or roll your guitar’s Volume knob back to about 8.']);}
  if(p.x<ZX[0]){probs.push(p.x<ZX[0]-16?'Very muddy':'Muddy');
   if(p.dLm>1.5){tips.push('Turn <b>Bass</b> down '+amt(dx+3,5.5)+'.'); if(dx>8) tips.push('Then <b>Treble</b> up about half a number.');}
   else{tips.push('Turn <b>Treble</b> up '+amt(dx+3,9)+'.'); if(p.dLm>0) tips.push(['sm','If it still sounds thick, take a little <b>Bass</b> out.']);}}
@@ -310,9 +312,10 @@ function drawMap(svg){
  s+=`<rect class="zone" x="${MX(ZX[0])}" y="${MY(ZY[1])}" width="${MX(ZX[1])-MX(ZX[0])}" height="${MY(ZY[0])-MY(ZY[1])}" rx="14"/>`;
  s+=`<line class="ax" x1="${MX(0)}" y1="${MY(50)}" x2="${MX(100)}" y2="${MY(50)}"/><line class="ax" x1="${MX(50)}" y1="${MY(0)}" x2="${MX(50)}" y2="${MY(100)}"/>`;
  // inside the box, at its edges: Warm / Bright, Edge of breakup / Crunch
- const zm=MY((ZY[0]+ZY[1])/2)+8; s+=`<text class="al" x="${MX(ZX[0])+10}" y="${zm}">Warm</text><text class="al" x="${MX(ZX[1])-10}" y="${zm}" text-anchor="end">Bright</text>`;
+ // CJ Dec 5: Crunch sits on the centre line; Warm / Bright just under it
+ const zm=MY(50)+32; s+=`<text class="al" x="${MX(ZX[0])+10}" y="${zm}">Warm</text><text class="al" x="${MX(ZX[1])-10}" y="${zm}" text-anchor="end">Bright</text>`;
  // CJ Dec 5: no "sweet spot" title; the gain edges are labelled inside the box like Warm / Bright
- s+=`<text class="al" x="${MX(50)+12}" y="${MY(ZY[0])-12}">${ZONES[ZR].lo}</text><text class="al" x="${MX(50)+12}" y="${MY(ZY[1])+32}">${ZONES[ZR].hi}</text>`;
+ s+=`<text class="al" x="${MX((ZX[0]+ZX[1])/2)}" y="${MY(ZY[0])-12}" text-anchor="middle">${ZONES[ZR].lo}</text><text class="al" x="${MX((ZX[0]+ZX[1])/2)}" y="${MY(50)-12}" text-anchor="middle">${ZONES[ZR].hi}</text>`;
  // outside the box: what goes wrong
  s+=`<text class="el" x="${MX(0)+8}" y="${MY(50)-12}">Muddy</text><text class="el" x="${MX(100)-8}" y="${MY(50)-12}" text-anchor="end">Brittle</text>`;
  s+=`<text class="el" x="${MX(50)+10}" y="${MY(0)-12}">THIN</text><text class="el" x="${MX(50)+10}" y="${MY(100)+28}">CHOKED</text>`;
@@ -582,6 +585,7 @@ const EXAMPLES=[
 ];
 let exRun=0;
 async function drawExamples(M){ const my=++exRun; M.ex.innerHTML=''; const ch=ST.chord;
+ if(ST.role==='lead') return;   // these are chord tones; lead examples come with CJ's single-note samples
  for(const [i,e] of EXAMPLES.entries()){ let p; try{ p=await measureSample(e.n+'_'+ch,e.eq,ch); }catch(err){ continue; } if(my!==exRun) return;
   const g=svgEl('g',{class:'ex','data-i':i,tabindex:'0',role:'button','aria-label':'Hear '+e.lab}); const cx=MX(p.x),cy=MY(p.y),right=p.x<75;
   g.appendChild(svgEl('circle',{cx,cy,r:15})); const ic=svgEl('text',{x:cx,y:cy,class:'ic'}); ic.textContent='♪'; g.appendChild(ic);
