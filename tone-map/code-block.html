@@ -67,6 +67,8 @@ select option{background:#000;color:var(--fg)}
 .seg button:hover{color:var(--fg)}
 .seg button[aria-pressed=true]{background:var(--blue);color:#000}
 .hint{color:var(--muted);font-size:14px}
+.prep{display:flex;flex-direction:column;gap:4px;border-left:4px solid var(--yellow);background:rgba(255,210,31,.07);border-radius:8px;padding:10px 14px;font-size:16px;line-height:1.4}
+.prep>b{color:var(--yellow);font-size:13px;letter-spacing:.12em;text-transform:uppercase}
 .startrow{display:flex;justify-content:center;padding:6px 0 2px}
 /* stage: map left, readout right */
 .stage{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(260px,1fr);gap:18px;align-items:stretch}
@@ -166,6 +168,7 @@ var HTML=`
   <div class="sets">
    <div class="opt"><div class="mode" id="mode"><button data-m="prac" type="button">Practice</button><button data-m="rec" type="button">Record</button></div><span class="hint" id="modeHint"></span></div>
    <div class="rp" id="rp" hidden><span class="rstep" id="rstep"><b>1</b>Connect your guitar first</span><span class="cname" id="cname"></span><button class="lnk" id="chgin" type="button">Change</button><select id="dev" aria-label="Audio input"><option value="">Press Connect to list your inputs</option></select><div class="meter" title="Input level"><b id="mtr"></b></div><button class="btn recgo" id="conn" type="button">Connect</button><div class="rinfo" id="rinfo"></div></div>
+   <div class="prep" id="prep"><b>Before you start</b><span>Turn off all <b>delay</b>, <b>reverb</b> and <b>modulation</b> (chorus, flanger, phaser, tremolo, vibrato). Keep your gain, drive pedals and EQ as you normally play.</span></div>
    <div id="setBody">
     <div class="opt" style="margin-bottom:14px"><span class="lab">Tone for</span><div class="seg" id="roleSeg"><button data-v="rhythm" type="button">Rhythm</button><button data-v="lead" type="button">Lead</button></div><span class="hint" id="roleHint"></span></div>
     <div class="opt" id="optChord" style="margin-bottom:14px"><span class="lab">Chord</span><div class="seg" id="chordSeg"></div><span class="hint">Strum this open chord each time.</span></div>
@@ -380,7 +383,7 @@ function paintSet(){
  const rec=ST.mode==='rec';
  $('modeHint').textContent=rec?'Measure your own tone through your input.':'Hear CJ’s tones and see how the knobs move them on the map.';
  $('inHint').textContent=ST.inp==='mic'?'Put the mic about a foot in front of the amp. Results are rougher.':'Best: an audio interface, or your amp/modeler’s line or headphone out.';
- $('rp').hidden=!rec; $('optIn').hidden=!rec; $('optN').hidden=!rec;
+ $('rp').hidden=!rec; $('optIn').hidden=!rec; $('optN').hidden=!rec; $('prep').hidden=!rec;
  const live=!!R.stream;
  $('setBody').hidden=rec&&!live; $('go').hidden=rec&&!live;
 }
@@ -472,7 +475,7 @@ function paintRec(){
  $('strums').innerHTML=Array.from({length:n},(_,i)=>`<i class="${i<k?'done':i===k&&REC.phase!=='done'?'now':''}"></i>`).join('');
  const s=$('status');s.className='status blue';
  if(REC.paused) s.textContent='Paused';
- else if(REC.phase==='ready') s.textContent='Get ready… stay quiet';
+ else if(REC.phase==='ready') s.textContent='Get ready… stay quiet. Delay, reverb and modulation off.';
  else if(REC.phase==='listen') s.textContent=(k?'Again: ':'')+(ck()==='lead'?(k?'pick':'Pick')+' a single note':(k?'strum ':'Strum ')+ST.chord)+' and let it ring'+(n>1?' ('+(k+1)+' of '+n+')':'')+(n>1&&k===0?'. Mix soft and hard strums.':'');
  else if(REC.phase==='ring') s.textContent='Listening… let it ring';
  else if(REC.phase==='done'){ s.textContent=''; s.className='status'; }
