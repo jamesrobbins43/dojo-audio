@@ -831,3 +831,16 @@ function dguAnsRight(root, o){
     if(!h){ if(++n<50) setTimeout(go,100); return; } r=h.shadowRoot; }
   dguAnsRight(r); } go(); })();
 </script>
+
+<script>/* dgu-firsttime-dec5 (CJ Dec 5 2026): a message after every answer (right / not quite / here's the answer) so a missed question never just moves on. */
+(function(){var n=0;(function go(){var r=document;if(!r.getElementById('tapCh')){var h=[].slice.call(document.querySelectorAll('*')).find(function(e){return e.shadowRoot&&e.shadowRoot.getElementById('tapCh');});if(!h){if(++n<100)setTimeout(go,100);return;}r=h.shadowRoot;}if(r.querySelector('style[data-dgu-ft]'))return;
+var s=document.createElement('style');s.setAttribute('data-dgu-ft','dec5');s.textContent='.fb{min-height:28px;font-size:19px;font-weight:600;text-align:center;line-height:1.4;margin:-8px 0 0}.fb.ok{color:#3ccf6e}.fb.no{color:#ff8a7a}.fb.miss{color:#f2b25c}.wrap:not(.ss-play) .fb{display:none}.wrap #ask{margin-bottom:0!important}.wrap .keytag{margin-top:-10px;min-height:24px;line-height:1.2;font-size:17px}@media (max-width:520px){.fb{font-size:16px}}';(r.head||r).appendChild(s);
+
+var tap=r.getElementById('tapCh'),said=r.getElementById('said'),fb=document.createElement('div');fb.className='fb';fb.setAttribute('aria-live','polite');tap.after(fb);
+var sym=function(t){return t.replace(/ flat\b/g,'♭').replace(/ sharp\b/g,'♯');};
+var upd=function(){var bs=tap.querySelectorAll('button'),rev=bs.length&&bs[0].disabled,t='',c='';
+if(rev){var line=sym(said.textContent||'').trim();var m=line.match(/^(\S+) (half|whole) step (up|down) is (\S+)$/i);if(m)line='A '+m[2].toLowerCase()+' step '+m[3]+' from '+m[1]+' is '+m[4];line=line.charAt(0).toUpperCase()+line.slice(1);
+if(tap.querySelector('.ok')){c='ok';t='Right! '+line+'.';}else if(tap.querySelector('.no')){c='no';t='Not quite. '+line+'.';}else{c='miss';t="Here's the answer: "+line+'.';}}
+if(fb.textContent!==t)fb.textContent=t;fb.className='fb'+(c?' '+c:'');};
+var q=0;new MutationObserver(function(){if(!q){q=1;requestAnimationFrame(function(){q=0;upd();});}}).observe(tap,{childList:true,subtree:true,attributes:true,attributeFilter:['class','disabled']});upd();})();})();
+</script>

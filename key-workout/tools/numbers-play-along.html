@@ -776,3 +776,7 @@ function dguAnsRight(root, o){
     if(!h){ if(++n<50) setTimeout(go,100); return; } r=h.shadowRoot; }
   dguAnsRight(r); } go(); })();
 </script>
+
+<script>/* dgu-firsttime-dec5 (CJ Dec 5 2026): a line on the exercise screen saying what to do */
+(function(){var n=0;(function go(){var r=document;if(!r.getElementById("countin")){var h=[].slice.call(document.querySelectorAll('*')).find(function(e){return e.shadowRoot&&e.shadowRoot.getElementById("countin");});if(!h){if(++n<100)setTimeout(go,100);return;}r=h.shadowRoot;}if(r.querySelector('style[data-dgu-ft]'))return;var s=document.createElement('style');s.setAttribute('data-dgu-ft','dec5');s.textContent=".howto{font-size:19px;line-height:1.4;color:var(--fg,#f1ebe2);text-align:center;font-weight:500;margin:6px auto 0;max-width:640px;text-wrap:balance}.howto{margin:-50px auto 0!important;max-width:780px!important;position:relative;z-index:1}.wrap:not(.ss-play) .howto{display:none}@media (max-width:520px){.howto{font-size:16px}}";(r.head||r).appendChild(s);var b=r.getElementById("countin");var t=document.createElement('div');t.className='howto';t.textContent="Strum each chord with the band. When the names turn into numbers, keep playing.";b.after(t);})();})();
+</script>
