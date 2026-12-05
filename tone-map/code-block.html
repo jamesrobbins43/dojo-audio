@@ -77,6 +77,7 @@ svg.map{display:block;width:100%;height:auto;max-height:calc(100vh - 290px);min-
 .map .grid{stroke:#141d20;stroke-width:1}
 .map .zone{fill:rgba(24,206,251,.16);stroke:none} /* CJ Dec 5: no outline, the colour is enough */
 .map .zl{fill:var(--blue);font:700 22px var(--font);letter-spacing:.06em}
+.map .axn{fill:#3b484d;font:800 40px var(--font);letter-spacing:.08em}
 .map .ld{fill:#ffb347;font:800 24px var(--font);letter-spacing:.12em}
 .map .al{fill:var(--fg);font:700 27px var(--font)}
 .map .el{fill:#e2716f;font:700 24px var(--font)}
@@ -293,7 +294,7 @@ function judge(p){
 }
 
 // ================= map drawing =================
-const MX=v=>90+v*8.7, MY=v=>600-v*5.7; // plot area 90..960 x, 600..30 y
+const MX=v=>60+v*8.4, MY=v=>612-v*5.5; // plot area 60..900 x, 612..62 y (room outside for the EQ / GAIN labels)
 function drawMap(svg){
  let s='';
  for(let i=0;i<=100;i+=10){s+=`<line class="grid" x1="${MX(i)}" y1="${MY(0)}" x2="${MX(i)}" y2="${MY(100)}"/><line class="grid" x1="${MX(0)}" y1="${MY(i)}" x2="${MX(100)}" y2="${MY(i)}"/>`}
@@ -307,6 +308,8 @@ function drawMap(svg){
  // outside the box: what goes wrong
  s+=`<text class="el" x="${MX(0)+8}" y="${MY(50)-12}">Muddy</text><text class="el" x="${MX(100)-8}" y="${MY(50)-12}" text-anchor="end">Brittle</text>`;
  s+=`<text class="el" x="${MX(50)+10}" y="${MY(0)-12}">THIN</text><text class="el" x="${MX(50)+10}" y="${MY(100)+28}">CHOKED</text>`;
+ // CJ Dec 5: big faint-gray axis names outside the graph, next to the lines
+ s+=`<text class="axn" x="${MX(100)+50}" y="${MY(50)+14}" text-anchor="middle">EQ</text><text class="axn" x="${MX(50)}" y="${MY(100)-14}" text-anchor="middle">GAIN</text>`;
  s+=`<rect x="${MX(0)}" y="${MY(100)}" width="${MX(100)-MX(0)}" height="${MY(0)-MY(100)}" fill="none" stroke="#2b3a40" stroke-width="1.5" rx="6"/>`;
  s+=`<g class="layer"></g><g class="over"></g>`;
  svg.innerHTML=s; return {svg,layer:svg.querySelector('.layer'),over:svg.querySelector('.over')};
@@ -371,7 +374,7 @@ function setMode(m){ ST.mode=m; paintSet(); if(screen==='run') startRun(); }
 function paintSet(){
  root.querySelectorAll('#mode button').forEach(b=>b.classList.toggle('on',b.dataset.m===ST.mode));
  segSet('chordSeg',ST.chord); segSet('inSeg',ST.inp); segSet('nSeg',ST.n); segSet('roleSeg',ST.role);
- $('roleHint').textContent=ST.role==='lead'?(ST.mode==='rec'?'Pick single notes and let them ring. Lead box is a first guess for now.':'The box moves up for more gain. (CJ’s single-note lead samples coming.)'):'Open chords or triads.';
+ $('roleHint').textContent=ST.role==='lead'?(ST.mode==='rec'?'Pick single notes and let them ring. Lead box is a first guess for now.':'The box moves up for more gain. (CJ’s single-note lead samples coming.)'):'Diamonds zone: open chords and triads.';
  $('optChord').hidden=ST.role==='lead'&&ST.mode==='rec';
  const rec=ST.mode==='rec';
  $('modeHint').textContent=rec?'Measure your own tone through your input.':'Hear CJ’s tones and see how the knobs move them on the map.';
@@ -514,8 +517,8 @@ function dynamics(list){ // how much the breakup changes between soft and hard s
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;root.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));$('paneTips').hidden=b.dataset.t!=='tips';$('paneRead').hidden=b.dataset.t!=='read';});
 let rdTimer=0;
 function countIn(M){ // "Ready" + 4 dots on the map
- return new Promise(res=>{ let i=0; const draw=()=>{ let s=`<rect x="${MX(0)}" y="${MY(100)}" width="${MX(100)-MX(0)}" height="${MY(0)-MY(100)}" fill="rgba(0,0,0,.72)" rx="6"/><text class="ready" x="500" y="300" text-anchor="middle">Ready</text>`;
-  for(let d=0;d<4;d++) s+=`<circle class="rdot${d<i?' on':''}" cx="${440+d*40}" cy="350" r="11"/>`; overText(M,s); };
+ return new Promise(res=>{ let i=0; const draw=()=>{ let s=`<rect x="${MX(0)}" y="${MY(100)}" width="${MX(100)-MX(0)}" height="${MY(0)-MY(100)}" fill="rgba(0,0,0,.72)" rx="6"/><text class="ready" x="${MX(50)}" y="300" text-anchor="middle">Ready</text>`;
+  for(let d=0;d<4;d++) s+=`<circle class="rdot${d<i?' on':''}" cx="${MX(50)-60+d*40}" cy="350" r="11"/>`; overText(M,s); };
   draw(); clearInterval(rdTimer); rdTimer=setInterval(()=>{ i++; draw(); if(i>=4){ clearInterval(rdTimer); setTimeout(()=>{overText(M,'');res()},400); } },600); });
 }
 async function startRec(){
