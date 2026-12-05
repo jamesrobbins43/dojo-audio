@@ -84,6 +84,7 @@ svg.map{display:block;width:100%;height:auto;max-height:calc(100vh - 290px);min-
 .map .ex{cursor:pointer;outline:none}.map .ex:focus-visible circle{stroke:var(--blue);stroke-width:4}.map .ex circle{fill:#0b1417;stroke:#5d6f76;stroke-width:2.5}.map .ex:hover circle,.map .ex.on circle{stroke:var(--blue);fill:#0d2a33}
 .map .ex text{font:700 18px var(--font);fill:#8d9aa0;pointer-events:none}.map .ex .ic{fill:#cfd8dc;font:700 18px var(--font);text-anchor:middle;dominant-baseline:central}
 .map .ex:hover text,.map .ex.on text{fill:var(--fg)}
+.map .ctr{stroke:#000;stroke-width:14px;paint-order:stroke;stroke-linejoin:round}
 .map .ld{fill:#ffb347;font:800 24px var(--font);letter-spacing:.12em}
 .map .al{fill:var(--fg);font:700 27px var(--font)}
 .map .el{fill:#e2716f;font:700 24px var(--font)}
@@ -317,8 +318,8 @@ function drawMap(svg){
  // CJ Dec 5: no "sweet spot" title; the gain edges are labelled inside the box like Warm / Bright
  s+=`<text class="al" x="${MX((ZX[0]+ZX[1])/2)}" y="${MY(ZY[0])-12}" text-anchor="middle">${ZONES[ZR].lo}</text><text class="al" x="${MX((ZX[0]+ZX[1])/2)}" y="${MY(50)-12}" text-anchor="middle">${ZONES[ZR].hi}</text>`;
  // outside the box: what goes wrong
- s+=`<text class="el" x="${MX(0)+8}" y="${MY(50)-12}">Muddy</text><text class="el" x="${MX(100)-8}" y="${MY(50)-12}" text-anchor="end">Brittle</text>`;
- s+=`<text class="el" x="${MX(50)+10}" y="${MY(0)-12}">THIN</text><text class="el" x="${MX(50)+10}" y="${MY(100)+28}">CHOKED</text>`;
+ s+=`<text class="el" x="${MX(0)+8}" y="${MY(50)-12}">MUDDY</text><text class="el" x="${MX(100)-8}" y="${MY(50)-12}" text-anchor="end">BRITTLE</text>`;
+ s+=`<text class="el ctr" x="${MX(50)}" y="${MY(0)-12}" text-anchor="middle">THIN</text><text class="el ctr" x="${MX(50)}" y="${MY(100)+28}" text-anchor="middle">CHOKED</text>`;
  // CJ Dec 5: big faint-gray axis names outside the graph, next to the lines
  s+=`<text class="axn" x="${MX(100)+50}" y="${MY(50)+14}" text-anchor="middle">EQ</text><text class="axn" x="${MX(0)-50}" y="${MY(50)+14}" text-anchor="middle">EQ</text>`;
  s+=`<text class="axn" x="${MX(50)}" y="${MY(100)-14}" text-anchor="middle">GAIN</text><text class="axn" x="${MX(50)}" y="${MY(0)+44}" text-anchor="middle">GAIN</text>`;
