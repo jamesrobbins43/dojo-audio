@@ -270,7 +270,8 @@ function place(F,chord,inp){const B=BASE[chord]||BASE.G;   // lead single notes 
  const g=(F.fl+30)/16;
  const r=-2+65*g;   // raw: CJ's Clean ~9, Stage 1 ~44, Stage 2 ~62
  // CJ Dec 5: crunch is the centre of the gain line, so a Stage 2-type crunch (raw 62) sits at 50
- const y=clamp(r<=62?r*50/62:50+(r-62)*50/38,0,100);
+ // CJ Dec 5: Stage 1 sits well below crunch. Knots (raw→map): 9→6 Clean, 44→26 Stage 1, 62→50 Stage 2 crunch.
+ const y=clamp(r<=9?r*6/9:r<=44?6+(r-9)*20/35:r<=62?26+(r-44)*24/18:50+(r-62)*50/38,0,100);
  let dHi=F.hi-B.hi, dLm=F.lm-B.lm, wl=0.9;
  if(inp==='mic'){ dHi-=2.5; wl=0.3; }   // small built-in mics cut lows and lift upper mids
  const x=clamp(50+6*(dHi-wl*dLm),0,100);
@@ -578,8 +579,8 @@ const toneName=t=>t==='clean'?'Clean':t==='stage1'?'Stage 1':'Stage 2';
 // ================= click-to-hear examples on the map (CJ Dec 5) =================
 // For now: CJ's Tone Match tones + EQ'd versions for the extremes. CJ's own example recordings will replace these.
 const EXAMPLES=[
- {n:'clean',eq:{b:0,m:0,t:0},lab:'Thin'},
- {n:'stage1',eq:{b:0,m:0,t:0},lab:'Mid gain'},
+ {n:'clean',eq:{b:0,m:0,t:0},lab:'Thin',left:1},
+ {n:'stage1',eq:{b:0,m:0,t:0},lab:'Edge'},
  {n:'stage2',eq:{b:0,m:0,t:0},lab:'Crunch'},
  {n:'stage1',eq:{b:3,m:0,t:-3},lab:'Muddy'},
  {n:'stage1',eq:{b:-3,m:0,t:3},lab:'Brittle'},
@@ -588,7 +589,7 @@ let exRun=0;
 async function drawExamples(M){ const my=++exRun; M.ex.innerHTML=''; const ch=ST.chord;
  if(ST.role==='lead') return;   // these are chord tones; lead examples come with CJ's single-note samples
  for(const [i,e] of EXAMPLES.entries()){ let p; try{ p=await measureSample(e.n+'_'+ch,e.eq,ch); }catch(err){ continue; } if(my!==exRun) return;
-  const g=svgEl('g',{class:'ex','data-i':i,tabindex:'0',role:'button','aria-label':'Hear '+e.lab}); const cx=MX(p.x),cy=MY(p.y),right=p.x<75;
+  const g=svgEl('g',{class:'ex','data-i':i,tabindex:'0',role:'button','aria-label':'Hear '+e.lab}); const cx=MX(p.x),cy=MY(p.y),right=p.x<75&&!e.left;
   g.appendChild(svgEl('circle',{cx,cy,r:15})); const ic=svgEl('text',{x:cx,y:cy,class:'ic'}); ic.textContent='♪'; g.appendChild(ic);
   const t=svgEl('text',{x:cx+(right?22:-22),y:cy+5,'text-anchor':right?'start':'end'}); t.textContent=e.lab; g.appendChild(t); M.ex.appendChild(g); }
 }
