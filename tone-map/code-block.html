@@ -173,7 +173,7 @@ var HTML=`
   <div class="sets">
    <div class="opt"><div class="mode" id="mode"><button data-m="prac" type="button">Practice</button><button data-m="rec" type="button">Record</button></div><span class="hint" id="modeHint"></span></div>
    <div class="rp" id="rp" hidden><span class="rstep" id="rstep"><b>1</b>Connect your guitar first</span><span class="cname" id="cname"></span><button class="lnk" id="chgin" type="button">Change</button><select id="dev" aria-label="Audio input"><option value="">Press Connect to list your inputs</option></select><div class="meter" title="Input level"><b id="mtr"></b></div><button class="btn recgo" id="conn" type="button">Connect</button><div class="rinfo" id="rinfo"></div></div>
-   <div class="prep" id="prep"><b>Before you start</b><span>Turn off all <b>delay</b>, <b>reverb</b> and <b>modulation</b> (chorus, flanger, phaser, tremolo, vibrato). Keep your gain, drive pedals and EQ as you normally play.</span></div>
+   <div class="prep" id="prep"><b>Before you start</b><span>Turn off all <b>delay</b>, <b>reverb</b> and <b>modulation</b> (chorus, flanger, phaser, tremolo, vibrato). Switch to your <b>bridge pickup</b>. Keep your gain, drive pedals and EQ as you normally play.</span></div>
    <div id="setBody">
     <div class="opt" style="margin-bottom:14px"><span class="lab">Tone for</span><div class="seg" id="roleSeg"><button data-v="rhythm" type="button">Rhythm</button><button data-v="lead" type="button">Lead</button></div><span class="hint" id="roleHint"></span></div>
     <div class="opt" id="optChord" style="margin-bottom:14px"><span class="lab">Chord</span><div class="seg" id="chordSeg"></div><span class="hint">Strum this open chord each time.</span></div>
@@ -618,8 +618,8 @@ const DEMO=[
  {n:'stage1_G',eq:{b:2,m:0,t:-2},cap:'Stage 1 with Treble down 2, Bass up 2',lab:'Treble down'},
  {n:'stage1_G',eq:{b:-3,m:0,t:3},cap:'Stage 1 with Treble up 3, Bass down 3',lab:'Treble up'},
 ];
-// CJ Dec 5: show which chord/note and which pickup the demo uses. Fill PICKUP once CJ says which one.
-const DEMO_RIG={chord:'G (open chord)',pickup:''};
+// CJ Dec 5: show which chord/note and which pickup the demo uses. CJ: all samples are the bridge pickup (the one to dial in for Diamonds and Lead).
+const DEMO_RIG={chord:'G (open chord)',pickup:'Bridge'};
 $('dRig').innerHTML=`<span>Chord: <b>${esc(DEMO_RIG.chord)}</b></span>`+(DEMO_RIG.pickup?`<span>Pickup: <b>${esc(DEMO_RIG.pickup)}</b></span>`:'');
 let demoRun=0;
 $('dList').innerHTML=DEMO.map((d,i)=>`<div id="dl${i}">${i+1}. ${esc(d.cap)}</div>`).join('');
