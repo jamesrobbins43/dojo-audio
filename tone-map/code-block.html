@@ -155,7 +155,7 @@ var HTML=`
  <!-- DEMO (DGU blue) -->
  <section id="scDemo">
   <div class="stage">
-   <div class="mapbox"><svg class="map" id="mapD" viewBox="0 0 1000 640" aria-label="Tone map demo"></svg></div>
+   <div class="mapbox"><svg class="map" id="mapD" viewBox="0 0 1000 660" aria-label="Tone map demo"></svg></div>
    <div class="side">
     <div class="lab">Demo · CJ's own tones</div>
     <div class="demo-cap" id="dCap">Press Play to hear CJ's tones land on the map.</div>
@@ -185,7 +185,7 @@ var HTML=`
  <!-- RUN -->
  <section id="scRun" hidden>
   <div class="stage">
-   <div class="mapbox"><svg class="map" id="mapR" viewBox="0 0 1000 640" aria-label="Your tone map"></svg></div>
+   <div class="mapbox"><svg class="map" id="mapR" viewBox="0 0 1000 660" aria-label="Your tone map"></svg></div>
    <div class="side" id="side">
     <div class="status" id="status"></div>
     <div class="strums" id="strums"></div>
@@ -301,7 +301,7 @@ function judge(p){
 }
 
 // ================= map drawing =================
-const MX=v=>60+v*8.4, MY=v=>612-v*5.5; // plot area 60..900 x, 612..62 y (room outside for the EQ / GAIN labels)
+const MX=v=>100+v*8.0, MY=v=>604-v*5.4; // plot area 100..900 x, 604..64 y (room outside on every side for the EQ / GAIN labels)
 function drawMap(svg){
  let s='';
  for(let i=0;i<=100;i+=10){s+=`<line class="grid" x1="${MX(i)}" y1="${MY(0)}" x2="${MX(i)}" y2="${MY(100)}"/><line class="grid" x1="${MX(0)}" y1="${MY(i)}" x2="${MX(100)}" y2="${MY(i)}"/>`}
@@ -316,7 +316,8 @@ function drawMap(svg){
  s+=`<text class="el" x="${MX(0)+8}" y="${MY(50)-12}">Muddy</text><text class="el" x="${MX(100)-8}" y="${MY(50)-12}" text-anchor="end">Brittle</text>`;
  s+=`<text class="el" x="${MX(50)+10}" y="${MY(0)-12}">THIN</text><text class="el" x="${MX(50)+10}" y="${MY(100)+28}">CHOKED</text>`;
  // CJ Dec 5: big faint-gray axis names outside the graph, next to the lines
- s+=`<text class="axn" x="${MX(100)+50}" y="${MY(50)+14}" text-anchor="middle">EQ</text><text class="axn" x="${MX(50)}" y="${MY(100)-14}" text-anchor="middle">GAIN</text>`;
+ s+=`<text class="axn" x="${MX(100)+50}" y="${MY(50)+14}" text-anchor="middle">EQ</text><text class="axn" x="${MX(0)-50}" y="${MY(50)+14}" text-anchor="middle">EQ</text>`;
+ s+=`<text class="axn" x="${MX(50)}" y="${MY(100)-14}" text-anchor="middle">GAIN</text><text class="axn" x="${MX(50)}" y="${MY(0)+44}" text-anchor="middle">GAIN</text>`;
  s+=`<rect x="${MX(0)}" y="${MY(100)}" width="${MX(100)-MX(0)}" height="${MY(0)-MY(100)}" fill="none" stroke="#2b3a40" stroke-width="1.5" rx="6"/>`;
  s+=`<g class="exg"></g><g class="layer"></g><g class="over"></g>`;
  svg.innerHTML=s; return {svg,ex:svg.querySelector('.exg'),layer:svg.querySelector('.layer'),over:svg.querySelector('.over')};
