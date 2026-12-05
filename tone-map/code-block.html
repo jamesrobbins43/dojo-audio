@@ -251,7 +251,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // CJ Dec 5: Rhythm / Lead. Rhythm box (open chords, triads): edge of breakup sits close to clean, crunch on top, LEAD just above it.
 // CJ Dec 5: tones should lean bright (reverb/delay need brightness to cut): the warm edge sits close to centre.
 // Lead box (single notes): shifted up (more gain) and right (less warm). Lead numbers are a first guess until CJ's single-note samples arrive.
-const ZONES={rhythm:{x:[38,84],y:[14,72],lo:'Edge',hi:'Crunch',name:'SWEET SPOT'},lead:{x:[42,88],y:[46,88],lo:'Crunch',hi:'Saturated',name:'LEAD ZONE'}};
+const ZONES={rhythm:{x:[38,84],y:[14,72],lo:'Edge',hi:'Crunch',name:'SWEET SPOT'},lead:{x:[42,88],y:[40,76],lo:'Mid gain',hi:'Crunch',name:'LEAD ZONE'}};
 let ZR='rhythm',ZX=ZONES.rhythm.x,ZY=ZONES.rhythm.y;
 const ck=()=>ST.role==='lead'&&ST.mode==='rec'?'lead':ST.chord;
 function setZone(r){ ZR=r; ZX=ZONES[r].x; ZY=ZONES[r].y; }
@@ -270,14 +270,15 @@ function avgF(list){const o={};for(const k of ['att','fl','hi','lm','lv','fz','m
 // ================= words + tips =================
 function xWord(x){return x<ZX[0]-16?'Very muddy':x<ZX[0]?'Muddy':x<50?'Slightly warm':x<=64?'Balanced':x<=ZX[1]?'Bright':x<ZX[1]+8?'Brittle':'Very brittle'}
 function yWord(y){ const f=(y-ZY[0])/(ZY[1]-ZY[0]);
- if(ZR==='lead') return y<ZY[0]-15?'Too clean for lead':y<ZY[0]?'Not quite enough gain for lead':f<.35?'Crunch':f<.7?'Lead drive':y<=ZY[1]?'Saturated lead':'Choked';
- return y<ZY[0]-6?'Thin, no edge':y<ZY[0]?'A bit thin':f<.3?'Edge of breakup':f<.65?'Light crunch':y<=ZY[1]?'Crunch':y<ZY[1]+14?'Lead territory':'Choked'; }
+ // CJ Dec 5: crunch = the upper gain level inside the zone; the middle is "mid gain". Distortion/fuzz above the lead box is too much.
+ if(ZR==='lead') return y<ZY[0]-15?'Too clean for lead':y<ZY[0]?'Not quite enough gain for lead':f<.6?'Mid gain':y<=ZY[1]?'Crunch':y<ZY[1]+14?'Distortion / fuzz':'Choked';
+ return y<ZY[0]-6?'Thin, no edge':y<ZY[0]?'A bit thin':f<.3?'Edge of breakup':f<.7?'Mid gain':y<=ZY[1]?'Crunch':y<ZY[1]+14?'Lead territory':'Choked'; }
 function amt(d,per){const n=Math.min(2,Math.max(.5,Math.round(d/per*2)/2));return n===.5?'about half a number':n===1?'about 1 number':n===1.5?'about 1½ numbers':'about 2 numbers'}
 function judge(p){
  const tips=[],probs=[];
  const dx=p.x<ZX[0]?ZX[0]-p.x:p.x>ZX[1]?p.x-ZX[1]:0, dy=p.y<ZY[0]?ZY[0]-p.y:p.y>ZY[1]?p.y-ZY[1]:0;
  if(p.y<ZY[0]){probs.push(ZR==='lead'?'Not enough gain for lead':p.y<ZY[0]-6?'Thin':'A bit thin');tips.push('Turn <b>Gain</b> up '+amt(dy+4,12)+'.');tips.push(['sm','Or dig in a little harder with your pick.']);}
- if(p.y>ZY[1]){const lt=ZR==='rhythm'&&p.y<ZY[1]+14;probs.push(lt?'Lead-level gain':p.y>=88?'Choked':'Too much gain');tips.push('Turn <b>Gain</b> down '+amt(dy+4,12)+(lt?' for rhythm':'')+'.');tips.push(['sm',lt?'This much gain suits a lead tone. Switch to Lead if that’s what you’re after.':p.y>=88?'Too much gain squeezes the life out of the chord and chokes it. Back off until each string speaks.':'Or roll your guitar’s Volume knob back to about 8.']);}
+ if(p.y>ZY[1]){const lt=ZR==='rhythm'&&p.y<ZY[1]+14;probs.push(lt?'Lead-level gain':p.y>=88?'Choked':ZR==='lead'?'Too much gain (distortion / fuzz)':'Too much gain');tips.push('Turn <b>Gain</b> down '+amt(dy+4,12)+(lt?' for rhythm':'')+'.');tips.push(['sm',lt?'This much gain suits a lead tone. Switch to Lead if that’s what you’re after.':p.y>=88?'Too much gain squeezes the life out of the chord and chokes it. Back off until each string speaks.':'Or roll your guitar’s Volume knob back to about 8.']);}
  if(p.x<ZX[0]){probs.push(p.x<ZX[0]-16?'Very muddy':'Muddy');
   if(p.dLm>1.5){tips.push('Turn <b>Bass</b> down '+amt(dx+3,5.5)+'.'); if(dx>8) tips.push('Then <b>Treble</b> up about half a number.');}
   else{tips.push('Turn <b>Treble</b> up '+amt(dx+3,9)+'.'); if(p.dLm>0) tips.push(['sm','If it still sounds thick, take a little <b>Bass</b> out.']);}}
