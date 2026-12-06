@@ -214,7 +214,7 @@ var HTML=`
     <div class="strums" id="strums"></div>
     <div class="warnline" id="warn"></div>
     <div class="bench" id="bench" hidden>
-     <div class="opt"><span class="lab" style="min-width:0">Gain</span><div class="seg" id="toneSeg"><button data-v="clean" type="button">Clean</button><button data-v="stage1" type="button">Stage 1</button><button data-v="stage2" type="button">Stage 2</button></div></div>
+     <div class="opt"><span class="lab" style="min-width:0">Gain</span><div class="seg" id="toneSeg"><button data-v="edge" type="button">Edge</button><button data-v="bright" type="button">Crunch</button><button data-v="max" type="button">Max</button><button data-v="heavy" type="button">Too heavy</button></div></div>
      <div class="knob"><b>Bass</b><input type="range" min="2" max="8" step="1" id="kB"><output id="oB"></output></div>
      <div class="knob"><b>Mid</b><input type="range" min="2" max="8" step="1" id="kM"><output id="oM"></output></div>
      <div class="knob"><b>Treble</b><input type="range" min="2" max="8" step="1" id="kT"><output id="oT"></output></div>
@@ -362,7 +362,7 @@ function drawMap(svg){
  let s='';
  for(let i=0;i<=100;i+=10){s+=`<line class="grid" x1="${MX(i)}" y1="${MY(0)}" x2="${MX(i)}" y2="${MY(100)}"/><line class="grid" x1="${MX(0)}" y1="${MY(i)}" x2="${MX(100)}" y2="${MY(i)}"/>`}
  { const r=14, L=MX(ZX[0])+r, T=MY(ZY[1])+r, B=MY(ZY[0])-r, R0=MX(RX(ZY[0]))-r, Rm=MX(RX(40))-r, Rt=MX(RX(ZY[1]))-r, Ym=Math.min(B,Math.max(T,MY(40)));
-  s+=`<path class="zone" d="M${L} ${T}L${Rt} ${T}L${Rm} ${Ym}L${R0} ${B}L${L} ${B}Z" style="stroke:rgba(24,206,251,.16);stroke-width:${2*r}px;stroke-linejoin:round;paint-order:stroke"/>`; }
+  s+=`<path class="zone" d="M${L} ${T}L${Rt} ${T}L${Rm} ${Ym}L${R0} ${B}L${L} ${B}Z" style="fill:#18CEFB;stroke:#18CEFB;opacity:.16;stroke-width:${2*r}px;stroke-linejoin:round"/>`; }
  s+=`<line class="ax" x1="${MX(0)}" y1="${MY(50)}" x2="${MX(100)}" y2="${MY(50)}"/><line class="ax" x1="${MX(50)}" y1="${MY(0)}" x2="${MX(50)}" y2="${MY(100)}"/>`;
  // inside the box, at its edges: Warm / Bright, Edge of breakup / Crunch
  // CJ Dec 5: Crunch sits on the centre line; Warm / Bright just under it
@@ -646,16 +646,17 @@ async function startRec(){
 function stopRec(){ REC.on=false; REC.phase=''; clearInterval(rdTimer); overText(MR,''); }
 
 // ================= practice bench =================
-const PR={tone:'stage1',b:0,m:0,t:0,last:null,busy:false};
+const PR={tone:'edge',   // CJ Dec 6: Practice plays only CJ's newer stereo G recordings
+ b:0,m:0,t:0,last:null,busy:false};
 bindSeg('toneSeg',v=>{PR.tone=v;segSet('toneSeg',v);});
 for(const [id,k] of [['kB','b'],['kM','m'],['kT','t']]){ const el=$(id); el.value=5; $( 'o'+id[1]).textContent='5'; el.oninput=()=>{ PR[k]=el.value-5; $('o'+id[1]).textContent=el.value; }; }
 async function pracPlay(){
  if(PR.busy){ stopPlay(); return; }
  PR.busy=true; $('pp').textContent='Stop'; footer(true);
- const name=PR.tone+'_'+ST.chord, eq={b:PR.b,m:PR.m,t:PR.t};
+ const name=PR.tone+'_G', eq={b:PR.b,m:PR.m,t:PR.t};   // new samples are G only for now
  const s=$('status'); s.className='status blue'; s.textContent='Listening…';
  try{
-  const p=await measureSample(name,eq,ST.chord);
+  const p=await measureSample(name,eq,'G');
   const done=playSample(name,eq);
   const from=PR.last||{x:50,y:50};
   MR.layer.innerHTML=''; if(PR.last) MR.layer.appendChild(svgEl('circle',{cx:MX(PR.last.x),cy:MY(PR.last.y),r:15,class:'ghost'}));
@@ -667,7 +668,7 @@ async function pracPlay(){
  }catch(e){ s.textContent='Couldn’t load that sample. Check your connection.'; }
  PR.busy=false; $('pp').textContent='▶ Play'; footer(false);
 }
-const toneName=t=>t==='clean'?'Clean':t==='stage1'?'Stage 1':'Stage 2';
+const toneName=t=>({edge:'Edge',bright:'Crunch',max:'Max gain',heavy:'Too heavy',clean:'Clean',stage1:'Stage 1',stage2:'Stage 2'})[t]||t;
 
 // ================= click-to-hear examples on the map (CJ Dec 5) =================
 // For now: CJ's Tone Match tones + EQ'd versions for the extremes. CJ's own example recordings will replace these.
