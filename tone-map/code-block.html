@@ -230,7 +230,7 @@ var HTML=`
   </div>
   <div class="bar" style="margin-top:12px">
    <div class="l"><button class="btn" id="back" type="button">‹ Settings</button><button class="btn main" id="pp" type="button">Pause</button></div>
-   <div class="r"><button class="btn" id="again" type="button" hidden>Check again</button></div>
+   <div class="r"><button class="btn" id="hearMe" type="button" hidden>▶ Hear yours</button><button class="btn" id="again" type="button" hidden>Check again</button></div>
   </div>
  </section>
  <p class="note" id="foot">Tap a ♪ on the map to hear what that area sounds like. Test tool. The middle of the map is set from CJ's own amp tones on the chord you pick.</p>
@@ -353,7 +353,7 @@ function mark(M,p,o){o=o||{};
  if(o.small){ g.appendChild(svgEl('circle',{cx:MX(p.x),cy:MY(p.y),r:8,class:'sd'})); }
  else{ const c=svgEl('circle',{cx:MX(p.x),cy:MY(p.y),r:o.r||17,class:'dot'+(o.blue?' blue':'')}); g.appendChild(c);
   if(o.num){const t=svgEl('text',{x:MX(p.x),y:MY(p.y),class:'dn'});t.textContent=o.num;g.appendChild(t);}
-  else if(o.label){const right=p.x<70;const t=svgEl('text',{x:MX(p.x)+(right?26:-26),y:MY(p.y)+7,class:'dl','text-anchor':right?'start':'end'});t.textContent=o.label;g.appendChild(t);} }
+  else if(o.label){const right=o.left?false:p.x<70;const t=svgEl('text',{x:MX(p.x)+(right?26:-26),y:MY(p.y)+7,class:'dl','text-anchor':right?'start':'end'});t.textContent=o.label;g.appendChild(t);} }
  M.layer.appendChild(g); return g;
 }
 function ghost(M,a,b){
@@ -499,7 +499,7 @@ function grab(){
  else if(F.lv<-48) msg='Too quiet. Turn your input up or move the mic closer, then strum again.';
  if(msg){ $('warn').textContent=msg; REC.phase='listen'; paintRec(); return; }
  $('warn').textContent='';
- if(ST.mode==='shape'){ shapeStrum(F); REC.phase='listen'; paintRec(); return; }
+ if(ST.mode==='shape'){ shapeStrum(F); REC.phase='listen'; paintRec(); $('hearMe').hidden=false; return; }
  REC.got.push(F); const p=place(F,ck(),ST.inp); mark(MR,p,{small:true});
  if(REC.got.length>=REC.need){ REC.phase='done'; finishRec(); } else { REC.phase='listen'; paintRec(); }
 }
@@ -516,6 +516,7 @@ function paintRec(){
  else if(ST.mode==='match'&&!REC.on){ s.textContent='Listen to CJ’s tone, then press Record and match it.'; }
 }
 function finishRec(){
+ $('hearMe').hidden=false;
  const F=avgF(REC.got), p=place(F,ck(),ST.inp);
  readings(F,p,{rec:true,dyn:dynamics(REC.got),snr:REC.noiseLv!=null?F.lv-REC.noiseLv:null});
  if(ST.mode==='match'&&MT.p){ showMatch(p,F); REC.last=p; $('again').hidden=false; $('pp').hidden=true; footer(false); paintRec(); return; }
@@ -562,7 +563,7 @@ function countIn(M){ // "Ready" + 4 dots on the map
   draw(); clearInterval(rdTimer); rdTimer=setInterval(()=>{ i++; draw(); if(i>=4){ clearInterval(rdTimer); setTimeout(()=>{overText(M,'');res()},400); } },600); });
 }
 async function startRec(){
- REC.on=true; REC.got=[]; REC.need=ST.mode==='shape'?0:ST.n; SH.hist=[]; REC.paused=false; REC.noiseBuf=[]; REC.nfl=0; ringInit();
+ REC.on=true; REC.got=[]; REC.segFrom=(REC.segs||[]).length; $('hearMe').hidden=true; REC.need=ST.mode==='shape'?0:ST.n; SH.hist=[]; REC.paused=false; REC.noiseBuf=[]; REC.nfl=0; ringInit();
  MR.layer.innerHTML=''; if(REC.before){ MR.layer.appendChild(svgEl('circle',{cx:MX(REC.before.x),cy:MY(REC.before.y),r:15,class:'ghost'})); }
  if(ST.mode==='match') drawTarget();
  $('res').hidden=true; $('warn').textContent=''; $('again').hidden=true; $('pp').hidden=false; $('pp').textContent='Pause'; footer(true);
@@ -629,6 +630,16 @@ function wavBlob(chunks,sr){ const gap=Math.round(sr*0.4); let n=0; chunks.forEa
  const b=new ArrayBuffer(44+n*2), v=new DataView(b); const w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
  let o=44; for(const c of chunks){ for(let i=0;i<c.length;i++){ v.setInt16(o,Math.max(-1,Math.min(1,c[i]))*32767,true); o+=2; } o+=gap*2; } return new Blob([b],{type:'audio/wav'}); }
+// CJ Dec 5: play back what was just measured (Shape: the last strum; Record/Match: this check's strums)
+function myChunks(){ const S=REC.segs||[]; if(ST.mode==='shape') return S.slice(-1); return S.slice(Math.max(0,Math.min(REC.segFrom||0,S.length-REC.got.length))); }
+$('hearMe').onclick=()=>{ const b=$('hearMe'); if(b.dataset.on){ stopPlay(); return; }
+ const ch=myChunks(); if(!ch.length) return; const c=audio(), gap=Math.round(REC.sr*0.3); let n=0; ch.forEach(x=>n+=x.length+gap);
+ const buf=c.createBuffer(1,n,REC.sr), d=buf.getChannelData(0); let o=0,pk=1e-6; for(const x of ch){ d.set(x,o); o+=x.length+gap; } for(let i=0;i<n;i++) pk=Math.max(pk,Math.abs(d[i]));
+ const k=Math.min(8,0.8/pk); for(let i=0;i<n;i++) d[i]*=k;
+ stopPlay(); const wasPaused=REC.paused; if(REC.on&&ST.mode==='shape') REC.paused=true;   // don't measure our own playback
+ const sN=c.createBufferSource(); sN.buffer=buf; const g=c.createGain(); g.gain.value=0.9; sN.connect(g).connect(c.destination); sN.start(); playing={s:sN,g};
+ b.dataset.on='1'; b.textContent='■ Stop';
+ sN.onended=()=>{ if(playing&&playing.s===sN) playing=null; delete b.dataset.on; b.textContent='▶ Hear yours'; if(ST.mode==='shape'){ REC.paused=wasPaused; REC.onAt=-1; REC.cool=REC.total+Math.round(REC.sr*0.5); paintRec(); } }; };
 $('saveW').onclick=()=>{ if(!REC.segs||!REC.segs.length) return; const ch=(REC.quiet?[REC.quiet]:[]).concat(REC.segs);
  const a=document.createElement('a'); a.href=URL.createObjectURL(wavBlob(ch,REC.sr)); a.download='tone-map-strums-'+ST.chord+'-'+ST.inp+'.wav'; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000); };
 
@@ -665,7 +676,7 @@ $('tPlay').onclick=()=>{ audio(); if(REC.on&&REC.phase&&REC.phase!=='done'){ $('
 const half=v=>{ const n=Math.max(.5,Math.round(v*2)/2); return (n%1?(n>1?Math.floor(n)+'½':'½'):String(n)); };
 function showMatch(you,Fy){
  const cj=MT.p,Fc=cj.F; MR.layer.innerHTML=''; drawTarget(); if(REC.before) MR.layer.appendChild(svgEl('circle',{cx:MX(REC.before.x),cy:MY(REC.before.y),r:15,class:'ghost'}));
- mark(MR,you,{label:'You'}); arrow(MR,you,cj);
+ mark(MR,you,{label:'You',left:you.x>=12}); arrow(MR,you,cj);   // You label on the left, CJ on the right, so they never overlap
  const rows=[], tips=[];
  // Gain: points per knob number differ below / above the crunch line
  const dy=you.y-cj.y, gPer=(you.y+cj.y)/2>50?16:10;
@@ -704,7 +715,7 @@ function show(sc){ screen=sc; const z=sc==='run'&&ST.mode!=='match'?ST.role:'rhy
 function footer(hide){ const f=document.querySelector('footer,#footer-sections'); if(f) f.style.display=hide?'none':''; }
 function startRun(){
  stopRec(); stopPlay(); show('run'); drawExamples(MR); $('res').hidden=true; $('warn').textContent=''; $('strums').innerHTML=''; MR.layer.innerHTML=''; overText(MR,'');
- const rec=ST.mode!=='prac'; $('bench').hidden=rec; $('again').hidden=true; $('pp').hidden=false; $('tgt').hidden=ST.mode!=='match';
+ const rec=ST.mode!=='prac'; $('bench').hidden=rec; $('again').hidden=true; $('hearMe').hidden=true; $('pp').hidden=false; $('tgt').hidden=ST.mode!=='match';
  $('again').textContent=ST.mode==='match'?'Record again':'Check again';
  if(rec){ if(!R.stream){ show('set'); paintSet(); return; } REC.before=null; if(ST.mode==='match') matchSetup(); else startRec(); }
  else{ PR.last=null; segSet('toneSeg',PR.tone); $('pp').textContent='▶ Play'; const s=$('status'); s.className='status blue'; s.textContent='Pick a gain, set the knobs, press Play.'; }
