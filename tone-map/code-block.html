@@ -84,6 +84,8 @@ svg.map{display:block;width:100%;height:auto;max-height:calc(100vh - 290px);min-
 .map .ex{cursor:pointer;outline:none}.map .ex:focus-visible circle{stroke:var(--blue);stroke-width:4}.map .ex circle{fill:#0b1417;stroke:#5d6f76;stroke-width:2.5}.map .ex:hover circle,.map .ex.on circle{stroke:var(--blue);fill:#0d2a33}
 .map .ex text{font:700 18px var(--font);fill:#8d9aa0;pointer-events:none}.map .ex .ic{fill:#cfd8dc;font:700 18px var(--font);text-anchor:middle;dominant-baseline:central}
 .map .ex:hover text,.map .ex.on text{fill:var(--fg)}
+.map .tap{fill:none;stroke:var(--blue);stroke-width:3;stroke-dasharray:6 5}.map .tapd{fill:var(--blue)}.map .tapt{font:700 18px var(--font);fill:var(--blue);stroke:#000;stroke-width:7px;paint-order:stroke;stroke-linejoin:round}
+.map#mapR.taphere{cursor:crosshair}
 .map .ctr{stroke:#000;stroke-width:14px;paint-order:stroke;stroke-linejoin:round}
 .map .ld{fill:#ffb347;font:800 24px var(--font);letter-spacing:.12em}
 .map .al{fill:var(--fg);font:700 27px var(--font)}
@@ -235,7 +237,7 @@ var HTML=`
    <div class="r"><button class="btn" id="hearMe" type="button" hidden>▶ Hear yours</button><button class="btn" id="again" type="button" hidden>Check again</button></div>
   </div>
  </section>
- <p class="note" id="foot">Tap a ♪ on the map to hear what that area sounds like. Test tool. The middle of the map is set from CJ's own amp tones on the chord you pick.</p>
+ <p class="note" id="foot">Tap anywhere on the map to hear what that spot sounds like, or a ♪ to hear CJ's tone as recorded. Test tool. The middle of the map is set from CJ's own amp tones on the chord you pick.</p>
 </div>`;
 root.innerHTML='<style>'+CSS+'</style>'+HTML;
 const $=id=>root.getElementById(id);
@@ -402,7 +404,7 @@ function animDot(M,from,to,ms,o){ // moves a dot from -> to, returns promise
 // ================= audio + CJ's samples =================
 let ctx=null;
 function audio(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); } if(ctx.state==='suspended') ctx.resume(); return ctx; }
-const SAMP='https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/a08fc9f3a0a48817200f4122d936588b37dd8236/tone-map/';
+const SAMP='https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/ef7023b3df1fada31c32488066b7bbcae55b4c6c/tone-map/';
 const bufs={};
 function sample(name){ if(!bufs[name]) bufs[name]=fetch(SAMP+name+'.mp3').then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}).then(ab=>new Promise((ok,no)=>audio().decodeAudioData(ab,ok,no))).catch(e=>{delete bufs[name];throw e}); return bufs[name]; }
 const STEP=3; // dB per knob number
@@ -669,7 +671,8 @@ const EXAMPLES=[
  {n:'edge',eq:{b:0,m:0,t:0},lab:'Edge'},   // CJ's G edge-of-breakup (bright) take, Dec 6. G only for now
  {n:'stage1',eq:{b:0,m:0,t:0},lab:'Mid gain'},
  {n:'stage2',eq:{b:0,m:0,t:0},lab:'Crunch'},
- {n:'max',eq:{b:0,m:0,t:0},lab:'Max gain'},   // CJ's G max gain take, Dec 6 (CJ: belongs at the top of the sweet spot). G only for now
+ {n:'max',eq:{b:0,m:0,t:0},lab:'Max gain'},
+ {n:'heavy',eq:{b:0,m:0,t:0},lab:'Too heavy'},   // CJ's G too heavy / overly compressed take, Dec 6. G only for now   // CJ's G max gain take, Dec 6 (CJ: belongs at the top of the sweet spot). G only for now
  {n:'stage1',eq:{b:4,m:0,t:-5},lab:'Muddy'},
  {n:'stage1',eq:{b:-2,m:0,t:4},lab:'Brittle'},
 ];
@@ -681,7 +684,34 @@ async function drawExamples(M){ const my=++exRun; M.ex.innerHTML=''; const ch=ST
   g.appendChild(svgEl('circle',{cx,cy,r:15})); const ic=svgEl('text',{x:cx,y:cy,class:'ic'}); ic.textContent='♪'; g.appendChild(ic);
   const t=svgEl('text',{x:cx+(right?22:-22),y:cy+5,'text-anchor':right?'start':'end'}); t.textContent=e.lab; g.appendChild(t); M.ex.appendChild(g); }
 }
-$('mapR').addEventListener('click',e=>{ const g=e.target.closest&&e.target.closest('.ex'); if(!g) return; const ex=EXAMPLES[+g.dataset.i]; audio();
+// ---------- CJ Dec 5/6: tap ANYWHERE on the map to hear it ----------
+// Picks CJ's recording with the nearest gain (the gain ladder below), then tilts its EQ with the Bass/Treble filters
+// until it lands on the tapped spot's warm/bright position. Small EQ moves only, since CJ's ladder is recorded slightly bright.
+const LADDER=['clean','edge','stage1','stage2','max','heavy'];
+const tapOK=()=>screen==='run'&&ST.mode==='prac'&&ST.role!=='lead';
+let tapRun=0;
+async function hearSpot(tx,ty){ const my=++tapRun, ch=ST.chord; audio();
+ MR.layer.querySelectorAll('.tapg').forEach(n=>n.remove());
+ const g=svgEl('g',{class:'tapg'}); g.appendChild(svgEl('circle',{cx:MX(tx),cy:MY(ty),r:20,class:'tap'})); MR.layer.appendChild(g);
+ const base=[]; for(const n of LADDER){ try{ base.push({n,p:await measureSample(n+'_'+ch,{b:0,m:0,t:0},ch)}); }catch(err){} } if(my!==tapRun||!base.length) return;
+ base.sort((a,b)=>Math.abs(a.p.y-ty)-Math.abs(b.p.y-ty)); const pick=base[0];
+ // how far one treble number moves this recording (measured once, cached)
+ const up=await measureSample(pick.n+'_'+ch,{b:-1,m:0,t:2},ch); if(my!==tapRun) return;
+ const per=Math.max(3,(up.x-pick.p.x)/2);
+ let t=Math.round(clamp((tx-pick.p.x)/per,-4,4)*2)/2, b=t<0?Math.round(-t)/2*1:-Math.round(t)/2;
+ if(Math.abs(t)<0.5){t=0;b=0;}
+ const eq={b,m:0,t};
+ g.appendChild(svgEl('circle',{cx:MX(tx),cy:MY(ty),r:6,class:'tapd'}));
+ const NAMES={clean:'Clean',edge:'Edge of breakup',stage1:'Mid gain',stage2:'Crunch',max:'Max gain',heavy:'Too heavy'};
+ const f=v=>(v>0?'+':v<0?'−':'')+Math.abs(v);
+ const lab=NAMES[pick.n]+(t||b?' · Treble '+f(t)+(b?', Bass '+f(b):''):'');
+ const right=tx<62; const tt=svgEl('text',{x:MX(tx)+(right?26:-26),y:MY(ty)+(ty>90?30:-18),class:'tapt','text-anchor':right?'start':'end'}); tt.textContent='▶ '+lab; g.appendChild(tt);
+ root.querySelectorAll('#mapR .ex').forEach(x=>x.classList.remove('on'));
+ playSample(pick.n+'_'+ch,eq).then(()=>{ if(my===tapRun) g.remove(); }); }
+$('mapR').addEventListener('click',e=>{ const g0=e.target.closest&&e.target.closest('.ex'); if(g0||!tapOK()) return;
+ const sv=$('mapR'), pt=sv.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY; const q=pt.matrixTransform(sv.getScreenCTM().inverse());
+ const tx=clamp((q.x-100)/8,0,100), ty=clamp((604-q.y)/5.4,0,100); hearSpot(tx,ty); });
+$('mapR').addEventListener('click',e=>{ const g=e.target.closest&&e.target.closest('.ex'); if(!g) return; const ex=EXAMPLES[+g.dataset.i]; audio(); tapRun++; MR.layer.querySelectorAll('.tapg').forEach(n=>n.remove());
  root.querySelectorAll('#mapR .ex').forEach(x=>x.classList.toggle('on',x===g)); playSample(ex.n+'_'+ST.chord,ex.eq).then(()=>g.classList.remove('on')); });
 $('mapR').addEventListener('keydown',e=>{ if(e.key==='Enter'){ const g=e.target.closest&&e.target.closest('.ex'); if(g){ e.preventDefault(); g.dispatchEvent(new MouseEvent('click',{bubbles:true})); } } });
 
