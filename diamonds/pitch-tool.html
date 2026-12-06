@@ -1235,13 +1235,15 @@ function clearScores() { ['scO', 'scN', 'scT', 'scR', 'scC'].forEach(id => setSc
 let lastSc = {};
 /* Strengths vs Focus next (CJ Dec 5 2026): each part compared only to the player's own other parts.
    Top strength at the far right, lowest part at the far left, the rest placed in between. No numbers (CJ Dec 5). */
+/* praise follows the real score (CJ Dec 5): 90+, 70-89, 50-69, under 50, so it is always true */
 const STG = {
-  Timing: ['Your changes land right on time.', 'Land each chord change right on beat 1.'],
-  Notes: ["You're playing the right notes.", 'Check every finger is on the right fret, then pick each string.'],
-  Pitch: ['Your chords sound in tune.', 'Press lighter. Squeezing pulls strings sharp.'],
-  Sustain: ['Your chords ring out.', 'Keep your fingers down and let the chord ring.'],
-  Clarity: ['Your chords sound clean.', 'Arch your fingertips so no string gets muted.']
+  Timing: { p: ["Your changes land right on time.", "Your changes are mostly on time.", "Your timing is coming along.", "Timing is your best part so far. Keep going."], t: "Land each chord change right on beat 1." },
+  Notes: { p: ["You're playing all the right notes.", "Most of your notes are right.", "You're finding more of the right notes.", "Notes is your best part so far. Keep going."], t: "Check every finger is on the right fret, then pick each string." },
+  Pitch: { p: ["Your chords sound in tune.", "Your chords are mostly in tune.", "Your tuning is getting closer.", "Pitch is your best part so far. Keep going."], t: "Press lighter. Squeezing pulls strings sharp." },
+  Sustain: { p: ["Your chords ring out.", "Your chords ring most of the way.", "Your chords are ringing longer.", "Sustain is your best part so far. Keep going."], t: "Keep your fingers down and let the chord ring." },
+  Clarity: { p: ["Your chords sound clean.", "Your chords are mostly clean.", "Your chords are getting cleaner.", "Clarity is your best part so far. Keep going."], t: "Arch your fingertips so no string gets muted." }
 };
+const stgPraise = (n, v) => STG[n].p[v >= 90 ? 0 : v >= 70 ? 1 : v >= 50 ? 2 : 3];
 function strengthsHTML(sc) {
   const k = Object.keys(sc).filter(n => sc[n] != null);
   if (k.length < 2) return '<p class="wait">Play a round to see your strengths.</p>';
@@ -1254,9 +1256,9 @@ function strengthsHTML(sc) {
     const L = lab(i), c = even || /strength/i.test(L) ? 's' : L === 'Steady' ? 'e' : 'f';
     return `<div class="sr ${c}"><div class="n">${p}</div><div class="tk"><div class="br" style="width:${pos}%"></div><div class="dm" style="left:${pos}%"></div></div><div class="tg">${even ? 'Even' : lab(i)}</div></div>`;
   }).join('');
-  const head = even ? `<div class="sh"><div class="gm"></div><div><small>All even</small><b>Nice balance</b><em>Every part is at the same level.</em></div></div>`
-    : `<div class="sh"><div class="gm"></div><div><small>Top strength</small><b>${top}</b><em>${STG[top][0]}</em></div></div>`;
-  const foot = even ? '' : `<div class="fx"><small>Focus next: ${low}</small>Bring ${low} up to match your ${top}.<br><span>${STG[low][1]}</span></div>`;
+  const head = even ? `<div class="sh"><div class="gm"></div><div><small>All even</small><b>Nice balance</b><em>${mn >= 90 ? 'Every part sounds great.' : 'Every part is at the same level.'}</em></div></div>`
+    : `<div class="sh"><div class="gm"></div><div><small>Top strength</small><b>${top}</b><em>${stgPraise(top, sc[top])}</em></div></div>`;
+  const foot = even ? '' : `<div class="fx"><small>Focus next: ${low}</small>Bring ${low} up to match your ${top}.<br><span>${STG[low].t}</span></div>`;
   return head + rows + foot;
 }
 function scores() {
