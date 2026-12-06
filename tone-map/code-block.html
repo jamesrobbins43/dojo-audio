@@ -72,10 +72,10 @@ select option{background:#000;color:var(--fg)}
 .prep>b{color:var(--yellow);font-size:13px;letter-spacing:.12em;text-transform:uppercase}
 .startrow{display:flex;justify-content:center;padding:6px 0 2px}
 /* stage: map left, readout right */
-.stage{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(260px,1fr);gap:18px;align-items:stretch}
+.stage{display:grid;grid-template-columns:minmax(0,2.6fr) minmax(240px,1fr);gap:18px;align-items:stretch}
 @media (max-width:820px){.stage{grid-template-columns:1fr}}
 .mapbox{position:relative;border:1px solid var(--line);border-radius:14px;padding:6px}
-svg.map{display:block;width:100%;height:auto;max-height:calc(100vh - 290px);min-height:260px}
+svg.map{display:block;width:100%;height:auto;max-height:calc(100vh - 230px);min-height:300px}
 .map .ax{stroke:#3a4a50;stroke-width:2}
 .map .grid{stroke:#141d20;stroke-width:1}
 .map .zone{fill:rgba(24,206,251,.16);stroke:none} /* CJ Dec 5: no outline, the colour is enough */
@@ -299,7 +299,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // Lead box (single notes): shifted up (more gain) and right (less warm). Lead numbers are a first guess until CJ's single-note samples arrive.
 // CJ Dec 5 (later): a good real tone read muddy at x~33, y~22: zone widened, mostly on the warm side.
 // CJ Dec 6: after recalibrating, the bottom-left of the box (x 28) sounded too warm to be in the zone: warm edge back to 38.
-const ZONES={rhythm:{x:[38,87],y:[10,65],xl:[46,40,44],xr:[87,81,78],lo:'Edge',hi:'Crunch',name:'SWEET SPOT'},lead:{x:[34,90],y:[30,70],lo:'Mid gain',hi:'Crunch',name:'LEAD ZONE'}};
+const ZONES={rhythm:{x:[34,87],y:[10,65],xl:[40,34,38],xr:[87,81,78],lo:'Edge',hi:'Crunch',name:'SWEET SPOT'},lead:{x:[34,90],y:[30,70],lo:'Mid gain',hi:'Crunch',name:'LEAD ZONE'}};
 let ZR='rhythm',ZX=ZONES.rhythm.x,ZY=ZONES.rhythm.y;
 const ck=()=>ST.role==='lead'&&(ST.mode==='rec'||ST.mode==='shape')?'lead':ST.chord;
 function setZone(r){ ZR=r; ZX=ZONES[r].x; ZY=ZONES[r].y; }
@@ -842,16 +842,16 @@ function show(sc){ screen=sc; const z=sc==='run'&&ST.mode!=='match'?ST.role:'rhy
 function footer(hide){ const f=document.querySelector('footer,#footer-sections'); if(f) f.style.display=hide?'none':''; }
 function startRun(){
  stopRec(); stopPlay(); show('run'); drawExamples(MR); $('res').hidden=true; $('warn').textContent=''; $('strums').innerHTML=''; MR.layer.innerHTML=''; overText(MR,'');
- const rec=ST.mode!=='prac'; $('bench').hidden=rec; $('again').hidden=true; $('hearMe').hidden=true; $('pp').hidden=false; $('tgt').hidden=ST.mode!=='match';
+ const rec=ST.mode!=='prac'; $('bench').hidden=true; $('again').hidden=true; $('hearMe').hidden=true; $('pp').hidden=!rec; /* CJ Dec 5: no gain/knob panel in Practice, tap the map instead */ $('tgt').hidden=ST.mode!=='match';
  $('again').textContent=ST.mode==='match'?'Record again':'Check again';
  if(rec){ if(!R.stream){ show('set'); paintSet(); return; } REC.before=null; if(ST.mode==='match') matchSetup(); else startRec(); }
- else{ PR.last=null; segSet('toneSeg',PR.tone); $('pp').textContent='▶ Play'; const s=$('status'); s.className='status blue'; s.textContent='Pick a gain, set the knobs, press Play.'; }
+ else{ PR.last=null; segSet('toneSeg',PR.tone); $('pp').textContent='▶ Play'; const s=$('status'); s.className='status blue'; s.textContent='Tap anywhere on the map to hear that spot.'; }
 }
 $('go').onclick=()=>{ audio(); startRun(); };
 $('back').onclick=()=>{ stopRec(); stopPlay(); show('set'); paintSet(); };
 $('again').onclick=()=>{ stopPlay(); REC.before=REC.last; startRec(); };
 $('pp').onclick=()=>{
- if(ST.mode==='prac'){ pracPlay(); return; }
+ if(ST.mode==='prac') return;
  if(ST.mode==='match'&&!REC.on){ stopPlay(); startRec(); return; }
  if(!REC.on) return;
  REC.paused=!REC.paused; if(REC.paused&&REC.phase==='ring'){ REC.onAt=-1; REC.phase='listen'; } $('pp').textContent=REC.paused?'Resume':'Pause'; paintRec();
