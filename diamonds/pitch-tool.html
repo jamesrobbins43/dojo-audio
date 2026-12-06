@@ -121,6 +121,28 @@ select option,select optgroup{background:#000;color:var(--fg)}
 .tips li.pend::before{background:var(--line)}
 .err{color:var(--bad)}
 @media (max-width:560px){.row{grid-template-columns:96px minmax(0,1fr)}.srow{grid-template-columns:44px 22px 64px minmax(0,1fr);gap:8px}.lvl{display:none}.btn{min-width:104px;padding:9px 12px}}
+/* Strengths vs Focus next (CJ Dec 5 2026): no percentages; parts ranked against each other, top = 10, lowest = 1 */
+.stg .sh{display:flex;align-items:center;gap:14px;margin:2px 0 10px}
+.stg .gm{flex:none;width:26px;height:26px;transform:rotate(45deg);border-radius:5px;background:linear-gradient(135deg,#8fe9ff,#18CEFB 55%,#0a7fa0);box-shadow:0 0 18px #18cefb55;margin:0 6px}
+.stg .sh small{display:block;color:#18CEFB;font-size:13px;font-weight:600}
+.stg .sh b{display:block;font-size:20px;line-height:1.2}
+.stg .sh em{display:block;font-style:normal;color:var(--muted);font-size:14px;margin-top:2px}
+.stg .sr{display:grid;grid-template-columns:64px minmax(0,1fr) 88px;gap:10px;align-items:center;padding:5px 0}
+.stg .sr .n{font-weight:600;font-size:15px}
+.stg .tk{position:relative;height:26px}
+.stg .tk:before{content:"";position:absolute;left:0;right:0;top:12px;height:2px;background:#1a1e21}
+.stg .br{position:absolute;left:0;top:10px;height:6px;border-radius:3px}
+.stg .dm{position:absolute;top:5px;width:16px;height:16px;margin-left:-8px;transform:rotate(45deg);border-radius:3px;display:grid;place-items:center}
+.stg .dm i{transform:rotate(-45deg);font-style:normal;font-size:11px;font-weight:800;color:#000}
+.stg .tg{font-size:13px;text-align:right;white-space:nowrap}
+.stg .s .br{background:linear-gradient(90deg,#18cefb22,#18CEFB)}.stg .s .dm{background:#18CEFB}.stg .s .tg{color:#18CEFB}
+.stg .f .br{background:linear-gradient(90deg,#e8c54822,#e8c548)}.stg .f .dm{background:#e8c548}.stg .f .tg{color:#e8c548}
+.stg .e .br{background:linear-gradient(90deg,#c9d1d622,#c9d1d6)}.stg .e .dm{background:#c9d1d6}.stg .e .tg{color:var(--muted)}
+.stg .fx{margin-top:10px;padding-top:10px;border-top:1px solid #1f1f1f;font-size:15px;line-height:1.6}
+.stg .fx small{display:block;color:#e8c548;font-weight:600;font-size:13px}
+.stg .fx span{color:var(--muted)}
+.stg .wait{color:var(--muted);font-size:15px;line-height:1.6}
+.wrap.nomic .stg{display:none!important}
 </style>
 <style>.kwopt{flex-basis:100%;align-items:flex-start}.kwopt .lab{padding-top:9px}.kwchips{display:flex;flex-wrap:wrap;gap:6px}.kwchips button{border:1px solid var(--line);background:rgba(0,0,0,.45);color:var(--muted);border-radius:8px;padding:7px 13px;font:600 16px/1.15 var(--font);display:flex;flex-direction:column;align-items:center}.kwchips button small{font-size:11px;font-weight:500;opacity:.8}.kwchips button{position:relative}.kwtip{display:none;position:absolute;z-index:20;top:calc(100% + 6px);left:50%;transform:translateX(-50%);background:#15120f;border:0;border-radius:10px;padding:8px 10px 6px;flex-direction:column;align-items:center;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.6)}.kwtip b{font-size:15px;color:#f2b25c;font-weight:700;line-height:1}@media (hover:hover){.kwchips button:hover .kwtip{display:flex}}.kwchips button.show .kwtip{display:flex}.kwchips button:hover{color:var(--fg)}.kwchips button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#001218}.kwprog{font-size:15px;font-weight:600;color:var(--brand);min-height:20px;letter-spacing:.04em}#kwList{display:flex;flex-direction:column;gap:4px;margin-top:10px}.kwrow{display:flex;justify-content:space-between;align-items:center;border:1px solid transparent;background:transparent;color:var(--fg);border-radius:8px;padding:8px 12px;font:700 22px/1 var(--font);cursor:pointer;text-align:left}.kwrow:hover{border-color:var(--line)}.kwrow.on{background:rgba(24,206,251,.08);border-color:rgba(24,206,251,.45)}.kwrow strong{font-size:26px}</style>
 </head>
@@ -393,6 +415,10 @@ body:has(.ss-play){padding-block:4px 8px}
         <h2>Check yourself</h2>
         <ul class="chk" id="chk"></ul>
         <p class="pnote" id="pNote">When all four are true, switch to Record for your score. 80 or more passes.</p>
+      </div>
+      <div class="card prac-only stg" id="stgCard">
+        <h2>Your strengths</h2>
+        <div id="stgBox"></div>
       </div>
       <div class="card prac-only">
         <h2>Keep it clean</h2>
@@ -1206,6 +1232,33 @@ const SUS_STRUM = 3.5 * 60 / 72, SUS_NOTE = 1.2;
 const susScore = (rg, tg) => { const q = rg.seconds / tg; return rg.full || q >= 1 ? 100 : Math.max(10, Math.floor(100 * (1 - (Math.exp(2 * (1 - q)) - 1) / (Math.exp(2) - 1)))); };
 function setScore(id, v) { const el = $(id); el.innerHTML = v == null ? '—' : v + (id === 'scO' ? '<small>%</small>' : ''); el.style.color = v == null ? '' : scol(v); }
 function clearScores() { ['scO', 'scN', 'scT', 'scR', 'scC'].forEach(id => setScore(id, null)); }
+let lastSc = {};
+/* Strengths vs Focus next (CJ Dec 5 2026): each part compared only to the player's own other parts.
+   Top strength at the far right, lowest part at the far left, the rest placed in between. No numbers (CJ Dec 5). */
+const STG = {
+  Timing: ['Your changes land right on time.', 'Land each chord change right on beat 1.'],
+  Notes: ["You're playing the right notes.", 'Check every finger is on the right fret, then pick each string.'],
+  Pitch: ['Your chords sound in tune.', 'Press lighter. Squeezing pulls strings sharp.'],
+  Sustain: ['Your chords ring out.', 'Keep your fingers down and let the chord ring.'],
+  Clarity: ['Your chords sound clean.', 'Arch your fingertips so no string gets muted.']
+};
+function strengthsHTML(sc) {
+  const k = Object.keys(sc).filter(n => sc[n] != null);
+  if (k.length < 2) return '<p class="wait">Play a round to see your strengths.</p>';
+  const v = k.map(n => sc[n]), mx = Math.max(...v), mn = Math.min(...v), rg = mx - mn;
+  const rk = [...k].sort((a, b) => sc[b] - sc[a]), top = rk[0], low = rk[rk.length - 1], n = rk.length;
+  const lab = i => i === 0 ? 'Top strength' : i === n - 1 ? 'Focus next' : i < n / 2 - .5 ? 'Strength' : i > n / 2 - .5 ? 'Growing' : 'Steady';
+  const even = rg < 3;
+  const rows = rk.map((p, i) => {
+    const r = even ? 1 : (sc[p] - mn) / rg, pos = 6 + r * 88;
+    const L = lab(i), c = even || /strength/i.test(L) ? 's' : L === 'Steady' ? 'e' : 'f';
+    return `<div class="sr ${c}"><div class="n">${p}</div><div class="tk"><div class="br" style="width:${pos}%"></div><div class="dm" style="left:${pos}%"></div></div><div class="tg">${even ? 'Even' : lab(i)}</div></div>`;
+  }).join('');
+  const head = even ? `<div class="sh"><div class="gm"></div><div><small>All even</small><b>Nice balance</b><em>Every part is at the same level.</em></div></div>`
+    : `<div class="sh"><div class="gm"></div><div><small>Top strength</small><b>${top}</b><em>${STG[top][0]}</em></div></div>`;
+  const foot = even ? '' : `<div class="fx"><small>Focus next: ${low}</small>Bring ${low} up to match your ${top}.<br><span>${STG[low][1]}</span></div>`;
+  return head + rows + foot;
+}
 function scores() {
   const pl = played(), done = pl.filter(s => picks[s]);
   const parts = { n: [], t: [], r: [], c: [] };
@@ -1247,6 +1300,7 @@ function scores() {
   const ws = [[N, .30], [T, .20], [R, .10], [C, .05]] /* CJ Dec 3: Step 2's weights without Timing */.filter(x => x[0] != null);
   const O = ws.length ? clamp(ws.reduce((a, x) => a + x[0] * x[1], 0) / ws.reduce((a, x) => a + x[1], 0)) : null;
   setScore('scO', O); setScore('scN', N); setScore('scT', T); setScore('scR', R); setScore('scC', C);
+  lastSc = { Notes: N, Pitch: T, Sustain: R, Clarity: C };
   return O;
 }
 function redoString(s) {
@@ -1633,6 +1687,7 @@ function halt() {
 function freshRun() {
   strum = null; picks = {}; marks = {}; lastString = -1; reveal = false; checks = [];
   renderHeader(); clearScores(); blankRows(); renderStrings(); renderTips(false); renderChecks(); pTips(null); drawBoard();
+  $('stgBox').innerHTML = strengthsHTML({});
   $('passB').className = 'passb'; $('passB').innerHTML = '';
   if (P.mode === 'practice' && !connected) { status('Practice', 'Hear it, play it, then check yourself'); paused = false; done = false; buttons(); $('go').disabled = true; return; }
   $('go').disabled = false;
@@ -1744,7 +1799,8 @@ function fbPick(s) {
 const finish0 = finish;
 finish = function () {
   if (P.mode === 'practice') { // no score in Practice: go round again
-    cur = -1; drawBoard(); status('Round done', 'Strum again to keep practicing', true);
+    scores(); $('stgBox').innerHTML = strengthsHTML(lastSc); // CJ Dec 5: strengths vs focus next, no percentages
+    cur = -1; drawBoard(); status('Round done', 'See your strengths, then go again', true);
     timer = setTimeout(() => { if (!running) return; strum = null; picks = {}; marks = {}; drawBoard(); begin([...played(), 'strum']); }, 2200);
     return;
   }
