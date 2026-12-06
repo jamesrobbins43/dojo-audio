@@ -224,7 +224,7 @@ var HTML=`
      <div class="cmp" id="cmp" hidden></div>
      <ul class="tips" id="tips" style="margin-top:12px"></ul>
      </div>
-     <div id="paneRead" hidden><div class="rlist" id="rlist"></div><p class="hint" id="rnote" style="margin-top:8px"></p></div>
+     <div id="paneRead" hidden><div class="rlist" id="rlist"></div><p class="hint" id="rnote" style="margin-top:8px"></p><button class="btn" id="saveW" type="button" hidden style="margin-top:8px">⬇ Save my strums</button></div>
     </div>
    </div>
   </div>
@@ -491,6 +491,7 @@ function grab(){
  const len=Math.round(REC.sr*2.6), pre=Math.round(REC.sr*0.04);
  const seg=ringGet(REC.onAt-pre,len+pre); // ring index = absolute sample count mod ring size
  REC.onAt=-1; REC.cool=REC.total+Math.round(REC.sr*0.3);
+ (REC.segs||(REC.segs=[])).push(Float32Array.from(seg)); if(REC.segs.length>10) REC.segs.shift(); $('saveW').hidden=false;
  const F=feats(seg,REC.sr,REC.noise);
  let msg='';
  if(!F) msg='Couldn’t hear that one. Strum again.';
@@ -572,7 +573,7 @@ async function startRec(){
  // quiet floor = the quieter part of the count-in (ignores a strum or a knock during it)
  const rs=REC.noiseBuf.map(c=>c.r).sort((a,b)=>a-b); REC.nfl=rs.length?Math.min(rs[Math.floor(rs.length*0.2)],0.01):0.001;
  const q=REC.noiseBuf.filter(c=>c.r<=REC.nfl*2+1e-6), nb=q.length?Float32Array.from(q.flatMap(c=>Array.from(c.x))):null;
- REC.noise=nb&&nb.length>nfft(REC.sr)?noiseSpec(nb,REC.sr):null;
+ REC.noise=nb&&nb.length>nfft(REC.sr)?noiseSpec(nb,REC.sr):null; REC.quiet=nb?nb.slice(0,REC.sr):null;
  if(nb&&nb.length){ let s2=0; for(let i=0;i<nb.length;i++) s2+=nb[i]*nb[i]; REC.noiseLv=20*Math.log10(Math.sqrt(s2/nb.length)+1e-9); } else REC.noiseLv=null;
  REC.phase='listen'; REC.cool=REC.total; paintRec();
 }
@@ -622,6 +623,14 @@ async function drawExamples(M){ const my=++exRun; M.ex.innerHTML=''; const ch=ST
 $('mapR').addEventListener('click',e=>{ const g=e.target.closest&&e.target.closest('.ex'); if(!g) return; const ex=EXAMPLES[+g.dataset.i]; audio();
  root.querySelectorAll('#mapR .ex').forEach(x=>x.classList.toggle('on',x===g)); playSample(ex.n+'_'+ST.chord,ex.eq).then(()=>g.classList.remove('on')); });
 $('mapR').addEventListener('keydown',e=>{ if(e.key==='Enter'){ const g=e.target.closest&&e.target.closest('.ex'); if(g){ e.preventDefault(); g.dispatchEvent(new MouseEvent('click',{bubbles:true})); } } });
+
+// ---------- save the raw strums as a WAV (for calibrating against CJ's real rig) ----------
+function wavBlob(chunks,sr){ const gap=Math.round(sr*0.4); let n=0; chunks.forEach(c=>n+=c.length+gap);
+ const b=new ArrayBuffer(44+n*2), v=new DataView(b); const w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+ w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+ let o=44; for(const c of chunks){ for(let i=0;i<c.length;i++){ v.setInt16(o,Math.max(-1,Math.min(1,c[i]))*32767,true); o+=2; } o+=gap*2; } return new Blob([b],{type:'audio/wav'}); }
+$('saveW').onclick=()=>{ if(!REC.segs||!REC.segs.length) return; const ch=(REC.quiet?[REC.quiet]:[]).concat(REC.segs);
+ const a=document.createElement('a'); a.href=URL.createObjectURL(wavBlob(ch,REC.sr)); a.download='tone-map-strums-'+ST.chord+'-'+ST.inp+'.wav'; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000); };
 
 // ================= Shape: always listening (CJ Dec 5) =================
 // Every strum moves the dot, so the student can turn knobs between strums and watch the tone travel.
