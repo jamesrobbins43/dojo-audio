@@ -391,7 +391,7 @@ body:has(.ss-play){padding-block:4px 8px}
     <section class="stage" id="stage" data-cin-at=".board">
       <div class="cname" id="cname"></div>
       <div class="csub" id="capoLine" hidden></div>
-      <div class="brow modes" role="group" aria-label="Mode"><div class="mcol"><button type="button" data-m="practice" aria-pressed="true">Practice</button><button type="button" data-m="record" aria-pressed="false">Record</button></div><div class="board" id="board"></div><div class="mcol" aria-hidden="true"></div></div>
+      <div class="brow modes" role="group" aria-label="Mode"><div class="mcol"><button type="button" data-m="practice" aria-pressed="true">Practice</button><button type="button" data-m="record" aria-pressed="false">Audition</button></div><div class="board" id="board"></div><div class="mcol" aria-hidden="true"></div></div>
       <div class="hold" aria-hidden="true"><i id="hold"></i></div>
       <div class="status"><div class="big" id="sBig">Ready</div><div class="small" id="sSmall"></div></div>
       <div class="bar">
@@ -419,7 +419,7 @@ body:has(.ss-play){padding-block:4px 8px}
       <div class="card prac-only nomic-only">
         <h2>Check yourself</h2>
         <ul class="chk" id="chk"></ul>
-        <p class="pnote" id="pNote">When all four are true, switch to Record for your score. 80 or more passes.</p>
+        <p class="pnote" id="pNote">When all four are true, switch to Audition for your score. 80 or more passes.</p>
       </div>
       <div class="card prac-only stg" id="stgCard">
         <h2>Your strengths</h2>
@@ -1672,7 +1672,7 @@ function modeUI() {
   $('wrap').classList.toggle('mode-practice', P.mode === 'practice'); $('wrap').classList.toggle('mode-record', P.mode === 'record');
   document.querySelectorAll('.modes [data-m]').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.m === P.mode)); if (b.dataset.m === 'record') { b.disabled = !connected; b.title = connected ? '' : 'Connect an input to record'; } });
   $('strumH').textContent = P.mode === 'practice' ? 'Last strum' : 'Strum';
-  $('pNote').textContent = connected ? 'When all four are true, switch to Record for your score. 80 or more passes.' : 'Listen closely to each string. When all four are true, move on to the next chord.';
+  $('pNote').textContent = connected ? 'When all four are true, switch to Audition for your score. 80 or more passes.' : 'Listen closely to each string. When all four are true, move on to the next chord.';
 }
 document.querySelector('.modes').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b && !b.disabled) setMode(b.dataset.m); });
 const CLEAN = ['Press right behind the fret, on your fingertips.', 'Arch your fingers so they never touch the open strings.', 'Keep the × strings quiet with a fingertip or your thumb.', 'Let it ring. Keep your fingers down until the next chord.'];
@@ -1772,7 +1772,7 @@ function practice() {
       marks = {}; played().forEach(s => { const q = r.strings[s]; if (q && !q.shared) marks[s] = q.present ? (q.cents != null && Math.abs(q.cents) > 15 ? 'warn' : 'good') : 'bad'; });
       drawBoard();
       const miss = played().filter(s => marks[s] === 'bad');
-      if (!miss.length && !r.wrong.length) status('Clean!', 'Every string rang. Strum again, or switch to Record.', true);
+      if (!miss.length && !r.wrong.length) status('Clean!', 'Every string rang. Strum again, or switch to Audition.', true);
       else status(miss.length ? `${miss.map(s => sLabel(s)).join(', ')} didn't ring` : 'An extra note rang', strum.j.tips[0] ? esc(strum.j.tips[0]) : 'Strum again');
       timer = setTimeout(practice, 1400);
     });
@@ -1869,7 +1869,7 @@ function startDemo() {
   const W = $('wrap'), steps = [
     [() => $('keys'), 'Pick the key your band plays in', true],
     [() => $('bigGo'), 'Then tap any chord along the top to practice it. Open chords and Triads each have a row.', false],
-    [() => $('bigGo'), 'In Practice you hear and see every string. Record gives you a score: 80 passes.', false]
+    [() => $('bigGo'), 'In Practice you hear and see every string. Audition gives you a score: 80 passes.', false]
   ];
   let n = 0;
   (function step() {
