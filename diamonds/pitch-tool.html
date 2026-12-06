@@ -141,6 +141,9 @@ select option,select optgroup{background:#000;color:var(--fg)}
 .stg .fx{margin-top:10px;padding-top:10px;border-top:1px solid #1f1f1f;font-size:15px;line-height:1.6}
 .stg .fx small{display:block;color:#e8c548;font-weight:600;font-size:13px}
 .stg .fx span{color:var(--muted)}
+.stg .fx ul{margin:6px 0 0;padding-left:18px;color:var(--muted)}
+.stg .fx li{margin:4px 0}
+.stg .fx li b{color:var(--fg);font-weight:600;margin-right:4px}
 .stg .wait{color:var(--muted);font-size:15px;line-height:1.6}
 .wrap.nomic .stg{display:none!important}
 </style>
@@ -1239,9 +1242,9 @@ let lastSc = {};
 const STG = {
   Timing: { p: ["Your changes land right on time.", "Your changes are mostly on time.", "Your timing is coming along.", "Timing is your best part so far. Keep going."], t: "Land each chord change right on beat 1." },
   Notes: { p: ["You're playing all the right notes.", "Most of your notes are right.", "You're finding more of the right notes.", "Notes is your best part so far. Keep going."], t: "Check every finger is on the right fret, then pick each string." },
-  Pitch: { p: ["Your chords sound in tune.", "Your chords are mostly in tune.", "Your tuning is getting closer.", "Pitch is your best part so far. Keep going."], t: "Press lighter. Squeezing pulls strings sharp." },
+  Pitch: { p: ["Your chords sound in tune.", "Your chords are mostly in tune.", "Your tuning is getting closer.", "Pitch is your best part so far. Keep going."], t: "Press lighter, right behind the fret. Squeezing pulls strings sharp." },
   Sustain: { p: ["Your chords ring out.", "Your chords ring most of the way.", "Your chords are ringing longer.", "Sustain is your best part so far. Keep going."], t: "Keep your fingers down and let the chord ring." },
-  Clarity: { p: ["Your chords sound clean.", "Your chords are mostly clean.", "Your chords are getting cleaner.", "Clarity is your best part so far. Keep going."], t: "Arch your fingertips so no string gets muted." }
+  Clarity: { p: ["Your chords sound clean.", "Your chords are mostly clean.", "Your chords are getting cleaner.", "Clarity is your best part so far. Keep going."], t: "Arch your fingertips so no open string gets muted." }
 };
 const stgCol = (i, n, v, mx, mn) => { /* CJ Dec 5: colors by rank: top blue, focus next red, middle green or yellow by score; within 3 points of the top = blue too, within 3 of the bottom = red too; never red at 80 or more (yellow) */
   let k = i === 0 || (i === 1 && mx - v <= 3) ? '#18CEFB' : i === n - 1 || (i === n - 2 && v - mn <= 3) ? '#ff5c5c' : i < (n - 1) / 2 || (i === (n - 1) / 2 && v >= (mx + mn) / 2) ? '#4ade80' : '#e8c548';
@@ -1261,7 +1264,8 @@ function strengthsHTML(sc) {
   }).join('');
   const head = even ? `<div class="sh"><div class="gm"></div><div><small>All even</small><b>Nice balance</b><em>${mn >= 90 ? 'Every part sounds great.' : 'Every part is at the same level.'}</em></div></div>`
     : `<div class="sh"><div class="gm"></div><div><small>Top strength</small><b>${top}</b><em>${stgPraise(top, sc[top])}</em></div></div>`;
-  const foot = even ? '' : `<div class="fx"><small style="color:${stgCol(n - 1, n, sc[low], mx, mn)}">Focus next: ${low}</small>Bring ${low} up to match your ${top}.<br><span>${STG[low].t}</span></div>`;
+  const low2 = n > 2 ? rk[n - 2] : null, tip = p => `<li><b>${p}</b> ${STG[p].t}</li>`; /* CJ Dec 5: tips for the bottom two */
+  const foot = even ? '' : `<div class="fx"><small style="color:${stgCol(n - 1, n, sc[low], mx, mn)}">Focus next</small>Bring ${low2 ? low + ' and ' + low2 : low} up to match your ${top}.<ul>${tip(low)}${low2 ? tip(low2) : ''}</ul></div>`;
   return head + rows + foot;
 }
 function scores() {
