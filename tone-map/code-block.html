@@ -290,8 +290,10 @@ function place(F,chord,inp){const B=BASE[chord]||BASE.G;   // lead single notes 
  // CJ Dec 5: crunch is the centre of the gain line, so a Stage 2-type crunch (raw 62) sits at 50
  // CJ Dec 5: Stage 1 sits well below crunch. Knots (raw→map): 9→6 Clean, 44→26 Stage 1, 62→50 Stage 2 crunch.
  const y=clamp(r<=9?r*6/9:r<=44?6+(r-9)*20/35:r<=62?26+(r-44)*24/18:50+(r-62)*50/38,0,100);
- let dHi=F.hi-B.hi, dLm=F.lm-B.lm, wl=0.9;
- if(inp==='mic'){ dHi-=2.5; wl=0.3; }   // small built-in mics cut lows and lift upper mids
+ // CJ Dec 5: muddy = missing highs. A tone with clear highs and a big low end is not muddy, so the highs decide
+ // warm/bright and the low end only nudges it (was 0.9, which called CJ's clear driven tone very muddy).
+ let dHi=F.hi-B.hi, dLm=F.lm-B.lm, wl=0.3;
+ if(inp==='mic'){ dHi-=2.5; wl=0.15; }   // small built-in mics cut lows and lift upper mids
  const x=clamp(50+6*(dHi-wl*dLm),0,100);
  return {x,y,dHi,dLm};
 }
