@@ -563,7 +563,7 @@ function countIn(M){ // "Ready" + 4 dots on the map
   draw(); clearInterval(rdTimer); rdTimer=setInterval(()=>{ i++; draw(); if(i>=4){ clearInterval(rdTimer); setTimeout(()=>{overText(M,'');res()},400); } },600); });
 }
 async function startRec(){
- REC.on=true; REC.got=[]; REC.segFrom=(REC.segs||[]).length; $('hearMe').hidden=true; REC.need=ST.mode==='shape'?0:ST.n; SH.hist=[]; REC.paused=false; REC.noiseBuf=[]; REC.nfl=0; ringInit();
+ REC.on=true; REC.got=[]; REC.segFrom=(REC.segs||[]).length; $('hearMe').hidden=true; REC.need=ST.mode==='shape'?0:ST.n; SH.hist=[]; SH.raw=[]; REC.paused=false; REC.noiseBuf=[]; REC.nfl=0; ringInit();
  MR.layer.innerHTML=''; if(REC.before){ MR.layer.appendChild(svgEl('circle',{cx:MX(REC.before.x),cy:MY(REC.before.y),r:15,class:'ghost'})); }
  if(ST.mode==='match') drawTarget();
  $('res').hidden=true; $('warn').textContent=''; $('again').hidden=true; $('pp').hidden=false; $('pp').textContent='Pause'; footer(true);
@@ -646,10 +646,15 @@ $('saveW').onclick=()=>{ if(!REC.segs||!REC.segs.length) return; const ch=(REC.q
 // ================= Shape: always listening (CJ Dec 5) =================
 // Every strum moves the dot, so the student can turn knobs between strums and watch the tone travel.
 const SH={hist:[]};
+// CJ Dec 5: the same chord landed in a different place every strum. The big dot is now the median of the
+// last 3 strums (a knob change shows fully after 2 strums); single strums show as faint dots.
+const med=a=>{const b=a.slice().sort((x,y)=>x-y),m=b.length>>1;return b.length%2?b[m]:(b[m-1]+b[m])/2};
 function shapeStrum(F){
- const p=place(F,ck(),ST.inp), prev=SH.hist[SH.hist.length-1]||null; SH.hist.push(p); if(SH.hist.length>8) SH.hist.shift();
+ const raw=place(F,ck(),ST.inp); SH.raw=(SH.raw||[]).concat([raw]).slice(-8);
+ const last=SH.raw.slice(-3), p={x:med(last.map(o=>o.x)),y:med(last.map(o=>o.y)),dHi:med(last.map(o=>o.dHi)),dLm:med(last.map(o=>o.dLm))};
+ const prev=SH.hist[SH.hist.length-1]||null; SH.hist.push(p); if(SH.hist.length>8) SH.hist.shift();
  MR.layer.innerHTML='';
- SH.hist.slice(0,-1).forEach((q,i,a)=>{ const c=svgEl('circle',{cx:MX(q.x),cy:MY(q.y),r:7,class:'sd'}); c.style.opacity=String(.15+.5*(i+1)/a.length); MR.layer.appendChild(c); });
+ SH.raw.forEach((o,i,a)=>{ const c=svgEl('circle',{cx:MX(o.x),cy:MY(o.y),r:6,class:'sd'}); c.style.opacity=String(i>=a.length-3?.6:.2); MR.layer.appendChild(c); });
  if(prev) arrow(MR,prev,p);
  mark(MR,p,{label:'Now'}); const pulse=svgEl('circle',{cx:MX(p.x),cy:MY(p.y),r:22,class:'pulse'}); MR.layer.appendChild(pulse); setTimeout(()=>pulse.remove(),1500);
  showResult(p); readings(F,p,{rec:true,snr:REC.noiseLv!=null?F.lv-REC.noiseLv:null});
