@@ -427,9 +427,10 @@ const STEP=3; // dB per knob number
 function eqChain(c,eq,src){ const b=c.createBiquadFilter();b.type='lowshelf';b.frequency.value=200;b.gain.value=(eq.b||0)*STEP;
  const m=c.createBiquadFilter();m.type='peaking';m.frequency.value=700;m.Q.value=0.8;m.gain.value=(eq.m||0)*STEP;
  const t=c.createBiquadFilter();t.type='highshelf';t.frequency.value=2500;t.gain.value=(eq.t||0)*STEP;
- src.connect(b);b.connect(m);m.connect(t);return t; }
+ src.connect(b);b.connect(m);m.connect(t); if(!eq.lp) return t;
+ const l=c.createBiquadFilter();l.type='lowpass';l.frequency.value=eq.lp;l.Q.value=0.5;t.connect(l);return l; }
 const cache={};
-async function measureSample(name,eq,chord){ const key=name+'|'+eq.b+'|'+eq.m+'|'+eq.t; if(cache[key]) return cache[key];
+async function measureSample(name,eq,chord){ const key=name+'|'+eq.b+'|'+eq.m+'|'+eq.t+'|'+(eq.lp||0); if(cache[key]) return cache[key];
  const buf=await sample(name); const len=Math.min(buf.length,Math.round(buf.sampleRate*3));
  const oc=new OfflineAudioContext(1,len,buf.sampleRate); const s=oc.createBufferSource(); s.buffer=buf; eqChain(oc,eq,s).connect(oc.destination); s.start();
  const r=await oc.startRendering(); const F=feats(r.getChannelData(0),r.sampleRate,null); const p=place(F,chord,'direct'); p.F=F; cache[key]=p; return p; }
@@ -709,6 +710,13 @@ async function drawExamples(M){ const my=++exRun; M.ex.innerHTML=''; const ch=ST
 const LADDER=['edge','bright','max','heavy'];
 const tapOK=()=>screen==='run'&&(ST.mode==='prac'||ST.mode==='shape')&&ST.role!=='lead';   // CJ Dec 6: also in Shape, where the tapped spot becomes your target
 let tapRun=0;
+// CJ Dec 5 late: going warm/muddy must get much darker, most of all at low gain: steeper treble cut, more bass, and a low-pass past -3
+function tapEQ(tx,ty,p,per){ let t=(tx-p.x)/per, b, lp=0;
+ if(t<0){ const L=LX(ty), past=Math.max(0,L-tx);   // inside the zone a bit stronger; past the warm edge much stronger + low-pass
+  t=-Math.min(8,-t*(ty<35?1.35:1.15)+past/per); b=Math.min(4,-t*0.6); if(past>5) lp=Math.round(6000*Math.pow(0.75,(past-5)/5+1)); }
+ else{ t=Math.min(4,t); b=-t/2; }
+ t=Math.round(t*2)/2; b=Math.round(b*2)/2; if(Math.abs(t)<0.5){t=0;b=0;lp=0;}
+ return {b,m:0,t,lp}; }
 async function hearSpot(tx,ty){ const my=++tapRun, ch=ST.chord; audio();
  MR.layer.querySelectorAll('.tapg').forEach(n=>n.remove());
  if(ST.mode==='shape'){ SH.target={x:tx,y:ty}; drawShapeTarget(); }
@@ -719,9 +727,7 @@ async function hearSpot(tx,ty){ const my=++tapRun, ch=ST.chord; audio();
  // how far one treble number moves this recording (measured once, cached)
  const up=await measureSample(pick.n+'_'+ch,{b:-1,m:0,t:2},ch); if(my!==tapRun) return;
  const per=Math.max(3,(up.x-pick.p.x)/2);
- let t=Math.round(clamp((tx-pick.p.x)/per,-4,4)*2)/2, b=t<0?Math.round(-t)/2*1:-Math.round(t)/2;
- if(Math.abs(t)<0.5){t=0;b=0;}
- const eq={b,m:0,t};
+const eq=tapEQ(tx,ty,pick.p,per);
  g.appendChild(svgEl('circle',{cx:MX(tx),cy:MY(ty),r:6,class:'tapd'}));
  // CJ Dec 6: no Bass/Treble label on the map, just the dot
  root.querySelectorAll('#mapR .ex').forEach(x=>x.classList.remove('on'));
@@ -910,6 +916,6 @@ window.addEventListener('keyup',e=>{ if(e.code==='Space') e.preventDefault(); },
 
 paintSet(); show('demo');
 // test hook
-window.__tmap={feats,place,judge,measureSample,REC,onPcm,ST,root,SH};
+window.__tmap={feats,place,judge,measureSample,tapEQ,REC,onPcm,ST,root,SH};
 })();
 </script>
