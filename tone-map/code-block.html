@@ -147,6 +147,20 @@ input[type=range]{accent-color:var(--blue);width:100%;height:28px;cursor:pointer
 .rrow .rb{grid-column:1/-1;height:5px;border-radius:3px;background:#111a1d;overflow:hidden}
 .rrow .rb b{display:block;height:100%;background:var(--blue);border-radius:3px}
 .rrow.na .rn{color:var(--muted)}
+.tgt{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.tgt .rig{margin:2px 0 0}.tgt .btn{align-self:flex-start}
+.treads{font-size:15px;color:var(--muted)}.treads b{color:var(--fg)}
+.map .dot.cj{fill:var(--blue)}
+.cmp{display:grid;grid-template-columns:auto 1fr auto;gap:8px 12px;align-items:center;margin-top:10px}
+.cmp .ch{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.cmp .cn{font-size:14px;font-weight:700;white-space:nowrap}
+.cmp .cb{display:flex;flex-direction:column;gap:3px}
+.cmp .cb i{display:block;height:7px;border-radius:4px;background:#111a1d;position:relative;overflow:hidden}
+.cmp .cb i b{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+.cmp .cb i.c b{background:var(--blue)}.cmp .cb i.y b{background:var(--yellow)}
+.cmp .cc{font-size:14px;font-weight:700;text-align:right;white-space:nowrap}
+.cmp .cc.ok{color:var(--good)}.cmp .cc.go{color:var(--yellow)}
+.keyl{display:flex;gap:14px;font-size:13px;color:var(--muted);grid-column:1/-1}.keyl span:before{content:"";display:inline-block;width:14px;height:7px;border-radius:4px;margin-right:6px;vertical-align:middle}.keyl .k1:before{background:var(--blue)}.keyl .k2:before{background:var(--yellow)}
 `;
 var HTML=`
 <div class="wrap" id="W">
@@ -166,17 +180,18 @@ var HTML=`
     <div class="demo-list" id="dList"></div>
    </div>
   </div>
-  <div class="bar" style="margin-top:12px"><div class="l"><button class="btn main" id="dPlay" type="button">▶ Play demo</button></div><div class="r"><button class="btn" id="dSkip" type="button">Skip demo ›</button></div></div>
+  <div class="bar" style="margin-top:12px"><div class="l"><button class="btn main" id="dPlay" type="button">▶ Play demo</button></div><div class="r"><button class="btn" id="dMatch" type="button">Match CJ’s tone</button><button class="btn" id="dRec" type="button">● Record your tone</button><button class="btn" id="dSkip" type="button">Skip demo ›</button></div></div>
  </section>
 
  <!-- SETTINGS -->
  <section id="scSet" hidden>
   <div class="sets">
-   <div class="opt"><div class="mode" id="mode"><button data-m="prac" type="button">Practice</button><button data-m="rec" type="button">Record</button></div><span class="hint" id="modeHint"></span></div>
+   <div class="opt"><div class="mode" id="mode"><button data-m="prac" type="button">Practice</button><button data-m="match" type="button">Match</button><button data-m="rec" type="button">Record</button></div><span class="hint" id="modeHint"></span></div>
    <div class="rp" id="rp" hidden><span class="rstep" id="rstep"><b>1</b>Connect your guitar first</span><span class="cname" id="cname"></span><button class="lnk" id="chgin" type="button">Change</button><select id="dev" aria-label="Audio input"><option value="">Press Connect to list your inputs</option></select><div class="meter" title="Input level"><b id="mtr"></b></div><button class="btn recgo" id="conn" type="button">Connect</button><div class="rinfo" id="rinfo"></div></div>
    <div class="prep" id="prep"><b>Before you start</b><span>Turn off all <b>delay</b>, <b>reverb</b> and <b>modulation</b> (chorus, flanger, phaser, tremolo, vibrato). Switch to your <b>bridge pickup</b>. Keep your gain, drive pedals and EQ as you normally play.</span></div>
    <div id="setBody">
-    <div class="opt" style="margin-bottom:14px"><span class="lab">Tone for</span><div class="seg" id="roleSeg"><button data-v="rhythm" type="button">Rhythm</button><button data-v="lead" type="button">Lead</button></div><span class="hint" id="roleHint"></span></div>
+    <div class="opt" id="optTgt" style="margin-bottom:14px"><span class="lab">Match CJ’s</span><div class="seg" id="tgtSeg"><button data-v="clean" type="button">Clean</button><button data-v="stage1" type="button">Stage 1</button><button data-v="stage2" type="button">Stage 2</button></div><span class="hint">Bridge pickup. You hear it first, then record yours.</span></div>
+    <div class="opt" id="optRole" style="margin-bottom:14px"><span class="lab">Tone for</span><div class="seg" id="roleSeg"><button data-v="rhythm" type="button">Rhythm</button><button data-v="lead" type="button">Lead</button></div><span class="hint" id="roleHint"></span></div>
     <div class="opt" id="optChord" style="margin-bottom:14px"><span class="lab">Chord</span><div class="seg" id="chordSeg"></div><span class="hint">Strum this open chord each time.</span></div>
     <div class="opt" id="optIn" style="margin-bottom:14px"><span class="lab">Listening with</span><div class="seg" id="inSeg"><button data-v="direct" type="button">Interface / amp out</button><button data-v="mic" type="button">Mic in the room</button></div><span class="hint" id="inHint"></span></div>
     <div class="opt" id="optN"><span class="lab">Strums per check</span><div class="seg" id="nSeg"><button data-v="1" type="button">1</button><button data-v="3" type="button">3</button><button data-v="5" type="button">5</button></div></div>
@@ -190,6 +205,7 @@ var HTML=`
   <div class="stage">
    <div class="mapbox"><svg class="map" id="mapR" viewBox="0 0 1000 660" aria-label="Your tone map"></svg></div>
    <div class="side" id="side">
+    <div class="tgt" id="tgt" hidden><div class="lab">Match this · CJ’s tone</div><div class="rig" id="tRig"></div><div class="treads" id="tReads"></div><button class="btn" id="tPlay" type="button">▶ Hear CJ’s tone</button></div>
     <div class="status" id="status"></div>
     <div class="strums" id="strums"></div>
     <div class="warnline" id="warn"></div>
@@ -204,7 +220,8 @@ var HTML=`
      <div class="tabs" id="tabs"><button data-t="tips" type="button" class="on">Result</button><button data-t="read" type="button">Readings</button></div>
      <div id="paneTips">
      <div class="verdict" id="verdict"></div>
-     <div class="reads" style="margin-top:8px"><span>Warm ↔ Bright</span><b id="rX"></b><span>Clean ↔ Dirty</span><b id="rY"></b></div>
+     <div class="reads" id="reads" style="margin-top:8px"><span>Warm ↔ Bright</span><b id="rX"></b><span>Clean ↔ Dirty</span><b id="rY"></b></div>
+     <div class="cmp" id="cmp" hidden></div>
      <ul class="tips" id="tips" style="margin-top:12px"></ul>
      </div>
      <div id="paneRead" hidden><div class="rlist" id="rlist"></div><p class="hint" id="rnote" style="margin-top:8px"></p></div>
@@ -339,7 +356,8 @@ function mark(M,p,o){o=o||{};
  M.layer.appendChild(g); return g;
 }
 function ghost(M,a,b){
- M.layer.appendChild(svgEl('circle',{cx:MX(a.x),cy:MY(a.y),r:15,class:'ghost'}));
+ M.layer.appendChild(svgEl('circle',{cx:MX(a.x),cy:MY(a.y),r:15,class:'ghost'})); arrow(M,a,b); }
+function arrow(M,a,b){
  const x1=MX(a.x),y1=MY(a.y),x2=MX(b.x),y2=MY(b.y),d=Math.hypot(x2-x1,y2-y1);
  if(d>44){const ux=(x2-x1)/d,uy=(y2-y1)/d;M.layer.appendChild(svgEl('path',{class:'arrow',d:`M${x1+ux*18} ${y1+uy*18}L${x2-ux*22} ${y2-uy*22}M${x2-ux*22} ${y2-uy*22}l${-ux*12+uy*7} ${-uy*12-ux*7}M${x2-ux*22} ${y2-uy*22}l${-ux*12-uy*7} ${-uy*12+ux*7}`}))}
 }
@@ -372,10 +390,10 @@ function playSample(name,eq){ stopPlay(); return sample(name).then(buf=>{ const 
 function stopPlay(){ if(playing){ try{ playing.g.gain.setTargetAtTime(0,ctx.currentTime,0.03); playing.s.stop(ctx.currentTime+0.15); }catch(e){} playing=null; } }
 
 // ================= settings (saved) =================
-let ST={mode:'prac',role:'rhythm',chord:'G',inp:'direct',n:3};
+let ST={mode:'prac',role:'rhythm',chord:'G',inp:'direct',n:3,tgt:'stage2'};
 try{ Object.assign(ST,JSON.parse(localStorage.getItem('dgtm:set')||'{}')); }catch(e){}
 ST.mode='prac'; // tools open in Practice
-const save=()=>{ try{ localStorage.setItem('dgtm:set',JSON.stringify({role:ST.role,chord:ST.chord,inp:ST.inp,n:ST.n})); }catch(e){} };
+const save=()=>{ try{ localStorage.setItem('dgtm:set',JSON.stringify({role:ST.role,chord:ST.chord,inp:ST.inp,n:ST.n,tgt:ST.tgt})); }catch(e){} };
 $('chordSeg').innerHTML=['G','C','D','Em','Am'].map(c=>`<button data-v="${c}" type="button">${c}</button>`).join('');
 function segSet(id,val){ root.querySelectorAll('#'+id+' button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===String(val)))); }
 function bindSeg(id,fn){ $(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fn(b.dataset.v);}); }
@@ -383,15 +401,17 @@ bindSeg('chordSeg',v=>{ST.chord=v;save();paintSet()});
 bindSeg('roleSeg',v=>{ST.role=v;save();paintSet()});
 bindSeg('inSeg',v=>{ST.inp=v;save();paintSet()});
 bindSeg('nSeg',v=>{ST.n=+v;save();paintSet()});
+bindSeg('tgtSeg',v=>{ST.tgt=v;save();paintSet()});
 $('mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setMode(b.dataset.m)});
 function setMode(m){ ST.mode=m; paintSet(); if(screen==='run') startRun(); }
 function paintSet(){
  root.querySelectorAll('#mode button').forEach(b=>b.classList.toggle('on',b.dataset.m===ST.mode));
- segSet('chordSeg',ST.chord); segSet('inSeg',ST.inp); segSet('nSeg',ST.n); segSet('roleSeg',ST.role);
+ segSet('chordSeg',ST.chord); segSet('inSeg',ST.inp); segSet('nSeg',ST.n); segSet('roleSeg',ST.role); segSet('tgtSeg',ST.tgt);
+ const mt=ST.mode==='match'; $('optTgt').hidden=!mt; $('optRole').hidden=mt;
  $('roleHint').textContent=ST.role==='lead'?(ST.mode==='rec'?'Pick single notes and let them ring. Lead box is a first guess for now.':'The box moves up for more gain. (CJ’s single-note lead samples coming.)'):'Diamonds zone: open chords and triads.';
  $('optChord').hidden=ST.role==='lead'&&ST.mode==='rec';
- const rec=ST.mode==='rec';
- $('modeHint').textContent=rec?'Measure your own tone through your input.':'Hear CJ’s tones and see how the knobs move them on the map.';
+ const rec=ST.mode!=='prac';   // Record and Match both listen to the student
+ $('modeHint').textContent=mt?'Hear one of CJ’s tones, then record yours and compare them side by side.':rec?'Measure your own tone through your input.':'Hear CJ’s tones and see how the knobs move them on the map.';
  $('inHint').textContent=ST.inp==='mic'?'Put the mic about a foot in front of the amp. Results are rougher.':'Best: an audio interface, or your amp/modeler’s line or headphone out.';
  $('rp').hidden=!rec; $('optIn').hidden=!rec; $('optN').hidden=!rec; $('prep').hidden=!rec;
  const live=!!R.stream;
@@ -489,10 +509,12 @@ function paintRec(){
  else if(REC.phase==='listen') s.textContent=(k?'Again: ':'')+(ck()==='lead'?(k?'pick':'Pick')+' a single note':(k?'strum ':'Strum ')+ST.chord)+' and let it ring'+(n>1?' ('+(k+1)+' of '+n+')':'')+(n>1&&k===0?'. Mix soft and hard strums.':'');
  else if(REC.phase==='ring') s.textContent='Listening… let it ring';
  else if(REC.phase==='done'){ s.textContent=''; s.className='status'; }
+ else if(ST.mode==='match'&&!REC.on){ s.textContent='Listen to CJ’s tone, then press Record and match it.'; }
 }
 function finishRec(){
  const F=avgF(REC.got), p=place(F,ck(),ST.inp);
  readings(F,p,{rec:true,dyn:dynamics(REC.got),snr:REC.noiseLv!=null?F.lv-REC.noiseLv:null});
+ if(ST.mode==='match'&&MT.p){ showMatch(p,F); REC.last=p; $('again').hidden=false; $('pp').hidden=true; footer(false); paintRec(); return; }
  if(REC.before) ghost(MR,REC.before,p);
  mark(MR,p,{label:REC.before?'Now':'Your tone'});
  showResult(p);
@@ -501,7 +523,7 @@ function finishRec(){
 }
 function distZone(p){ const dx=p.x<ZX[0]?ZX[0]-p.x:p.x>ZX[1]?p.x-ZX[1]:0, dy=p.y<ZY[0]?ZY[0]-p.y:p.y>ZY[1]?p.y-ZY[1]:0; return Math.hypot(dx,dy); }
 function showResult(p){
- const j=judge(p); $('res').hidden=false; const v=$('verdict'); v.textContent=j.v; v.className='verdict '+j.cls;
+ const j=judge(p); $('res').hidden=false; $('cmp').hidden=true; $('reads').hidden=false; const v=$('verdict'); v.textContent=j.v; v.className='verdict '+j.cls;
  $('rX').textContent=xWord(p.x); $('rY').textContent=yWord(p.y);
  $('tips').innerHTML=j.tips.map(t=>Array.isArray(t)?`<li class="${t[0]}">${t[1]}</li>`:`<li>${t}</li>`).join('');
 }
@@ -538,6 +560,7 @@ function countIn(M){ // "Ready" + 4 dots on the map
 async function startRec(){
  REC.on=true; REC.got=[]; REC.need=ST.n; REC.paused=false; REC.noiseBuf=[]; REC.nfl=0; ringInit();
  MR.layer.innerHTML=''; if(REC.before){ MR.layer.appendChild(svgEl('circle',{cx:MX(REC.before.x),cy:MY(REC.before.y),r:15,class:'ghost'})); }
+ if(ST.mode==='match') drawTarget();
  $('res').hidden=true; $('warn').textContent=''; $('again').hidden=true; $('pp').hidden=false; $('pp').textContent='Pause'; footer(true);
  REC.phase='ready'; paintRec();
  await countIn(MR);
@@ -587,7 +610,7 @@ const EXAMPLES=[
 ];
 let exRun=0;
 async function drawExamples(M){ const my=++exRun; M.ex.innerHTML=''; const ch=ST.chord;
- if(ST.role==='lead') return;   // these are chord tones; lead examples come with CJ's single-note samples
+ if(ST.role==='lead'||ST.mode==='match') return;   // these are chord tones; lead examples come with CJ's single-note samples
  for(const [i,e] of EXAMPLES.entries()){ let p; try{ p=await measureSample(e.n+'_'+ch,e.eq,ch); }catch(err){ continue; } if(my!==exRun) return;
   const g=svgEl('g',{class:'ex','data-i':i,tabindex:'0',role:'button','aria-label':'Hear '+e.lab}); const cx=MX(p.x),cy=MY(p.y),right=p.x<75&&!e.left;
   g.appendChild(svgEl('circle',{cx,cy,r:15})); const ic=svgEl('text',{x:cx,y:cy,class:'ic'}); ic.textContent='♪'; g.appendChild(ic);
@@ -597,21 +620,74 @@ $('mapR').addEventListener('click',e=>{ const g=e.target.closest&&e.target.close
  root.querySelectorAll('#mapR .ex').forEach(x=>x.classList.toggle('on',x===g)); playSample(ex.n+'_'+ST.chord,ex.eq).then(()=>g.classList.remove('on')); });
 $('mapR').addEventListener('keydown',e=>{ if(e.key==='Enter'){ const g=e.target.closest&&e.target.closest('.ex'); if(g){ e.preventDefault(); g.dispatchEvent(new MouseEvent('click',{bubbles:true})); } } });
 
+// ================= Match CJ's tone (CJ Dec 5) =================
+// One of CJ's recorded tones on the chosen chord is the target: its readings + spot on the map,
+// then the student records and gets a side-by-side with what to turn up or down.
+const MT={p:null};
+async function matchSetup(){
+ REC.on=false; REC.phase=''; MR.layer.innerHTML=''; MT.p=null;
+ const tn=toneName(ST.tgt); $('tRig').innerHTML=`<span>Chord: <b>${esc(ST.chord)}</b></span><span>Pickup: <b>Bridge</b></span><span>Tone: <b>${esc(tn)}</b></span>`;
+ $('tReads').textContent='Loading CJ’s tone…'; $('pp').textContent='● Record'; $('strums').innerHTML=''; paintRec();
+ try{ MT.p=await measureSample(ST.tgt+'_'+ST.chord,{b:0,m:0,t:0},ST.chord); }catch(e){ $('tReads').textContent='Couldn’t load CJ’s tone. Check your connection.'; return; }
+ $('tReads').innerHTML=`<b>${esc(yWord(MT.p.y))}</b> · <b>${esc(xWord(MT.p.x))}</b>`; drawTarget();
+}
+function drawTarget(){ if(!MT.p) return; const g=mark(MR,MT.p,{label:'CJ'}); g.querySelector('circle').classList.add('cj'); }
+$('tPlay').onclick=()=>{ audio(); if(REC.on&&REC.phase&&REC.phase!=='done'){ $('warn').textContent='Finish recording first, so CJ’s tone doesn’t play into your mic.'; return; }
+ const b=$('tPlay'); if(b.dataset.on){ stopPlay(); return; } b.dataset.on='1'; b.textContent='■ Stop';
+ playSample(ST.tgt+'_'+ST.chord,{b:0,m:0,t:0}).catch(()=>{}).then(()=>{ delete b.dataset.on; b.textContent='▶ Hear CJ’s tone'; }); };
+const half=v=>{ const n=Math.max(.5,Math.round(v*2)/2); return (n%1?(n>1?Math.floor(n)+'½':'½'):String(n)); };
+function showMatch(you,Fy){
+ const cj=MT.p,Fc=cj.F; MR.layer.innerHTML=''; drawTarget(); if(REC.before) MR.layer.appendChild(svgEl('circle',{cx:MX(REC.before.x),cy:MY(REC.before.y),r:15,class:'ghost'}));
+ mark(MR,you,{label:'You'}); arrow(MR,you,cj);
+ const rows=[], tips=[];
+ // Gain: points per knob number differ below / above the crunch line
+ const dy=you.y-cj.y, gPer=(you.y+cj.y)/2>50?16:10;
+ rows.push({n:'Gain',c:cj.y,y:you.y,ch:Math.abs(dy)<5?null:(dy>0?'Gain ↓ ':'Gain ↑ ')+half(Math.abs(dy)/gPer)});
+ if(Math.abs(dy)>=5) tips.push(`Turn <b>Gain</b> ${dy>0?'down':'up'} ${amt(Math.abs(dy),gPer)}.`);
+ // Highs (2-5 kHz vs 0.5-2 kHz): about 3 dB per treble number
+ const dh=you.dHi-cj.dHi;
+ rows.push({n:'Highs',c:clamp(50+cj.dHi*5,0,100),y:clamp(50+you.dHi*5,0,100),ch:Math.abs(dh)<1.5?null:(dh>0?'Treble ↓ ':'Treble ↑ ')+half(Math.abs(dh)/3)});
+ if(Math.abs(dh)>=1.5) tips.push(`Turn <b>Treble</b> ${dh>0?'down':'up'} ${amt(Math.abs(dh),3)}.`);
+ // Low end (100-400 Hz vs 400-1600 Hz): about 2 dB per bass number
+ const dl=you.dLm-cj.dLm;
+ rows.push({n:'Low end',c:clamp(50+cj.dLm*5,0,100),y:clamp(50+you.dLm*5,0,100),ch:Math.abs(dl)<1.5?null:(dl>0?'Bass ↓ ':'Bass ↑ ')+half(Math.abs(dl)/2)});
+ if(Math.abs(dl)>=1.5) tips.push(`Turn <b>Bass</b> ${dl>0?'down':'up'} ${amt(Math.abs(dl),2)}.`);
+ rows.push({n:'Warm ↔ Bright',c:cj.x,y:you.x,ch:Math.abs(you.x-cj.x)<6?null:(you.x>cj.x?'Brighter':'Warmer')});
+ const df=Fy.fz-Fc.fz;
+ rows.push({n:'Fizz',c:clamp(50+(Fc.fz+37)*4,0,100),y:clamp(50+(Fy.fz+37)*4,0,100),ch:Math.abs(df)<3?null:df>0?'More fizz':'Smoother'});
+ if(df>=3) tips.push(['sm','Yours has more fizz up top. A little less <b>Gain</b> or <b>Treble</b> (or Presence) smooths it.']);
+ const mc=clamp((Fc.mush+30)*10,0,100),my=clamp((Fy.mush+30)*10,0,100);
+ rows.push({n:'Mush',c:mc,y:my,ch:Math.abs(my-mc)<12?null:my>mc?'Mushier':'Clearer'});
+ if(my-mc>=12) tips.push(['sm','Your chords blur more. Less <b>Gain</b> or a touch less <b>Bass</b> tightens them.']);
+ const d=Math.hypot(you.x-cj.x,dy), v=$('verdict');
+ v.textContent=d<6?'Great match':d<14?'Close to CJ’s tone':'Not there yet'; v.className='verdict '+(d<6?'ok':d<14?'warn':'bad');
+ $('rX').textContent=xWord(you.x)+' (CJ: '+xWord(cj.x).toLowerCase()+')'; $('rY').textContent=yWord(you.y)+' (CJ: '+yWord(cj.y).toLowerCase()+')';
+ $('cmp').hidden=false; $('reads').hidden=true;
+ $('cmp').innerHTML='<span class="keyl"><span class="k1">CJ</span><span class="k2">You</span></span>'+rows.map(r=>`<span class="cn">${esc(r.n)}</span><span class="cb"><i class="c"><b style="width:${Math.round(r.c)}%"></b></i><i class="y"><b style="width:${Math.round(r.y)}%"></b></i></span><span class="cc ${r.ch?'go':'ok'}">${r.ch?esc(r.ch):'✓'}</span>`).join('');
+ if(!tips.length) tips.push('Your tone is right on CJ’s. Nice.');
+ else tips.push(['sm','Change one knob at a time, then Record again.']);
+ if(REC.before){ const d0=Math.hypot(REC.before.x-cj.x,REC.before.y-cj.y); tips.push(['sm',d<d0-2?'Closer to CJ’s tone than last time.':d>d0+2?'Further from CJ’s tone than last time.':'About the same as last time.']); }
+ $('tips').innerHTML=tips.map(t=>Array.isArray(t)?`<li class="${t[0]}">${t[1]}</li>`:`<li>${t}</li>`).join('');
+ $('res').hidden=false;
+}
+
 // ================= screens =================
 let screen='demo';
-function show(sc){ screen=sc; const z=sc==='run'?ST.role:'rhythm'; if(z!==ZR||sc==='run'){ setZone(z); MD=drawMap($('mapD')); MR=drawMap($('mapR')); } $('scDemo').hidden=sc!=='demo'; $('scSet').hidden=sc!=='set'; $('scRun').hidden=sc!=='run'; if(sc!=='run') footer(false); }
+function show(sc){ screen=sc; const z=sc==='run'&&ST.mode!=='match'?ST.role:'rhythm'; if(z!==ZR||sc==='run'){ setZone(z); MD=drawMap($('mapD')); MR=drawMap($('mapR')); } $('scDemo').hidden=sc!=='demo'; $('scSet').hidden=sc!=='set'; $('scRun').hidden=sc!=='run'; if(sc!=='run') footer(false); }
 function footer(hide){ const f=document.querySelector('footer,#footer-sections'); if(f) f.style.display=hide?'none':''; }
 function startRun(){
  stopRec(); stopPlay(); show('run'); drawExamples(MR); $('res').hidden=true; $('warn').textContent=''; $('strums').innerHTML=''; MR.layer.innerHTML=''; overText(MR,'');
- const rec=ST.mode==='rec'; $('bench').hidden=rec; $('again').hidden=true; $('pp').hidden=false;
- if(rec){ if(!R.stream){ show('set'); paintSet(); return; } REC.before=null; startRec(); }
+ const rec=ST.mode!=='prac'; $('bench').hidden=rec; $('again').hidden=true; $('pp').hidden=false; $('tgt').hidden=ST.mode!=='match';
+ $('again').textContent=ST.mode==='match'?'Record again':'Check again';
+ if(rec){ if(!R.stream){ show('set'); paintSet(); return; } REC.before=null; if(ST.mode==='match') matchSetup(); else startRec(); }
  else{ PR.last=null; segSet('toneSeg',PR.tone); $('pp').textContent='▶ Play'; const s=$('status'); s.className='status blue'; s.textContent='Pick a gain, set the knobs, press Play.'; }
 }
 $('go').onclick=()=>{ audio(); startRun(); };
 $('back').onclick=()=>{ stopRec(); stopPlay(); show('set'); paintSet(); };
-$('again').onclick=()=>{ REC.before=REC.last; startRec(); };
+$('again').onclick=()=>{ stopPlay(); REC.before=REC.last; startRec(); };
 $('pp').onclick=()=>{
  if(ST.mode==='prac'){ pracPlay(); return; }
+ if(ST.mode==='match'&&!REC.on){ stopPlay(); startRec(); return; }
  if(!REC.on) return;
  REC.paused=!REC.paused; if(REC.paused&&REC.phase==='ring'){ REC.onAt=-1; REC.phase='listen'; } $('pp').textContent=REC.paused?'Resume':'Pause'; paintRec();
 };
@@ -652,6 +728,9 @@ async function playDemo(){
 }
 $('dPlay').onclick=()=>{ if($('dPlay').textContent.indexOf('Stop')>=0){ demoRun++; stopPlay(); $('dPlay').textContent='▶ Play demo'; return; } playDemo(); };
 $('dSkip').onclick=()=>{ demoRun++; stopPlay(); show('set'); paintSet(); };
+// CJ Dec 5: Record wasn't easy to find; shortcuts straight to Match / Record settings
+$('dMatch').onclick=()=>{ demoRun++; stopPlay(); ST.mode='match'; show('set'); paintSet(); };
+$('dRec').onclick=()=>{ demoRun++; stopPlay(); ST.mode='rec'; show('set'); paintSet(); };
 
 // space bar: start / pause, never scrolls
 document.addEventListener('keydown',e=>{
