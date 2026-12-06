@@ -146,6 +146,7 @@ select option,select optgroup{background:#000;color:var(--fg)}
 .stg .fx li{margin:4px 0}
 .stg .fx li b{color:var(--fg);font-weight:600;margin-right:4px}
 .stg .wait{color:var(--muted);font-size:15px;line-height:1.6}
+.stg .sr .n{font-size:17px!important}.stg .tg{font-size:15px!important;font-weight:600}.stg .wy{font-size:15px!important;color:#d9d2c7!important}.stg .sh b{font-size:24px!important}.stg .sh em{font-size:17px!important;color:#e6e0d6!important}.stg .fx{font-size:17px!important}.stg .fx li b{color:#fff}.stg .wait{font-size:16px!important;color:#d9d2c7!important}.stg .sr{grid-template-columns:78px minmax(0,1fr) 108px!important;padding:7px 0!important}
 .wrap.nomic .stg{display:none!important}
 </style>
 <style>.kwopt{flex-basis:100%;align-items:flex-start}.kwopt .lab{padding-top:9px}.kwchips{display:flex;flex-wrap:wrap;gap:6px}.kwchips button{border:1px solid var(--line);background:rgba(0,0,0,.45);color:var(--muted);border-radius:8px;padding:7px 13px;font:600 16px/1.15 var(--font);display:flex;flex-direction:column;align-items:center}.kwchips button small{font-size:11px;font-weight:500;opacity:.8}.kwchips button{position:relative}.kwtip{display:none;position:absolute;z-index:20;top:calc(100% + 6px);left:50%;transform:translateX(-50%);background:#15120f;border:0;border-radius:10px;padding:8px 10px 6px;flex-direction:column;align-items:center;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.6)}.kwtip b{font-size:15px;color:#f2b25c;font-weight:700;line-height:1}@media (hover:hover){.kwchips button:hover .kwtip{display:flex}}.kwchips button.show .kwtip{display:flex}.kwchips button:hover{color:var(--fg)}.kwchips button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#001218}.kwprog{font-size:15px;font-weight:600;color:var(--brand);min-height:20px;letter-spacing:.04em}#kwList{display:flex;flex-direction:column;gap:4px;margin-top:10px}.kwrow{display:flex;justify-content:space-between;align-items:center;border:1px solid transparent;background:transparent;color:var(--fg);border-radius:8px;padding:8px 12px;font:700 22px/1 var(--font);cursor:pointer;text-align:left}.kwrow:hover{border-color:var(--line)}.kwrow.on{background:rgba(24,206,251,.08);border-color:rgba(24,206,251,.45)}.kwrow strong{font-size:26px}</style>
@@ -423,6 +424,10 @@ body:has(.ss-play){padding-block:4px 8px}
       <div class="card prac-only stg" id="stgCard">
         <h2>Your strengths</h2>
         <div id="stgBox"></div>
+      </div>
+      <div class="card prac-only stg" id="chdCard">
+        <h2>Your chords</h2>
+        <div id="chdBox"></div>
       </div>
       <div class="card prac-only">
         <h2>Keep it clean</h2>
@@ -1270,6 +1275,15 @@ function strengthsHTML(sc, why) { why = why || {};
   return head + rows + foot;
 }
 /* CJ Dec 5 2026: WHY each part scored the way it did, from what was measured this round */
+/* CJ Dec 5 2026: the chords themselves ranked strongest to weakest (last Practice round of each chord in this section), same look as the strengths */
+function chordsRank() {
+  const L = listFor(P.sec).map(c => ({ c, v: P.prac[bestKey(c)] })).filter(x => x.v != null);
+  if (L.length < 2) return `<p class="wait">Practice ${L.length ? 'one more chord' : 'two or more chords'} to compare them.</p>`;
+  const vs = L.map(x => x.v), mx = Math.max(...vs), mn = Math.min(...vs), n = L.length; L.sort((a, b) => b.v - a.v);
+  const lab = (i, v) => i === 0 ? 'Strongest' : i === n - 1 ? 'Practice next' : i < n / 2 - .5 ? 'Strong' : i > n / 2 - .5 && v < 90 ? 'Growing' : 'Steady';
+  return L.map((x, i) => { const pos = 8 + Math.max(0, Math.min(100, x.v)) * .84, k = mx - mn < 3 ? '#18CEFB' : stgCol(i, n, x.v, mx, mn);
+    return `<div class="sr"><div class="n">${chordHTML(x.c.name)}</div><div class="tk"><div class="br" style="width:${pos}%;background:linear-gradient(90deg,${k}22,${k})"></div><div class="dm" style="left:${pos}%;background:${k}"></div></div><div class="tg" style="color:${k}">${mx - mn < 3 ? 'Even' : lab(i, x.v)}</div></div>`; }).join('');
+}
 function stgWhy() {
   const W = {}, pl = played(), done = pl.filter(s => picks[s]);
   const bad = done.filter(s => !(picks[s].a.f && picks[s].j.cents != null && !/Sounds like/.test(picks[s].j.txt)));
@@ -1524,11 +1538,11 @@ function triVoice(t, lo) {
 }
 
 // ---------- state ----------
-let P = { key: 7, sec: 'anchor', i: 0, set: 0, mode: 'practice', nomic: false, best: {} };
+let P = { key: 7, sec: 'anchor', i: 0, set: 0, mode: 'practice', nomic: false, best: {}, prac: {} };
 try { const s = JSON.parse(localStorage.getItem('dgu-dia-pitch') || '{}');
   if (COURSE[s.key]) P.key = s.key; if (s.sec === 'triad') P.sec = 'triad'; if (s.i >= 0) P.i = s.i; if (s.set >= 0 && s.set < 4) P.set = s.set;
-  if (s.best && typeof s.best === 'object') P.best = s.best; P.nomic = !!s.nomic; } catch (e) {}
-const saveP = () => { try { localStorage.setItem('dgu-dia-pitch', JSON.stringify({ key: P.key, sec: P.sec, i: P.i, set: P.set, best: P.best, nomic: P.nomic })); } catch (e) {} };
+  if (s.best && typeof s.best === 'object') P.best = s.best; P.nomic = !!s.nomic; if (s.prac && typeof s.prac === 'object') P.prac = s.prac; } catch (e) {}
+const saveP = () => { try { localStorage.setItem('dgu-dia-pitch', JSON.stringify({ key: P.key, sec: P.sec, i: P.i, set: P.set, best: P.best, nomic: P.nomic, prac: P.prac })); } catch (e) {} };
 const listFor = sec => sec === 'anchor' ? COURSE[P.key].anchor.map(c => Object.assign({ group: 'anchor' }, c))
   : COURSE[P.key].triads.map(t => ({ group: 'triad', name: t.name, frets: triVoice(t, SETS[P.set].lo) || [-1,-1,-1,-1,-1,-1] }));
 let CUR = listFor(P.sec)[P.i] || listFor('anchor')[0];
@@ -1710,7 +1724,7 @@ function halt() {
 function freshRun() {
   strum = null; picks = {}; marks = {}; lastString = -1; reveal = false; checks = [];
   renderHeader(); clearScores(); blankRows(); renderStrings(); renderTips(false); renderChecks(); pTips(null); drawBoard();
-  $('stgBox').innerHTML = strengthsHTML({});
+  $('stgBox').innerHTML = strengthsHTML({}); $('chdBox').innerHTML = chordsRank();
   $('passB').className = 'passb'; $('passB').innerHTML = '';
   if (P.mode === 'practice' && !connected) { status('Practice', 'Hear it, play it, then check yourself'); paused = false; done = false; buttons(); $('go').disabled = true; return; }
   $('go').disabled = false;
@@ -1822,7 +1836,7 @@ function fbPick(s) {
 const finish0 = finish;
 finish = function () {
   if (P.mode === 'practice') { // no score in Practice: go round again
-    scores(); $('stgBox').innerHTML = strengthsHTML(lastSc, stgWhy()); // CJ Dec 5: strengths vs focus next, no percentages
+    { const O = scores(); if (O != null) { P.prac[bestKey(CUR)] = O; saveP(); } } $('stgBox').innerHTML = strengthsHTML(lastSc, stgWhy()); $('chdBox').innerHTML = chordsRank(); // CJ Dec 5: strengths vs focus next, no percentages
     cur = -1; drawBoard(); status('Round done', 'See your strengths, then go again', true);
     timer = setTimeout(() => { if (!running) return; strum = null; picks = {}; marks = {}; drawBoard(); begin([...played(), 'strum']); }, 2200);
     return;
