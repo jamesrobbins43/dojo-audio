@@ -141,6 +141,7 @@ select option,select optgroup{background:#000;color:var(--fg)}
 .stg .fx{margin-top:10px;padding-top:10px;border-top:1px solid #1f1f1f;font-size:15px;line-height:1.6}
 .stg .fx small{display:block;color:#e8c548;font-weight:600;font-size:13px}
 .stg .fx span{color:var(--muted)}
+.stg .wy{grid-column:2/-1;margin-top:-4px;font-size:13px;line-height:1.4;color:var(--muted)}
 .stg .fx ul{margin:6px 0 0;padding-left:18px;color:var(--muted)}
 .stg .fx li{margin:4px 0}
 .stg .fx li b{color:var(--fg);font-weight:600;margin-right:4px}
@@ -1250,23 +1251,36 @@ const stgCol = (i, n, v, mx, mn) => { /* CJ Dec 5: colors by rank: top blue, foc
   let k = i === 0 || (i === 1 && mx - v <= 3) ? '#18CEFB' : i === n - 1 || (i === n - 2 && v - mn <= 3) ? '#ff5c5c' : i < (n - 1) / 2 || (i === (n - 1) / 2 && v >= (mx + mn) / 2) ? '#4ade80' : '#e8c548';
   return k === '#ff5c5c' && v >= 80 ? '#e8c548' : k; };
 const stgPraise = (n, v) => STG[n].p[v >= 90 ? 0 : v >= 70 ? 1 : v >= 50 ? 2 : 3];
-function strengthsHTML(sc) {
+function strengthsHTML(sc, why) { why = why || {};
   const k = Object.keys(sc).filter(n => sc[n] != null);
   if (k.length < 2) return '<p class="wait">Play a round to see your strengths.</p>';
   const v = k.map(n => sc[n]), mx = Math.max(...v), mn = Math.min(...v), rg = mx - mn;
   const rk = [...k].sort((a, b) => sc[b] - sc[a]), top = rk[0], low = rk[rk.length - 1], n = rk.length;
-  const lab = i => i === 0 ? 'Top strength' : i === n - 1 ? 'Focus next' : i < n / 2 - .5 ? 'Strength' : i > n / 2 - .5 ? 'Growing' : 'Steady';
+  const lab = (i, v) => i === 0 ? 'Top strength' : i === n - 1 ? 'Focus next' : i < n / 2 - .5 ? 'Strength' : i > n / 2 - .5 && v < 90 ? 'Growing' : 'Steady'; /* CJ Dec 5: 90+ says Steady, not Growing */
   const even = rg < 3;
   const rows = rk.map((p, i) => {
     const pos = 8 + Math.max(0, Math.min(100, sc[p])) * .84; /* CJ Dec 5: placed by the real score, never at either end */
-    const L = lab(i), k = even ? '#18CEFB' : stgCol(i, n, sc[p], mx, mn);
-    return `<div class="sr"><div class="n">${p}</div><div class="tk"><div class="br" style="width:${pos}%;background:linear-gradient(90deg,${k}22,${k})"></div><div class="dm" style="left:${pos}%;background:${k}"></div></div><div class="tg" style="color:${k}">${even ? 'Even' : L}</div></div>`;
+    const L = lab(i, sc[p]), k = even ? '#18CEFB' : stgCol(i, n, sc[p], mx, mn);
+    return `<div class="sr"><div class="n">${p}</div><div class="tk"><div class="br" style="width:${pos}%;background:linear-gradient(90deg,${k}22,${k})"></div><div class="dm" style="left:${pos}%;background:${k}"></div></div><div class="tg" style="color:${k}">${even ? 'Even' : L}</div>${why[p] ? `<div class="wy">${esc(why[p])}</div>` : ''}</div>`;
   }).join('');
   const head = even ? `<div class="sh"><div class="gm"></div><div><small>All even</small><b>Nice balance</b><em>${mn >= 90 ? 'Every part sounds great.' : 'Every part is at the same level.'}</em></div></div>`
     : `<div class="sh"><div class="gm"></div><div><small>Top strength</small><b>${top}</b><em>${stgPraise(top, sc[top])}</em></div></div>`;
   const low2 = n > 2 ? rk[n - 2] : null, tip = p => `<li><b>${p}</b> ${STG[p].t}</li>`; /* CJ Dec 5: tips for the bottom two */
   const foot = even ? '' : `<div class="fx"><small style="color:${stgCol(n - 1, n, sc[low], mx, mn)}">Focus next</small>Bring ${low2 ? low + ' and ' + low2 : low} up to match your ${top}.<ul>${tip(low)}${low2 ? tip(low2) : ''}</ul></div>`;
   return head + rows + foot;
+}
+/* CJ Dec 5 2026: WHY each part scored the way it did, from what was measured this round */
+function stgWhy() {
+  const W = {}, pl = played(), done = pl.filter(s => picks[s]);
+  const bad = done.filter(s => !(picks[s].a.f && picks[s].j.cents != null && !/Sounds like/.test(picks[s].j.txt)));
+  if (strum) strum.r.strings.forEach((q, s) => { if (q && !q.shared && !q.present && pl.includes(s) && !bad.includes(s)) bad.push(s); });
+  W.Notes = bad.length ? `Check the ${bad.map(sLabel).join(', ')} string${bad.length > 1 ? 's' : ''}` : (strum && strum.r.wrong.length ? 'An extra note rang' : 'Every string was the right note');
+  const tn = done.filter(s => picks[s].a.f && picks[s].j.cents != null).sort((a, b) => Math.abs(picks[b].j.cents) - Math.abs(picks[a].j.cents))[0];
+  if (tn != null) { const c = picks[tn].j.cents; W.Pitch = Math.abs(c) <= 5 ? 'Every string in tune' : `${sLabel(tn)} string ${Math.abs(c) <= 15 ? 'a little ' : ''}${c > 0 ? 'sharp' : 'flat'}`; }
+  const cl = done.map(s => [s, picks[s].j.txt]).find(([s, t]) => /Muted|Choked|buzz/.test(t) || !picks[s].a.f);
+  W.Clarity = cl ? `${sLabel(cl[0])} string ${!picks[cl[0]].a.f || /Muted/.test(cl[1]) ? 'muted' : /Choked/.test(cl[1]) ? 'half muted' : 'buzzing'}` : 'Every string sounded clean';
+  if (strum) { const rg = strum.r.ring, bt = Math.min(4, Math.round(rg.seconds / (60 / 72))); W.Sustain = rg.full || bt >= 4 ? 'Rang the full 4 counts' : `Rang ${bt} of 4 counts`; }
+  return W;
 }
 function scores() {
   const pl = played(), done = pl.filter(s => picks[s]);
@@ -1808,7 +1822,7 @@ function fbPick(s) {
 const finish0 = finish;
 finish = function () {
   if (P.mode === 'practice') { // no score in Practice: go round again
-    scores(); $('stgBox').innerHTML = strengthsHTML(lastSc); // CJ Dec 5: strengths vs focus next, no percentages
+    scores(); $('stgBox').innerHTML = strengthsHTML(lastSc, stgWhy()); // CJ Dec 5: strengths vs focus next, no percentages
     cur = -1; drawBoard(); status('Round done', 'See your strengths, then go again', true);
     timer = setTimeout(() => { if (!running) return; strum = null; picks = {}; marks = {}; drawBoard(); begin([...played(), 'strum']); }, 2200);
     return;
