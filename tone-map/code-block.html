@@ -299,12 +299,15 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // Lead box (single notes): shifted up (more gain) and right (less warm). Lead numbers are a first guess until CJ's single-note samples arrive.
 // CJ Dec 5 (later): a good real tone read muddy at x~33, y~22: zone widened, mostly on the warm side.
 // CJ Dec 6: after recalibrating, the bottom-left of the box (x 28) sounded too warm to be in the zone: warm edge back to 38.
-const ZONES={rhythm:{x:[38,87],y:[10,65],lo:'Edge',hi:'Crunch',name:'SWEET SPOT'},lead:{x:[34,90],y:[30,70],lo:'Mid gain',hi:'Crunch',name:'LEAD ZONE'}};
+const ZONES={rhythm:{x:[38,87],y:[10,65],xl:[46,38],lo:'Edge',hi:'Crunch',name:'SWEET SPOT'},lead:{x:[34,90],y:[30,70],lo:'Mid gain',hi:'Crunch',name:'LEAD ZONE'}};
 let ZR='rhythm',ZX=ZONES.rhythm.x,ZY=ZONES.rhythm.y;
 const ck=()=>ST.role==='lead'&&(ST.mode==='rec'||ST.mode==='shape')?'lead':ST.chord;
 function setZone(r){ ZR=r; ZX=ZONES[r].x; ZY=ZONES[r].y; }
 // CJ Dec 6: the top right of the box was a little too brittle: the bright edge leans in as gain goes up
 // (rhythm: 87 up to y 40, then in to 80 at the top of the box).
+// CJ Dec 6: cleaner tones on the warm side were still too warm: the warm edge leans in at low gain
+// (rhythm: 46 at the bottom of the box, out to 38 by y 40).
+function LX(y){ const z=ZONES[ZR]; if(!z.xl) return ZX[0]; const k=clamp(((y==null?40:y)-ZY[0])/(40-ZY[0]),0,1); return z.xl[0]+(z.xl[1]-z.xl[0])*k; }
 function RX(y){ const z=ZONES[ZR]; if(!z.xr) return ZX[1]; const k=clamp(((y==null?40:y)-40)/(ZY[1]-40),0,1); return z.xr[0]+(z.xr[1]-z.xr[0])*k; }
 function place(F,chord,inp){const B=BASE[chord]||BASE.G;   // lead single notes use the 'lead' entry (first guess)
  // Gain = distortion content only (fizz filling the gaps between overtones), not pick-vs-sustain loudness,
@@ -332,7 +335,7 @@ function place(F,chord,inp){const B=BASE[chord]||BASE.G;   // lead single notes 
 function avgF(list){const o={};for(const k of ['att','fl','hi','lm','lv','fz','mush','attack','decay','choke','gain','gfl','gfz'])o[k]=list.reduce((s,f)=>s+f[k],0)/list.length;return o}
 
 // ================= words + tips =================
-function xWord(x,y){const R=RX(y);return x<ZX[0]-16?'Very muddy':x<ZX[0]?'Muddy':x<46?'Slightly warm':x<=Math.min(60,R-6)?'Balanced':x<=R?'Bright':x<R+8?'Brittle':'Very brittle'}
+function xWord(x,y){const R=RX(y),L=LX(y);return x<L-16?'Very muddy':x<L?'Muddy':x<Math.max(46,L+4)?'Slightly warm':x<=Math.min(60,R-6)?'Balanced':x<=R?'Bright':x<R+8?'Brittle':'Very brittle'}
 function yWord(y){ const f=(y-ZY[0])/(ZY[1]-ZY[0]);
  // CJ Dec 5: crunch = the upper gain level inside the zone; the middle is "mid gain". Distortion/fuzz above the lead box is too much.
  if(ZR==='lead') return y<ZY[0]-15?'Too clean for lead':y<ZY[0]?'Not quite enough gain for lead':y<45?'Mid gain':y<=ZY[1]?'Crunch':y<ZY[1]+18?'Distortion / fuzz':'Choked';
@@ -340,10 +343,10 @@ function yWord(y){ const f=(y-ZY[0])/(ZY[1]-ZY[0]);
 function amt(d,per){const n=Math.min(2,Math.max(.5,Math.round(d/per*2)/2));return n===.5?'about half a number':n===1?'about 1 number':n===1.5?'about 1½ numbers':'about 2 numbers'}
 function judge(p){
  const tips=[],probs=[];
- const R=RX(p.y); const dx=p.x<ZX[0]?ZX[0]-p.x:p.x>R?p.x-R:0, dy=p.y<ZY[0]?ZY[0]-p.y:p.y>ZY[1]?p.y-ZY[1]:0;
+ const R=RX(p.y),L=LX(p.y); const dx=p.x<L?L-p.x:p.x>R?p.x-R:0, dy=p.y<ZY[0]?ZY[0]-p.y:p.y>ZY[1]?p.y-ZY[1]:0;
  if(p.y<ZY[0]){probs.push(ZR==='lead'?'Not enough gain for lead':p.y<ZY[0]-6?'Thin':'A bit thin');tips.push('Turn <b>Gain</b> up '+amt(dy+4,10)+'.');tips.push(['sm','Or dig in a little harder with your pick.']);}
  if(p.y>ZY[1]){const lt=ZR==='rhythm'&&p.y<ZY[1]+18;probs.push(lt?'Lead-level gain':p.y>=84?'Choked':ZR==='lead'?'Too much gain (distortion / fuzz)':'Too much gain');tips.push('Turn <b>Gain</b> down '+amt(dy+4,16)+(lt?' for rhythm':'')+'.');tips.push(['sm',lt?'This much gain suits a lead tone. Switch to Lead if that’s what you’re after.':p.y>=84?'Too much gain squeezes the life out of the chord and chokes it. Back off until each string speaks.':'Or roll your guitar’s Volume knob back to about 8.']);}
- if(p.x<ZX[0]){probs.push(p.x<ZX[0]-16?'Very muddy':'Muddy');
+ if(p.x<L){probs.push(p.x<L-16?'Very muddy':'Muddy');
   if(p.dLm>1.5){tips.push('Turn <b>Bass</b> down '+amt(dx+3,5.5)+'.'); if(dx>8) tips.push('Then <b>Treble</b> up about half a number.');}
   else{tips.push('Turn <b>Treble</b> up '+amt(dx+3,9)+'.'); if(p.dLm>0) tips.push(['sm','If it still sounds thick, take a little <b>Bass</b> out.']);}}
  if(p.x>R){probs.push(p.x>=R+8?'Very brittle':'Brittle');
@@ -351,8 +354,8 @@ function judge(p){
   if(p.dLm<-2.5) tips.push('Add a little <b>Bass</b>, about half a number.'); else tips.push(['sm','Or roll your guitar’s Tone knob back a little.']);}
  let v,cls;
  if(!probs.length){v=ZR==='lead'?'In the lead zone':'In the sweet spot';cls='ok';
-  const near=Math.min(p.x-ZX[0],R-p.x,p.y-ZY[0],ZY[1]-p.y);
-  if(near<5){ if(p.x-ZX[0]<5) tips.push(['sm','At the warm edge. A touch more <b>Treble</b> gives some room.']); else if(R-p.x<5) tips.push(['sm','At the bright edge. A touch less <b>Treble</b> gives some room.']); else if(p.y-ZY[0]<5) tips.push(['sm','Just at the edge of breakup. A touch more <b>Gain</b> if you want more grit.']); else tips.push(['sm','Close to the dirty edge. A touch less <b>Gain</b> keeps it clear.']); }
+  const near=Math.min(p.x-L,R-p.x,p.y-ZY[0],ZY[1]-p.y);
+  if(near<5){ if(p.x-L<5) tips.push(['sm','At the warm edge. A touch more <b>Treble</b> gives some room.']); else if(R-p.x<5) tips.push(['sm','At the bright edge. A touch less <b>Treble</b> gives some room.']); else if(p.y-ZY[0]<5) tips.push(['sm','Just at the edge of breakup. A touch more <b>Gain</b> if you want more grit.']); else tips.push(['sm','Close to the dirty edge. A touch less <b>Gain</b> keeps it clear.']); }
   tips.unshift('Leave it there. This tone works.');}
  else{v=probs.map((t,i)=>i?t.toLowerCase():t).join(' and ');cls=(dx>14||dy>14)?'bad':'warn';}
  return {v,cls,tips};
@@ -363,14 +366,14 @@ const MX=v=>100+v*8.0, MY=v=>604-v*5.4; // plot area 100..900 x, 604..64 y (room
 function drawMap(svg){
  let s='';
  for(let i=0;i<=100;i+=10){s+=`<line class="grid" x1="${MX(i)}" y1="${MY(0)}" x2="${MX(i)}" y2="${MY(100)}"/><line class="grid" x1="${MX(0)}" y1="${MY(i)}" x2="${MX(100)}" y2="${MY(i)}"/>`}
- { const r=14, L=MX(ZX[0])+r, T=MY(ZY[1])+r, B=MY(ZY[0])-r, R0=MX(RX(ZY[0]))-r, Rm=MX(RX(40))-r, Rt=MX(RX(ZY[1]))-r, Ym=Math.min(B,Math.max(T,MY(40)));
-  s+=`<path class="zone" d="M${L} ${T}L${Rt} ${T}L${Rm} ${Ym}L${R0} ${B}L${L} ${B}Z" style="fill:#18CEFB;stroke:#18CEFB;opacity:.16;stroke-width:${2*r}px;stroke-linejoin:round"/>`; }
+ { const r=14, T=MY(ZY[1])+r, B=MY(ZY[0])-r, R0=MX(RX(ZY[0]))-r, Rm=MX(RX(40))-r, Rt=MX(RX(ZY[1]))-r, Ym=Math.min(B,Math.max(T,MY(40))), Lt=MX(LX(ZY[1]))+r, Lm=MX(LX(40))+r, Lb=MX(LX(ZY[0]))+r;
+  s+=`<path class="zone" d="M${Lt} ${T}L${Rt} ${T}L${Rm} ${Ym}L${R0} ${B}L${Lb} ${B}L${Lm} ${Ym}Z" style="fill:#18CEFB;stroke:#18CEFB;opacity:.16;stroke-width:${2*r}px;stroke-linejoin:round"/>`; }
  s+=`<line class="ax" x1="${MX(0)}" y1="${MY(50)}" x2="${MX(100)}" y2="${MY(50)}"/><line class="ax" x1="${MX(50)}" y1="${MY(0)}" x2="${MX(50)}" y2="${MY(100)}"/>`;
  // inside the box, at its edges: Warm / Bright, Edge of breakup / Crunch
  // CJ Dec 5: Crunch sits on the centre line; Warm / Bright just under it
- const zm=MY(50)+32; s+=`<text class="al" x="${MX(ZX[0])+10}" y="${zm}">Warm</text><text class="al" x="${MX(RX(50))-10}" y="${zm}" text-anchor="end">Bright</text>`;
+ const zm=MY(50)+32; s+=`<text class="al" x="${MX(LX(50))+10}" y="${zm}">Warm</text><text class="al" x="${MX(RX(50))-10}" y="${zm}" text-anchor="end">Bright</text>`;
  // CJ Dec 5: no "sweet spot" title; the gain edges are labelled inside the box like Warm / Bright
- s+=`<text class="al" x="${MX((ZX[0]+ZX[1])/2)}" y="${MY(ZY[0])-12}" text-anchor="middle">${ZONES[ZR].lo}</text><text class="al" x="${MX((ZX[0]+ZX[1])/2)}" y="${MY(50)-12}" text-anchor="middle">${ZONES[ZR].hi}</text>`;
+ s+=`<text class="al" x="${MX((LX(ZY[0])+RX(ZY[0]))/2)}" y="${MY(ZY[0])-12}" text-anchor="middle">${ZONES[ZR].lo}</text><text class="al" x="${MX((ZX[0]+ZX[1])/2)}" y="${MY(50)-12}" text-anchor="middle">${ZONES[ZR].hi}</text>`;
  // outside the box: what goes wrong
  s+=`<text class="el" x="${MX(0)+8}" y="${MY(50)-12}">MUDDY</text><text class="el" x="${MX(100)-8}" y="${MY(50)-12}" text-anchor="end">BRITTLE</text>`;
  s+=`<text class="el ctr" x="${MX(50)}" y="${MY(0)-12}" text-anchor="middle">THIN</text><text class="el ctr" x="${MX(50)}" y="${MY(100)+28}" text-anchor="middle">CHOKED</text>`;
@@ -390,7 +393,7 @@ function mark(M,p,o){o=o||{};
   if(o.num){const t=svgEl('text',{x:MX(p.x),y:MY(p.y),class:'dn'});t.textContent=o.num;g.appendChild(t);}
   else if(o.label){const right=o.left?false:p.x<70;
    // Dec 6: near the centre line the label would sit on the box's own "Crunch" word, so it goes under the dot
-   const under=!o.left&&Math.abs(p.y-50)<9&&p.x>ZX[0]+6&&p.x<RX(p.y)-6;
+   const under=!o.left&&Math.abs(p.y-50)<9&&p.x>LX(p.y)+6&&p.x<RX(p.y)-6;
    const t=under?svgEl('text',{x:MX(p.x),y:MY(p.y)+44,class:'dl','text-anchor':'middle'}):svgEl('text',{x:MX(p.x)+(right?26:-26),y:MY(p.y)+7,class:'dl','text-anchor':right?'start':'end'});t.textContent=o.label;g.appendChild(t);} }
  M.layer.appendChild(g); return g;
 }
@@ -592,7 +595,7 @@ function finishRec(){
  if(REC.before){ const d0=distZone(REC.before),d1=distZone(p); const li=document.createElement('li'); li.className='sm'; li.textContent=d1<d0-2?'Closer to the sweet spot than last time.':d1>d0+2?'Further from the sweet spot than last time.':'About the same as last time.'; $('tips').appendChild(li); }
  REC.last=p; $('again').hidden=false; $('pp').hidden=true; footer(false); paintRec();
 }
-function distZone(p){ const R=RX(p.y); const dx=p.x<ZX[0]?ZX[0]-p.x:p.x>R?p.x-R:0, dy=p.y<ZY[0]?ZY[0]-p.y:p.y>ZY[1]?p.y-ZY[1]:0; return Math.hypot(dx,dy); }
+function distZone(p){ const R=RX(p.y),L=LX(p.y); const dx=p.x<L?L-p.x:p.x>R?p.x-R:0, dy=p.y<ZY[0]?ZY[0]-p.y:p.y>ZY[1]?p.y-ZY[1]:0; return Math.hypot(dx,dy); }
 function showResult(p){
  const j=judge(p); $('res').hidden=false; $('cmp').hidden=true; $('reads').hidden=false; const v=$('verdict'); v.textContent=j.v; v.className='verdict '+j.cls;
  $('rX').textContent=xWord(p.x,p.y); $('rY').textContent=yWord(p.y);
