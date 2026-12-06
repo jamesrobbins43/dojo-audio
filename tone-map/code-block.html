@@ -309,6 +309,10 @@ function place(F,chord,inp){const B=BASE[chord]||BASE.G;   // lead single notes 
  const K=[[-29.3,6],[-27.6,17],[-24.4,28],[-21.7,49],[-19,63]];   // CJ Dec 6: max gain sits at the top of the sweet spot
  let y=g<=K[0][0]?6+(g-K[0][0])*3:63+(g-K[4][0])*6;
  for(let i=0;i<K.length-1;i++)if(g>K[i][0]&&g<=K[i+1][0])y=K[i][1]+(g-K[i][0])*(K[i+1][1]-K[i][1])/(K[i+1][0]-K[i][0]);
+ // Dec 6: above max gain the fizz reading stops climbing. CJ's "too heavy, overly compressed" G had the same fizz as
+ // max gain but no fade at all (decay ≥ 0 dB/s) and more smear (mush). Once the fizz is near the top, those push it higher.
+ if(g>-21){ const ramp=clamp((g+21)/1.5,0,1);
+  y+=ramp*(clamp((F.decay||-9)+0.5,0,1.5)*6+clamp((F.mush||-40)+18.5,0,3)*4.5); }
  y=clamp(y,0,100);
  // CJ Dec 5: muddy = missing highs. A tone with clear highs and a big low end is not muddy, so the highs decide
  // warm/bright and the low end only nudges it (was 0.9, which called CJ's clear driven tone very muddy).
