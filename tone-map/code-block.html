@@ -304,8 +304,8 @@ function place(F,chord,inp){const B=BASE[chord]||BASE.G;   // lead single notes 
  // Knots (Dec 6, windows start at the attack) from CJ's G samples, CJ's 5-stage take and CJ's G edge-of-breakup take:
  // Clean -29.3→6, edge of breakup -27.6→17, Stage 1 -24.4→28, Stage 2 crunch -21.7→49, heaviest take stage -20→60.
  const g=F.gain+(B.go||0);
- const K=[[-29.3,6],[-27.6,17],[-24.4,28],[-21.7,49],[-20,60]];
- let y=g<=K[0][0]?6+(g-K[0][0])*3:60+(g-K[4][0])*6;
+ const K=[[-29.3,6],[-27.6,17],[-24.4,28],[-21.7,49],[-19,63]];   // CJ Dec 6: max gain sits at the top of the sweet spot
+ let y=g<=K[0][0]?6+(g-K[0][0])*3:63+(g-K[4][0])*6;
  for(let i=0;i<K.length-1;i++)if(g>K[i][0]&&g<=K[i+1][0])y=K[i][1]+(g-K[i][0])*(K[i+1][1]-K[i][1])/(K[i+1][0]-K[i][0]);
  y=clamp(y,0,100);
  // CJ Dec 5: muddy = missing highs. A tone with clear highs and a big low end is not muddy, so the highs decide
@@ -393,7 +393,7 @@ function animDot(M,from,to,ms,o){ // moves a dot from -> to, returns promise
 // ================= audio + CJ's samples =================
 let ctx=null;
 function audio(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); } if(ctx.state==='suspended') ctx.resume(); return ctx; }
-const SAMP='https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/65f28a476b8cd69fa9d9b028f28aa004e33814a2/tone-map/';
+const SAMP='https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/a08fc9f3a0a48817200f4122d936588b37dd8236/tone-map/';
 const bufs={};
 function sample(name){ if(!bufs[name]) bufs[name]=fetch(SAMP+name+'.mp3').then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}).then(ab=>new Promise((ok,no)=>audio().decodeAudioData(ab,ok,no))).catch(e=>{delete bufs[name];throw e}); return bufs[name]; }
 const STEP=3; // dB per knob number
@@ -660,6 +660,7 @@ const EXAMPLES=[
  {n:'edge',eq:{b:0,m:0,t:0},lab:'Edge'},   // CJ's G edge-of-breakup (bright) take, Dec 6. G only for now
  {n:'stage1',eq:{b:0,m:0,t:0},lab:'Mid gain'},
  {n:'stage2',eq:{b:0,m:0,t:0},lab:'Crunch'},
+ {n:'max',eq:{b:0,m:0,t:0},lab:'Max gain'},   // CJ's G max gain take, Dec 6 (CJ: belongs at the top of the sweet spot). G only for now
  {n:'stage1',eq:{b:4,m:0,t:-5},lab:'Muddy'},
  {n:'stage1',eq:{b:-2,m:0,t:4},lab:'Brittle'},
 ];
