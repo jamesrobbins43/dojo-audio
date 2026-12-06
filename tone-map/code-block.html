@@ -299,7 +299,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // Lead box (single notes): shifted up (more gain) and right (less warm). Lead numbers are a first guess until CJ's single-note samples arrive.
 // CJ Dec 5 (later): a good real tone read muddy at x~33, y~22: zone widened, mostly on the warm side.
 // CJ Dec 6: after recalibrating, the bottom-left of the box (x 28) sounded too warm to be in the zone: warm edge back to 38.
-const ZONES={rhythm:{x:[34,87],y:[10,65],xl:[40,34,38],xr:[87,81,78],lo:'Edge',hi:'Crunch',name:'SWEET SPOT'},lead:{x:[34,90],y:[30,70],lo:'Mid gain',hi:'Crunch',name:'LEAD ZONE'}};
+const ZONES={rhythm:{x:[34,87],y:[18,65],xl:[40,34,38],xr:[87,81,78],lo:'Edge',hi:'Crunch',name:'SWEET SPOT'},lead:{x:[34,90],y:[30,70],lo:'Mid gain',hi:'Crunch',name:'LEAD ZONE'}};
 let ZR='rhythm',ZX=ZONES.rhythm.x,ZY=ZONES.rhythm.y;
 const ck=()=>ST.role==='lead'&&(ST.mode==='rec'||ST.mode==='shape')?'lead':ST.chord;
 function setZone(r){ ZR=r; ZX=ZONES[r].x; ZY=ZONES[r].y; }
