@@ -1234,7 +1234,7 @@ function setScore(id, v) { const el = $(id); el.innerHTML = v == null ? '—' : 
 function clearScores() { ['scO', 'scN', 'scT', 'scR', 'scC'].forEach(id => setScore(id, null)); }
 let lastSc = {};
 /* Strengths vs Focus next (CJ Dec 5 2026): each part compared only to the player's own other parts.
-   Top strength at the far right, lowest part at the far left, the rest placed in between. No numbers (CJ Dec 5). */
+   Ranked labels are relative; each diamond sits by its real score, never at either end. No numbers (CJ Dec 5). */
 /* praise follows the real score (CJ Dec 5): 90+, 70-89, 50-69, under 50, so it is always true */
 const STG = {
   Timing: { p: ["Your changes land right on time.", "Your changes are mostly on time.", "Your timing is coming along.", "Timing is your best part so far. Keep going."], t: "Land each chord change right on beat 1." },
@@ -1252,7 +1252,7 @@ function strengthsHTML(sc) {
   const lab = i => i === 0 ? 'Top strength' : i === n - 1 ? 'Focus next' : i < n / 2 - .5 ? 'Strength' : i > n / 2 - .5 ? 'Growing' : 'Steady';
   const even = rg < 3;
   const rows = rk.map((p, i) => {
-    const r = even ? 1 : (sc[p] - mn) / rg, pos = 6 + r * 88;
+    const pos = 8 + Math.max(0, Math.min(100, sc[p])) * .84; /* CJ Dec 5: placed by the real score, never at either end */
     const L = lab(i), c = even || /strength/i.test(L) ? 's' : L === 'Steady' ? 'e' : 'f';
     return `<div class="sr ${c}"><div class="n">${p}</div><div class="tk"><div class="br" style="width:${pos}%"></div><div class="dm" style="left:${pos}%"></div></div><div class="tg">${even ? 'Even' : lab(i)}</div></div>`;
   }).join('');
