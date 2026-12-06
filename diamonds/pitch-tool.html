@@ -408,10 +408,8 @@ body:has(.ss-play){padding-block:4px 8px}
         <div class="sc2">
           <div class="tot"><span class="tag">Total</span><strong id="scO">—</strong></div>
           <div class="parts">
-            <span class="mu">Notes</span><b id="scN">—</b>
             <span class="mu">Pitch</span><b id="scT">—</b>
             <span class="mu">Clarity</span><b id="scC">—</b>
-            <span class="mu">Sustain</span><b id="scR">—</b>
           </div>
         </div>
         <div class="passb" id="passB"></div>
@@ -1240,7 +1238,7 @@ const tuneScore = c => { const a = Math.abs(c); if (a <= 1) return 100; const x 
 const SUS_STRUM = 3.5 * 60 / 72, SUS_NOTE = 1.2;
 const susScore = (rg, tg) => { const q = rg.seconds / tg; return rg.full || q >= 1 ? 100 : Math.max(10, Math.floor(100 * (1 - (Math.exp(2 * (1 - q)) - 1) / (Math.exp(2) - 1)))); };
 function setScore(id, v) { const el = $(id); el.innerHTML = v == null ? '—' : v + (id === 'scO' ? '<small>%</small>' : ''); el.style.color = v == null ? '' : scol(v); }
-function clearScores() { ['scO', 'scN', 'scT', 'scR', 'scC'].forEach(id => setScore(id, null)); }
+function clearScores() { ['scO', 'scT', 'scC'].forEach(id => setScore(id, null)); }
 let lastSc = {};
 /* Strengths vs Focus next (CJ Dec 5 2026): each part compared only to the player's own other parts.
    Ranked labels are relative; each diamond sits by its real score, never at either end. No numbers (CJ Dec 5). */
@@ -1334,10 +1332,11 @@ function scores() {
   }
   const avg = arr => { if (!arr.length) return null; const w = arr.reduce((a, x) => a + x[1], 0); return clamp(arr.reduce((a, x) => a + x[0] * x[1], 0) / w); };
   const N = avg(parts.n), T = avg(parts.t), R = avg(parts.r), C = avg(parts.c);
-  const ws = [[N, .30], [T, .20], [R, .10], [C, .05]] /* CJ Dec 3: Step 2's weights without Timing */.filter(x => x[0] != null);
+  /* CJ Dec 6 2026: Step 1 scores ONLY Pitch and Clarity (Notes + Sustain come back in Step 3). Weights: Pitch 50, Clarity 50 (Claude's proposal). */
+  const ws = [[T, .50], [C, .50]].filter(x => x[0] != null);
   const O = ws.length ? clamp(ws.reduce((a, x) => a + x[0] * x[1], 0) / ws.reduce((a, x) => a + x[1], 0)) : null;
-  setScore('scO', O); setScore('scN', N); setScore('scT', T); setScore('scR', R); setScore('scC', C);
-  lastSc = { Notes: N, Pitch: T, Sustain: R, Clarity: C };
+  setScore('scO', O); setScore('scT', T); setScore('scC', C);
+  lastSc = { Pitch: T, Clarity: C };
   return O;
 }
 function redoString(s) {
@@ -1675,10 +1674,10 @@ function modeUI() {
   $('pNote').textContent = connected ? 'When all four are true, switch to Audition for your score. 80 or more passes.' : 'Listen closely to each string. When all four are true, move on to the next chord.';
 }
 document.querySelector('.modes').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b && !b.disabled) setMode(b.dataset.m); });
-const CLEAN = ['Press right behind the fret, on your fingertips.', 'Arch your fingers so they never touch the open strings.', 'Keep the × strings quiet with a fingertip or your thumb.', 'Let it ring. Keep your fingers down until the next chord.'];
+const CLEAN = ['Press right behind the fret, on your fingertips.', 'Arch your fingers so they never touch the open strings.', 'Keep the × strings quiet with a fingertip or your thumb.', 'Press lightly. Squeezing pulls the strings sharp.'];
 function pTips(t) { const l = t && t.length ? [...new Set(t)].slice(0, 4) : (t ? ['Clean chord. Every string rings true.'] : CLEAN);
   $('pTips').innerHTML = l.map(x => `<li>${esc(x)}</li>`).join(''); }
-const CHECKS = ['Every string in the shape rings', 'The × strings stay silent', 'No buzz on any string', 'It rings for 4 slow counts'];
+const CHECKS = ['Every string in the shape rings', 'The × strings stay silent', 'No buzz on any string', 'Each string sounds in tune'];
 let checks = [];
 function renderChecks() { $('chk').innerHTML = CHECKS.map((t, i) => `<li><button type="button" data-c="${i}" aria-pressed="${!!checks[i]}"><i></i>${t}</button></li>`).join(''); }
 $('chk').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b) return; checks[+b.dataset.c] = !checks[+b.dataset.c]; renderChecks(); });
