@@ -1243,7 +1243,9 @@ const STG = {
   Sustain: { p: ["Your chords ring out.", "Your chords ring most of the way.", "Your chords are ringing longer.", "Sustain is your best part so far. Keep going."], t: "Keep your fingers down and let the chord ring." },
   Clarity: { p: ["Your chords sound clean.", "Your chords are mostly clean.", "Your chords are getting cleaner.", "Clarity is your best part so far. Keep going."], t: "Arch your fingertips so no string gets muted." }
 };
-const stgCol = (i, n, up) => i === 0 ? '#18CEFB' : i === n - 1 ? '#ff5c5c' : i < (n - 1) / 2 || (i === (n - 1) / 2 && up) ? '#4ade80' : '#e8c548'; /* middle part: green if nearer the top, yellow if nearer the bottom */ // CJ Dec 5: colors by rank: top blue, then green, yellow, focus next red
+const stgCol = (i, n, v, mx, mn) => { /* CJ Dec 5: colors by rank: top blue, focus next red, middle green or yellow by score; within 3 points of the top = blue too, within 3 of the bottom = red too; never red at 80 or more (yellow) */
+  let k = i === 0 || (i === 1 && mx - v <= 3) ? '#18CEFB' : i === n - 1 || (i === n - 2 && v - mn <= 3) ? '#ff5c5c' : i < (n - 1) / 2 || (i === (n - 1) / 2 && v >= (mx + mn) / 2) ? '#4ade80' : '#e8c548';
+  return k === '#ff5c5c' && v >= 80 ? '#e8c548' : k; };
 const stgPraise = (n, v) => STG[n].p[v >= 90 ? 0 : v >= 70 ? 1 : v >= 50 ? 2 : 3];
 function strengthsHTML(sc) {
   const k = Object.keys(sc).filter(n => sc[n] != null);
@@ -1254,12 +1256,12 @@ function strengthsHTML(sc) {
   const even = rg < 3;
   const rows = rk.map((p, i) => {
     const pos = 8 + Math.max(0, Math.min(100, sc[p])) * .84; /* CJ Dec 5: placed by the real score, never at either end */
-    const L = lab(i), k = even ? '#18CEFB' : stgCol(i, n, sc[p] >= (mx + mn) / 2);
+    const L = lab(i), k = even ? '#18CEFB' : stgCol(i, n, sc[p], mx, mn);
     return `<div class="sr"><div class="n">${p}</div><div class="tk"><div class="br" style="width:${pos}%;background:linear-gradient(90deg,${k}22,${k})"></div><div class="dm" style="left:${pos}%;background:${k}"></div></div><div class="tg" style="color:${k}">${even ? 'Even' : L}</div></div>`;
   }).join('');
   const head = even ? `<div class="sh"><div class="gm"></div><div><small>All even</small><b>Nice balance</b><em>${mn >= 90 ? 'Every part sounds great.' : 'Every part is at the same level.'}</em></div></div>`
     : `<div class="sh"><div class="gm"></div><div><small>Top strength</small><b>${top}</b><em>${stgPraise(top, sc[top])}</em></div></div>`;
-  const foot = even ? '' : `<div class="fx"><small style="color:#ff5c5c">Focus next: ${low}</small>Bring ${low} up to match your ${top}.<br><span>${STG[low].t}</span></div>`;
+  const foot = even ? '' : `<div class="fx"><small style="color:${stgCol(n - 1, n, sc[low], mx, mn)}">Focus next: ${low}</small>Bring ${low} up to match your ${top}.<br><span>${STG[low].t}</span></div>`;
   return head + rows + foot;
 }
 function scores() {
