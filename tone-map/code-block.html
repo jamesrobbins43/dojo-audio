@@ -186,7 +186,7 @@ var HTML=`
  <!-- SETTINGS -->
  <section id="scSet" hidden>
   <div class="sets">
-   <div class="opt"><div class="mode" id="mode"><button data-m="prac" type="button">Practice</button><button data-m="match" type="button">Match</button><button data-m="rec" type="button">Record</button></div><span class="hint" id="modeHint"></span></div>
+   <div class="opt"><div class="mode" id="mode"><button data-m="prac" type="button">Practice</button><button data-m="shape" type="button">Shape</button><button data-m="match" type="button">Match</button><button data-m="rec" type="button">Record</button></div><span class="hint" id="modeHint"></span></div>
    <div class="rp" id="rp" hidden><span class="rstep" id="rstep"><b>1</b>Connect your guitar first</span><span class="cname" id="cname"></span><button class="lnk" id="chgin" type="button">Change</button><select id="dev" aria-label="Audio input"><option value="">Press Connect to list your inputs</option></select><div class="meter" title="Input level"><b id="mtr"></b></div><button class="btn recgo" id="conn" type="button">Connect</button><div class="rinfo" id="rinfo"></div></div>
    <div class="prep" id="prep"><b>Before you start</b><span>Turn off all <b>delay</b>, <b>reverb</b> and <b>modulation</b> (chorus, flanger, phaser, tremolo, vibrato). Switch to your <b>bridge pickup</b>. Keep your gain, drive pedals and EQ as you normally play.</span></div>
    <div id="setBody">
@@ -277,9 +277,10 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // CJ Dec 5: Rhythm / Lead. Rhythm box (open chords, triads): edge of breakup sits close to clean, crunch on top.
 // CJ Dec 5: tones should lean bright (reverb/delay need brightness to cut): the warm edge sits close to centre.
 // Lead box (single notes): shifted up (more gain) and right (less warm). Lead numbers are a first guess until CJ's single-note samples arrive.
-const ZONES={rhythm:{x:[38,84],y:[12,63],lo:'Edge',hi:'Crunch',name:'SWEET SPOT'},lead:{x:[42,88],y:[32,68],lo:'Mid gain',hi:'Crunch',name:'LEAD ZONE'}};
+// CJ Dec 5 (later): a good real tone read muddy at x~33, y~22: zone widened, mostly on the warm side.
+const ZONES={rhythm:{x:[28,87],y:[10,65],lo:'Edge',hi:'Crunch',name:'SWEET SPOT'},lead:{x:[34,90],y:[30,70],lo:'Mid gain',hi:'Crunch',name:'LEAD ZONE'}};
 let ZR='rhythm',ZX=ZONES.rhythm.x,ZY=ZONES.rhythm.y;
-const ck=()=>ST.role==='lead'&&ST.mode==='rec'?'lead':ST.chord;
+const ck=()=>ST.role==='lead'&&(ST.mode==='rec'||ST.mode==='shape')?'lead':ST.chord;
 function setZone(r){ ZR=r; ZX=ZONES[r].x; ZY=ZONES[r].y; }
 function place(F,chord,inp){const B=BASE[chord]||BASE.G;   // lead single notes use the 'lead' entry (first guess)
  // CJ Dec 5: gain = distortion content only (the fuzz that fills in between the notes' overtones, 3-6 kHz).
@@ -409,11 +410,11 @@ function paintSet(){
  segSet('chordSeg',ST.chord); segSet('inSeg',ST.inp); segSet('nSeg',ST.n); segSet('roleSeg',ST.role); segSet('tgtSeg',ST.tgt);
  const mt=ST.mode==='match'; $('optTgt').hidden=!mt; $('optRole').hidden=mt;
  $('roleHint').textContent=ST.role==='lead'?(ST.mode==='rec'?'Pick single notes and let them ring. Lead box is a first guess for now.':'The box moves up for more gain. (CJ’s single-note lead samples coming.)'):'Diamonds zone: open chords and triads.';
- $('optChord').hidden=ST.role==='lead'&&ST.mode==='rec';
+ $('optChord').hidden=ST.role==='lead'&&(ST.mode==='rec'||ST.mode==='shape');
  const rec=ST.mode!=='prac';   // Record and Match both listen to the student
- $('modeHint').textContent=mt?'Hear one of CJ’s tones, then record yours and compare them side by side.':rec?'Measure your own tone through your input.':'Hear CJ’s tones and see how the knobs move them on the map.';
+ $('modeHint').textContent=ST.mode==='shape'?'Always listening: strum, change a knob, strum again, and watch the dot move.':mt?'Hear one of CJ’s tones, then record yours and compare them side by side.':rec?'Measure your own tone through your input.':'Hear CJ’s tones and see how the knobs move them on the map.';
  $('inHint').textContent=ST.inp==='mic'?'Put the mic about a foot in front of the amp. Results are rougher.':'Best: an audio interface, or your amp/modeler’s line or headphone out.';
- $('rp').hidden=!rec; $('optIn').hidden=!rec; $('optN').hidden=!rec; $('prep').hidden=!rec;
+ $('rp').hidden=!rec; $('optIn').hidden=!rec; $('optN').hidden=!rec||ST.mode==='shape'; $('prep').hidden=!rec;
  const live=!!R.stream;
  $('setBody').hidden=rec&&!live; $('go').hidden=rec&&!live;
 }
@@ -497,11 +498,13 @@ function grab(){
  else if(F.lv<-48) msg='Too quiet. Turn your input up or move the mic closer, then strum again.';
  if(msg){ $('warn').textContent=msg; REC.phase='listen'; paintRec(); return; }
  $('warn').textContent='';
+ if(ST.mode==='shape'){ shapeStrum(F); REC.phase='listen'; paintRec(); return; }
  REC.got.push(F); const p=place(F,ck(),ST.inp); mark(MR,p,{small:true});
  if(REC.got.length>=REC.need){ REC.phase='done'; finishRec(); } else { REC.phase='listen'; paintRec(); }
 }
 function paintRec(){
  const n=REC.need,k=REC.got.length;
+ if(ST.mode==='shape'){ $('strums').innerHTML=''; const s=$('status'); s.className='status blue'; s.textContent=REC.paused?'Paused':REC.phase==='ready'?'Get ready… stay quiet. Delay, reverb and modulation off.':REC.phase==='ring'?'Listening… let it ring':(SH.hist.length?'Change a knob, then ':'')+(ck()==='lead'?(SH.hist.length?'pick':'Pick')+' a single note':(SH.hist.length?'strum ':'Strum ')+ST.chord)+' and let it ring.'; return; }
  $('strums').innerHTML=Array.from({length:n},(_,i)=>`<i class="${i<k?'done':i===k&&REC.phase!=='done'?'now':''}"></i>`).join('');
  const s=$('status');s.className='status blue';
  if(REC.paused) s.textContent='Paused';
@@ -558,7 +561,7 @@ function countIn(M){ // "Ready" + 4 dots on the map
   draw(); clearInterval(rdTimer); rdTimer=setInterval(()=>{ i++; draw(); if(i>=4){ clearInterval(rdTimer); setTimeout(()=>{overText(M,'');res()},400); } },600); });
 }
 async function startRec(){
- REC.on=true; REC.got=[]; REC.need=ST.n; REC.paused=false; REC.noiseBuf=[]; REC.nfl=0; ringInit();
+ REC.on=true; REC.got=[]; REC.need=ST.mode==='shape'?0:ST.n; SH.hist=[]; REC.paused=false; REC.noiseBuf=[]; REC.nfl=0; ringInit();
  MR.layer.innerHTML=''; if(REC.before){ MR.layer.appendChild(svgEl('circle',{cx:MX(REC.before.x),cy:MY(REC.before.y),r:15,class:'ghost'})); }
  if(ST.mode==='match') drawTarget();
  $('res').hidden=true; $('warn').textContent=''; $('again').hidden=true; $('pp').hidden=false; $('pp').textContent='Pause'; footer(true);
@@ -610,7 +613,7 @@ const EXAMPLES=[
 ];
 let exRun=0;
 async function drawExamples(M){ const my=++exRun; M.ex.innerHTML=''; const ch=ST.chord;
- if(ST.role==='lead'||ST.mode==='match') return;   // these are chord tones; lead examples come with CJ's single-note samples
+ if(ST.role==='lead'||ST.mode==='match'||ST.mode==='shape') return;   // these are chord tones; lead examples come with CJ's single-note samples
  for(const [i,e] of EXAMPLES.entries()){ let p; try{ p=await measureSample(e.n+'_'+ch,e.eq,ch); }catch(err){ continue; } if(my!==exRun) return;
   const g=svgEl('g',{class:'ex','data-i':i,tabindex:'0',role:'button','aria-label':'Hear '+e.lab}); const cx=MX(p.x),cy=MY(p.y),right=p.x<75&&!e.left;
   g.appendChild(svgEl('circle',{cx,cy,r:15})); const ic=svgEl('text',{x:cx,y:cy,class:'ic'}); ic.textContent='♪'; g.appendChild(ic);
@@ -619,6 +622,21 @@ async function drawExamples(M){ const my=++exRun; M.ex.innerHTML=''; const ch=ST
 $('mapR').addEventListener('click',e=>{ const g=e.target.closest&&e.target.closest('.ex'); if(!g) return; const ex=EXAMPLES[+g.dataset.i]; audio();
  root.querySelectorAll('#mapR .ex').forEach(x=>x.classList.toggle('on',x===g)); playSample(ex.n+'_'+ST.chord,ex.eq).then(()=>g.classList.remove('on')); });
 $('mapR').addEventListener('keydown',e=>{ if(e.key==='Enter'){ const g=e.target.closest&&e.target.closest('.ex'); if(g){ e.preventDefault(); g.dispatchEvent(new MouseEvent('click',{bubbles:true})); } } });
+
+// ================= Shape: always listening (CJ Dec 5) =================
+// Every strum moves the dot, so the student can turn knobs between strums and watch the tone travel.
+const SH={hist:[]};
+function shapeStrum(F){
+ const p=place(F,ck(),ST.inp), prev=SH.hist[SH.hist.length-1]||null; SH.hist.push(p); if(SH.hist.length>8) SH.hist.shift();
+ MR.layer.innerHTML='';
+ SH.hist.slice(0,-1).forEach((q,i,a)=>{ const c=svgEl('circle',{cx:MX(q.x),cy:MY(q.y),r:7,class:'sd'}); c.style.opacity=String(.15+.5*(i+1)/a.length); MR.layer.appendChild(c); });
+ if(prev) arrow(MR,prev,p);
+ mark(MR,p,{label:'Now'}); const pulse=svgEl('circle',{cx:MX(p.x),cy:MY(p.y),r:22,class:'pulse'}); MR.layer.appendChild(pulse); setTimeout(()=>pulse.remove(),1500);
+ showResult(p); readings(F,p,{rec:true,snr:REC.noiseLv!=null?F.lv-REC.noiseLv:null});
+ if(prev){ const dx=p.x-prev.x, dy=p.y-prev.y, w=[];
+  if(Math.abs(dy)>=4) w.push(dy>0?'more gain':'less gain'); if(Math.abs(dx)>=4) w.push(dx>0?'brighter':'warmer');
+  const li=document.createElement('li'); li.className='sm'; li.textContent=w.length?'Since your last strum: '+w.join(', ')+'.':'About the same as your last strum.'; $('tips').prepend(li); }
+}
 
 // ================= Match CJ's tone (CJ Dec 5) =================
 // One of CJ's recorded tones on the chosen chord is the target: its readings + spot on the map,
@@ -745,6 +763,6 @@ window.addEventListener('keyup',e=>{ if(e.code==='Space') e.preventDefault(); },
 
 paintSet(); show('demo');
 // test hook
-window.__tmap={feats,place,judge,measureSample,REC,onPcm,ST,root};
+window.__tmap={feats,place,judge,measureSample,REC,onPcm,ST,root,SH};
 })();
 </script>
