@@ -263,11 +263,14 @@ function feats(x,sr,noise){
  const decay=sn>10?(sn*sxy-sx*sy)/(sn*sxx-sx*sx):-10;
  let choke=0;for(let f=pk+15;f+5<nf&&f<pk+240;f++){if(dB(e[f])<PK-40)break;choke=Math.max(choke,dB(e[f])-dB(e[f+5]))}
  const N=nfft(sr),hop=N>>3,w=hann(N),bw=sr/N,P=new Float64Array(N/2);
- const st=pk*h+Math.round(0.05*sr),end=Math.min(x.length-N,st+Math.round(2*sr));
+ // Dec 6: windows start at the strum's attack (first 10 ms frame at half the peak level), not at the loudest frame:
+ // the loudest frame can land anywhere in the first 0.7 s, and the same strum read up to 17 points apart (CJ's edge-of-breakup take).
+ let p0=0;while(p0<pk&&e[p0]<e[pk]*0.5)p0++;
+ const st=p0*h+Math.round(0.03*sr),end=Math.min(x.length-N,st+Math.round(2*sr));
  // Dec 6 (CJ's calibration take): gain is read from the first 0.8 s after the strum only, and stops at the next strum,
  // so quick repeated strums don't smear into each other. Measure = flatness of 5-9 kHz (fizz that fills the gaps
  // between overtones) + half of 5-9 kHz vs 2-5 kHz. This rose with every gain stage CJ played; the old 3-6 kHz reading didn't.
- let nx=nf;for(let f=pk+25;f<nf;f++){if(e[f]>1.7*e[f-8]&&e[f]>e[pk]*0.25){nx=f;break}}
+ let nx=nf;for(let f=Math.max(pk,p0+25)+1;f<nf;f++){if(e[f]>1.7*e[f-8]&&e[f]>e[pk]*0.25){nx=f;break}}
  const gEnd=Math.min(st+Math.round(0.75*sr),nx*h-Math.round(0.05*sr)-N);
  const G=new Float64Array(N/2);let gn=0,gf=0;
  const k1=Math.ceil(3000/bw),k2=Math.floor(6000/bw),j1=Math.ceil(400/bw),j2=Math.floor(1500/bw),q1=Math.ceil(5000/bw),q2=Math.floor(9000/bw);let fl=0,n=0,mu=0;
@@ -281,10 +284,10 @@ function feats(x,sr,noise){
  const gfz=10*Math.log10(gb(5000,9000)/gb(2000,5000)), gain=gf/gn+0.5*gfz;
  const band=(a,b)=>{let s=0;for(let k=Math.ceil(a/bw);k<b/bw;k++)s+=P[k];return s+1e-20},L=v=>10*Math.log10(v);
  const core=band(500,2000);
- return {att,fl:fl/n,hi:L(band(2000,5000)/core),lm:L(band(100,400)/band(400,1600)),lv:20*Math.log10(m(0,30)+1e-9),peak,fz:L(band(5000,9000)/core),mush:mu/n,attack,decay,choke,gain,gfl:gf/gn,gfz};
+ return {att,fl:fl/n,hi:L(band(2000,5000)/core),lm:L(band(100,400)/band(400,1600)),lv:20*Math.log10(m(0,30)+1e-9),peak,fz:L(band(5000,9000)/core),mush:mu/n,attack,decay,choke,gain,gfl:gf/gn,gfz,gn,nxd:nx-pk,pk,p0};
 }
 // middle of the map for each chord = average of CJ's Clean, Stage 1 and Stage 2 recordings of it
-const BASE={lead:{hi:-11,lm:-9},G:{hi:-10.3,lm:-1.3,go:0},C:{hi:-10.8,lm:-0.3,go:3.1},D:{hi:-12.2,lm:-4.7,go:2.5},Em:{hi:-14.0,lm:-0.6,go:2.3},Am:{hi:-14.1,lm:-4.7,go:1.7}};
+const BASE={lead:{hi:-11,lm:-9},G:{hi:-10.3,lm:-1.3,go:0},C:{hi:-10.8,lm:-0.3,go:1.5},D:{hi:-12.2,lm:-4.7,go:0.3},Em:{hi:-14.0,lm:-0.6,go:1.2},Am:{hi:-14.1,lm:-4.7,go:0.8}};
 // go = gain offset: some chords read less fizzy than G at the same amp setting (from CJ's Clean/Stage 1/Stage 2 of each chord)
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // CJ Dec 5: Rhythm / Lead. Rhythm box (open chords, triads): edge of breakup sits close to clean, crunch on top.
@@ -298,10 +301,13 @@ function setZone(r){ ZR=r; ZX=ZONES[r].x; ZY=ZONES[r].y; }
 function place(F,chord,inp){const B=BASE[chord]||BASE.G;   // lead single notes use the 'lead' entry (first guess)
  // Gain = distortion content only (fizz filling the gaps between overtones), not pick-vs-sustain loudness,
  // so a compressor on a clean tone doesn't read as dirty. F.gain comes from feats (5-9 kHz, first 0.75 s of each strum).
- // Knots (Dec 6) from CJ's G samples + CJ's calibration take (5 stages, cleaner to heavier, all good tones):
- // Clean -32.3→6, Stage 1 -27.7→25, Stage 2 crunch -23.3→49, heaviest take stage ~-21→59.
+ // Knots (Dec 6, windows start at the attack) from CJ's G samples, CJ's 5-stage take and CJ's G edge-of-breakup take:
+ // Clean -29.3→6, edge of breakup -27.6→17, Stage 1 -24.4→28, Stage 2 crunch -21.7→49, heaviest take stage -20→60.
  const g=F.gain+(B.go||0);
- const y=clamp(g<=-32.3?6+(g+32.3)*3:g<=-27.7?6+(g+32.3)*19/4.6:g<=-23.3?25+(g+27.7)*24/4.4:49+(g+23.3)*4.5,0,100);
+ const K=[[-29.3,6],[-27.6,17],[-24.4,28],[-21.7,49],[-20,60]];
+ let y=g<=K[0][0]?6+(g-K[0][0])*3:60+(g-K[4][0])*6;
+ for(let i=0;i<K.length-1;i++)if(g>K[i][0]&&g<=K[i+1][0])y=K[i][1]+(g-K[i][0])*(K[i+1][1]-K[i][1])/(K[i+1][0]-K[i][0]);
+ y=clamp(y,0,100);
  // CJ Dec 5: muddy = missing highs. A tone with clear highs and a big low end is not muddy, so the highs decide
  // warm/bright and the low end only nudges it (was 0.9, which called CJ's clear driven tone very muddy).
  let dHi=F.hi-B.hi, dLm=F.lm-B.lm, wl=0.3;
@@ -387,7 +393,7 @@ function animDot(M,from,to,ms,o){ // moves a dot from -> to, returns promise
 // ================= audio + CJ's samples =================
 let ctx=null;
 function audio(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); } if(ctx.state==='suspended') ctx.resume(); return ctx; }
-const SAMP='https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/1abfbd881f7637e3a28d9042425c315d16f6dc9a/tone-map/';
+const SAMP='https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/65f28a476b8cd69fa9d9b028f28aa004e33814a2/tone-map/';
 const bufs={};
 function sample(name){ if(!bufs[name]) bufs[name]=fetch(SAMP+name+'.mp3').then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}).then(ab=>new Promise((ok,no)=>audio().decodeAudioData(ab,ok,no))).catch(e=>{delete bufs[name];throw e}); return bufs[name]; }
 const STEP=3; // dB per knob number
@@ -650,11 +656,12 @@ const toneName=t=>t==='clean'?'Clean':t==='stage1'?'Stage 1':'Stage 2';
 // ================= click-to-hear examples on the map (CJ Dec 5) =================
 // For now: CJ's Tone Match tones + EQ'd versions for the extremes. CJ's own example recordings will replace these.
 const EXAMPLES=[
- {n:'clean',eq:{b:0,m:0,t:0},lab:'Thin',left:1},
- {n:'stage1',eq:{b:0,m:0,t:0},lab:'Edge'},
+ {n:'clean',eq:{b:0,m:0,t:0},lab:'Thin'},
+ {n:'edge',eq:{b:0,m:0,t:0},lab:'Edge'},   // CJ's G edge-of-breakup (bright) take, Dec 6. G only for now
+ {n:'stage1',eq:{b:0,m:0,t:0},lab:'Mid gain'},
  {n:'stage2',eq:{b:0,m:0,t:0},lab:'Crunch'},
- {n:'stage1',eq:{b:3,m:0,t:-3},lab:'Muddy'},
- {n:'stage1',eq:{b:-3,m:0,t:3},lab:'Brittle'},
+ {n:'stage1',eq:{b:4,m:0,t:-5},lab:'Muddy'},
+ {n:'stage1',eq:{b:-2,m:0,t:4},lab:'Brittle'},
 ];
 let exRun=0;
 async function drawExamples(M){ const my=++exRun; M.ex.innerHTML=''; const ch=ST.chord;
