@@ -457,8 +457,10 @@ function gum(a){ return new Promise((res,rej)=>{ let late=false; const t=setTime
 function closeStream(){ if(R.src){ try{R.src.disconnect()}catch(e){} R.src=null; } if(R.stream){ R.stream.getTracks().forEach(t=>t.stop()); R.stream=null; } }
 async function openStream(id){ closeStream(); const c=audio();
  const k={echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:{ideal:2}},k2=Object.assign({},k); if(id) k2.deviceId={exact:id};
- const s=await gum({audio:k2}).catch(e=>{ if(id) return gum({audio:k}); throw e; });
- R.stream=s; const tr=s.getAudioTracks()[0],st=tr&&tr.getSettings?tr.getSettings():{}; R.dev=st.deviceId||R.dev; DM.save(tr);
+ let s=await gum({audio:k2}).catch(e=>{ if(id) return gum({audio:k}); throw e; });
+ // CJ Dec 5: Chrome often opens interfaces as mono even when asked for 2 channels. If so, insist on 2 (falls back quietly).
+ try{ const st0=s.getAudioTracks()[0].getSettings(); if((st0.channelCount||1)<2){ const k3=Object.assign({},k2,{channelCount:{exact:2}}); if(st0.deviceId) k3.deviceId={exact:st0.deviceId}; const s2=await gum({audio:k3}).catch(()=>null); if(s2){ s.getTracks().forEach(t=>t.stop()); s=s2; } } }catch(e){}
+ R.stream=s; try{ R.chans=s.getAudioTracks()[0].getSettings().channelCount||0; }catch(e){ R.chans=0; } const tr=s.getAudioTracks()[0],st=tr&&tr.getSettings?tr.getSettings():{}; R.dev=st.deviceId||R.dev; DM.save(tr);
  if(!R.wk){ await c.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET],{type:'application/javascript'}))); R.wk=true; }
  if(!R.node){ R.node=new AudioWorkletNode(c,'tmap-pcm',{channelCount:2,channelCountMode:'explicit',channelInterpretation:'discrete'}); const sink=c.createGain(); sink.gain.value=0; R.node.connect(sink).connect(c.destination); R.node.port.onmessage=e=>onStereo(e.data); }
  R.src=c.createMediaStreamSource(s); R.an=c.createAnalyser(); R.an.fftSize=2048; R.src.connect(R.an); R.src.connect(R.node); R.mb=new Float32Array(2048);
@@ -466,7 +468,7 @@ async function openStream(id){ closeStream(); const c=audio();
 function meterLoop(){ cancelAnimationFrame(R.raf); const f=()=>{ if(!R.an) return; R.an.getFloatTimeDomainData(R.mb); let m=0; for(let i=0;i<R.mb.length;i++){const v=Math.abs(R.mb[i]);if(v>m)m=v}
  const b=$('mtr'); b.style.width=Math.min(100,Math.max(0,(20*Math.log10(m+1e-9)+60)/60*100))+'%'; b.classList.toggle('hot',m>.97); chHint(); R.raf=requestAnimationFrame(f); }; f(); }
 let chT=0; function chHint(){ const t=performance.now(); if(t-chT<400) return; chT=t; const db=v=>v>1e-5?Math.round(20*Math.log10(v))+' dB':'silent';
- $('chHint').textContent=!R.stream?'':CH.same?'Your input sends one channel.':'Ch 1: '+db(CH.l)+' · Ch 2: '+db(CH.r)+' · using '+({L:'channel 1',R:'channel 2',mix:'both mixed'})[chUse()]+'. If playback sounds thin or dry, try the other channel.'; }
+ $('chHint').textContent=!R.stream?'':CH.same?(CH.st?'Channels 1 and 2 are identical: the interface is sending the same (mono) signal to both.':'The browser is getting one channel'+(R.chans?' (opened '+R.chans+')':'')+'. Pick your interface by name (not “Default”) under Change.'):'Ch 1: '+db(CH.l)+' · Ch 2: '+db(CH.r)+' · using '+({L:'channel 1',R:'channel 2',mix:'both mixed'})[chUse()]+'. If playback sounds thin or dry, try the other channel.'; }
 function connect(){ if(R.state==='arm') return;
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ rinfo('This browser can’t listen to an input. Try Chrome, Edge or Safari.'); return; }
  audio(); R.state='arm'; $('conn').disabled=true; rinfo('Allow access to your audio input…');
