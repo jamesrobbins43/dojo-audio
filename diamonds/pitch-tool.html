@@ -357,6 +357,10 @@ body:has(.ss-play){padding-block:4px 8px}
 .ss-play .cline{width:auto}
 .ss-play .cline .chg{margin-left:18px}
 @media (min-width:641px){.ss-play .crow2 .strip{flex:0 1 auto;order:1}.ss-play .crow2 .cside{order:2}}
+/* CJ Dec 7: key chart on top, centered like the play-along; chord row centered; more room above the diagram */
+.ss-wrap:not(.ss-play) #kChart{display:none}
+.ss-play .kchart.ktop{padding:4px 0 0}
+.ss-play .crow2{justify-content:center;margin-bottom:34px!important}
 </style>
 <div class="wrap ss-wrap mode-practice" id="wrap">
   <header>
@@ -382,6 +386,7 @@ body:has(.ss-play){padding-block:4px 8px}
   </div>
   <button class="ss-go locked" id="bigGo" type="button">Start</button>
 
+  <div class="kchart ktop" id="kChart" aria-label="Chords in the key"></div>
   <div class="crow2" id="cRow">
     <div class="cside">
       <button type="button" class="ss-back" id="toSet" aria-label="Stop and go back to Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Settings</button>
@@ -407,7 +412,6 @@ body:has(.ss-play){padding-block:4px 8px}
 
     <div class="celeb" id="celeb" role="dialog" aria-live="polite"><div class="box"><div class="tro">🎉</div><h2 id="celH">Congratulations!</h2><p id="celP"></p><div class="cb"><button class="btn primary" id="celNext" type="button"></button><button class="btn" id="celX" type="button">Keep practicing</button></div></div></div>
     <section class="results">
-      <div class="kchart" id="kChart" aria-label="Chords in the key"></div>
       <div class="card rec-only">
         <div class="extag" id="exTag" hidden>Example</div>
         <div class="sc2">
