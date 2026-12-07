@@ -213,7 +213,7 @@ select option,select optgroup{background:#000;color:var(--fg)}
 @media (min-width:901px){.ss-play .stage{position:relative}.ss-play .brow.modes{justify-content:flex-start}.ss-play .brow.modes .mcol.rcol{flex:0 0 0;width:0;min-width:0;overflow:visible}.ss-play .board{margin-left:56px}.ss-play .main{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
 .ss-play .rcol .status{position:absolute;transform:translate(-50%,-50%);text-align:center;align-items:center;z-index:2}
 .ss-play .rcol .fing:not(.fgl){display:none}
-.wrap.showres.mode-practice:not(.nomic) #stgCard{flex:0 1 410px}}
+.wrap.showres.mode-practice:not(.nomic) #stgCard{flex:0 1 360px}}
 
 /* CJ Dec 7: center each block on the section beside it: key letter + Open/Triads centered on the chord-card boxes; string-group picker hangs below without moving them */
 @media (min-width:1180px){.ss-play .crow2 .cside{position:relative;align-self:start}.ss-play .crow2 .cside #tSetW{position:absolute;top:calc(100% + 10px);left:0;right:0;display:flex;justify-content:center}.ss-play .crow2 .cside .secs{margin:0}}
@@ -225,6 +225,7 @@ select option,select optgroup{background:#000;color:var(--fg)}
 .passb{display:none!important} /* CJ Dec 7: no Passed / 80-or-more anywhere; pass/fail comes from the course auditions */
 /* CJ Dec 7: the key pop-up sits above everything (chord cards, chord name, diagram) */
 .ss-play .crow2{position:relative;z-index:60}.ss-play .crow2 .cside{position:relative;z-index:61}.kp-pop{z-index:100} .ss-play .conn.pop{z-index:120!important} /* interface pop-up stays above the key row */
+#stgCard .sr{grid-template-columns:64px minmax(0,1fr) auto!important}#stgCard .tg{text-align:left!important;padding-left:4px} /* CJ Dec 7: tag right next to its bar */
 </style>
 <style>.kwopt{flex-basis:100%;align-items:flex-start}.kwopt .lab{padding-top:9px}.kwchips{display:flex;flex-wrap:wrap;gap:6px}.kwchips button{border:1px solid var(--line);background:rgba(0,0,0,.45);color:var(--muted);border-radius:8px;padding:7px 13px;font:600 16px/1.15 var(--font);display:flex;flex-direction:column;align-items:center}.kwchips button small{font-size:11px;font-weight:500;opacity:.8}.kwchips button{position:relative}.kwtip{display:none;position:absolute;z-index:20;top:calc(100% + 6px);left:50%;transform:translateX(-50%);background:#15120f;border:0;border-radius:10px;padding:8px 10px 6px;flex-direction:column;align-items:center;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.6)}.kwtip b{font-size:15px;color:#f2b25c;font-weight:700;line-height:1}@media (hover:hover){.kwchips button:hover .kwtip{display:flex}}.kwchips button.show .kwtip{display:flex}.kwchips button:hover{color:var(--fg)}.kwchips button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#001218}.kwprog{font-size:15px;font-weight:600;color:var(--brand);min-height:20px;letter-spacing:.04em}#kwList{display:flex;flex-direction:column;gap:4px;margin-top:10px}.kwrow{display:flex;justify-content:space-between;align-items:center;border:1px solid transparent;background:transparent;color:var(--fg);border-radius:8px;padding:8px 12px;font:700 22px/1 var(--font);cursor:pointer;text-align:left}.kwrow:hover{border-color:var(--line)}.kwrow.on{background:rgba(24,206,251,.08);border-color:rgba(24,206,251,.45)}.kwrow strong{font-size:26px}</style>
 </head>
@@ -1920,9 +1921,10 @@ function placeStatus() {
   const sr = stage.getBoundingClientRect(), rl = res.getBoundingClientRect().left;
   const showing = $('wrap').classList.contains('showres') && getComputedStyle($('board')).display === 'none';
   let top, bot, right;
-  if (showing) { const c = $('stgCard').getBoundingClientRect(); top = c.top; bot = c.bottom; right = c.right; }
+  if (showing) { const c = $('stgCard').getBoundingClientRect(), tk = [...$('stgCard').querySelectorAll('.sr .tk')].map(e => e.getBoundingClientRect()), tg = [...$('stgCard').querySelectorAll('.sr .tg')].map(e => e.getBoundingClientRect().right);
+    top = tk.length ? tk[0].top : c.top; bot = tk.length ? tk[tk.length - 1].bottom : c.bottom; right = (tg.length ? Math.max(...tg) : c.right) + 32; } // CJ Dec 7: centered on the two bars, clear of the tags
   else { const sv = $('board').querySelector('svg'); if (!sv) return; const b = sv.getBoundingClientRect(); top = b.top + b.height * 50 / 300; bot = b.top + b.height * 286 / 300; right = b.left + b.width * 218 / 260 + 40; }
-  const l = right, w = Math.max(120, Math.min(240, rl - l - 24));
+  const l = right, w = Math.max(170, Math.min(240, rl - l - 24));
   st.style.left = ((l + rl) / 2 - sr.left) + 'px'; st.style.top = ((top + bot) / 2 - sr.top) + 'px'; st.style.width = w + 'px';
 }
 addEventListener('resize', () => requestAnimationFrame(placeStatus));
