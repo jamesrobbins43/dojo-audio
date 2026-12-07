@@ -585,7 +585,7 @@ table.rd{width:100%;border-collapse:collapse;font-size:16px}
             <span class="mu">Clarity</span><b id="spC">—</b><em></em>
           </div>
         </div>
-        <p class="how">Total = Speed 50, Pitch 25, Clarity 25. 80 passes.</p>
+        <p class="how">Total = Speed 50, Pitch 25, Clarity 25.</p>
         <div class="passb" id="passB"></div>
       </div>
       <div class="card" id="nmCard" hidden><div id="nmBox"></div></div>
@@ -1814,13 +1814,13 @@ function renderKeySel() { const sel = $('keySel'); if (sel.options.length !== Ob
 $('keySel').onchange = () => { P.key = +$('keySel').value; spellKey(P.key); halt(); pick(P.sec, 0); startExercise(); };
 function renderStrip() {
   renderKeySel();
-  document.querySelectorAll('.secs [data-s]').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.s === P.sec)); b.innerHTML = (b.dataset.s === 'anchor' ? 'Open' : 'Triads') + (secDone(b.dataset.s) ? '<span class="ok">✓</span>' : ''); });
+  document.querySelectorAll('.secs [data-s]').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.s === P.sec)); b.innerHTML = (b.dataset.s === 'anchor' ? 'Open' : 'Triads'); });
   $('tSetW').hidden = P.sec !== 'triad';
   $('tSet').innerHTML = SETS.map((s, i) => `<option value="${i}">${s.label}</option>`).join('');
   $('tSet').value = P.set;
   const card = (c, sec, i) => { const b = P.best[bestKey(c)];
     return `<button type="button" class="cardc${sec === P.sec && i === P.i ? ' sel' : ''}" data-sec="${sec}" data-i="${i}" aria-label="${esc(c.name.replace('b', ' flat').replace('#', ' sharp').replace('/', ' over '))}">
-      ${b != null ? `<span class="best" style="color:${scol(b)}">${b >= 80 ? '✓ ' : ''}${b}</span>` : ''}<span class="cn">${chordHTML(c.name)}</span>${cardSVG(c)}</button>`; };
+      ${b != null ? `<span class="best" style="color:${scol(b)}">${b}</span>` : ''}<span class="cn">${chordHTML(c.name)}</span>${cardSVG(c)}</button>`; };
   $('cStrip').innerHTML = listFor(P.sec).map((c, i) => card(c, P.sec, i)).join('');
   const s = $('cStrip').querySelector('.sel'); if (s) { const st0 = $('cStrip'); if (s.offsetLeft < st0.scrollLeft || s.offsetLeft + s.offsetWidth > st0.scrollLeft + st0.clientWidth) st0.scrollLeft = s.offsetLeft - 8; }
 }
@@ -1897,7 +1897,7 @@ function modeUI() {
   $('wrap').classList.toggle('mode-practice', P.mode === 'practice'); $('wrap').classList.toggle('mode-record', P.mode === 'record');
   document.querySelectorAll('.modes [data-m]').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.m === P.mode)); if (b.dataset.m === 'record') { b.disabled = !connected; b.title = connected ? '' : 'Connect an input to record'; } });
   $('strumH').textContent = P.mode === 'practice' ? 'Last strum' : 'Strum';
-  $('pNote').textContent = connected ? 'When all four are true, switch to Audition for your score. 80 or more passes.' : 'Listen closely to each string. When all four are true, move on to the next chord.';
+  $('pNote').textContent = connected ? 'When all four are true, switch to Audition for your score.' : 'Listen closely to each string. When all four are true, move on to the next chord.';
 }
 document.querySelector('.modes').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b && !b.disabled) setMode(b.dataset.m); });
 const CLEAN = ['Press right behind the fret, on your fingertips.', 'Arch your fingers so they never touch the open strings.', 'Press lightly. Squeezing pulls the strings sharp.'];
@@ -2259,9 +2259,7 @@ function endRound() {
   const O = renderResults(L2);
   if (P.mode === 'record' && O != null) {
     const k = poolKey(); SP.aud[k] = Math.max(SP.aud[k] || 0, O); saveSP();
-    const ok = O >= 80;
-    status(ok ? 'Passed!' : 'Round complete', ok ? 'Fast and clean. Add another chord above, or go again.' : 'Go again to beat your score', ok);
-    if (ok) $('sBig').style.color = scol(O);
+    status('Round complete', 'Go again to beat your score', true); // CJ Dec 7: no pass/fail in the tools
     showResults(L2, O);
   } else status('Round complete', connected ? 'See your strengths and your chords, then go again' : 'See your times and your chords, then go again', true);
   renderStrip(); buttons();
@@ -2313,9 +2311,7 @@ function renderResults(L2) {
     const S = av('s'), Pp = av('p'), C = av('cl'); O = clamp(S * W_S + Pp * W_P + C * W_C);
     [['spO', O, '<small>%</small>'], ['spS', S, ''], ['spP', Pp, ''], ['spC', C, '']].forEach(([id, v, u]) => { $(id).innerHTML = v + u; $(id).style.color = scol(v); });
     $('spAvg').textContent = 'avg ' + fmtS(avgT);
-    const ok = O >= 80; $('passB').className = 'passb on ' + (ok ? 'ok' : 'no');
-    $('passB').innerHTML = ok ? '<i>Passed</i><span>Add another chord above, or go again</span>' : `<i>${80 - O} to go</i><span>80 passes. Go again.</span>`;
-    if (ok) { const pi2 = $('passB').querySelector('i'); pi2.style.background = scol(O); pi2.style.color = '#001218'; }
+    $('passB').className = 'passb'; $('passB').innerHTML = ''; // CJ Dec 7: no pass/fail in the tools
     const slow = sp.L[sp.L.length - 1], lp = [...A].sort((a, b) => a.p - b.p)[0], lc = [...A].sort((a, b) => a.cl - b.cl)[0];
     const why = { Speed: A.length > 1 ? `Slowest: ${slow.c.name.replace('#', '♯')} at ${fmtS(slow.t)}` : `Average ${fmtS(avgT)}`,
       Pitch: Pp >= 90 ? 'Every chord close to in tune' : `Least in tune: ${lp.c.name.replace('#', '♯')}`,
@@ -2354,7 +2350,7 @@ function startDemo() {
   const W = $('wrap'), steps = [
     [() => $('keys'), 'Pick the key your band plays in', true],
     [() => $('bigGo'), 'Then tap any chord along the top to practice it. Open chords and Triads each have a row.', false],
-    [() => $('bigGo'), 'In Practice you hear and see every string. Audition gives you a score: 80 passes.', false]
+    [() => $('bigGo'), 'In Practice you hear and see every string. Audition gives you a score.', false]
   ];
   let n = 0;
   (function step() {
