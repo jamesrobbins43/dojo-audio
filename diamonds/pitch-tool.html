@@ -208,6 +208,15 @@ select option,select optgroup{background:#000;color:var(--fg)}
 
 .board{position:relative}.board .fgl{position:absolute;transform:translateY(-50%);pointer-events:none;min-width:0}
 @media (min-width:641px){.ss-play .board{margin-right:100px}} .brow.modes .mcol.rcol{flex-basis:180px} .rcol .status .big{font-size:26px!important;line-height:1.2}
+
+/* CJ Dec 7: Ready block centered on the diagram's height, midway between the diagram and the Your chords column (placeStatus) */
+@media (min-width:901px){.ss-play .stage{position:relative}.ss-play .brow.modes{justify-content:flex-start}.ss-play .brow.modes .mcol.rcol{flex:0 0 0;width:0;min-width:0;overflow:visible}.ss-play .board{margin-left:56px}.ss-play .main{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
+.ss-play .rcol .status{position:absolute;transform:translate(-50%,-50%);text-align:center;align-items:center;z-index:2}
+.ss-play .rcol .fing:not(.fgl){display:none}
+.wrap.showres.mode-practice:not(.nomic) #stgCard{flex:0 1 410px}}
+
+/* CJ Dec 7: center each block on the section beside it: key letter + Open/Triads centered on the chord-card boxes; string-group picker hangs below without moving them */
+@media (min-width:1180px){.ss-play .crow2 .cside{position:relative;align-self:start}.ss-play .crow2 .cside #tSetW{position:absolute;top:calc(100% + 10px);left:0;right:0;display:flex;justify-content:center}.ss-play .crow2 .cside .secs{margin:0}}
 </style>
 <style>.kwopt{flex-basis:100%;align-items:flex-start}.kwopt .lab{padding-top:9px}.kwchips{display:flex;flex-wrap:wrap;gap:6px}.kwchips button{border:1px solid var(--line);background:rgba(0,0,0,.45);color:var(--muted);border-radius:8px;padding:7px 13px;font:600 16px/1.15 var(--font);display:flex;flex-direction:column;align-items:center}.kwchips button small{font-size:11px;font-weight:500;opacity:.8}.kwchips button{position:relative}.kwtip{display:none;position:absolute;z-index:20;top:calc(100% + 6px);left:50%;transform:translateX(-50%);background:#15120f;border:0;border-radius:10px;padding:8px 10px 6px;flex-direction:column;align-items:center;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.6)}.kwtip b{font-size:15px;color:#f2b25c;font-weight:700;line-height:1}@media (hover:hover){.kwchips button:hover .kwtip{display:flex}}.kwchips button.show .kwtip{display:flex}.kwchips button:hover{color:var(--fg)}.kwchips button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#001218}.kwprog{font-size:15px;font-weight:600;color:var(--brand);min-height:20px;letter-spacing:.04em}#kwList{display:flex;flex-direction:column;gap:4px;margin-top:10px}.kwrow{display:flex;justify-content:space-between;align-items:center;border:1px solid transparent;background:transparent;color:var(--fg);border-radius:8px;padding:8px 12px;font:700 22px/1 var(--font);cursor:pointer;text-align:left}.kwrow:hover{border-color:var(--line)}.kwrow.on{background:rgba(24,206,251,.08);border-color:rgba(24,206,251,.45)}.kwrow strong{font-size:26px}</style>
 </head>
@@ -989,6 +998,7 @@ function drawBoard() {
   if (cur >= 0 && fr[cur] >= 0) { const fg = fr[cur] > 0 ? fingersOf(c)[cur] : null, t = fg ? fingerName(fg) : (fr[cur] === 0 ? 'Open string' : '');
     const yy = fr[cur] > 0 ? y0 + (fr[cur] - first + 0.5) * fh : y0;
     if (t) $('board').insertAdjacentHTML('beforeend', `<div class="fing fgl" style="left:calc(${(x1 / W * 100).toFixed(2)}% + 30px);top:${(yy / H * 100).toFixed(2)}%">${t}</div>`); }
+  requestAnimationFrame(placeStatus);
 }
 
 // ---------- results state ----------
@@ -1816,7 +1826,7 @@ function connUI() {
   const o = $('input').selectedOptions[0];
   $('cName').textContent = connected ? (o && o.value !== '__ask' ? o.textContent : 'Default microphone') : 'No mic: practice only';
   $('cTip').textContent = connected ? 'Interface: ' + $('cName').textContent.replace(/\s*\([0-9a-f]{4}:[0-9a-f]{4}\)\s*$/i, '') + '  (click to change)' : 'No interface: click to connect'; // same as Step 3
-  modeUI(); renderStrip(); // CJ Dec 7: scores show only with a mic
+  modeUI(); renderStrip(); requestAnimationFrame(placeStatus); // CJ Dec 7: scores show only with a mic
   // no Settings screen (CJ Dec 3): once connected (or no mic) go straight to the tool, waiting for Start
   if (ok && $('conn').classList.contains('pop')) { $('conn').classList.remove('pop'); $('conn').classList.add('folded'); openTool(); return; }
   if (ok && !$('wrap').classList.contains('ss-play')) openTool();
@@ -1879,6 +1889,35 @@ function kchartHTML() {
   return KNUM.map((n, i) => `<div class="n${i === d ? ' on' : i === bd ? ' bass' : ''}">${num(n)}</div>`).join('') + sc.map((pc, i) => `<div class="c${i === d ? ' on' : i === bd ? ' bass' : ''}"><span class="nw">${nm(pc, q[i])}</span></div>`).join('');
 }
 // shrink the big diagram until the tool fits the screen (CJ Dec 3: nothing cut off at the bottom)
+// CJ Dec 7: the Ready/status block sits centered on the diagram's grid height, midway between the diagram (plus its finger-label room) and the Your chords column
+function placeSide() {
+  const sd = document.querySelector('.ss-play .crow2 .cside'), cd = document.querySelector('#cStrip .cardc');
+  if (!sd) return; sd.style.transform = '';
+  if (!cd || innerWidth < 1180) return;
+  const a = sd.getBoundingClientRect(), b = cd.getBoundingClientRect();
+  sd.style.transform = `translateY(${Math.round((b.top + b.bottom) / 2 - (a.top + a.bottom) / 2)}px)`;
+}
+function placeName() { // CJ Dec 7: chord name centered over the diagram's strings
+  const b = $('board'); ['cname', 'capoLine'].forEach(id => { const e = $(id); if (!e) return; e.style.transform = '';
+    if (innerWidth < 901 || !b.offsetWidth) return; const r = e.getBoundingClientRect(), q = b.getBoundingClientRect();
+    e.style.transform = `translateX(${Math.round((q.left + q.right) / 2 - (r.left + r.right) / 2)}px)`; });
+  const h = document.querySelector('.stage > .hold'); if (h && !(innerWidth >= 901 && !b.offsetWidth)) { h.style.transform = ''; h.style.width = ''; h.style.maxWidth = '';
+    if (innerWidth >= 901 && b.offsetWidth) { const q = b.getBoundingClientRect(), gw = Math.round(q.width * 176 / 260); h.style.width = gw + 'px'; h.style.maxWidth = 'none';
+      const r = h.getBoundingClientRect(); h.style.transform = `translateX(${Math.round((q.left + q.right) / 2 - (r.left + r.right) / 2)}px)`; } } // progress bar under the diagram's strings
+}
+function placeStatus() {
+  placeSide(); placeName();
+  const st = document.querySelector('.rcol .status'), stage = $('stage'), res = document.querySelector('.main > .results');
+  if (!st || !res || innerWidth < 901 || !$('wrap').classList.contains('ss-play')) { if (st) st.style.cssText = ''; return; }
+  const sr = stage.getBoundingClientRect(), rl = res.getBoundingClientRect().left;
+  const showing = $('wrap').classList.contains('showres') && getComputedStyle($('board')).display === 'none';
+  let top, bot, right;
+  if (showing) { const c = $('stgCard').getBoundingClientRect(); top = c.top; bot = c.bottom; right = c.right; }
+  else { const sv = $('board').querySelector('svg'); if (!sv) return; const b = sv.getBoundingClientRect(); top = b.top + b.height * 50 / 300; bot = b.top + b.height * 286 / 300; right = b.left + b.width * 218 / 260 + 40; }
+  const l = right, w = Math.max(120, Math.min(240, rl - l - 24));
+  st.style.left = ((l + rl) / 2 - sr.left) + 'px'; st.style.top = ((top + bot) / 2 - sr.top) + 'px'; st.style.width = w + 'px';
+}
+addEventListener('resize', () => requestAnimationFrame(placeStatus));
 function fitBoard() {
   if (!$('wrap').classList.contains('ss-play')) return;
   const vh = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--vh')) || innerHeight, r = document.documentElement.style;
@@ -1887,13 +1926,14 @@ function fitBoard() {
   if (over > 0) { r.setProperty('--bw', Math.max(140, Math.floor(w - over / 1.15)) + 'px');
     const o2 = st0.getBoundingClientRect().bottom + 30 - vh /* CJ Dec 7: margin at the bottom */, w2 = $('board').getBoundingClientRect().width;
     if (o2 > 0) r.setProperty('--bw', Math.max(140, Math.floor(w2 - o2 / 1.15)) + 'px'); }
+  placeStatus();
 }
 addEventListener('resize', () => requestAnimationFrame(fitBoard));
 let lastVh = '';
 new MutationObserver(() => { const v = document.documentElement.style.getPropertyValue('--vh'); if (v !== lastVh) { lastVh = v; requestAnimationFrame(fitBoard); } }).observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
 function renderHeader() {
   requestAnimationFrame(fitBoard);
-  $('kChart').innerHTML = kchartHTML(); renderStrip();
+  $('kChart').innerHTML = kchartHTML(); renderStrip(); requestAnimationFrame(placeStatus);
   $('cname').innerHTML = chordHTML(CUR.name);
   $('capoLine').hidden = !st.capo;
   $('capoLine').innerHTML = st.capo ? `Capo ${st.capo} · sounds like ${chordHTML(soundName(CUR.name))}` : '';
@@ -1981,10 +2021,11 @@ function showRes() {
   W.classList.add('showres');
   if (c.scrollHeight > h) c.style.zoom = Math.max(.6, h / c.scrollHeight).toFixed(3);
   c.style.height = Math.round(h / (parseFloat(c.style.zoom) || 1)) + 'px';
+  requestAnimationFrame(placeStatus);
 }
 function freshRun() {
   hideResults();
-  $('wrap').classList.remove('showres');
+  $('wrap').classList.remove('showres'); requestAnimationFrame(placeStatus);
   if (aud && listFor(P.sec).every((c, i) => aud.res[i] != null)) aud = null; // finished: Go again / Redo start a new audition
   if (P.mode === 'record' && !aud) { aud = { res: [] }; if (P.i !== 0) pick(P.sec, 0); }
   if (P.mode !== 'record') aud = null;
