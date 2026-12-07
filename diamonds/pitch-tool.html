@@ -149,6 +149,23 @@ select option,select optgroup{background:#000;color:var(--fg)}
 .stg .sr .n{font-size:17px!important}.stg .tg{font-size:15px!important;font-weight:600}.stg .wy{font-size:15px!important;color:#d9d2c7!important}.stg .sh b{font-size:24px!important}.stg .sh em{font-size:17px!important;color:#e6e0d6!important}.stg .fx{font-size:17px!important}.stg .fx li b{color:#fff}.stg .wait{font-size:16px!important;color:#d9d2c7!important}.stg .sr{grid-template-columns:78px minmax(0,1fr) 108px!important;padding:7px 0!important}
 .wrap.nomic .stg{display:none!important}
 .wrap.nomic .brow.modes .mcol>button,.wrap.nomic .cardc .best,.wrap.nomic .secs .ok,.wrap.nomic .rec-only{display:none!important} /* CJ Dec 7: no mic = nothing about scoring */
+/* DGU key picker (CJ Dec 7): big key letter; hover (or tap) pops up all 12 keys */
+.kp{position:relative;display:inline-flex;padding:6px 14px;margin:-6px -14px}
+.kp>select{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.kp-btn{display:flex;align-items:baseline;gap:8px;background:none;border:0;padding:0 2px;color:var(--fg,#f2ede4);font:inherit;font-size:44px;font-weight:700;line-height:1;cursor:pointer}
+.kp-btn .acc,.kp-pop .acc{font-size:.62em;position:relative;top:-.42em;margin-left:.03em;font-weight:500}
+.kp-btn .cap{font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--muted,#9a9186);white-space:nowrap}
+.kp-btn:hover .big,.kp.open .kp-btn .big{color:var(--brand,#18CEFB)}
+.kp-pop{position:absolute;top:100%;right:0;z-index:45;display:none;grid-template-columns:repeat(4,auto);gap:6px;padding:12px;margin-top:2px;background:#15120f;border:1px solid #3a342d;border-radius:14px;box-shadow:0 12px 34px rgba(0,0,0,.6)}
+.kp.left .kp-pop{right:auto;left:0}
+.kp.open .kp-pop{display:grid}
+.kp-pop button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:64px;padding:8px 8px 7px;background:#000;border:1px solid #2c2722;border-radius:10px;color:var(--fg,#f2ede4);font:inherit;cursor:pointer}
+.kp-pop button .big{font-size:22px;font-weight:700;line-height:1}
+.kp-pop button .cap{font-size:10.5px;font-weight:600;color:var(--muted,#9a9186);white-space:nowrap;line-height:1}
+.kp-pop button:hover{border-color:var(--brand,#18CEFB)}
+.kp-pop button[aria-selected="true"]{background:var(--brand,#18CEFB);border-color:var(--brand,#18CEFB);color:#001218}
+.kp-pop button[aria-selected="true"] .cap{color:#00303d}
+.cside .kp{align-self:flex-start;margin-top:2px}
 </style>
 <style>.kwopt{flex-basis:100%;align-items:flex-start}.kwopt .lab{padding-top:9px}.kwchips{display:flex;flex-wrap:wrap;gap:6px}.kwchips button{border:1px solid var(--line);background:rgba(0,0,0,.45);color:var(--muted);border-radius:8px;padding:7px 13px;font:600 16px/1.15 var(--font);display:flex;flex-direction:column;align-items:center}.kwchips button small{font-size:11px;font-weight:500;opacity:.8}.kwchips button{position:relative}.kwtip{display:none;position:absolute;z-index:20;top:calc(100% + 6px);left:50%;transform:translateX(-50%);background:#15120f;border:0;border-radius:10px;padding:8px 10px 6px;flex-direction:column;align-items:center;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.6)}.kwtip b{font-size:15px;color:#f2b25c;font-weight:700;line-height:1}@media (hover:hover){.kwchips button:hover .kwtip{display:flex}}.kwchips button.show .kwtip{display:flex}.kwchips button:hover{color:var(--fg)}.kwchips button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#001218}.kwprog{font-size:15px;font-weight:600;color:var(--brand);min-height:20px;letter-spacing:.04em}#kwList{display:flex;flex-direction:column;gap:4px;margin-top:10px}.kwrow{display:flex;justify-content:space-between;align-items:center;border:1px solid transparent;background:transparent;color:var(--fg);border-radius:8px;padding:8px 12px;font:700 22px/1 var(--font);cursor:pointer;text-align:left}.kwrow:hover{border-color:var(--line)}.kwrow.on{background:rgba(24,206,251,.08);border-color:rgba(24,206,251,.45)}.kwrow strong{font-size:26px}</style>
 </head>
@@ -414,7 +431,7 @@ body:has(.ss-play){padding-block:4px 8px}
     <div class="cside">
       <button type="button" class="ss-back" id="toSet" aria-label="Stop and go back to Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Settings</button>
       <div class="secs" role="group" aria-label="Chord kind"><button type="button" data-s="anchor" aria-pressed="true">Open</button><button type="button" data-s="triad" aria-pressed="false">Triads</button></div>
-      <label class="opt" id="keyW"><select id="keySel" aria-label="Key"></select></label>
+      <div class="opt" id="keyW"><select id="keySel" aria-label="Key"></select></div>
       <label class="opt" id="tSetW"><select id="tSet" aria-label="String group"></select></label>
     </div>
     <div class="strip" id="cStrip" role="group" aria-label="Chords"></div>
@@ -1648,7 +1665,37 @@ function renderSettings() {
 }
 // CJ Dec 3: "A♭ - G Capo 1", all 12 keys in order from C
 const KEYNAME = k => KEYS[k].replace('b', '♭') + (capoOf(k) ? ` - ${KEYS[COURSE[k].shapeKey]} Capo ${capoOf(k)}` : '');
-function renderKeySel() { $('keySel').innerHTML = Object.keys(COURSE).map(Number).sort((a, b) => a - b).map(k => `<option value="${k}">${KEYNAME(k)}</option>`).join(''); $('keySel').value = P.key; }
+// DGU key picker (CJ Dec 7). dguKeyPicker(select) hides the <select> and shows its value as a big key letter.
+// Hovering anywhere around it (or tapping it) pops up every option; picking one sets select.value and fires 'change'.
+// Option text like "A♭ - G Capo 1" shows as big "A♭" + small "G Capo 1". Call picker.sync() after changing the
+// select's options or value from code.
+function dguKeyPicker(sel) {
+  const w = document.createElement('div'); w.className = 'kp';
+  sel.parentNode.insertBefore(w, sel); w.appendChild(sel); sel.tabIndex = -1;
+  const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'kp-btn'; btn.setAttribute('aria-haspopup', 'listbox');
+  const pop = document.createElement('div'); pop.className = 'kp-pop'; pop.setAttribute('role', 'listbox');
+  w.append(btn, pop);
+  const acc = s => s.replace(/([♭♯])/g, '<span class="acc">$1</span>').replace(/b(?=$|\s)/, '<span class="acc">♭</span>').replace(/#/, '<span class="acc">♯</span>');
+  const parts = t => { const [k, cap] = t.split(/\s+-\s+/); return { k: acc(k.trim()), cap: cap ? cap.trim() : '' }; };
+  let t = 0; const open = () => { clearTimeout(t); w.classList.add('open'); }, close = () => { clearTimeout(t); w.classList.remove('open'); };
+  function sync() {
+    const o = sel.selectedOptions[0], p = parts(o ? o.textContent : '');
+    btn.innerHTML = `<span class="big">${p.k}</span>${p.cap ? `<span class="cap">${p.cap}</span>` : ''}`;
+    btn.setAttribute('aria-label', 'Key: ' + (o ? o.textContent : '') + '. Choose a key');
+    pop.innerHTML = [...sel.options].map(op => { const q = parts(op.textContent); return `<button type="button" role="option" data-v="${op.value}" aria-selected="${op.value === sel.value}"${op.disabled ? ' disabled' : ''}><span class="big">${q.k}</span><span class="cap">${q.cap || '&nbsp;'}</span></button>`; }).join('');
+  }
+  w.addEventListener('mouseenter', open);
+  w.addEventListener('mouseleave', () => { t = setTimeout(close, 180); });
+  btn.addEventListener('click', () => w.classList.contains('open') ? close() : open());
+  pop.addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; close(); b.blur(); btn.blur(); if (sel.value !== b.dataset.v) { sel.value = b.dataset.v; sync(); sel.dispatchEvent(new Event('change', { bubbles: true })); } });
+  document.addEventListener('pointerdown', e => { if (!w.contains(e.target)) close(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  sel.addEventListener('change', sync);
+  sync();
+  return { sync, open, close, el: w };
+}
+let KP = null;
+function renderKeySel() { $('keySel').innerHTML = Object.keys(COURSE).map(Number).sort((a, b) => a - b).map(k => `<option value="${k}">${KEYNAME(k)}</option>`).join(''); $('keySel').value = P.key; if (!KP) KP = dguKeyPicker($('keySel')); else KP.sync(); }
 $('keySel').onchange = () => { P.key = +$('keySel').value; spellKey(P.key); halt(); pick(P.sec, 0); startExercise(); };
 function renderStrip() {
   renderKeySel();
