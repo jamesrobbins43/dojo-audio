@@ -1652,7 +1652,7 @@ function renderStrip() {
   $('tSetW').hidden = P.sec !== 'triad';
   $('tSet').innerHTML = SETS.map((s, i) => `<option value="${i}">${s.label}</option>`).join('');
   $('tSet').value = P.set;
-  const card = (c, sec, i) => { const b = P.best[bestKey(c)];
+  const card = (c, sec, i) => { const b = P.mode === 'record' ? (aud && sec === P.sec ? aud.res[i] : null) : P.best[bestKey(c)]; // CJ Dec 7: Audition shows only this audition's scores
     return `<button type="button" class="cardc${sec === P.sec && i === P.i ? ' sel' : ''}" data-sec="${sec}" data-i="${i}" aria-label="${esc(c.name.replace('b', ' flat').replace('#', ' sharp').replace('/', ' over '))}">
       ${b != null ? `<span class="best" style="color:${scol(b)}">${b >= 80 ? '✓ ' : ''}${b}</span>` : ''}<span class="cn">${chordHTML(c.name)}</span>${cardSVG(c)}</button>`; };
   $('cStrip').innerHTML = listFor(P.sec).map((c, i) => card(c, P.sec, i)).join('');
@@ -1774,6 +1774,7 @@ const runSteps = () => P.mode === 'record' ? ['strum'] : [...played(), 'strum'];
 // CJ Dec 7: an Audition runs through every chord of the set, one strum each, then a score per chord + a total
 let aud = null;
 function audSum() {
+  renderStrip();
   const l = listFor(P.sec), el = $('audSum'); if (!el) return;
   if (!aud) { el.hidden = true; el.innerHTML = ''; return; }
   const got = l.map((c, i) => aud.res[i]), fin = got.every(v => v != null), vals = got.filter(v => v != null);
