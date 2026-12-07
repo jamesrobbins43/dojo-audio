@@ -226,6 +226,7 @@ select option,select optgroup{background:#000;color:var(--fg)}
 /* CJ Dec 7: the key pop-up sits above everything (chord cards, chord name, diagram) */
 .ss-play .crow2{position:relative;z-index:60}.ss-play .crow2 .cside{position:relative;z-index:61}.kp-pop{z-index:100} .ss-play .conn.pop{z-index:120!important} /* interface pop-up stays above the key row */
 #stgCard .sr{grid-template-columns:64px minmax(0,1fr) auto!important}#stgCard .tg{text-align:left!important;padding-left:4px} /* CJ Dec 7: tag right next to its bar */
+.status .hold{width:100%;max-width:200px;margin:10px auto 2px;visibility:hidden}.status .hold.on{visibility:visible} /* CJ Dec 7: bar under the Hold word */
 </style>
 <style>.kwopt{flex-basis:100%;align-items:flex-start}.kwopt .lab{padding-top:9px}.kwchips{display:flex;flex-wrap:wrap;gap:6px}.kwchips button{border:1px solid var(--line);background:rgba(0,0,0,.45);color:var(--muted);border-radius:8px;padding:7px 13px;font:600 16px/1.15 var(--font);display:flex;flex-direction:column;align-items:center}.kwchips button small{font-size:11px;font-weight:500;opacity:.8}.kwchips button{position:relative}.kwtip{display:none;position:absolute;z-index:20;top:calc(100% + 6px);left:50%;transform:translateX(-50%);background:#15120f;border:0;border-radius:10px;padding:8px 10px 6px;flex-direction:column;align-items:center;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.6)}.kwtip b{font-size:15px;color:#f2b25c;font-weight:700;line-height:1}@media (hover:hover){.kwchips button:hover .kwtip{display:flex}}.kwchips button.show .kwtip{display:flex}.kwchips button:hover{color:var(--fg)}.kwchips button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#001218}.kwprog{font-size:15px;font-weight:600;color:var(--brand);min-height:20px;letter-spacing:.04em}#kwList{display:flex;flex-direction:column;gap:4px;margin-top:10px}.kwrow{display:flex;justify-content:space-between;align-items:center;border:1px solid transparent;background:transparent;color:var(--fg);border-radius:8px;padding:8px 12px;font:700 22px/1 var(--font);cursor:pointer;text-align:left}.kwrow:hover{border-color:var(--line)}.kwrow.on{background:rgba(24,206,251,.08);border-color:rgba(24,206,251,.45)}.kwrow strong{font-size:26px}</style>
 </head>
@@ -517,8 +518,7 @@ body:has(.ss-play){padding-block:4px 8px}
     <section class="stage" id="stage" data-cin-at=".status">
       <div class="cname" id="cname"></div>
       <div class="csub" id="capoLine" hidden></div>
-      <div class="brow modes" role="group" aria-label="Mode"><div class="mcol"><button type="button" data-m="practice" aria-pressed="true">Practice</button><button type="button" data-m="record" aria-pressed="false">Audition</button></div><div class="board" id="board"></div><div class="card prac-only stg" id="stgCard"><h2>Your strengths</h2><div id="stgBox"></div></div><div class="mcol rcol"><div class="fing" id="fingLine" aria-live="polite"></div><div class="status"><div class="big" id="sBig">Ready</div><div class="small" id="sSmall"></div></div></div></div>
-      <div class="hold" aria-hidden="true"><i id="hold"></i></div>
+      <div class="brow modes" role="group" aria-label="Mode"><div class="mcol"><button type="button" data-m="practice" aria-pressed="true">Practice</button><button type="button" data-m="record" aria-pressed="false">Audition</button></div><div class="board" id="board"></div><div class="card prac-only stg" id="stgCard"><h2>Your strengths</h2><div id="stgBox"></div></div><div class="mcol rcol"><div class="fing" id="fingLine" aria-live="polite"></div><div class="status"><div class="big" id="sBig">Ready</div><div class="hold" aria-hidden="true"><i id="hold"></i></div><div class="small" id="sSmall"></div></div></div></div>
       <div class="bar">
         <div class="l"><button class="btn" id="back" type="button" hidden style="display:none">Back</button><!-- CJ Dec 7: no Back button --><button class="btn" id="go" type="button">Pause</button></div>
         <div class="r"><button class="btn" id="hear" type="button">Hear it</button><button class="btn rec-only" id="redo" type="button" hidden style="display:none">Redo</button><!-- CJ Dec 7: one chance per Audition round, no Redo --><button class="btn" id="nextC" type="button">Next chord</button></div>
@@ -1299,7 +1299,7 @@ function onBlock(e) {
     L.pre.push(d); if (L.pre.length > 3) L.pre.shift();
   } else if (rms > Math.max(L.floor * 6, 0.004) && rms > L.prev * 1.8) {
     L.rec = L.pre.slice(-2).concat([d]); L.len = L.rec.reduce((a, b) => a + b.length, 0); L.quiet = 0;
-    if ($('sBig').textContent === 'Strum once') { $('sBig').textContent = 'Hold until the bar is done'; $('sSmall').textContent = ''; } else $('sSmall').textContent = 'Hold it…'; // CJ Dec 7
+    $('sBig').textContent = 'Hold'; $('sSmall').textContent = ''; // CJ Dec 7: just "Hold", with the progress bar right under it
     holdLoop();
   } else {
     if (rms < L.floor * 3) L.floor = Math.max(1e-5, L.floor * 0.9 + rms * 0.1);
@@ -1906,6 +1906,8 @@ function placeSide() {
   const a = sd.getBoundingClientRect(), b = cd.getBoundingClientRect();
   sd.style.transform = `translateY(${Math.round((b.top + b.bottom) / 2 - (a.top + a.bottom) / 2)}px)`;
 }
+// CJ Dec 7: the progress bar lives under the "Hold" word and only shows while holding
+new MutationObserver(() => { const w = $('hold').style.width; $('hold').parentElement.classList.toggle('on', parseFloat(w) > 0); }).observe($('hold'), { attributes: true, attributeFilter: ['style'] });
 function placeName() { // CJ Dec 7: chord name centered over the diagram's strings
   const b = $('board'); ['cname', 'capoLine'].forEach(id => { const e = $(id); if (!e) return; e.style.transform = '';
     if (innerWidth < 901 || !b.offsetWidth) return; const r = e.getBoundingClientRect(), q = b.getBoundingClientRect();
