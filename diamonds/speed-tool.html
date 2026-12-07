@@ -497,6 +497,12 @@ table.rd{width:100%;border-collapse:collapse;font-size:16px}
 .ss-play .brow.modes .mcol.rcol{position:absolute;flex:none;transform:translate(-50%,-50%);align-items:center;text-align:center;z-index:2}
 .ss-play .hands{padding:0 6px}.ss-play .hands b{font-size:clamp(26px,2.6vw,34px)}.ss-play .hands span{font-size:16px;line-height:1.5;white-space:normal;max-width:240px}.ss-play .rcol .watch{text-align:center}.ss-play .rcol .status{text-align:center;align-items:center}}
 @media (min-width:1180px){.ss-play .crow2 .cside{position:relative;align-self:start}.ss-play .crow2 .cside #tSetW{position:absolute;top:calc(100% + 10px);left:0;right:0;display:flex;justify-content:center}.ss-play .crow2 .cside .secs{margin:0}}
+/* CJ Dec 7 (as Step 1): no Passed pill; part totals under the Total; buttons right under the scores; room right of the table */
+.rscr .rparts{display:grid;grid-template-columns:auto auto;column-gap:28px;row-gap:10px;align-items:baseline;margin-top:18px}
+.rscr .rparts span{font-size:19px;color:#cfc7bb}.rscr .rparts b{font-size:28px;font-weight:800;text-align:right}.rscr .rparts small{font-size:.55em;margin-left:2px}
+.rscr .rin{min-height:0!important}.rscr .rbar{margin-top:44px!important;padding-top:0!important}
+.rscr .rr,.rscr .rbar{padding-right:56px}
+#rAvg{margin-top:10px}
 /* CJ Dec 7: clicking the interface icon opens a small pop-up over the tool (no leaving the screen); picking an input closes it back to the icon */
 .conn.folded{position:relative}
 .conn .cx{display:none}
@@ -2199,8 +2205,10 @@ function showResults(L2, O) {
   const when = d.toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }) + ', ' + d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
   $('rMeta').innerHTML = `Key of ${esc(resData.key)} · ${esc(kind)}<br>${esc(when)}`;
   $('rTot').innerHTML = `${O}<small>%</small>`; $('rTot').style.color = scol(O);
-  const ok = O >= 80;
-  $('rPass').innerHTML = `<span class="rpass" style="background:${ok ? scol(O) : 'transparent'};color:${ok ? '#001218' : '#e6e0d6'};border:1px solid ${ok ? scol(O) : '#4a433a'}">${ok ? 'Passed' : (80 - O) + ' to go · 80 passes'}</span>`;
+  // CJ Dec 7: no Passed pill; each part's total across all chords under the big Total
+  const pav = k => { const v = rows.map(r => r[k]).filter(x => x != null); return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null; };
+  resData.parts = [['Speed', pav('s')], ['Pitch', pav('p')], ['Clarity', pav('cl')]];
+  $('rPass').innerHTML = '<div class="rparts">' + resData.parts.map(([k, v]) => `<span>${k}</span><b style="color:${v == null ? '#6d655c' : scol(v)}">${v == null ? '—' : v + '<small>%</small>'}</b>`).join('') + '</div>';
   $('rAvg').textContent = `Average time ${avg.toFixed(2)} s`;
   const n = v => v == null ? '<td>—</td>' : `<td style="color:${scol(v)}">${v}</td>`;
   $('rTab').innerHTML = '<tr><th>Chord</th><th>Time</th><th>Speed</th><th>Pitch</th><th>Clarity</th><th>Score</th></tr>' + rows.map(r => `<tr><td>${r.html}</td><td>${r.t == null ? '—' : r.t.toFixed(2) + ' s'}</td>${n(r.s)}${n(r.p)}${n(r.cl)}${n(r.T)}</tr>`).join('');
@@ -2213,7 +2221,7 @@ $('rAgain').onclick = () => { hideResults(); $('go').click(); };
 document.addEventListener('keydown', e => { if (e.key === 'Escape') hideResults(); });
 $('rDl').onclick = () => {
   if (!resData) return;
-  const D = resData, W = 1000, rowH = 64, H = 450 + D.rows.length * rowH + 60, cv = document.createElement('canvas'), sc = 2;
+  const D = resData, W = 1000, rowH = 64, H = 490 + D.rows.length * rowH + 60, cv = document.createElement('canvas'), sc = 2;
   cv.width = W * sc; cv.height = H * sc; const g = cv.getContext('2d'); g.scale(sc, sc);
   const F = (w, z) => `${w} ${z}px Outfit, Figtree, Arial, sans-serif`;
   g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
@@ -2224,9 +2232,9 @@ $('rDl').onclick = () => {
   g.fillText(D.d.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) + ', ' + D.d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }), 60, 190);
   g.fillStyle = '#9a9186'; g.font = F(600, 15); g.fillText('TOTAL', 60, 245);
   g.fillStyle = scol(D.tot); g.font = F(800, 84); g.fillText(D.tot + '%', 60, 320);
-  g.font = F(700, 20); g.fillStyle = D.tot >= 80 ? scol(D.tot) : '#e6e0d6'; g.fillText(D.tot >= 80 ? 'Passed' : (80 - D.tot) + ' to go · 80 passes', 300, 290);
-  g.fillStyle = '#cfc7bb'; g.font = F(500, 18); g.fillText(`Average time ${D.avg.toFixed(2)} s`, 300, 320);
-  const cx = [60, 480, 600, 720, 830, 940]; let y = 400;
+  (D.parts || []).forEach(([k, v], i) => { const yy = 262 + i * 40; g.font = F(500, 20); g.fillStyle = '#cfc7bb'; g.fillText(k, 320, yy); g.font = F(700, 26); g.fillStyle = v == null ? '#6d655c' : scol(v); g.fillText(v == null ? '—' : v + '%', 430, yy); });
+  g.fillStyle = '#cfc7bb'; g.font = F(500, 18); g.fillText(`Average time ${D.avg.toFixed(2)} s`, 60, 372);
+  const cx = [60, 480, 600, 720, 830, 940]; let y = 440;
   g.fillStyle = '#9a9186'; g.font = F(600, 14); g.textAlign = 'left'; g.fillText('CHORD', cx[0], y);
   g.textAlign = 'right'; ['TIME', 'SPEED', 'PITCH', 'CLARITY', 'SCORE'].forEach((t, i) => g.fillText(t, cx[i + 1], y));
   D.rows.forEach((r, i) => {
