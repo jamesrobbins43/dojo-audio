@@ -2056,7 +2056,7 @@ function freshRun() {
   $('go').disabled = false;
   status('Get ready', P.mode === 'record' ? 'Strum the chord once' : 'Pick each string, then strum the chord');
   running = true; paused = false; done = false; buttons();
-  prep($('stage'), () => { if (!running) return; begin(runSteps()); });
+  begin(runSteps()); // CJ Dec 7: no Ready count-in in Step 1 (not timed): straight to the prompt
 }
 let idle = false;
 function openTool() { aud = null; demoDone = true; renderHeader(); ssPlay(); modeUI(); halt(); freshRun(); if (P.mode === 'practice' && !connected) return; halt(); idle = true; status('Ready', 'Press Start or Space when your guitar is in hand'); buttons(); }
