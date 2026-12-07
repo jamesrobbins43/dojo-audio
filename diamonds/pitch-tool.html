@@ -380,7 +380,8 @@ body:has(.ss-play){padding-block:4px 8px}
 .ss-play .conn.folded{align-self:flex-start;max-width:100%}
 .ss-play .cline{width:auto}
 .ss-play .cline .chg{margin-left:18px}
-@media (min-width:641px){.ss-play .crow2 .strip{flex:0 1 auto;order:1}.ss-play .crow2 .cside{order:2}}
+@media (min-width:641px){.ss-play .crow2 .strip{flex:0 1 auto;order:2}.ss-play .crow2 .cside{order:1}} /* CJ Dec 7: key + Open/Triads LEFT of the chords */
+.ss-play .cside .kp-pop{right:auto;left:0}
 /* CJ Dec 7: key chart on top, centered like the play-along; chord row centered; more room above the diagram */
 .ss-wrap:not(.ss-play) #kChart{display:none}
 .ss-play .kchart.ktop{padding:4px 0 10px}
@@ -1733,13 +1734,15 @@ $('keySel').onchange = () => { P.key = +$('keySel').value; spellKey(P.key); halt
 function renderStrip() {
   renderKeySel();
   document.querySelectorAll('.secs [data-s]').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.s === P.sec)); b.innerHTML = (b.dataset.s === 'anchor' ? 'Open' : 'Triads') + (connected && secDone(b.dataset.s) ? '<span class="ok">✓</span>' : ''); });
-  $('tSetW').hidden = P.sec !== 'triad';
+  $('tSetW').hidden = false; $('tSetW').style.visibility = P.sec === 'triad' ? '' : 'hidden'; // CJ Dec 7: same space in Open and Triads, nothing moves
   $('tSet').innerHTML = SETS.map((s, i) => `<option value="${i}">${s.label}</option>`).join('');
   $('tSet').value = P.set;
   const card = (c, sec, i) => { const b = !connected ? null : P.mode === 'record' ? (aud && sec === P.sec ? aud.res[i] : null) : P.best[bestKey(c)]; // CJ Dec 7: Audition shows only this audition's scores
     return `<button type="button" class="cardc${sec === P.sec && i === P.i ? ' sel' : ''}" data-sec="${sec}" data-i="${i}" aria-label="${esc(c.name.replace('b', ' flat').replace('#', ' sharp').replace('/', ' over '))}">
       ${b != null ? `<span class="best" style="color:${scol(b)}">${b >= 80 ? '✓ ' : ''}${b}</span>` : ''}<span class="cn">${chordHTML(c.name)}</span>${cardSVG(c)}</button>`; };
   $('cStrip').innerHTML = listFor(P.sec).map((c, i) => card(c, P.sec, i)).join('');
+  { const st0 = $('cStrip'), c0 = st0.querySelector('.cardc'), n = Math.max(listFor('anchor').length, listFor('triad').length); // CJ Dec 7: strip keeps the width of the bigger set
+    if (c0) { const cs = getComputedStyle(st0), gap = parseFloat(cs.columnGap || cs.gap) || 0, pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight); st0.style.minWidth = `min(${Math.ceil(n * c0.offsetWidth + (n - 1) * gap + pad)}px, 100%)`; st0.style.justifyContent = 'flex-start'; } }
   const s = $('cStrip').querySelector('.sel'); if (s) { const st0 = $('cStrip'); if (s.offsetLeft < st0.scrollLeft || s.offsetLeft + s.offsetWidth > st0.scrollLeft + st0.clientWidth) st0.scrollLeft = s.offsetLeft - 8; }
 }
 function pick(sec, i) { P.sec = sec; P.i = i; CUR = listFor(sec)[i]; saveP(); renderSettings(); }
