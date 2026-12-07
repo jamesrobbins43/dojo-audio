@@ -1244,7 +1244,7 @@ function next() {
     const s = step;
     cur = s; delete marks[s]; drawBoard(); renderStrings();
     const fr = chord().frets[s];
-    status(`Pick the ${sLabel(s, true)}`, fr > 0 ? `Fret ${fr} · ${noteHTML(shapePc(s))}` : `Open · ${noteHTML(shapePc(s))}`, true);
+    status(`Pick the ${sLabel(s, true)}`, '', true); // CJ Dec 7: no fret line
     arm('pick', 3, (x, sr) => {
       const a = NQ.analyzeNote(x, sr, voicing()[s]);
       const j = judgeNote(s, a);
