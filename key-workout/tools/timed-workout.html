@@ -132,7 +132,7 @@ body{padding-top:4px!important}
     <div class="len"><span class="lab">Level</span><span class="seg" id="lvSeg" role="group" aria-label="Level"><button type="button" data-lv="b">Beginner</button><button type="button" data-lv="i">Intermediate</button><button type="button" data-lv="p">Pro</button></span></div>
     <div class="len"><span class="lab">Workout length</span><span class="seg" id="lenSeg" role="group" aria-label="Workout length"><button type="button" data-len="10">10 min</button><button type="button" data-len="20">20 min</button><button type="button" data-len="30">30 min</button></span></div>
     <div class="len"><span class="lab">Answer using</span><span class="seg" id="inSeg" role="group" aria-label="Answer using"><button type="button" data-in="mic">Instrument</button><button type="button" data-in="tap">Tap</button></span></div>
-    <p>Six parts in a row, about <span id="lenTxt">30</span> minutes. Each part gives a score, and you get one overall score at the end. Have your guitar plugged in (or a mic ready) for the <span id="recN">three</span> Record parts.</p>
+    <p>Six parts in a row, about <span id="lenTxt">30</span> minutes. Each part gives a score, and you get one overall score at the end. Have your guitar plugged in (or a mic ready) for the <span id="recN">three</span> Audition parts.</p>
     <ol class="parts" id="parts"></ol>
     <div><button class="go" id="goBtn" type="button">Start the workout</button></div>
     <p id="last"></p>
@@ -277,7 +277,7 @@ function drawParts(){ $('lenTxt').textContent=len; [...$('lenSeg').children].for
   [...$('inSeg').children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.in===input)));
   $('recN').textContent=input==='tap'?'two':'three';
   [...$('lvSeg').children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lv===lvl)));
-  $('parts').innerHTML=PARTS.map(([id,t,d,,r],i)=>{ const m=mins(i); if(id==='find-the-note'&&input==='tap'){ d='Tap each note on the fretboard. {n} notes.'; r=false; } if(id==='numbers-play-along'&&lvl==='p') d='Play along with one song, picked at random. One take.'; return `<li><span class="n">${i+1}</span><span class="t"><b>${t}${r?'<span class="rec">Record</span>':''}</b><span>${d.replace('{n}',nFor(id,i))}</span><span class="lvl">${LVDESC[id][lvl]}</span>`+
+  $('parts').innerHTML=PARTS.map(([id,t,d,,r],i)=>{ const m=mins(i); if(id==='find-the-note'&&input==='tap'){ d='Tap each note on the fretboard. {n} notes.'; r=false; } if(id==='numbers-play-along'&&lvl==='p') d='Play along with one song, picked at random. One take.'; return `<li><span class="n">${i+1}</span><span class="t"><b>${t}${r?'<span class="rec">Audition</span>':''}</b><span>${d.replace('{n}',nFor(id,i))}</span><span class="lvl">${LVDESC[id][lvl]}</span>`+
   (id==='steps-drill'&&lvl==='b'?`<span class="pace"><span class="pl">String</span><span class="seg" role="group" aria-label="String for the Steps Drill">${STRS.map((x,k)=>`<button type="button" data-str="${k}" aria-pressed="${k===sdStr}">${x}</button>`).join('')}</span></span>`:'')+
   `</span><span class="m">~${m} min</span></li>`; }).join(''); }
 drawParts();

@@ -283,7 +283,7 @@ select option { background: #141414; color: #fff; }\
 </style>\
 <div class="w">\
   <div class="top">\
-  <div class="hd"><h1 style="display:none">Open Chords</h1><div class="mode" id="mode" role="tablist"><button type="button" data-m="rec">Record</button><button type="button" data-m="prac">Practice</button></div><button class="btn tnb" id="tnb" type="button">Tuner</button></div>\
+  <div class="hd"><h1 style="display:none">Open Chords</h1><div class="mode" id="mode" role="tablist"><button type="button" data-m="rec">Audition</button><button type="button" data-m="prac">Practice</button></div><button class="btn tnb" id="tnb" type="button">Tuner</button></div>\
   <button class="tg" id="theme" type="button" aria-label="Light or dark background" title="Light / dark"><svg width="14" height="14" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg></button>\
   <div class="bar">\
     <div class="f" id="lenf"><span>Take length</span><b id="len"></b></div>\
@@ -300,7 +300,7 @@ select option { background: #141414; color: #fff; }\
   <section class="setup" id="setup"><div class="sh"><h2>Set up to record</h2></div><ol class="steps" id="steps"><li><i>1</i>Connect</li><li><i>2</i>Sync timing</li></ol></section>\
   <section class="tuner" id="tuner"><div class="sh"><h2>Tuner</h2><button class="btn" id="tdone" type="button">Done</button></div><div class="tbox" id="tbox"></div></section>\
   <section class="stage">\
-    <div class="now" aria-live="polite"><span class="tag">Play</span><div id="cur"></div><div class="cnt" id="cnt" hidden><b>Record in:</b><div><span>1</span><span>2</span><span>3</span><span>4</span></div></div></div>\
+    <div class="now" aria-live="polite"><span class="tag">Play</span><div id="cur"></div><div class="cnt" id="cnt" hidden><b>Starts in:</b><div><span>1</span><span>2</span><span>3</span><span>4</span></div></div></div>\
     <div class="nxt"><span class="tag">Next</span><div id="nx"></div></div>\
     <div class="timer" id="timer" aria-hidden="true"></div>\
     <div class="rp" id="rp"></div>\
@@ -604,13 +604,13 @@ select option { background: #141414; color: #fff; }\
     while (nt < ctx.currentTime + .12) {
       // Count-in: four clicks before the bar starts.
       // Record: one bar of plain clicks to settle in before the count-in shows.
-      if (beat < -BEATS) { click(nt, (beat + 2 * BEATS) % BEATS === 0 ? 2 : 0); click(nt + 30 / st.bpm, -2); if (beat + 2 * BEATS === 0) (function (t) { tos.push(setTimeout(function () { if (run) cntShow(-1, rec.take && rec.take.pr ? 'Practice in:' : 'Record in:'); }, Math.max(0, (t - ctx.currentTime) * 1000))); })(nt); nt += 60 / st.bpm; beat++; continue; }
+      if (beat < -BEATS) { click(nt, (beat + 2 * BEATS) % BEATS === 0 ? 2 : 0); click(nt + 30 / st.bpm, -2); if (beat + 2 * BEATS === 0) (function (t) { tos.push(setTimeout(function () { if (run) cntShow(-1, rec.take && rec.take.pr ? 'Practice in:' : 'Starts in:'); }, Math.max(0, (t - ctx.currentTime) * 1000))); })(nt); nt += 60 / st.bpm; beat++; continue; }
       if (beat < 0) { click(nt, beat + BEATS === 0 ? 2 : 0); (function (k, t) { tos.push(setTimeout(function () { if (run) tick(k); }, Math.max(0, (t - ctx.currentTime) * 1000))); })(beat + BEATS, nt); nt += 60 / st.bpm; beat++; continue; }
       // Practice round: after it, a fresh 1 2 3 4 count-in bar before the recorded pass.
       var tkr = rec.state === 'rec' && rec.mode === 'take' && rec.take.pr, tot = tkr ? rec.take.total : 0;
       if (tkr && beat >= tot && beat < tot + BEATS) {
         click(nt, beat === tot ? 2 : 0);
-        (function (k, t) { tos.push(setTimeout(function () { if (!run) return; if (k === 0) { pos = 0; stage(); timer(-1); tagSet('Practice round'); } cntShow(k, 'Record in:'); }, Math.max(0, (t - ctx.currentTime) * 1000))); })(beat - tot, nt);
+        (function (k, t) { tos.push(setTimeout(function () { if (!run) return; if (k === 0) { pos = 0; stage(); timer(-1); tagSet('Practice round'); } cntShow(k, 'Starts in:'); }, Math.max(0, (t - ctx.currentTime) * 1000))); })(beat - tot, nt);
         nt += 60 / st.bpm; beat++; continue;
       }
       var eb = tkr && beat >= tot + BEATS ? beat - BEATS : beat;
@@ -640,7 +640,7 @@ select option { background: #141414; color: #fff; }\
     $('play').textContent = 'Stop'; summary();
   }
   function stop() { run = false; clearInterval(iv); tos.forEach(clearTimeout); tos = []; timer(-1); cntShow(null); $('play').textContent = 'Start'; tagSet('Play'); summary();
-    if (rec.state === 'rec' || rec.state === 'end') { rec.state = 'arm'; rec.chunks = null; lockUI(false); if (rec.mode === 'cal') recInfo(); else recInfo('Take stopped. Press Record to try again.'); }
+    if (rec.state === 'rec' || rec.state === 'end') { rec.state = 'arm'; rec.chunks = null; lockUI(false); if (rec.mode === 'cal') recInfo(); else recInfo('Take stopped. Press Audition to try again.'); }
   }
   function resync() { if (run && beat > 0) beat = Math.ceil(beat / BPC) * BPC; }
 
@@ -1095,7 +1095,7 @@ select option { background: #141414; color: #fff; }\
   // After syncing: five seconds of big, simple steps before the chords appear.
   function introShow(el) {
     $('rp').classList.add('intro');
-    var s = ['Press Record', 'Wait for 4 clicks', st.strum === 0 ? 'Strum once on each chord change' : 'Strum down on every ' + (st.strum === 2 ? 'eighth note' : 'beat'), 'Let each chord ring until the next one'], h = '<b class="stp">Ready to record</b><ol class="sg">';
+    var s = ['Press Audition', 'Wait for 4 clicks', st.strum === 0 ? 'Strum once on each chord change' : 'Strum down on every ' + (st.strum === 2 ? 'eighth note' : 'beat'), 'Let each chord ring until the next one'], h = '<b class="stp">Ready to record</b><ol class="sg">';
     s.forEach(function (x, i) { h += '<li class="on"><i>' + (i + 1) + '</i>' + x + '</li>'; });
     el.innerHTML = h + '</ol><div class="ib"><b></b></div>';
   }
@@ -1195,7 +1195,7 @@ function devList() {
       recInfo('Couldn’t open an audio input. Check that your interface is plugged in and that this site is allowed to use it.');
     });
   }
-  function lockUI(on) { root.querySelector('.w').classList.toggle('recording', on); var g = $('go'); if (g) g.textContent = on ? (rec.mode === 'cal' ? 'Syncing…' : 'Recording…') : !rec.stream ? 'Connect' : rec.synced ? 'Record' : 'Sync timing'; }
+  function lockUI(on) { root.querySelector('.w').classList.toggle('recording', on); var g = $('go'); if (g) g.textContent = on ? (rec.mode === 'cal' ? 'Syncing…' : 'Recording…') : !rec.stream ? 'Connect' : rec.synced ? 'Audition' : 'Sync timing'; }
   function doRec(mode) {
     if (!rec.stream || rec.state === 'rec' || rec.state === 'end' || rec.state === 'proc') return;
     if (mode === 'take' && !seq.length) return;
@@ -1248,7 +1248,7 @@ function devList() {
     var good = cs.filter(function (c) { return lo(c) >= 80; }).sort(function (a, b) { return b.tot - a.tot; }).slice(0, 3);
     var bad = cs.filter(function (c) { return lo(c) < 70; }).sort(function (a, b) { return lo(a) - lo(b); }).slice(0, 3);
     var tune = Math.abs(r.tune) >= 25 ? '<div class="why">Your guitar sounds about ' + Math.abs(r.tune) + ' cents ' + (r.tune > 0 ? 'sharp' : 'flat') + '. Tune up before the next take.</div>' : '';
-    var h = '<div class="rh"><b>Your take</b></div>', ra = '<div class="ra"><button class="btn" id="rplay" type="button">' + PLAY + '</button><button class="btn" id="rprac" type="button">Practice</button><button class="btn recgo" id="rrec" type="button">Record</button></div>';
+    var h = '<div class="rh"><b>Your take</b></div>', ra = '<div class="ra"><button class="btn" id="rplay" type="button">' + PLAY + '</button><button class="btn" id="rprac" type="button">Practice</button><button class="btn recgo" id="rrec" type="button">Audition</button></div>';
     var ov = cs.length ? Math.round(cs.reduce(function (a, c) { return a + c.tot; }, 0) / cs.length) : 0;
     h += '<div class="scr"><div class="sc"><div class="ov"><span class="tag">Overall</span><strong style="color:' + col(ov) + '">' + ov + '</strong></div><div><span class="tag">Notes</span><strong style="color:' + col(r.notes) + '">' + r.notes + '</strong></div><div><span class="tag">Timing</span><strong style="color:' + col(r.time) + '">' + r.time + '</strong></div><div><span class="tag">Sustain</span><strong style="color:' + col(r.sus) + '">' + r.sus + '</strong></div></div>' + ra + '</div>' + tune;
     h += '<div class="tl">' + timeline(r, tk) + '<div class="cap"><span><b>Up and down:</b> how each strum sounded. <b>Left of its line:</b> early. <b>Right:</b> late. <b style="color:#ff5c5c">Red bar:</b> the chord stopped ringing before the next one. <b>Grey ticks:</b> fret noise. <b>Open circle:</b> no strum there, the chord was still ringing. <b style="color:#ff5c5c">Red X:</b> silence. Tap the chart to hear your take from that spot.</span></div></div>';
