@@ -352,6 +352,11 @@ body:has(.ss-play){padding-block:4px 8px}
 .wrap.ss-play{gap:12px}
 .board{max-width:min(350px,max(200px,calc((var(--vh,100vh) - 500px) / 1.154)))}
 .ss-play .results{gap:10px}.ss-play .card{padding:10px 16px}.ss-play .card h2{margin-bottom:4px;font-size:19px}.ss-play .row{min-height:26px;padding:2px 0}.ss-play .srow{min-height:28px;padding:2px 6px}.ss-play .sc strong{font-size:30px}.ss-play .sc .ov strong{font-size:48px}.ss-play .passb{margin-top:8px}
+/* CJ Dec 7: save space: short input bar, Open/Triads + Key to the right of the chords */
+.ss-play .conn.folded{align-self:flex-start;max-width:100%}
+.ss-play .cline{width:auto}
+.ss-play .cline .chg{margin-left:18px}
+@media (min-width:641px){.ss-play .crow2 .strip{flex:0 1 auto;order:1}.ss-play .crow2 .cside{order:2}}
 </style>
 <div class="wrap ss-wrap mode-practice" id="wrap">
   <header>
