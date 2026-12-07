@@ -460,6 +460,8 @@ table.rd{width:100%;border-collapse:collapse;font-size:16px}
 @media (min-width:641px){.ss-play .crow2 .cside{order:0}.ss-play .crow2 .strip{order:1}.ss-play .crow2 .cside .kp-pop{right:auto;left:0}}
 /* CJ Dec 7: no weights line, no Passed line, no 'Your chords, ranked' title */
 .results .card.rec-only .how,#passB,#rkCard>h2{display:none!important}
+/* CJ Dec 7: Audition = one chance per round: no Redo, no Back */
+.wrap.mode-record #redo,.wrap.mode-record #back{display:none!important}
 /* CJ Dec 7: clicking the interface icon opens a small pop-up over the tool (no leaving the screen); picking an input closes it back to the icon */
 .conn.folded{position:relative}
 .conn .cx{display:none}
@@ -2142,7 +2144,7 @@ function perChord(L2) { const m = {}; L2.forEach(r => { const o = m[r.c.name] = 
 function rankList(A, key, asc, fmt) {
   const L2 = [...A].sort((a, b) => asc ? a[key] - b[key] : b[key] - a[key]), n = L2.length;
   const col = i => i === 0 ? '#18CEFB' : i === n - 1 ? '#ff5c5c' : i < (n - 1) / 2 ? '#4ade80' : '#e8c548';
-  return { L: L2, html: '<ol>' + L2.map((x, i) => `<li><span class="no">${i + 1}</span><span class="d" style="background:${n > 1 ? col(i) : '#18CEFB'}"></span><span class="c">${chordHTML(x.c.name)}</span>${i === n - 1 && n > 1 ? '<span class="lb" style="color:#ff5c5c">Work on</span>' : fmt ? `<span class="v">${fmt(x[key])}</span>` : i === 0 && n > 1 ? '<span class="lb" style="color:#18CEFB">Best</span>' : '<span></span>'}</li>`).join('') + '</ol>' };
+  return { L: L2, html: '<ol>' + L2.map((x, i) => `<li><span class="no">${i + 1}</span><span class="d" style="background:${n > 1 ? col(i) : '#18CEFB'}"></span><span class="c">${chordHTML(x.c.name)}</span>${fmt ? `<span class="v">${fmt(x[key])}</span>` : '<span></span>'}</li>`).join('') + '</ol>' };
 }
 function workOn(lists) { const pts = {}, cs = {}; lists.forEach(l => l.forEach((x, i) => { pts[x.c.name] = (pts[x.c.name] || 0) + (l.length - 1 - i); cs[x.c.name] = x.c; }));
   const names = Object.keys(pts); if (names.length < 2) return '';
@@ -2159,7 +2161,7 @@ function renderRound() { // CJ Dec 7: the round's whole chord list from the star
 }
 function renderResults(L2) {
   const has = L2 && L2.length;
-  $('rkCard').hidden = !has; $('stgCard2').hidden = !has || !connected; $('nmCard').hidden = !has || connected;
+  $('rkCard').hidden = !has; $('rdRows').closest('.card').hidden = !!has; /* CJ Dec 7: once the round is done the ranked lists replace the This round table */ $('stgCard2').hidden = !has || !connected; $('nmCard').hidden = !has || connected;
   if (!has) { ['spO', 'spS', 'spP', 'spC'].forEach(id => { $(id).innerHTML = '—'; $(id).style.color = ''; }); $('spAvg').textContent = ''; $('passB').className = 'passb'; $('passB').innerHTML = ''; return null; }
   const A = perChord(L2), mic = L2[0].p != null, aud = P.mode === 'record' && mic;
   const av = k => clamp(L2.reduce((a, r) => a + r[k], 0) / L2.length);
