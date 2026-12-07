@@ -834,6 +834,9 @@ const shapePc = s => (NQ.OPEN[s] + chord().frets[s]) % 12;
    Strum: clean acoustic strums measure about -28 to -9, light buzz from -4, strong from +2 (same as Step 2).
    Picked string: "Possible buzz" from -20 counts as light, strong from -12. */
 const BZ = { light: -4, hard: 2, pickHard: -12 };
+/* CJ Dec 7 2026: Clarity is looser in Practice (Audition keeps the rules above): a string only counts as choked under 0.30 s (not 0.45),
+   a picked string is flagged for buzz from -12 (not -20), strum buzz from +2 light / +8 strong, and each problem costs less. */
+const LOOSE = () => P.mode === 'practice';
 function sLabel(s, long) {
   const pl = played();
   const both = pl.includes(0) && pl.includes(5);
@@ -987,8 +990,8 @@ function judgeNote(s, a) {
     return { cls: 'bad', semis, txt: `Sounds like ${noteHTML(pc)}` + (f2 >= 0 && f2 <= 15 ? `, fret ${f2}` : ''), tip: `On the ${sLabel(s, true)} you played ${plainNote(pc)}. It should be ${fr > 0 ? 'fret ' + fr : 'open'} (${plainNote(shapePc(s))}).`, cents: null };
   }
   const c = a.cents, ac = Math.abs(c);
-  if (a.ring.seconds < 0.45) return { cls: 'bad', txt: `Choked, rings ${a.ring.seconds.toFixed(1)} s`, tip: `The ${sLabel(s, true)} gets choked. ${fr > 0 ? 'Use your fingertip and press right behind the fret.' : 'A finger is touching it, arch your fingers.'}`, cents: c };
-  if (a.noise != null && a.noise > -20) return { cls: 'warn', txt: 'Possible buzz', tip: `The ${sLabel(s, true)} may be buzzing. ${fr > 0 ? 'Press a little harder, close to the fret wire.' : 'Check nothing is lightly touching it.'}`, cents: c };
+  if (a.ring.seconds < (LOOSE() ? 0.30 : 0.45)) return { cls: 'bad', txt: `Choked, rings ${a.ring.seconds.toFixed(1)} s`, tip: `The ${sLabel(s, true)} gets choked. ${fr > 0 ? 'Use your fingertip and press right behind the fret.' : 'A finger is touching it, arch your fingers.'}`, cents: c };
+  if (a.noise != null && a.noise > (LOOSE() ? -12 : -20)) return { cls: 'warn', txt: 'Possible buzz', tip: `The ${sLabel(s, true)} may be buzzing. ${fr > 0 ? 'Press a little harder, close to the fret wire.' : 'Check nothing is lightly touching it.'}`, cents: c };
   if (ac <= 6) return { cls: 'good', txt: `In tune (${fmtC(c)})`, cents: c };
   if (ac <= 15) return { cls: 'good', txt: `${fmtC(c)}, a little ${c > 0 ? 'sharp' : 'flat'}`, cents: c, fretSharp: fr > 0 && c > 0 };
   return { cls: 'warn', txt: `${fmtC(c)} ${c > 0 ? 'sharp' : 'flat'}`, cents: c, fretSharp: fr > 0 && c > 0, tip: fr === 0 ? `Tune the ${sLabel(s, true)} ${c > 0 ? 'down' : 'up'}.` : null };
@@ -1352,8 +1355,8 @@ function scores() {
        and a clear buzz on the strum costs one string's worth (light 85, strong 60). Normal string noise costs nothing. */
     if (!done.length) {
       const sv = pl.map(s => { const q = r.strings[s]; return q && !q.shared && !q.present ? 0 : 100; });
-      const bz = r.noise == null ? 0 : r.noise > BZ.hard ? 2 : r.noise > BZ.light ? 1 : 0;
-      if (bz) { const k = sv.indexOf(100); if (k >= 0) sv[k] = bz === 2 ? 60 : 85; }
+      const lo = LOOSE(), bz = r.noise == null ? 0 : r.noise > (lo ? 8 : BZ.hard) ? 2 : r.noise > (lo ? 2 : BZ.light) ? 1 : 0;
+      if (bz) { const k = sv.indexOf(100); if (k >= 0) sv[k] = bz === 2 ? (lo ? 80 : 60) : (lo ? 95 : 85); }
       parts.c.push([clamp(sv.reduce((a, v) => a + v, 0) / sv.length), 1]);
     }
   }
@@ -1367,7 +1370,7 @@ function scores() {
        half muted (choked: rings under 0.45 s) 70, muted / no note 0, light buzz 85, strong buzz 60. A slightly quieter string is fine. */
     parts.c.push([done.reduce((a, s) => {
       const j = picks[s].j, nz = picks[s].a.noise;
-      const v = !picks[s].a.f || /Muted/.test(j.txt) ? 0 : /Choked/.test(j.txt) ? 70 : /buzz/.test(j.txt) ? (nz != null && nz > BZ.pickHard ? 60 : 85) : 100;
+      const lo = LOOSE(), v = !picks[s].a.f || /Muted/.test(j.txt) ? 0 : /Choked/.test(j.txt) ? (lo ? 85 : 70) : /buzz/.test(j.txt) ? (nz != null && nz > (lo ? -6 : BZ.pickHard) ? (lo ? 80 : 60) : (lo ? 95 : 85)) : 100;
       return a + v;
     }, 0) / done.length, 1]);
   }
