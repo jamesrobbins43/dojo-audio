@@ -206,7 +206,7 @@ const COUNTS = [10,20,30,50];
 const LETTERS=['C','D','E','F','G','A','B'], LETTER_PC=[0,2,4,5,7,9,11], ACC={'-1':'♭','0':'','1':'♯'};
 const KEYS=[['C',0,0,0],['D♭',1,1,-1],['D',2,1,0],['E♭',3,2,-1],['E',4,2,0],['F',5,3,0],['G♭',6,4,-1],['G',7,4,0],['A♭',8,5,-1],['A',9,5,0],['B♭',10,6,-1],['B',11,6,0]];
 const FLAT_KEYS=[1,3,5,6,8,10];
-function keyScale(k){ const [,t,li]=KEYS[k]; return [0,2,4,5,7,9,11].map((iv,d)=>{ const l=(li+d)%7, pc=(t+iv)%12; return {pc, name:LETTERS[l]+ACC[((pc-LETTER_PC[l]+18)%12)-6]}; }); }
+function keyScale(k){ const [,t,li]=KEYS[k]; return [0,2,4,5,7,9,11].map((iv,d)=>{ const l=(li+d)%7, pc=(t+iv)%12; return {pc, name:(LETTERS[l]+ACC[((pc-LETTER_PC[l]+18)%12)-6]).replace('C♭','B')/* CJ Dec 7: B, not C♭, in G♭ */}; }); }
 const OPEN = [40,45,50,55,59,64];            // low E to high E (MIDI)
 const STRING_NAMES = ['E','A','D','G','B','E'];
 const MAXF = 14;                              // the neck shows the open string and frets 1-14

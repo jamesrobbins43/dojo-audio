@@ -197,7 +197,7 @@ window.GUITAR_TONES={"acoustic": {"38": "https://cdn.jsdelivr.net/gh/nbrosowsky/
 const LETTERS=['C','D','E','F','G','A','B'], LETTER_PC=[0,2,4,5,7,9,11], ACC={'-1':'♭','0':'','1':'♯'};
 const KEYS=[['C',0,0],['D♭',1,1],['D',2,1],['E♭',3,2],['E',4,2],['F',5,3],['G♭',6,4],['G',7,4],['A♭',8,5],['A',9,5],['B♭',10,6],['B',11,6]];
 const ALL12=[0,1,2,3,4,5,6,7,8,9,10,11];
-function keyScale(k){ const [,t,li]=KEYS[k]; return [0,2,4,5,7,9,11].map((iv,d)=>{ const l=(li+d)%7, pc=(t+iv)%12; return {pc, name:LETTERS[l]+ACC[((pc-LETTER_PC[l]+18)%12)-6]}; }); }
+function keyScale(k){ const [,t,li]=KEYS[k]; return [0,2,4,5,7,9,11].map((iv,d)=>{ const l=(li+d)%7, pc=(t+iv)%12; return {pc, name:(LETTERS[l]+ACC[((pc-LETTER_PC[l]+18)%12)-6]).replace('C♭','B')/* CJ Dec 7: B, not C♭, in G♭ */}; }); }
 const DEG_Q=['maj','min','min','maj','maj','min','dim','maj','maj'];  // 1 2m 3m 4 5 6m 7°, then 1/3 and 5/7
 const SLASH={7:[0,2],8:[4,6]};                                // slash chords (CJ, Nov 16): [chord degree, bass degree], 1/3 = G/B and 5/7 = D/F♯ in G
 const DEG_IV={maj:[0,4,7],min:[0,3,7],dim:[0,3,6]};

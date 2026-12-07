@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Find the Note (live copy)</title>
-<script>(function(){var k=+new URLSearchParams(location.search).get("key");k=(k>=0&&k<12)?k:7;window.KW_KEY=k;var LI=[0,1,1,2,2,3,4,4,5,5,6,6][k],IV=[0,2,4,5,7,9,11],SC=IV.map(function(i){return (k+i)%12});window.kwIn=function(pc){return SC.indexOf(pc)>=0};window.kwName=function(pc){var d=SC.indexOf(pc);if(d<0)return ["C","D♭","D","E♭","E","F","G♭","G","A♭","A","B♭","B"][pc];var l=(LI+d)%7,a=((pc-IV[l]+18)%12)-6;return "CDEFGAB"[l]+(a<0?"♭":a>0?"♯":"")};})();</script>
+<script>(function(){var k=+new URLSearchParams(location.search).get("key");k=(k>=0&&k<12)?k:7;window.KW_KEY=k;var LI=[0,1,1,2,2,3,4,4,5,5,6,6][k],IV=[0,2,4,5,7,9,11],SC=IV.map(function(i){return (k+i)%12});window.kwIn=function(pc){return SC.indexOf(pc)>=0};window.kwName=function(pc){var d=SC.indexOf(pc);if(d<0)return ["C","D♭","D","E♭","E","F","G♭","G","A♭","A","B♭","B"][pc];var l=(LI+d)%7,a=((pc-IV[l]+18)%12)-6;return ("CDEFGAB"[l]+(a<0?"♭":a>0?"♯":"")).replace("C♭","B")};})();</script>
 <style>html,body{margin:0;background:#000}</style>
 <!-- Copy of the LIVE Squarespace code block from dontgiveup.pro/find-the-note, pulled Nov 17 2026.
      The live block is the source of truth; note-identifier.html is older. Samples are inlined below

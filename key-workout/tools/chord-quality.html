@@ -572,7 +572,7 @@ function kwSpell(name, capo) {
   const scale = [0,2,4,5,7,9,11].map(i => (KW_K + i) % 12), d = scale.indexOf(pc);
   if (d < 0) return transName(name, capo);
   const L = 'CDEFGAB', l = (KW_LI + d) % 7, acc = ((pc - [0,2,4,5,7,9,11][l] + 18) % 12) - 6;
-  return L[l] + (acc < 0 ? 'b' : acc > 0 ? '#' : '') + m[2];
+  return (L[l] + (acc < 0 ? 'b' : acc > 0 ? '#' : '')).replace('Cb', 'B') + m[2]; // CJ Dec 7: B, not C♭, in G♭
 }
 function kwFill() {
   const sel = $('chord'); sel.innerHTML = '';

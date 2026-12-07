@@ -242,7 +242,7 @@ const QKEYS = ['maj','min','dim']; // augmented isn't in a major key, so it's no
 const KEYS = [['C',0,0,0],['D♭',1,1,-1],['D',2,1,0],['E♭',3,2,-1],['E',4,2,0],['F',5,3,0],['G♭',6,4,-1],['G',7,4,0],['A♭',8,5,-1],['A',9,5,0],['B♭',10,6,-1],['B',11,6,0]];
 const KEY_QUAL = ['maj','min','min','maj','maj','min','dim']; // I ii iii IV V vi vii°
 // the diatonic triads of one key, spelled in that key (key of E: F♯m, G♯m, D♯°)
-function keyChords(k){ const [,t,li,]=KEYS[k]; return KEY_QUAL.map((q,d)=>{ const l=(li+d)%7, pc=(t+[0,2,4,5,7,9,11][d])%12; return {r:pc, q, sp:[l,((pc-LETTER_PC[l]+18)%12)-6]}; }); }
+function keyChords(k){ const [,t,li,]=KEYS[k]; return KEY_QUAL.map((q,d)=>{ const l=(li+d)%7, pc=(t+[0,2,4,5,7,9,11][d])%12; const a=((pc-LETTER_PC[l]+18)%12)-6; return {r:pc, q, sp:(l===0&&a===-1)?[6,0]:[l,a]}; }); } // CJ Dec 7: B, not C♭, in G♭
 const NATURAL = [0,2,4,5,7,9,11], ALL12 = [0,1,2,3,4,5,6,7,8,9,10,11];
 const INV_NAMES = ['Root position','1st inversion','2nd inversion'];
 const BASS_ROLE = ['the root','the 3rd','the 5th'];
@@ -256,7 +256,7 @@ function chordTones(rootPc, q, sp){
   return Q.ints.map((iv,k)=>{
     const l=(li+steps[k])%7, pc=(rootPc+iv)%12;
     const a = k===0 ? acc : ((pc-LETTER_PC[l]+18)%12)-6;
-    return {pc, name:LETTERS[l]+ACC[a], deg:Q.degs[k]};
+    return {pc, name:(LETTERS[l]+ACC[a]).replace('C♭','B'), deg:Q.degs[k]};
   });
 }
 // close-voiced triad on three adjacent strings, lowest playable position
