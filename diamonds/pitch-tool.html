@@ -367,6 +367,7 @@ body:has(.ss-play){padding-block:4px 8px}
 .kchart .bass .m,.kchart .bass .dg{color:#5d554b} /* CJ Dec 3: only the bass note, so its m / ° is greyed */
 .prep{position:absolute;inset:0;z-index:7;pointer-events:none;opacity:0;transition:opacity .2s}
 .prep.on{opacity:1}
+.stage:has(> .prep.on) .status{visibility:hidden} /* CJ Dec 7: Ready count-in sits on the status line, never on the diagram */
 .wrap.ss-play{gap:12px}
 .board{max-width:min(350px,max(200px,calc((var(--vh,100vh) - 500px) / 1.154)))}
 .ss-play .results{gap:10px}.ss-play .card{padding:10px 16px}.ss-play .card h2{margin-bottom:4px;font-size:19px}.ss-play .row{min-height:26px;padding:2px 0}.ss-play .srow{min-height:28px;padding:2px 6px}.ss-play .sc strong{font-size:30px}.ss-play .sc .ov strong{font-size:48px}.ss-play .passb{margin-top:8px}
@@ -438,7 +439,7 @@ body:has(.ss-play){padding-block:4px 8px}
   </div>
 
   <div class="main">
-    <section class="stage" id="stage" data-cin-at=".board">
+    <section class="stage" id="stage" data-cin-at=".status">
       <div class="cname" id="cname"></div>
       <div class="csub" id="capoLine" hidden></div>
       <div class="brow modes" role="group" aria-label="Mode"><div class="mcol"><button type="button" data-m="practice" aria-pressed="true">Practice</button><button type="button" data-m="record" aria-pressed="false">Audition</button></div><div class="board" id="board"></div><div class="mcol" aria-hidden="true"></div></div>
