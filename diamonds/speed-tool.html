@@ -441,6 +441,8 @@ table.rd{width:100%;border-collapse:collapse;font-size:16px}
 /* CJ Dec 7 (as Step 1): strengths card stripped down: no card look, no heading, no praise line, no Focus next */
 #stgCard2{background:transparent;border:0;box-shadow:none}
 #stgCard2>h2,#stgCard2 .sh em,#stgCard2 .fx{display:none}
+/* CJ Dec 7 (as Step 1): strength tags right next to their bars */
+#stgCard2 .sr{grid-template-columns:64px minmax(0,1fr) auto!important}#stgCard2 .tg{text-align:left!important;padding-left:4px}
 /* CJ Dec 7 (as Step 1): big key letter on top, centered over Open/Triads */
 #keyW{order:-1;align-self:center;justify-content:center}
 .secs{order:0}
@@ -2050,12 +2052,12 @@ function demoChord(c) {
 // With an interface: the strum stops the clock and is also scored for Pitch + Clarity (no Notes yet; a wrong chord keeps the clock running).
 // No interface: a timer runs and the student taps "I played it" (or Space). End of round: chords ranked by Speed, Pitch, Clarity.
 const SP = (() => { try { return JSON.parse(localStorage.getItem('dgu-dia-speed') || '{}'); } catch (e) { return {}; } })();
-SP.pool = SP.pool || {}; SP.best = SP.best || {}; SP.aud = SP.aud || {};
+SP.pool = SP.pool2 = SP.pool2 || {}; /* CJ Dec 7: fresh pools (old saved picks were often 1-2 chords) */ SP.best = SP.best || {}; SP.aud = SP.aud || {};
 if (COURSE[SP.key]) { P.key = SP.key; spellKey(P.key); } if (SP.sec === 'anchor' || SP.sec === 'triad') P.sec = SP.sec; if (SP.set >= 0 && SP.set < 4) P.set = SP.set;
 if (SP.mode === 'record' || SP.mode === 'practice') P.mode = SP.mode;
 const saveSP = () => { SP.key = P.key; SP.sec = P.sec; SP.set = P.set; SP.mode = P.mode; try { localStorage.setItem('dgu-dia-speed', JSON.stringify(SP)); } catch (e) {} };
 saveP = saveSP; // Step 2 never writes Step 1's saved data
-const ROUND_P = 8; const rN = () => R && R.order ? R.order.length : P.mode === 'record' ? listFor(P.sec).length : ROUND_P; /* Practice: 8 pop-ups from the picked chords. Audition (CJ Dec 7): every chord in the set, once each */
+const ROUND_P = 8; const rN = () => R && R.order ? R.order.length : P.mode === 'record' ? listFor(P.sec).length : poolNames().length; /* CJ Dec 7: Practice = every chord of the round once, in order (was 8 random pop-ups). */ /* Practice: 8 pop-ups from the picked chords. Audition (CJ Dec 7): every chord in the set, once each */
 /* Speed score (Claude's proposal, CJ saw it in the mockup): 100 at 1 s or faster, then the same gentle-then-steep curve as the other scores, never below 10.
    1.5 s 95, 2 s 89, 3 s 73, 4 s 45, 5 s+ 10 */
 const SPEED = t => { if (t <= 1) return 100; const x = (t - 1) / 4; return x >= 1 ? 10 : Math.max(10, Math.floor(100 * (1 - (Math.exp(2 * x) - 1) / (Math.exp(2) - 1)))); };
@@ -2063,7 +2065,7 @@ const W_S = .5, W_P = .25, W_C = .25; // Total = Speed 50, Pitch 25, Clarity 25
 const poolKey = () => P.key + ':' + P.sec + (P.sec === 'triad' ? ':' + P.set : '');
 const passed1 = c => (P.best[bestKey(c)] || 0) >= 80;
 function poolNames() { const l = listFor(P.sec); if (P.mode === 'record') return l.map(c => c.name); let p = (SP.pool[poolKey()] || []).filter(n => l.some(c => c.name === n));
-  if (!p.length) { p = l.filter(passed1).map(c => c.name); if (!p.length) p = [l[0].name]; } return p; }
+  if (!p.length) p = l.map(c => c.name); return l.filter(c => p.includes(c.name)).map(c => c.name); } // CJ Dec 7: default = every chord of the set, in card order
 const poolList = () => { const n = poolNames(); return listFor(P.sec).filter(c => n.includes(c.name)); };
 const fmtS = t => t.toFixed(2) + ' s';
 
@@ -2100,8 +2102,7 @@ renderChecks = function () { $('chk').innerHTML = CHECKS2.map((t, i) => `<li><bu
 let R = null, tick = 0;
 function newOrder() { const l = poolList(), o = [];
   if (P.mode === 'record') { const a = [...l]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-  for (let i = 0; i < ROUND_P; i++) { let c, n = 0; do { c = l[Math.floor(Math.random() * l.length)]; } while (l.length > 1 && o.length && c.name === o[o.length - 1].name && ++n < 20); o.push(c); }
-  return o; }
+  return [...l]; } // CJ Dec 7: Practice goes through every chord of the round once, left to right
 function showBoard(on) { $('board').style.visibility = on ? 'visible' : 'hidden'; $('hands').hidden = on; }
 function watch(t, col, unit) { $('tm').innerHTML = (t == null ? '0.00' : t.toFixed(2)) + `<small>${unit || 'sec'}</small>`; $('tm').style.color = col || ''; }
 function stopTick() { cancelAnimationFrame(tick); tick = 0; }
