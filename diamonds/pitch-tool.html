@@ -224,7 +224,7 @@ select option,select optgroup{background:#000;color:var(--fg)}
 .rscr .rr,.rscr .rbar{padding-right:56px} /* CJ Dec 7: more room right of the score table */
 .passb{display:none!important} /* CJ Dec 7: no Passed / 80-or-more anywhere; pass/fail comes from the course auditions */
 /* CJ Dec 7: the key pop-up sits above everything (chord cards, chord name, diagram) */
-.ss-play .crow2{position:relative;z-index:60}.ss-play .crow2 .cside{position:relative;z-index:61}.kp-pop{z-index:100}
+.ss-play .crow2{position:relative;z-index:60}.ss-play .crow2 .cside{position:relative;z-index:61}.kp-pop{z-index:100} .ss-play .conn.pop{z-index:120!important} /* interface pop-up stays above the key row */
 </style>
 <style>.kwopt{flex-basis:100%;align-items:flex-start}.kwopt .lab{padding-top:9px}.kwchips{display:flex;flex-wrap:wrap;gap:6px}.kwchips button{border:1px solid var(--line);background:rgba(0,0,0,.45);color:var(--muted);border-radius:8px;padding:7px 13px;font:600 16px/1.15 var(--font);display:flex;flex-direction:column;align-items:center}.kwchips button small{font-size:11px;font-weight:500;opacity:.8}.kwchips button{position:relative}.kwtip{display:none;position:absolute;z-index:20;top:calc(100% + 6px);left:50%;transform:translateX(-50%);background:#15120f;border:0;border-radius:10px;padding:8px 10px 6px;flex-direction:column;align-items:center;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.6)}.kwtip b{font-size:15px;color:#f2b25c;font-weight:700;line-height:1}@media (hover:hover){.kwchips button:hover .kwtip{display:flex}}.kwchips button.show .kwtip{display:flex}.kwchips button:hover{color:var(--fg)}.kwchips button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#001218}.kwprog{font-size:15px;font-weight:600;color:var(--brand);min-height:20px;letter-spacing:.04em}#kwList{display:flex;flex-direction:column;gap:4px;margin-top:10px}.kwrow{display:flex;justify-content:space-between;align-items:center;border:1px solid transparent;background:transparent;color:var(--fg);border-radius:8px;padding:8px 12px;font:700 22px/1 var(--font);cursor:pointer;text-align:left}.kwrow:hover{border-color:var(--line)}.kwrow.on{background:rgba(24,206,251,.08);border-color:rgba(24,206,251,.45)}.kwrow strong{font-size:26px}</style>
 </head>
@@ -1979,9 +1979,15 @@ function showResults() {
   resData.parts = [['Pitch', avg('p')], ['Clarity', avg('c')]];
   $('rPass').innerHTML = '<div class="rparts">' + resData.parts.map(([k, v]) => `<span>${k}</span><b style="color:${v == null ? '#6d655c' : scol(v)}">${v == null ? '—' : v + '<small>%</small>'}</b>`).join('') + '</div>';
   const n = v => v == null ? '<td>—</td>' : `<td style="color:${scol(v)}">${v}</td>`;
-  $('rTab').innerHTML = '<tr><th>Chord</th><th>Pitch</th><th>Clarity</th><th>Score</th></tr>' + rows.map(r => `<tr><td>${r.html}</td>${n(r.p)}${n(r.c)}${n(r.t)}</tr>`).join('');
-  $('rScr').classList.add('on');
+  $('rTab').innerHTML = '<tr><th>Chord</th><th>Pitch</th><th>Clarity</th><th>Total</th></tr>' + rows.map(r => `<tr><td>${r.html}</td>${n(r.p)}${n(r.c)}${n(r.t)}</tr>`).join('');
+  $('rScr').classList.add('on'); requestAnimationFrame(dropTable);
 }
+function dropTable() { // CJ Dec 7: table starts level with the key/date line, below the title
+  const rr = document.querySelector('.rscr .rr'), m = $('rMeta'); if (!rr || !m) return; rr.style.marginTop = '';
+  if (innerWidth <= 760 || !$('rScr').classList.contains('on')) return;
+  rr.style.marginTop = Math.max(0, Math.round(m.getBoundingClientRect().top - rr.getBoundingClientRect().top)) + 'px';
+}
+addEventListener('resize', () => requestAnimationFrame(dropTable));
 function hideResults() { $('rScr').classList.remove('on'); }
 $('rClose').onclick = hideResults;
 $('rAgain').onclick = () => { hideResults(); $('go').click(); };
@@ -2002,7 +2008,7 @@ $('rDl').onclick = () => {
   (R.parts || []).forEach(([k, v], i) => { const yy = 262 + i * 40; g.font = F(500, 20); g.fillStyle = '#cfc7bb'; g.fillText(k, 320, yy); g.font = F(700, 26); g.fillStyle = v == null ? '#6d655c' : scol(v); g.fillText(v == null ? '—' : v + '%', 430, yy); });
   const cx = [60, 620, 770, 940]; let y = 380;
   g.fillStyle = '#9a9186'; g.font = F(600, 14); g.textAlign = 'left'; g.fillText('CHORD', cx[0], y);
-  g.textAlign = 'right'; ['PITCH', 'CLARITY', 'SCORE'].forEach((t, i) => g.fillText(t, cx[i + 1], y));
+  g.textAlign = 'right'; ['PITCH', 'CLARITY', 'TOTAL'].forEach((t, i) => g.fillText(t, cx[i + 1], y));
   R.rows.forEach((r, i) => {
     const yy = y + 22 + i * rowH; g.fillStyle = '#1f1c19'; g.fillRect(60, yy, 880, 1);
     g.textAlign = 'left'; g.fillStyle = '#f2ede4'; g.font = F(700, 28); g.fillText(r.name, cx[0], yy + 42);
