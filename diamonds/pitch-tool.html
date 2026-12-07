@@ -148,6 +148,7 @@ select option,select optgroup{background:#000;color:var(--fg)}
 .stg .wait{color:var(--muted);font-size:15px;line-height:1.6}
 .stg .sr .n{font-size:17px!important}.stg .tg{font-size:15px!important;font-weight:600}.stg .wy{font-size:15px!important;color:#d9d2c7!important}.stg .sh b{font-size:24px!important}.stg .sh em{font-size:17px!important;color:#e6e0d6!important}.stg .fx{font-size:17px!important}.stg .fx li b{color:#fff}.stg .wait{font-size:16px!important;color:#d9d2c7!important}.stg .sr{grid-template-columns:78px minmax(0,1fr) 108px!important;padding:7px 0!important}
 .wrap.nomic .stg{display:none!important}
+.wrap.nomic .brow.modes .mcol>button,.wrap.nomic .cardc .best,.wrap.nomic .secs .ok,.wrap.nomic .rec-only{display:none!important} /* CJ Dec 7: no mic = nothing about scoring */
 </style>
 <style>.kwopt{flex-basis:100%;align-items:flex-start}.kwopt .lab{padding-top:9px}.kwchips{display:flex;flex-wrap:wrap;gap:6px}.kwchips button{border:1px solid var(--line);background:rgba(0,0,0,.45);color:var(--muted);border-radius:8px;padding:7px 13px;font:600 16px/1.15 var(--font);display:flex;flex-direction:column;align-items:center}.kwchips button small{font-size:11px;font-weight:500;opacity:.8}.kwchips button{position:relative}.kwtip{display:none;position:absolute;z-index:20;top:calc(100% + 6px);left:50%;transform:translateX(-50%);background:#15120f;border:0;border-radius:10px;padding:8px 10px 6px;flex-direction:column;align-items:center;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.6)}.kwtip b{font-size:15px;color:#f2b25c;font-weight:700;line-height:1}@media (hover:hover){.kwchips button:hover .kwtip{display:flex}}.kwchips button.show .kwtip{display:flex}.kwchips button:hover{color:var(--fg)}.kwchips button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#001218}.kwprog{font-size:15px;font-weight:600;color:var(--brand);min-height:20px;letter-spacing:.04em}#kwList{display:flex;flex-direction:column;gap:4px;margin-top:10px}.kwrow{display:flex;justify-content:space-between;align-items:center;border:1px solid transparent;background:transparent;color:var(--fg);border-radius:8px;padding:8px 12px;font:700 22px/1 var(--font);cursor:pointer;text-align:left}.kwrow:hover{border-color:var(--line)}.kwrow.on{background:rgba(24,206,251,.08);border-color:rgba(24,206,251,.45)}.kwrow strong{font-size:26px}</style>
 </head>
@@ -1651,11 +1652,11 @@ function renderKeySel() { $('keySel').innerHTML = Object.keys(COURSE).map(Number
 $('keySel').onchange = () => { P.key = +$('keySel').value; spellKey(P.key); halt(); pick(P.sec, 0); startExercise(); };
 function renderStrip() {
   renderKeySel();
-  document.querySelectorAll('.secs [data-s]').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.s === P.sec)); b.innerHTML = (b.dataset.s === 'anchor' ? 'Open' : 'Triads') + (secDone(b.dataset.s) ? '<span class="ok">✓</span>' : ''); });
+  document.querySelectorAll('.secs [data-s]').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.s === P.sec)); b.innerHTML = (b.dataset.s === 'anchor' ? 'Open' : 'Triads') + (connected && secDone(b.dataset.s) ? '<span class="ok">✓</span>' : ''); });
   $('tSetW').hidden = P.sec !== 'triad';
   $('tSet').innerHTML = SETS.map((s, i) => `<option value="${i}">${s.label}</option>`).join('');
   $('tSet').value = P.set;
-  const card = (c, sec, i) => { const b = P.mode === 'record' ? (aud && sec === P.sec ? aud.res[i] : null) : P.best[bestKey(c)]; // CJ Dec 7: Audition shows only this audition's scores
+  const card = (c, sec, i) => { const b = !connected ? null : P.mode === 'record' ? (aud && sec === P.sec ? aud.res[i] : null) : P.best[bestKey(c)]; // CJ Dec 7: Audition shows only this audition's scores
     return `<button type="button" class="cardc${sec === P.sec && i === P.i ? ' sel' : ''}" data-sec="${sec}" data-i="${i}" aria-label="${esc(c.name.replace('b', ' flat').replace('#', ' sharp').replace('/', ' over '))}">
       ${b != null ? `<span class="best" style="color:${scol(b)}">${b >= 80 ? '✓ ' : ''}${b}</span>` : ''}<span class="cn">${chordHTML(c.name)}</span>${cardSVG(c)}</button>`; };
   $('cStrip').innerHTML = listFor(P.sec).map((c, i) => card(c, P.sec, i)).join('');
@@ -1679,7 +1680,7 @@ function connUI() {
   const o = $('input').selectedOptions[0];
   $('cName').textContent = connected ? (o && o.value !== '__ask' ? o.textContent : 'Default microphone') : 'No mic: practice only';
   $('cTip').textContent = connected ? 'Interface: ' + $('cName').textContent.replace(/\s*\([0-9a-f]{4}:[0-9a-f]{4}\)\s*$/i, '') + '  (click to change)' : 'No interface: click to connect'; // same as Step 3
-  modeUI();
+  modeUI(); renderStrip(); // CJ Dec 7: scores show only with a mic
   // no Settings screen (CJ Dec 3): once connected (or no mic) go straight to the tool, waiting for Start
   if (ok && $('conn').classList.contains('pop')) { $('conn').classList.remove('pop'); $('conn').classList.add('folded'); openTool(); return; }
   if (ok && !$('wrap').classList.contains('ss-play')) openTool();
