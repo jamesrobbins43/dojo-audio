@@ -967,6 +967,14 @@ function judgeNote(s, a) {
   return { cls: 'warn', txt: `${fmtC(c)} ${c > 0 ? 'sharp' : 'flat'}`, cents: c, fretSharp: fr > 0 && c > 0, tip: fr === 0 ? `Tune the ${sLabel(s, true)} ${c > 0 ? 'down' : 'up'}.` : null };
 }
 
+// CJ Dec 7: Audition is one strum, so each string's row comes from the strum
+function strumPick(s) {
+  const q = strum && strum.r && strum.r.strings[s]; if (!q) return null;
+  const c = q.present && !q.shared ? q.cents : null;
+  const cls = !q.present ? 'bad' : c != null && Math.abs(c) > 15 ? 'warn' : 'good';
+  const txt = !q.present ? 'Not heard' : c == null ? 'Heard' : Math.abs(c) <= 15 ? `${fmtC(c)}, in tune` : `${fmtC(c)} ${c > 0 ? 'sharp' : 'flat'}`;
+  return { j: { cls, cents: c, txt }, a: { ring: { peakRms: -Infinity } } };
+}
 function renderStrings() {
   const fr = chord().frets;
   const lv = {};
@@ -974,14 +982,14 @@ function renderStrings() {
   const vals = Object.values(lv), mx = vals.length ? Math.max(...vals) : 0;
   let h = '';
   for (let s = 0; s < 6; s++) {
-    const on = fr[s] >= 0, p = reveal ? picks[s] : null;
+    const on = fr[s] >= 0, p = reveal ? (picks[s] || strumPick(s)) : null;
     const cls = p ? p.j.cls : '';
     const pos = p && p.j.cents != null ? Math.max(0, Math.min(100, 50 + p.j.cents)) : null; // ±50 cents across the bar
     h += `<button class="srow ${on ? '' : 'off'} ${cur === s ? 'cur' : ''} ${cls}" data-s="${s}" ${on ? '' : 'disabled tabindex="-1"'} aria-label="${esc(sLabel(s, true))}">
       <span class="sn">${sLabel(s)}</span>
       <span class="nt">${on ? noteHTML(shapePc(s)) : ''}</span>
       <span class="tune">${on ? `<span class="zone"></span><span class="ax"></span><span class="mid"></span><span class="nd" style="${pos != null ? 'display:block;left:' + pos + '%' : ''}"></span>` : ''}</span>
-      <span class="val ${p ? '' : 'pend'}">${on ? (p ? `<span class="dot"></span><span>${p.j.txt}</span><span class="lvl"><i style="width:${Math.max(8, 100 * Math.pow(10, (lv[s] - mx) / 30))}%"></i></span>` : (cur === s ? 'Now' : '—')) : 'Not played'}</span>
+      <span class="val ${p ? '' : 'pend'}">${on ? (p ? `<span class="dot"></span><span>${p.j.txt}</span>${lv[s] != null ? `<span class="lvl"><i style="width:${Math.max(8, 100 * Math.pow(10, (lv[s] - mx) / 30))}%"></i></span>` : ''}` : (cur === s ? 'Now' : '—')) : 'Not played'}</span>
     </button>`;
   }
   $('strRows').innerHTML = h;
@@ -1679,8 +1687,8 @@ function modeUI() {
   $('pNote').textContent = connected ? 'When all four are true, switch to Audition for your score. 80 or more passes.' : 'Listen closely to each string. When all four are true, move on to the next chord.';
 }
 document.querySelector('.modes').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b && !b.disabled) setMode(b.dataset.m); });
-const CLEAN = ['Press right behind the fret, on your fingertips.', 'Arch your fingers so they never touch the open strings.', 'Keep the × strings quiet with a fingertip or your thumb.', 'Press lightly. Squeezing pulls the strings sharp.'];
-function pTips(t) { const l = t && t.length ? [...new Set(t)].slice(0, 4) : (t ? ['Clean chord. Every string rings true.'] : CLEAN);
+const CLEAN = ['Press right behind the fret, on your fingertips.', 'Arch your fingers so they never touch the open strings.', 'Press lightly. Squeezing pulls the strings sharp.'];
+function pTips(t) { const l = t && t.length ? [...new Set(t)].slice(0, 3) /* CJ Dec 7: only 3 */ : (t ? ['Clean chord. Every string rings true.'] : CLEAN);
   $('pTips').innerHTML = l.map(x => `<li>${esc(x)}</li>`).join(''); }
 const CHECKS = ['Every string in the shape rings', 'The × strings stay silent', 'No buzz on any string', 'Each string sounds in tune'];
 let checks = [];
@@ -1698,7 +1706,7 @@ function kchartHTML() {
 function fitBoard() {
   if (!$('wrap').classList.contains('ss-play')) return;
   const vh = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--vh')) || innerHeight, r = document.documentElement.style;
-  r.setProperty('--bw', '350px');
+  r.setProperty('--bw', '460px');
   const st0 = document.querySelector('.stage'), over = st0.getBoundingClientRect().bottom + 10 - vh, w = $('board').getBoundingClientRect().width;
   if (over > 0) { r.setProperty('--bw', Math.max(140, Math.floor(w - over / 1.15)) + 'px');
     const o2 = st0.getBoundingClientRect().bottom + 10 - vh, w2 = $('board').getBoundingClientRect().width;
@@ -1725,6 +1733,8 @@ function halt() {
   running = false; paused = false; done = false; L.armed = false; L.rec = null; queue = []; pending = null; clearTimeout(timer);
   prepCancel($('stage')); cur = -1; closeMic(); $('hold').style.width = '0';
 }
+// CJ Dec 7: Audition = one full strum only; single strings are for Practice
+const runSteps = () => P.mode === 'record' ? ['strum'] : [...played(), 'strum'];
 function freshRun() {
   strum = null; picks = {}; marks = {}; lastString = -1; reveal = false; checks = [];
   renderHeader(); clearScores(); blankRows(); renderStrings(); renderTips(false); renderChecks(); pTips(null); drawBoard();
@@ -1732,9 +1742,9 @@ function freshRun() {
   $('passB').className = 'passb'; $('passB').innerHTML = '';
   if (P.mode === 'practice' && !connected) { status('Practice', 'Hear it, play it, then check yourself'); paused = false; done = false; buttons(); $('go').disabled = true; return; }
   $('go').disabled = false;
-  status('Get ready', 'Pick each string, then strum the chord');
+  status('Get ready', P.mode === 'record' ? 'Strum the chord once' : 'Pick each string, then strum the chord');
   running = true; paused = false; done = false; buttons();
-  prep($('stage'), () => { if (!running) return; begin([...played(), 'strum']); });
+  prep($('stage'), () => { if (!running) return; begin(runSteps()); });
 }
 let idle = false;
 function openTool() { demoDone = true; renderHeader(); ssPlay(); modeUI(); halt(); freshRun(); if (P.mode === 'practice' && !connected) return; halt(); idle = true; status('Ready', 'Press Start or Space when your guitar is in hand'); buttons(); }
@@ -1752,7 +1762,7 @@ $('go').onclick = () => {
   if (done) { halt(); return freshRun(); }
   if (paused) { // resume
     paused = false; running = true; buttons();
-    queue = pending || [...played(), 'strum']; pending = null; status('Get ready', ''); begin(queue.slice()); return;
+    queue = pending || runSteps(); pending = null; status('Get ready', ''); begin(queue.slice()); return;
   }
   if (!running) return;
   pending = curStep != null ? [curStep, ...queue] : queue.slice();
@@ -1842,7 +1852,7 @@ finish = function () {
   if (P.mode === 'practice') { // no score in Practice: go round again
     { const O = scores(); if (O != null) { P.prac[bestKey(CUR)] = O; saveP(); } } $('stgBox').innerHTML = strengthsHTML(lastSc, stgWhy()); $('chdBox').innerHTML = chordsRank(); // CJ Dec 5: strengths vs focus next, no percentages
     cur = -1; drawBoard(); status('Round done', 'See your strengths, then go again', true);
-    timer = setTimeout(() => { if (!running) return; strum = null; picks = {}; marks = {}; drawBoard(); begin([...played(), 'strum']); }, 2200);
+    timer = setTimeout(() => { if (!running) return; strum = null; picks = {}; marks = {}; drawBoard(); begin(runSteps()); }, 2200);
     return;
   }
   finish0();
