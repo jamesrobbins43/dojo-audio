@@ -375,6 +375,14 @@ body:has(.ss-play){padding-block:4px 8px}
 .ss-play .conn.pop{display:flex!important;position:absolute;left:0;top:0;z-index:40;width:min(580px,100%);background:#15120f;border:1px solid #3a342d;border-radius:14px;padding:18px 20px!important;box-shadow:0 14px 44px rgba(0,0,0,.75)}
 .ss-play .conn.pop .cline{display:none!important}
 .ss-play.wrap{padding-top:22px}.ss-play .conn.folded,.ss-play .conn.pop{top:18px} /* CJ Dec 7: never touch the top edge */
+
+#audSum h2{margin:0 0 8px}#audSum h2 small{font-size:14px;color:var(--muted);font-weight:500;margin-left:8px}
+.audl{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px 10px}
+.audr{display:flex;justify-content:space-between;align-items:baseline;padding:4px 8px;border-radius:8px;font-weight:700;font-size:17px}
+.audr.cur{background:rgba(24,206,251,.10)}
+.audr b{font-size:18px}
+.audt{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-weight:700;font-size:18px}
+.audt b{font-size:28px}.audt small{font-size:.55em}
 </style>
 <div class="wrap ss-wrap mode-practice" id="wrap">
   <header>
@@ -426,6 +434,7 @@ body:has(.ss-play){padding-block:4px 8px}
 
     <div class="celeb" id="celeb" role="dialog" aria-live="polite"><div class="box"><div class="tro">🎉</div><h2 id="celH">Congratulations!</h2><p id="celP"></p><div class="cb"><button class="btn primary" id="celNext" type="button"></button><button class="btn" id="celX" type="button">Keep practicing</button></div></div></div>
     <section class="results">
+      <div class="card rec-only aud" id="audSum" hidden></div>
       <div class="card rec-only">
         <div class="extag" id="exTag" hidden>Example</div>
         <div class="sc2">
@@ -1762,7 +1771,22 @@ function halt() {
 }
 // CJ Dec 7: Audition = one full strum only; single strings are for Practice
 const runSteps = () => P.mode === 'record' ? ['strum'] : [...played(), 'strum'];
+// CJ Dec 7: an Audition runs through every chord of the set, one strum each, then a score per chord + a total
+let aud = null;
+function audSum() {
+  const l = listFor(P.sec), el = $('audSum'); if (!el) return;
+  if (!aud) { el.hidden = true; el.innerHTML = ''; return; }
+  const got = l.map((c, i) => aud.res[i]), fin = got.every(v => v != null), vals = got.filter(v => v != null);
+  const tot = vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : null;
+  el.hidden = false;
+  el.innerHTML = `<h2>Audition${fin ? '' : ` <small>${vals.length} of ${l.length}</small>`}</h2><div class="audl">` + l.map((c, i) => `<div class="audr${i === P.i && !fin ? ' cur' : ''}"><span>${chordHTML(c.name)}</span><b style="color:${got[i] != null ? scol(got[i]) : ''}">${got[i] != null ? got[i] : '—'}</b></div>`).join('') +
+    `</div><div class="audt"><span>Total</span><b style="color:${tot != null ? scol(tot) : ''}">${tot != null ? tot + '<small>%</small>' : '—'}</b></div>`;
+}
 function freshRun() {
+  if (aud && listFor(P.sec).every((c, i) => aud.res[i] != null)) aud = null; // finished: Go again / Redo start a new audition
+  if (P.mode === 'record' && !aud) { aud = { res: [] }; if (P.i !== 0) pick(P.sec, 0); }
+  if (P.mode !== 'record') aud = null;
+  audSum();
   strum = null; picks = {}; marks = {}; lastString = -1; reveal = false; checks = [];
   renderHeader(); clearScores(); blankRows(); renderStrings(); renderTips(false); renderChecks(); pTips(null); drawBoard();
   $('stgBox').innerHTML = strengthsHTML({}); $('chdBox').innerHTML = chordsRank();
@@ -1774,8 +1798,8 @@ function freshRun() {
   prep($('stage'), () => { if (!running) return; begin(runSteps()); });
 }
 let idle = false;
-function openTool() { demoDone = true; renderHeader(); ssPlay(); modeUI(); halt(); freshRun(); if (P.mode === 'practice' && !connected) return; halt(); idle = true; status('Ready', 'Press Start or Space when your guitar is in hand'); buttons(); }
-function startExercise() { idle = false;
+function openTool() { aud = null; demoDone = true; renderHeader(); ssPlay(); modeUI(); halt(); freshRun(); if (P.mode === 'practice' && !connected) return; halt(); idle = true; status('Ready', 'Press Start or Space when your guitar is in hand'); buttons(); }
+function startExercise() { idle = false; aud = null;
   renderHeader(); ssPlay(); modeUI(); halt(); freshRun();
 }
 function toSettings() { halt(); ssSetup(); renderSettings(); }
@@ -1797,7 +1821,7 @@ $('go').onclick = () => {
   cur = -1; drawBoard(); renderStrings(); $('hold').style.width = '0';
   status('Paused', 'Press Resume or Space to carry on'); buttons();
 };
-$('redo').onclick = () => { if (P.mode !== 'record') return; halt(); freshRun(); };
+$('redo').onclick = () => { if (P.mode !== 'record') return; halt(); aud = null; freshRun(); };
 
 // Practice: strum, see which strings rang (no score), strum again
 function practice() {
@@ -1893,6 +1917,22 @@ finish = function () {
     $('passB').innerHTML = ok ? '<i>Passed</i><span>Move on to the next chord</span>' : `<i>${80 - O} to go</i><span>80 passes. Check the tips, then go again.</span>`;
     status(ok ? 'Passed!' : 'Done', ok ? 'Great chord. Press Next chord, or tap another one above.' : 'Go again to beat your score', ok);
     if (ok) { $('sBig').style.color = scol(O); const pi = $('passB').querySelector('i'); if (pi) { pi.style.background = scol(O); pi.style.color = '#001218'; } }
+  }
+  if (aud) {
+    const l = listFor(P.sec); aud.res[P.i] = O == null ? 0 : O;
+    if (P.i < l.length - 1) { // on to the next chord of the audition
+      const nx = l[P.i + 1];
+      status(`${O == null ? 0 : O}%`, 'Next: ' + chordHTML(nx.name), (O || 0) >= 80); $('sBig').style.color = scol(O || 0);
+      $('passB').className = 'passb'; audSum();
+      timer = setTimeout(() => { if (!aud) return; pick(P.sec, P.i + 1); freshRun(); audSum(); }, 1800);
+    } else {
+      const v = l.map((c, i) => aud.res[i] || 0), tot = Math.round(v.reduce((a, b) => a + b, 0) / v.length), ok = tot >= 80;
+      audSum();
+      status(`Total ${tot}%`, ok ? 'Audition passed. Go again to beat your total.' : 'Go again to audition the whole set', ok); $('sBig').style.color = scol(tot);
+      $('passB').className = 'passb on ' + (ok ? 'ok' : 'no');
+      $('passB').innerHTML = ok ? '<i>Passed</i><span>Audition total 80 or more</span>' : `<i>${80 - tot} to go</i><span>80 total passes</span>`;
+      const pi = $('passB').querySelector('i'); if (ok && pi) { pi.style.background = scol(tot); pi.style.color = '#001218'; }
+    }
   }
   buttons();
 };
