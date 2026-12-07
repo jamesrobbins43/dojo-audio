@@ -167,6 +167,29 @@ select option,select optgroup{background:#000;color:var(--fg)}
 .kp-pop button[aria-selected="true"] .cap{color:#00303d}
 .cside .kp{align-self:flex-start;margin-top:2px}
 .ss-play .cside #keyW{order:-1;align-self:center;justify-content:center} .ss-play .cside .secs{order:0} .ss-play .cside #tSetW{order:1} /* CJ Dec 7: key letter on top, centered; Open/Triads below */
+/* CJ Dec 7: Audition results on their own full screen, with a dated Download score */
+.rscr{position:fixed;inset:0;z-index:70;background:#000;display:none;overflow:auto;padding:28px 24px 26px}
+.rscr.on{display:block}
+.rscr .rin{max-width:1100px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+.rscr .rk{font-size:14px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--brand)}
+.rscr h1{font-size:clamp(30px,4vw,42px);margin:8px 0 10px;line-height:1.15}
+.rscr .rm{font-size:17px;color:#cfc7bb;line-height:1.6}
+.rscr .rtop{display:flex;align-items:center;gap:28px;margin:30px 0 26px}
+.rscr .rtot{font-size:clamp(64px,9vw,96px);font-weight:800;line-height:1}
+.rscr .rtot small{font-size:.4em;margin-left:4px}
+.rscr .rtl{font-size:15px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-weight:600;margin-bottom:6px}
+.rscr .rpass{display:inline-block;margin-top:10px;padding:6px 14px;border-radius:999px;font-weight:700;font-size:15px}
+.rscr table{width:100%;border-collapse:collapse;font-size:20px}
+.rscr th{font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-align:right;padding:0 0 12px}
+.rscr th:first-child,.rscr td:first-child{text-align:left}
+.rscr td{padding:14px 0;border-top:1px solid #1f1c19;text-align:right;font-weight:700}
+.rscr td:first-child{font-size:24px}
+.rscr .rgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:56px;align-items:start;margin-top:12px}
+@media (max-width:820px){.rscr .rgrid{grid-template-columns:1fr;gap:10px}}
+.rscr .rtop{flex-direction:column;align-items:flex-start;gap:6px!important}
+.rscr td{padding:11px 0!important}
+.rscr .rbar{margin-top:auto;padding-top:30px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.rscr .rbar .l,.rscr .rbar .r{display:flex;gap:10px}
 </style>
 <style>.kwopt{flex-basis:100%;align-items:flex-start}.kwopt .lab{padding-top:9px}.kwchips{display:flex;flex-wrap:wrap;gap:6px}.kwchips button{border:1px solid var(--line);background:rgba(0,0,0,.45);color:var(--muted);border-radius:8px;padding:7px 13px;font:600 16px/1.15 var(--font);display:flex;flex-direction:column;align-items:center}.kwchips button small{font-size:11px;font-weight:500;opacity:.8}.kwchips button{position:relative}.kwtip{display:none;position:absolute;z-index:20;top:calc(100% + 6px);left:50%;transform:translateX(-50%);background:#15120f;border:0;border-radius:10px;padding:8px 10px 6px;flex-direction:column;align-items:center;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.6)}.kwtip b{font-size:15px;color:#f2b25c;font-weight:700;line-height:1}@media (hover:hover){.kwchips button:hover .kwtip{display:flex}}.kwchips button.show .kwtip{display:flex}.kwchips button:hover{color:var(--fg)}.kwchips button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#001218}.kwprog{font-size:15px;font-weight:600;color:var(--brand);min-height:20px;letter-spacing:.04em}#kwList{display:flex;flex-direction:column;gap:4px;margin-top:10px}.kwrow{display:flex;justify-content:space-between;align-items:center;border:1px solid transparent;background:transparent;color:var(--fg);border-radius:8px;padding:8px 12px;font:700 22px/1 var(--font);cursor:pointer;text-align:left}.kwrow:hover{border-color:var(--line)}.kwrow.on{background:rgba(24,206,251,.08);border-color:rgba(24,206,251,.45)}.kwrow strong{font-size:26px}</style>
 </head>
@@ -467,6 +490,15 @@ body:has(.ss-play){padding-block:4px 8px}
       </div>
     </section>
 
+    <div class="rscr" id="rScr" role="dialog" aria-label="Audition results"><div class="rin">
+      <div class="rgrid"><div class="rl">
+      <div class="rk" id="rKick">Step 1: Chords</div>
+      <h1>Audition results</h1>
+      <div class="rm" id="rMeta"></div>
+      <div class="rtop"><div><div class="rtl">Total</div><div class="rtot" id="rTot"></div></div><div id="rPass"></div></div>
+      </div><div class="rr"><table id="rTab"></table></div></div>
+      <div class="rbar"><div class="l"><button class="btn primary" id="rAgain" type="button">Go again</button><button class="btn" id="rClose" type="button">Back to chords</button></div><div class="r"><button class="btn" id="rDl" type="button">Download score</button></div></div>
+    </div></div>
     <div class="celeb" id="celeb" role="dialog" aria-live="polite"><div class="box"><div class="tro">🎉</div><h2 id="celH">Congratulations!</h2><p id="celP"></p><div class="cb"><button class="btn primary" id="celNext" type="button"></button><button class="btn" id="celX" type="button">Keep practicing</button></div></div></div>
     <section class="results">
       <div class="card rec-only aud" id="audSum" hidden></div>
@@ -1860,6 +1892,57 @@ function halt() {
 const runSteps = () => P.mode === 'record' ? ['strum'] : [...played(), 'strum'];
 // CJ Dec 7: an Audition runs through every chord of the set, one strum each, then a score per chord + a total
 let aud = null;
+
+// ---------- CJ Dec 7: full-screen Audition results + dated download ----------
+let resData = null;
+const plainName = n => n.replace(/^([A-G])b/, '$1♭').replace(/^([A-G])#/, '$1♯').replace(/\/([A-G])b/, '/$1♭').replace(/\/([A-G])#/, '/$1♯');
+function showResults() {
+  const l = listFor(P.sec), d = new Date();
+  const rows = l.map((c, i) => ({ name: plainName(c.name), html: chordHTML(c.name), p: aud.det[i] ? aud.det[i].Pitch : null, c: aud.det[i] ? aud.det[i].Clarity : null, t: aud.res[i] || 0 }));
+  const tot = Math.round(rows.reduce((a, r) => a + r.t, 0) / rows.length);
+  const kind = P.sec === 'anchor' ? 'Open chords' : 'Triads · ' + SETS[P.set].label;
+  resData = { d, key: KEYNAME(P.key), kind, rows, tot };
+  const when = d.toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }) + ', ' + d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+  $('rMeta').innerHTML = `Key of ${esc(resData.key)} · ${esc(kind)}<br>${esc(when)}`;
+  $('rTot').innerHTML = `${tot}<small>%</small>`; $('rTot').style.color = scol(tot);
+  const ok = tot >= 80;
+  $('rPass').innerHTML = `<span class="rpass" style="background:${ok ? scol(tot) : 'transparent'};color:${ok ? '#001218' : '#e6e0d6'};border:1px solid ${ok ? scol(tot) : '#4a433a'}">${ok ? 'Passed' : (80 - tot) + ' to go · 80 passes'}</span>`;
+  const n = v => v == null ? '<td>—</td>' : `<td style="color:${scol(v)}">${v}</td>`;
+  $('rTab').innerHTML = '<tr><th>Chord</th><th>Pitch</th><th>Clarity</th><th>Score</th></tr>' + rows.map(r => `<tr><td>${r.html}</td>${n(r.p)}${n(r.c)}${n(r.t)}</tr>`).join('');
+  $('rScr').classList.add('on');
+}
+function hideResults() { $('rScr').classList.remove('on'); }
+$('rClose').onclick = hideResults;
+$('rAgain').onclick = () => { hideResults(); $('go').click(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') hideResults(); });
+$('rDl').onclick = () => {
+  if (!resData) return;
+  const R = resData, W = 1000, rowH = 64, H = 420 + R.rows.length * rowH + 60, cv = document.createElement('canvas'), sc = 2;
+  cv.width = W * sc; cv.height = H * sc; const g = cv.getContext('2d'); g.scale(sc, sc);
+  const F = (w, z) => `${w} ${z}px Outfit, Figtree, Arial, sans-serif`;
+  g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#18CEFB'; g.font = F(700, 16); g.fillText('DIAMONDS · STEP 1: CHORDS', 60, 70);
+  g.fillStyle = '#f2ede4'; g.font = F(800, 40); g.fillText('Audition results', 60, 120);
+  g.fillStyle = '#cfc7bb'; g.font = F(500, 20);
+  g.fillText(`Key of ${R.key} · ${R.kind}`, 60, 160);
+  g.fillText(R.d.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) + ', ' + R.d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }), 60, 190);
+  g.fillStyle = '#9a9186'; g.font = F(600, 15); g.fillText('TOTAL', 60, 245);
+  g.fillStyle = scol(R.tot); g.font = F(800, 84); g.fillText(R.tot + '%', 60, 320);
+  g.font = F(700, 20); g.fillStyle = R.tot >= 80 ? scol(R.tot) : '#e6e0d6'; g.fillText(R.tot >= 80 ? 'Passed' : (80 - R.tot) + ' to go · 80 passes', 300, 300);
+  const cx = [60, 620, 770, 940]; let y = 380;
+  g.fillStyle = '#9a9186'; g.font = F(600, 14); g.textAlign = 'left'; g.fillText('CHORD', cx[0], y);
+  g.textAlign = 'right'; ['PITCH', 'CLARITY', 'SCORE'].forEach((t, i) => g.fillText(t, cx[i + 1], y));
+  R.rows.forEach((r, i) => {
+    const yy = y + 22 + i * rowH; g.fillStyle = '#1f1c19'; g.fillRect(60, yy, 880, 1);
+    g.textAlign = 'left'; g.fillStyle = '#f2ede4'; g.font = F(700, 28); g.fillText(r.name, cx[0], yy + 42);
+    g.textAlign = 'right'; g.font = F(700, 24);
+    [r.p, r.c, r.t].forEach((v, k) => { g.fillStyle = v == null ? '#6d655c' : scol(v); g.fillText(v == null ? '—' : String(v), cx[k + 1], yy + 42); });
+  });
+  g.textAlign = 'left'; g.fillStyle = '#6d655c'; g.font = F(500, 13); g.fillText("Don't Give Up · dontgiveup.pro", 60, H - 30);
+  const pad = x => String(x).padStart(2, '0'), d = R.d;
+  const fn = `Diamonds-Step1-Chords-${R.key.split(' ')[0].replace('♭', 'b').replace('♯', '#')}-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.png`;
+  cv.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = fn; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }, 'image/png');
+};
 function audSum() {
   renderStrip();
   const l = listFor(P.sec), el = $('audSum'); if (!el) return;
@@ -1879,6 +1962,7 @@ function showRes() {
   c.style.height = Math.round(h / (parseFloat(c.style.zoom) || 1)) + 'px';
 }
 function freshRun() {
+  hideResults();
   $('wrap').classList.remove('showres');
   if (aud && listFor(P.sec).every((c, i) => aud.res[i] != null)) aud = null; // finished: Go again / Redo start a new audition
   if (P.mode === 'record' && !aud) { aud = { res: [] }; if (P.i !== 0) pick(P.sec, 0); }
@@ -2016,7 +2100,7 @@ finish = function () {
     if (ok) { $('sBig').style.color = scol(O); const pi = $('passB').querySelector('i'); if (pi) { pi.style.background = scol(O); pi.style.color = '#001218'; } }
   }
   if (aud) {
-    const l = listFor(P.sec); aud.res[P.i] = O == null ? 0 : O;
+    const l = listFor(P.sec); aud.res[P.i] = O == null ? 0 : O; (aud.det = aud.det || [])[P.i] = { Pitch: lastSc.Pitch != null ? Math.round(lastSc.Pitch) : null, Clarity: lastSc.Clarity != null ? Math.round(lastSc.Clarity) : null };
     if (P.i < l.length - 1) { // on to the next chord of the audition
       const nx = l[P.i + 1];
       status(`${O == null ? 0 : O}%`, 'Next: ' + chordHTML(nx.name), (O || 0) >= 80); $('sBig').style.color = scol(O || 0);
@@ -2029,6 +2113,7 @@ finish = function () {
       $('passB').className = 'passb on ' + (ok ? 'ok' : 'no');
       $('passB').innerHTML = ok ? '<i>Passed</i><span>Audition total 80 or more</span>' : `<i>${80 - tot} to go</i><span>80 total passes</span>`;
       const pi = $('passB').querySelector('i'); if (ok && pi) { pi.style.background = scol(tot); pi.style.color = '#001218'; }
+      setTimeout(() => { if (aud) showResults(); }, 900); // CJ Dec 7: results on their own screen
     }
   }
   buttons();
