@@ -1718,7 +1718,7 @@ function dguKeyPicker(sel) {
   return { sync, open, close, el: w };
 }
 let KP = null;
-function renderKeySel() { $('keySel').innerHTML = Object.keys(COURSE).map(Number).sort((a, b) => a - b).map(k => `<option value="${k}">${KEYNAME(k)}</option>`).join(''); $('keySel').value = P.key; if (!KP) KP = dguKeyPicker($('keySel')); else KP.sync(); }
+function renderKeySel() { $('keySel').innerHTML = Object.keys(COURSE).map(Number).sort((a, b) => (a + 3) % 12 - (b + 3) % 12).map(k => `<option value="${k}">${KEYNAME(k)}</option>`) /* CJ Dec 7: A first, then up */.join(''); $('keySel').value = P.key; if (!KP) KP = dguKeyPicker($('keySel')); else KP.sync(); }
 $('keySel').onchange = () => { P.key = +$('keySel').value; spellKey(P.key); halt(); pick(P.sec, 0); startExercise(); };
 function renderStrip() {
   renderKeySel();
