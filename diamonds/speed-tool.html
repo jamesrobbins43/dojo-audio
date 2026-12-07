@@ -396,7 +396,7 @@ table.rd{width:100%;border-collapse:collapse;font-size:16px}
 /* CJ Dec 7 (as Step 1): key chart on top, centered; chord row centered; more room above the diagram */
 .ss-wrap:not(.ss-play) #kChart{display:none}
 .ss-play .kchart.ktop{padding:4px 0 10px}
-.ss-play .crow2{justify-content:center;margin-bottom:34px!important}
+.ss-play .crow2{justify-content:center;margin-bottom:56px!important} /* CJ Dec 7: more room between the chord row and the scores */
 /* CJ Dec 7: a minimized panel becomes a small symbol; hover says what it is, click opens it (same icon as Step 3) */
 .cline .cico{display:none}
 .conn.folded,.ss-play .conn.folded{background:none!important;border:0;border-radius:0;padding:0!important;gap:0;min-height:0;align-self:flex-start}
@@ -409,7 +409,7 @@ table.rd{width:100%;border-collapse:collapse;font-size:16px}
 .conn.folded .cline[data-tip]:hover::after{content:attr(data-tip);position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);white-space:nowrap;background:#1d1a17;border:1px solid #3a342d;color:#fff;font-size:14px;font-weight:500;letter-spacing:0;padding:7px 11px;border-radius:8px;z-index:30;pointer-events:none}
 .ss-play .cline .ttl{margin-right:6px}
 /* CJ Dec 7: short screens tighten the spacing so the margins stay (diagram shrinks first) */
-.ss-play.short .crow2{margin-bottom:16px!important}
+.ss-play.short .crow2{margin-bottom:36px!important}
 .ss-play.short .kchart.ktop{padding:0}
 .ss-play.short .watch .t{font-size:46px}
 .ss-play.short .stage{gap:6px}
