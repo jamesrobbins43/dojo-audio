@@ -401,7 +401,7 @@ body:has(.ss-play){padding-block:4px 8px}
 /* CJ Dec 7: interface pop-up with breathing room: title, one sentence, dropdown, Connect, link, each on its own line */
 .ss-play .conn.pop{width:min(520px,calc(100% - 8px))!important;padding:30px 32px 26px!important}
 .ss-play .conn.pop .cfull{display:flex;flex-direction:column;gap:0}
-.ss-play .conn.pop h2{margin:0 0 12px;font-size:26px;line-height:1.2}
+.ss-play .conn.pop h2{margin:0 0 24px;font-size:26px;line-height:1.2}
 .ss-play .conn.pop .cfull>p{margin:0 0 26px;line-height:1.55;font-size:16px;color:var(--muted)}
 .ss-play .conn.pop .crow{flex-direction:column;align-items:stretch;gap:18px;margin:0 0 22px}
 .ss-play .conn.pop .crow .opt{display:block}
@@ -428,7 +428,6 @@ body:has(.ss-play){padding-block:4px 8px}
   <div class="conn" id="conn">
     <div class="cfull">
       <h2>Connect your guitar</h2>
-      <p>Pick your guitar input, then press Connect.</p>
       <div class="crow">
         <label class="opt"><span class="lab">Input</span><select id="input"><option value="">Default microphone</option></select><span class="meter" title="Input level"><i id="meter"></i></span></label>
         <button class="btn primary" id="cBtn" type="button">Connect</button>
