@@ -510,11 +510,28 @@ table.rd{width:100%;border-collapse:collapse;font-size:16px}
 /* CJ Dec 7: the count-in never sits on top of the status line under it */
 .stage:has(> .prep.on) .rcol .status .small{visibility:hidden}
 /* CJ Dec 7 (as Step 1): bar under the Hold word, shown only while holding */
-.status .hold{width:200px;max-width:100%;flex:none;margin:10px auto 2px;visibility:hidden}.status .hold.on{visibility:visible}
+.status .hold{width:200px;max-width:100%;flex:none;margin:10px auto 2px;visibility:hidden}.ss-play .rcol .status{width:100%;max-width:100%}.status .hold.on{visibility:visible}
 /* CJ Dec 7 (as Step 1, results-screen.md section 8): icon buttons; boxed card title on the top line */
 #go.btn{min-width:0!important;width:60px;height:44px;padding:0!important;display:inline-grid;place-items:center;background:#18CEFB!important;border-color:#18CEFB!important;color:#000!important;border-radius:14px}#go.btn svg{width:22px;height:22px;fill:currentColor}#go.btn.pz{background:#ef4444!important;border-color:#ef4444!important;color:#fff!important}#go.btn:hover{filter:brightness(1.1)}
 .btn.ico{min-width:0!important;width:60px;height:44px;padding:0!important;display:inline-grid;place-items:center;border-radius:14px}.btn.ico svg{width:24px!important;height:24px!important}
 #rdCard{position:relative;padding:30px 40px 20px!important;margin-top:16px;overflow:visible}#rdCard>h2{position:absolute;top:0;left:50%;transform:translate(-50%,-50%);margin:0!important;padding:5px 18px;border:1px solid #3a342d;border-radius:10px;background:#000;white-space:nowrap;line-height:1.2}
+/* CJ Dec 7 (as Step 1): Practice | Audition = one toggle like Open | Triads (Audition red when on) */
+.brow.modes .mcol:not(.rcol){flex:none!important;flex-direction:row!important;align-self:center;gap:0!important;border:1px solid var(--line);border-radius:999px;overflow:hidden;padding:0}
+.brow.modes .mcol:not(.rcol)>button{border:0!important;border-radius:0!important;opacity:1!important;background:transparent;color:var(--muted)!important;font-size:15px;padding:7px 16px}
+.brow.modes .mcol:not(.rcol)>button:hover:not(:disabled):not([aria-pressed="true"]){color:var(--fg)!important}
+.brow.modes .mcol:not(.rcol)>button[aria-pressed="true"]{background:var(--brand)!important;color:#001218!important}
+.brow.modes .mcol:not(.rcol)>button[data-m="record"][aria-pressed="true"]{background:#ff4d4d!important;color:#fff!important}
+.brow.modes .mcol:not(.rcol)>button:disabled{opacity:.35!important}
+.wrap.nomic .brow.modes .mcol:not(.rcol){border:0}
+@media (min-width:901px){.ss-play .board{margin-left:28px!important}.ss-play .main{grid-template-columns:minmax(0,2fr) minmax(0,1fr)!important}}
+/* CJ Dec 7: shared step marker (ui-icons/step-marker.md) */
+.dsteps{display:inline-flex;align-items:center;gap:6px;font-family:inherit;user-select:none;pointer-events:auto}
+.dsteps i{font-style:normal;width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;font-size:12px;font-weight:700;color:#7d756b;border:1.5px solid #3a342d;line-height:1}
+.dsteps i.on{background:#18CEFB;border-color:#18CEFB;color:#000}
+.dsteps b{margin-left:6px;font-size:14px;font-weight:700;color:#18CEFB;letter-spacing:.02em}
+.wrap>.dsteps{position:absolute;top:19px;left:58px;z-index:31}
+.wrap:not(.ss-play)>.dsteps{display:none}@media (max-width:860px){.wrap>.dsteps b{display:none}}
+.rscr .rk .dsteps b{text-transform:none;letter-spacing:.02em;font-size:15px}
 /* CJ Dec 7: clicking the interface icon opens a small pop-up over the tool (no leaving the screen); picking an input closes it back to the icon */
 .conn.folded{position:relative}
 .conn .cx{display:none}
@@ -527,6 +544,7 @@ table.rd{width:100%;border-collapse:collapse;font-size:16px}
 .conn.folded.pop .cline[data-tip]:hover::after{display:none}
 </style>
 <div class="wrap ss-wrap mode-practice" id="wrap">
+  <div class="dsteps" data-step="2"></div>
   <header>
     <h1>Step 2: Speed</h1>
     <p class="sub">See the chord, play it, beat your time</p>
@@ -577,7 +595,7 @@ table.rd{width:100%;border-collapse:collapse;font-size:16px}
     <div class="celeb" id="celeb" role="dialog" aria-live="polite"><div class="box"><div class="tro">🎉</div><h2 id="celH">Congratulations!</h2><p id="celP"></p><div class="cb"><button class="btn primary" id="celNext" type="button"></button><button class="btn" id="celX" type="button">Keep practicing</button></div></div></div>
     <div class="rscr" id="rScr" role="dialog" aria-label="Audition results"><div class="rin">
       <div class="rgrid"><div class="rl">
-      <div class="rk" id="rKick">Step 2: Speed</div>
+      <div class="rk" id="rKick"><div class="dsteps" data-step="2"></div></div>
       <h1>Audition results</h1>
       <div class="rm" id="rMeta"></div>
       <div class="rtop"><div><div class="rtl">Total</div><div class="rtot" id="rTot"></div></div><div id="rPass"></div><div class="rm" id="rAvg"></div></div>
@@ -1670,7 +1688,7 @@ COURSE[0] = {
     { name: 'G',   frets: [3,-1,0,0,1,-1], anchor: [4] },
     { name: 'Am',  frets: [-1,0,2,0,1,0],  anchor: [4] },
     { name: 'C/E', frets: [0,3,2,0,1,0],   anchor: [4] },
-    { name: 'G/B', frets: [-1,2,0,0,1,-1], anchor: [4] }
+    { name: 'G/B', frets: [-1,2,0,0,0,-1], anchor: [] } /* CJ Dec 7: x2000x, B string open */
   ],
   triads: tri(['C','Dm','Em','F','G','Am'], [[9,8,8],[10,10,10],[9,8,7],[10,10,8],[7,8,7],[9,10,8]])
 };
@@ -1952,7 +1970,7 @@ function placeStatus() {
   const sv = $('board').querySelector('svg'); if (!sv) return;
   const sr = stage.getBoundingClientRect(), rl = res.getBoundingClientRect().left, b = sv.getBoundingClientRect();
   const top = b.top + b.height * 50 / 300, bot = b.top + b.height * 286 / 300, l = b.left + b.width * 218 / 260 + 40;
-  st.style.left = ((l + rl) / 2 - sr.left) + 'px'; st.style.top = ((top + bot) / 2 - sr.top) + 'px'; st.style.width = Math.max(120, Math.min(240, rl - l - 24)) + 'px';
+  st.style.left = ((l + rl) / 2 - sr.left) + 'px'; st.style.top = ((top + bot) / 2 - sr.top) + 'px'; st.style.width = Math.max(120, Math.min(230, rl - l - 56)) + 'px';
 }
 addEventListener('resize', () => requestAnimationFrame(placeStatus));
 function fitBoard() {
@@ -2236,6 +2254,13 @@ function dropTable() { const rr = document.querySelector('#rScr .rr'), m = $('rM
   if (!$('rScr').classList.contains('on') || innerWidth <= 760) return; rr.style.marginTop = Math.max(0, Math.round(m.getBoundingClientRect().top - rr.getBoundingClientRect().top)) + 'px'; }
 addEventListener('resize', () => requestAnimationFrame(dropTable));
 function hideResults() { $('rScr').classList.remove('on'); }
+// CJ Dec 7: shared step marker (ui-icons/step-marker.md)
+function dguSteps(el) {
+  const NAMES = ['Chords', 'Speed', 'Timing'], n = +el.dataset.step || 1;
+  el.setAttribute('role', 'img'); el.setAttribute('aria-label', 'Step ' + n + ' of 3: ' + NAMES[n - 1]);
+  el.innerHTML = NAMES.map((t, k) => '<i' + (k + 1 === n ? ' class="on"' : '') + ' title="Step ' + (k + 1) + ': ' + t + '">' + (k + 1) + '</i>').join('') + '<b>' + NAMES[n - 1] + '</b>';
+}
+document.querySelectorAll('.dsteps').forEach(dguSteps);
 window.__dguSpeed = { showResults: (...a) => showResults(...a), listFor: (...a) => listFor(...a), SPEED: t => SPEED(t), halt: () => halt() }; // for silent tests
 $('rClose').onclick = hideResults;
 $('rAgain').onclick = () => { hideResults(); $('go').click(); };
