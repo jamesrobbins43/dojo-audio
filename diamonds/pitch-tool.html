@@ -1295,7 +1295,7 @@ function onBlock(e) {
     L.pre.push(d); if (L.pre.length > 3) L.pre.shift();
   } else if (rms > Math.max(L.floor * 6, 0.004) && rms > L.prev * 1.8) {
     L.rec = L.pre.slice(-2).concat([d]); L.len = L.rec.reduce((a, b) => a + b.length, 0); L.quiet = 0;
-    $('sSmall').textContent = 'Hold it…';
+    if ($('sBig').textContent === 'Strum once') { $('sBig').textContent = 'Hold until the bar is done'; $('sSmall').textContent = ''; } else $('sSmall').textContent = 'Hold it…'; // CJ Dec 7
     holdLoop();
   } else {
     if (rms < L.floor * 3) L.floor = Math.max(1e-5, L.floor * 0.9 + rms * 0.1);
@@ -1353,7 +1353,7 @@ function next() {
   $('hold').style.width = '0';
   if (step === 'strum') {
     cur = -1; drawBoard(); renderStrings();
-    status('Strum the chord', 'One strum, all the strings', true);
+    status('Strum once', '', true);
     arm('strum', 4, (x, sr) => {
       const r = analyze(x, sr);
       strum = { r, j: judgeStrum(r) };
@@ -2079,7 +2079,7 @@ function practice() {
   openMic().then(ok => {
     if (!ok || !running) return;
     marks = {}; drawBoard(); $('hold').style.width = '0';
-    if (!strum) status('Strum the chord', 'Let it ring', true);
+    if (!strum) status('Strum once', '', true);
     arm('strum', 3, (x, sr) => {
       if (!running || P.mode !== 'practice') return;
       const r = analyze(x, sr); strum = { r, j: judgeStrum(r) };
