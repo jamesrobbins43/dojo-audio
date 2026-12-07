@@ -524,7 +524,7 @@ table.rd{width:100%;border-collapse:collapse;font-size:16px}
         <h2>This round</h2>
         <div class="tscroll"><table class="rd"><thead><tr id="rdHead"></tr></thead><tbody id="rdRows"></tbody></table></div>
       </div>
-      <div class="card prac-only mic-only">
+      <div class="card prac-only mic-only" hidden style="display:none"><!-- CJ Dec 7: no Keep it clean card in Step 2 -->
         <h2>Keep it clean</h2>
         <ul class="tips" id="pTips"></ul>
       </div>
@@ -1925,6 +1925,14 @@ function hear() {
   }).catch(() => { status('Sound did not load', 'Check your connection'); if (wasArmed) relisten(); });
 }
 $('hear').onclick = hear;
+// CJ Dec 7: tapping a chord card plays that chord once as an example, softly
+function demoChord(c) {
+  if (running) return;
+  try { pctx = pctx || new (window.AudioContext || window.webkitAudioContext)(); if (pctx.state === 'suspended') pctx.resume(); } catch (e) { return; }
+  const ns = c.frets.map((f, s) => f >= 0 ? NQ.OPEN[s] + f + st.capo : null).filter(m => m != null).map(m => ({ m, k: Math.max(GS.lo, Math.min(GS.hi, m)) }));
+  Promise.all(ns.map(n => gsBuf(n.k))).then(bs => { const t0 = pctx.currentTime + .03;
+    bs.forEach((b, i) => { const src = pctx.createBufferSource(), g = pctx.createGain(); src.buffer = b; src.playbackRate.value = Math.pow(2, (ns[i].m - ns[i].k) / 12); g.gain.value = .16; src.connect(g); g.connect(pctx.destination); src.start(t0 + .035 * i); src.stop(t0 + .035 * i + 2.2); }); }).catch(() => {});
+}
 
 // ===================== Step 2: Speed (CJ Dec 6-7 2026) =====================
 // A chord pops up, the student plays it, the tool times it from the moment the diagram shows to the strum.
@@ -1960,7 +1968,7 @@ renderStrip = function () {
     return `<button type="button" class="cardc${on ? '' : ' out'}${on && CUR && CUR.name === c.name && (!running || (R && R.phase !== 'wait')) ? ' sel' : ''}" data-sec="${P.sec}" data-i="${i}" aria-pressed="${on}" title="${P.mode === 'record' ? 'Audition plays every chord' : on ? 'In this round. Tap to take it out.' : 'Tap to add it to the round'}" aria-label="${esc(c.name.replace('b', ' flat').replace('#', ' sharp').replace('/', ' over '))}">
       ${b != null ? `<span class="best" style="color:${connected ? scol(SPEED(b)) : '#a69b8d'}">${fmtS(b)}</span>` : ''}<span class="cn">${chordHTML(c.name)}</span>${cardSVG(c)}</button>`; }).join('');
 };
-$('cStrip').addEventListener('click', e => { const b = e.target.closest('[data-sec]'); if (!b) return; e.stopImmediatePropagation(); if (P.mode === 'record') return;
+$('cStrip').addEventListener('click', e => { const b = e.target.closest('[data-sec]'); if (!b) return; e.stopImmediatePropagation(); demoChord(listFor(P.sec)[+b.dataset.i]); if (P.mode === 'record' || running) return;
   const c = listFor(P.sec)[+b.dataset.i], p = poolNames(), k = poolKey();
   SP.pool[k] = p.includes(c.name) ? (p.length > 1 ? p.filter(n => n !== c.name) : p) : listFor(P.sec).map(x => x.name).filter(n => n === c.name || p.includes(n));
   saveSP(); halt(); freshRun(); }, true);
@@ -2113,12 +2121,13 @@ function workOn(lists) { const pts = {}, cs = {}; lists.forEach(l => l.forEach((
   const w = names.sort((a, b) => pts[a] - pts[b]).slice(0, names.length > 2 ? 2 : 1);
   return `Work on next: <b>${w.map(chordHTML).join('</b> and <b>')}</b>`; }
 STG.Speed = { p: ['You find your chords fast.', 'You find most chords quickly.', 'Your changes are getting quicker.', 'Speed is your best part so far. Keep going.'], t: 'Look at the diagram, put all your fingers down together, then strum.' };
-function renderRound() {
-  const L2 = R ? R.res : [], aud = P.mode === 'record' && connected;
-  $('rdHead').innerHTML = `<th>#</th><th>Chord</th><th>Time</th>${aud ? '<th>Speed</th><th>Pitch</th><th>Clarity</th><th>Total</th>' : ''}`;
-  $('rdRows').innerHTML = L2.length ? L2.map((r, i) => { const T = r.p != null ? clamp(r.s * W_S + r.p * W_P + r.cl * W_C) : null;
-    return `<tr><td class="mu">${i + 1}</td><td class="ch">${chordHTML(r.c.name)}</td><td class="tm">${fmtS(r.t)}</td>${aud ? `<td style="color:${scol(r.s)}">${r.s}</td><td style="color:${scol(r.p)}">${r.p}</td><td style="color:${scol(r.cl)}">${r.cl}</td><td style="color:${scol(T)};font-weight:700">${T}</td>` : ''}</tr>`; }).join('')
-    : `<tr><td colspan="7" class="pend">Your ${rN()} chords show up here</td></tr>`;
+function renderRound() { // CJ Dec 7: the round's whole chord list from the start, blanks fill in as they play
+  const L2 = R ? R.res : [], aud = P.mode === 'record' && connected, A = perChord(L2), dash = '<span class="pend">—</span>';
+  $('rdHead').innerHTML = `<th>Chord</th><th>Time</th>${aud ? '<th>Speed</th><th>Pitch</th><th>Clarity</th><th>Total</th>' : ''}`;
+  $('rdRows').innerHTML = poolList().map(c => { const r = A.find(x => x.c.name === c.name);
+    if (!r) return `<tr><td class="ch">${chordHTML(c.name)}</td><td class="tm">${dash}</td>${aud ? `<td>${dash}</td><td>${dash}</td><td>${dash}</td><td>${dash}</td>` : ''}</tr>`;
+    const s2 = SPEED(r.t), p = r.p != null ? Math.round(r.p) : null, cl = r.cl != null ? Math.round(r.cl) : null, T = p != null ? clamp(s2 * W_S + p * W_P + cl * W_C) : null;
+    return `<tr><td class="ch">${chordHTML(c.name)}</td><td class="tm">${fmtS(r.t)}</td>${aud ? `<td style="color:${scol(s2)}">${s2}</td><td style="color:${scol(p)}">${p ?? '—'}</td><td style="color:${scol(cl)}">${cl ?? '—'}</td><td style="color:${scol(T)};font-weight:700">${T ?? '—'}</td>` : ''}</tr>`; }).join('');
 }
 function renderResults(L2) {
   const has = L2 && L2.length;
