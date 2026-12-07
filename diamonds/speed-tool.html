@@ -250,7 +250,8 @@ header .sub b{color:var(--brand);font-weight:600}
 .kchart .m{font-size:.8em;font-weight:600}
 .kchart .acc{font-size:.7em;font-weight:400;position:relative;top:-.5em;margin-left:.04em}
 .kchart .dg{display:inline-block;width:.28em;height:.28em;border:max(1.5px,.05em) solid currentColor;border-radius:50%;position:relative;top:-.5em;margin-left:.1em}
-.kchart .c.on .lt::after{content:"";position:absolute;left:50%;width:.95em;transform:translateX(-50%);bottom:-9px;height:3px;border-radius:2px;background:var(--brand)}
+.kchart .c .nw{position:relative;display:inline-block}
+.kchart .c.on .nw::after{content:"";position:absolute;left:0;right:0;bottom:-9px;height:3px;border-radius:2px;background:var(--brand)} /* CJ Dec 7: centered under the whole chord name */
 .kchart .n.on{color:var(--brand)}
 .bar{max-width:640px}
 .bar .btn{padding:9px 13px}
@@ -343,8 +344,7 @@ body:has(.ss-play){padding-block:30px 30px}
 .ss-play .srow{min-height:24px!important;padding:0 6px!important}
 #workCard:has(.pend){display:none!important}
 .ss-play .stage{gap:8px;padding:0}
-.kchart .c .lt{position:relative;display:inline-block}
-.kchart .c.bass .lt::after{content:"";position:absolute;left:50%;width:.95em;transform:translateX(-50%);bottom:-9px;height:0;border-bottom:3px dotted var(--brand);opacity:.85}
+.kchart .c.bass .nw::after{content:"BASS";position:absolute;left:50%;transform:translateX(-50%);bottom:-15px;font-size:10px;font-weight:700;letter-spacing:.12em;line-height:1;color:var(--brand);opacity:.85} /* CJ Dec 7: the word BASS under an inversion's bass note */
 .kchart .n.bass{color:var(--brand);opacity:.6}
 .kchart .bass .m,.kchart .bass .dg{color:#5d554b} /* CJ Dec 3: only the bass note, so its m / ° is greyed */
 .prep{position:absolute;inset:0;z-index:7;pointer-events:none;opacity:0;transition:opacity .2s}
@@ -395,7 +395,7 @@ table.rd{width:100%;border-collapse:collapse;font-size:16px}
 @media (max-width:600px){.rk{grid-template-columns:minmax(0,1fr)}}
 /* CJ Dec 7 (as Step 1): key chart on top, centered; chord row centered; more room above the diagram */
 .ss-wrap:not(.ss-play) #kChart{display:none}
-.ss-play .kchart.ktop{padding:4px 0 0}
+.ss-play .kchart.ktop{padding:4px 0 10px}
 .ss-play .crow2{justify-content:center;margin-bottom:34px!important}
 /* CJ Dec 7: a minimized panel becomes a small symbol; hover says what it is, click opens it (same icon as Step 3) */
 .cline .cico{display:none}
@@ -415,6 +415,8 @@ table.rd{width:100%;border-collapse:collapse;font-size:16px}
 .ss-play.short .stage{gap:6px}
 .ss-play.tiny .kchart.ktop{transform:scale(.85);transform-origin:top center;margin-bottom:-14px}
 .ss-play.tiny .watch .t{font-size:38px}
+/* CJ Dec 7: no interface = nothing about scoring (no Audition/Practice buttons, no score colors) */
+.wrap.nomic .brow.modes .mcol:first-child button{visibility:hidden}
 /* CJ Dec 7: clicking the interface icon opens a small pop-up over the tool (no leaving the screen); picking an input closes it back to the icon */
 .conn.folded{position:relative}
 .conn .cx{display:none}
@@ -1786,7 +1788,7 @@ function kchartHTML() {
   const sc = [0,2,4,5,7,9,11].map(x => (P.key + x) % 12), q = ['', 'm', 'm', '', '', 'm', '°'], d = degreeOf(CUR.name), sl = /\/([A-G][#b]?)$/.exec(CUR.name), bd = sl ? degreeOf(sl[1]) : -1; // CJ Dec 3: inversions also mark the bass note's degree
   const nm = (pc, qq) => { const n = SND[pc]; return `<span class="lt">${n[0]}</span>` + (n[1] ? `<span class="acc">${n[1] === 'b' ? '♭' : '♯'}</span>` : '') + (qq === 'm' ? '<span class="m">m</span>' : qq === '°' ? '<span class="dg"></span>' : ''); };
   const num = (n) => n.replace(/m$/, '<span class="m">m</span>').replace('°', '<span class="dg"></span>');
-  return KNUM.map((n, i) => `<div class="n${i === d ? ' on' : i === bd ? ' bass' : ''}">${num(n)}</div>`).join('') + sc.map((pc, i) => `<div class="c${i === d ? ' on' : i === bd ? ' bass' : ''}">${nm(pc, q[i])}</div>`).join('');
+  return KNUM.map((n, i) => `<div class="n${i === d ? ' on' : i === bd ? ' bass' : ''}">${num(n)}</div>`).join('') + sc.map((pc, i) => `<div class="c${i === d ? ' on' : i === bd ? ' bass' : ''}"><span class="nw">${nm(pc, q[i])}</span></div>`).join('');
 }
 // shrink the big diagram until the tool fits the screen (CJ Dec 3: nothing cut off at the bottom)
 function fitBoard() {
@@ -1907,8 +1909,8 @@ renderStrip = function () {
   $('tSet').innerHTML = SETS.map((s, i) => `<option value="${i}">${s.label}</option>`).join(''); $('tSet').value = P.set;
   const pool = poolNames();
   $('cStrip').innerHTML = listFor(P.sec).map((c, i) => { const b = SP.best[bestKey(c)], on = pool.includes(c.name);
-    return `<button type="button" class="cardc${on ? ' sel' : ' out'}${R && R.phase === 'go' && CUR && CUR.name === c.name ? ' now' : ''}" data-sec="${P.sec}" data-i="${i}" aria-pressed="${on}" title="${P.mode === 'record' ? 'Audition plays every chord' : on ? 'In this round. Tap to take it out.' : 'Tap to add it to the round'}" aria-label="${esc(c.name.replace('b', ' flat').replace('#', ' sharp').replace('/', ' over '))}">
-      ${b != null ? `<span class="best" style="color:${scol(SPEED(b))}">${fmtS(b)}</span>` : ''}<span class="cn">${chordHTML(c.name)}</span>${cardSVG(c)}</button>`; }).join('');
+    return `<button type="button" class="cardc${on ? '' : ' out'}${on && CUR && CUR.name === c.name && (!running || (R && R.phase !== 'wait')) ? ' sel' : ''}" data-sec="${P.sec}" data-i="${i}" aria-pressed="${on}" title="${P.mode === 'record' ? 'Audition plays every chord' : on ? 'In this round. Tap to take it out.' : 'Tap to add it to the round'}" aria-label="${esc(c.name.replace('b', ' flat').replace('#', ' sharp').replace('/', ' over '))}">
+      ${b != null ? `<span class="best" style="color:${connected ? scol(SPEED(b)) : '#a69b8d'}">${fmtS(b)}</span>` : ''}<span class="cn">${chordHTML(c.name)}</span>${cardSVG(c)}</button>`; }).join('');
 };
 $('cStrip').addEventListener('click', e => { const b = e.target.closest('[data-sec]'); if (!b) return; e.stopImmediatePropagation(); if (P.mode === 'record') return;
   const c = listFor(P.sec)[+b.dataset.i], p = poolNames(), k = poolKey();
@@ -1970,7 +1972,7 @@ function nextPop() {
   if (!running || !R) return;
   if (R.i >= rN()) return endRound();
   R.phase = 'wait'; R.t0 = null; stopTick(); marks = {}; cur = -1;
-  showBoard(false); $('cname').innerHTML = '&nbsp;'; $('capoLine').hidden = true; watch(null, '#5d554b'); $('tap').hidden = true;
+  showBoard(false); $('cname').innerHTML = '&nbsp;'; $('capoLine').hidden = true; renderStrip(); watch(null, '#5d554b'); $('tap').hidden = true;
   status(`Chord ${R.i + 1} of ${rN()}`, '');
   const pop = () => { timer = setTimeout(() => { if (running && R && R.phase === 'wait') showChord(); }, 1000 + Math.random() * 1500); };
   if (!connected) return pop();
@@ -1981,7 +1983,7 @@ function nextPop() {
 }
 function showChord() {
   CUR = R.order[R.i]; R.phase = 'go'; marks = {}; cur = -1;
-  renderHeader(); showBoard(true); drawBoard();
+  renderHeader(); showBoard(true); drawBoard(); renderStrip();
   status(connected ? 'Play it!' : 'Play it, then tap', connected ? 'Strum it once' : 'Tap "I played it" or press Space as you strum', true);
   R.t0 = performance.now(); runTick();
   if (connected) listen(); else $('tap').hidden = false;
