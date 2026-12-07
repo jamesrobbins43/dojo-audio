@@ -250,7 +250,8 @@ header .sub b{color:var(--brand);font-weight:600}
 .kchart .m{font-size:.8em;font-weight:600}
 .kchart .acc{font-size:.7em;font-weight:400;position:relative;top:-.5em;margin-left:.04em}
 .kchart .dg{display:inline-block;width:.28em;height:.28em;border:max(1.5px,.05em) solid currentColor;border-radius:50%;position:relative;top:-.5em;margin-left:.1em}
-.kchart .c.on .lt::after{content:"";position:absolute;left:50%;width:.95em;transform:translateX(-50%);bottom:-9px;height:3px;border-radius:2px;background:var(--brand)}
+.kchart .c .nw{position:relative;display:inline-block}
+.kchart .c.on .nw::after{content:"";position:absolute;left:0;right:0;bottom:-9px;height:3px;border-radius:2px;background:var(--brand)} /* CJ Dec 7: centered under the whole chord name */
 .kchart .n.on{color:var(--brand)}
 .bar{max-width:640px}
 .bar .btn{padding:9px 13px}
@@ -343,8 +344,7 @@ body:has(.ss-play){padding-block:4px 8px}
 .ss-play .srow{min-height:24px!important;padding:0 6px!important}
 #workCard:has(.pend){display:none!important}
 .ss-play .stage{gap:8px;padding:0}
-.kchart .c .lt{position:relative;display:inline-block}
-.kchart .c.bass .lt::after{content:"";position:absolute;left:50%;width:.95em;transform:translateX(-50%);bottom:-9px;height:0;border-bottom:3px dotted var(--brand);opacity:.85}
+.kchart .c.bass .nw::after{content:"BASS";position:absolute;left:50%;transform:translateX(-50%);bottom:-15px;font-size:10px;font-weight:700;letter-spacing:.12em;line-height:1;color:var(--brand);opacity:.85} /* CJ Dec 7: the word BASS under an inversion's bass note, no dotted line */
 .kchart .n.bass{color:var(--brand);opacity:.6}
 .kchart .bass .m,.kchart .bass .dg{color:#5d554b} /* CJ Dec 3: only the bass note, so its m / ° is greyed */
 .prep{position:absolute;inset:0;z-index:7;pointer-events:none;opacity:0;transition:opacity .2s}
@@ -359,7 +359,7 @@ body:has(.ss-play){padding-block:4px 8px}
 @media (min-width:641px){.ss-play .crow2 .strip{flex:0 1 auto;order:1}.ss-play .crow2 .cside{order:2}}
 /* CJ Dec 7: key chart on top, centered like the play-along; chord row centered; more room above the diagram */
 .ss-wrap:not(.ss-play) #kChart{display:none}
-.ss-play .kchart.ktop{padding:4px 0 0}
+.ss-play .kchart.ktop{padding:4px 0 10px}
 .ss-play .crow2{justify-content:center;margin-bottom:34px!important}
 /* CJ Dec 7: a minimized section becomes a small icon; hover says what it is (interface icon for the input) */
 .cico{display:none}
@@ -1739,7 +1739,7 @@ function kchartHTML() {
   const sc = [0,2,4,5,7,9,11].map(x => (P.key + x) % 12), q = ['', 'm', 'm', '', '', 'm', '°'], d = degreeOf(CUR.name), sl = /\/([A-G][#b]?)$/.exec(CUR.name), bd = sl ? degreeOf(sl[1]) : -1; // CJ Dec 3: inversions also mark the bass note's degree
   const nm = (pc, qq) => { const n = SND[pc]; return `<span class="lt">${n[0]}</span>` + (n[1] ? `<span class="acc">${n[1] === 'b' ? '♭' : '♯'}</span>` : '') + (qq === 'm' ? '<span class="m">m</span>' : qq === '°' ? '<span class="dg"></span>' : ''); };
   const num = (n) => n.replace(/m$/, '<span class="m">m</span>').replace('°', '<span class="dg"></span>');
-  return KNUM.map((n, i) => `<div class="n${i === d ? ' on' : i === bd ? ' bass' : ''}">${num(n)}</div>`).join('') + sc.map((pc, i) => `<div class="c${i === d ? ' on' : i === bd ? ' bass' : ''}">${nm(pc, q[i])}</div>`).join('');
+  return KNUM.map((n, i) => `<div class="n${i === d ? ' on' : i === bd ? ' bass' : ''}">${num(n)}</div>`).join('') + sc.map((pc, i) => `<div class="c${i === d ? ' on' : i === bd ? ' bass' : ''}"><span class="nw">${nm(pc, q[i])}</span></div>`).join('');
 }
 // shrink the big diagram until the tool fits the screen (CJ Dec 3: nothing cut off at the bottom)
 function fitBoard() {
