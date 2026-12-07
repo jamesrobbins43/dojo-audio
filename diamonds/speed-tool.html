@@ -466,7 +466,7 @@ table.rd{width:100%;border-collapse:collapse;font-size:16px}
     <section class="stage" id="stage" data-cin-at=".board">
       <div class="cname" id="cname"></div>
       <div class="csub" id="capoLine" hidden></div>
-      <div class="brow modes" role="group" aria-label="Mode"><div class="mcol"><button type="button" data-m="practice" aria-pressed="true">Practice</button><button type="button" data-m="record" aria-pressed="false">Audition</button></div><div class="bwrap"><div class="board" id="board"></div><div class="hands" id="hands" hidden><b>Hands off</b><span>Rest your fretting hand.<br>The chord pops up any second.</span></div></div><div class="mcol" aria-hidden="true"></div></div>
+      <div class="brow modes" role="group" aria-label="Mode"><div class="mcol"><button type="button" data-m="practice" aria-pressed="true">Practice</button><button type="button" data-m="record" aria-pressed="false">Audition</button></div><div class="bwrap"><div class="board" id="board"></div><div class="hands" id="hands" hidden><b>Get ready</b><span>Fingers stay in the anchor position.<br>The next chord pops up any second.</span></div></div><div class="mcol" aria-hidden="true"></div></div>
       <div class="watch"><div class="t" id="tm">0.00<small>sec</small></div></div>
       <div class="hold" aria-hidden="true"><i id="hold"></i></div>
       <div class="status"><div class="big" id="sBig">Ready</div><div class="small" id="sSmall"></div></div>
@@ -1887,14 +1887,14 @@ if (COURSE[SP.key]) { P.key = SP.key; spellKey(P.key); } if (SP.sec === 'anchor'
 if (SP.mode === 'record' || SP.mode === 'practice') P.mode = SP.mode;
 const saveSP = () => { SP.key = P.key; SP.sec = P.sec; SP.set = P.set; SP.mode = P.mode; try { localStorage.setItem('dgu-dia-speed', JSON.stringify(SP)); } catch (e) {} };
 saveP = saveSP; // Step 2 never writes Step 1's saved data
-const ROUND_N = 8;
+const ROUND_P = 8; const rN = () => R && R.order ? R.order.length : P.mode === 'record' ? listFor(P.sec).length : ROUND_P; /* Practice: 8 pop-ups from the picked chords. Audition (CJ Dec 7): every chord in the set, once each */
 /* Speed score (Claude's proposal, CJ saw it in the mockup): 100 at 1 s or faster, then the same gentle-then-steep curve as the other scores, never below 10.
    1.5 s 95, 2 s 89, 3 s 73, 4 s 45, 5 s+ 10 */
 const SPEED = t => { if (t <= 1) return 100; const x = (t - 1) / 4; return x >= 1 ? 10 : Math.max(10, Math.floor(100 * (1 - (Math.exp(2 * x) - 1) / (Math.exp(2) - 1)))); };
 const W_S = .5, W_P = .25, W_C = .25; // Total = Speed 50, Pitch 25, Clarity 25
 const poolKey = () => P.key + ':' + P.sec + (P.sec === 'triad' ? ':' + P.set : '');
 const passed1 = c => (P.best[bestKey(c)] || 0) >= 80;
-function poolNames() { const l = listFor(P.sec); let p = (SP.pool[poolKey()] || []).filter(n => l.some(c => c.name === n));
+function poolNames() { const l = listFor(P.sec); if (P.mode === 'record') return l.map(c => c.name); let p = (SP.pool[poolKey()] || []).filter(n => l.some(c => c.name === n));
   if (!p.length) { p = l.filter(passed1).map(c => c.name); if (!p.length) p = [l[0].name]; } return p; }
 const poolList = () => { const n = poolNames(); return listFor(P.sec).filter(c => n.includes(c.name)); };
 const fmtS = t => t.toFixed(2) + ' s';
@@ -1907,10 +1907,10 @@ renderStrip = function () {
   $('tSet').innerHTML = SETS.map((s, i) => `<option value="${i}">${s.label}</option>`).join(''); $('tSet').value = P.set;
   const pool = poolNames();
   $('cStrip').innerHTML = listFor(P.sec).map((c, i) => { const b = SP.best[bestKey(c)], on = pool.includes(c.name);
-    return `<button type="button" class="cardc${on ? ' sel' : ' out'}${R && R.phase === 'go' && CUR && CUR.name === c.name ? ' now' : ''}" data-sec="${P.sec}" data-i="${i}" aria-pressed="${on}" title="${on ? 'In this round. Tap to take it out.' : 'Tap to add it to the round'}" aria-label="${esc(c.name.replace('b', ' flat').replace('#', ' sharp').replace('/', ' over '))}">
+    return `<button type="button" class="cardc${on ? ' sel' : ' out'}${R && R.phase === 'go' && CUR && CUR.name === c.name ? ' now' : ''}" data-sec="${P.sec}" data-i="${i}" aria-pressed="${on}" title="${P.mode === 'record' ? 'Audition plays every chord' : on ? 'In this round. Tap to take it out.' : 'Tap to add it to the round'}" aria-label="${esc(c.name.replace('b', ' flat').replace('#', ' sharp').replace('/', ' over '))}">
       ${b != null ? `<span class="best" style="color:${scol(SPEED(b))}">${fmtS(b)}</span>` : ''}<span class="cn">${chordHTML(c.name)}</span>${cardSVG(c)}</button>`; }).join('');
 };
-$('cStrip').addEventListener('click', e => { const b = e.target.closest('[data-sec]'); if (!b) return; e.stopImmediatePropagation();
+$('cStrip').addEventListener('click', e => { const b = e.target.closest('[data-sec]'); if (!b) return; e.stopImmediatePropagation(); if (P.mode === 'record') return;
   const c = listFor(P.sec)[+b.dataset.i], p = poolNames(), k = poolKey();
   SP.pool[k] = p.includes(c.name) ? (p.length > 1 ? p.filter(n => n !== c.name) : p) : listFor(P.sec).map(x => x.name).filter(n => n === c.name || p.includes(n));
   saveSP(); halt(); freshRun(); }, true);
@@ -1928,13 +1928,14 @@ renderChecks = function () { $('chk').innerHTML = CHECKS2.map((t, i) => `<li><bu
 // ---------- the round ----------
 let R = null, tick = 0;
 function newOrder() { const l = poolList(), o = [];
-  for (let i = 0; i < ROUND_N; i++) { let c, n = 0; do { c = l[Math.floor(Math.random() * l.length)]; } while (l.length > 1 && o.length && c.name === o[o.length - 1].name && ++n < 20); o.push(c); }
+  if (P.mode === 'record') { const a = [...l]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  for (let i = 0; i < ROUND_P; i++) { let c, n = 0; do { c = l[Math.floor(Math.random() * l.length)]; } while (l.length > 1 && o.length && c.name === o[o.length - 1].name && ++n < 20); o.push(c); }
   return o; }
 function showBoard(on) { $('board').style.visibility = on ? 'visible' : 'hidden'; $('hands').hidden = on; }
 function watch(t, col, unit) { $('tm').innerHTML = (t == null ? '0.00' : t.toFixed(2)) + `<small>${unit || 'sec'}</small>`; $('tm').style.color = col || ''; }
 function stopTick() { cancelAnimationFrame(tick); tick = 0; }
 function runTick() { stopTick(); const f = () => { if (!R || R.t0 == null) return; const t = ((L.rec && L.onset ? L.onset : performance.now()) - R.t0) / 1000; watch(t); tick = requestAnimationFrame(f); }; f(); }
-function progress() { $('hold').style.width = (R ? 100 * R.i / ROUND_N : 0) + '%'; }
+function progress() { $('hold').style.width = (R ? 100 * R.i / rN() : 0) + '%'; }
 halt = function () {
   idle = false; $('celeb').classList.remove('on');
   running = false; paused = false; done = false; L.armed = false; L.rec = null; queue = []; pending = null; clearTimeout(timer); stopTick();
@@ -1952,30 +1953,30 @@ function freshRun() {
   renderRound(); renderResults(null);
   idle = true; done = false; paused = false; running = false; $('tap').hidden = true; $('go').disabled = false;
   const n = poolNames().length;
-  status('Ready', `${n === 1 ? 'One chord' : n + ' chords'} in this round. Tap above to change. Press Start.`);
+  status('Ready', P.mode === 'record' ? `All ${n} chords, once each. Press Start.` : `${n === 1 ? 'One chord' : n + ' chords'} in this round. Tap above to change. Press Start.`);
   buttons();
 }
 function startRound() {
   idle = false; done = false; paused = false;
   R = { order: newOrder(), i: 0, res: [], t0: null, phase: null };
   renderRound(); renderResults(null); progress();
-  const go = () => { running = true; buttons(); status('Get ready', 'Take your hand off the neck'); showBoard(false); $('cname').innerHTML = '&nbsp;';
+  const go = () => { running = true; buttons(); status('Get ready', 'Fingers in the anchor position'); showBoard(false); $('cname').innerHTML = '&nbsp;';
     prep($('stage'), () => { if (!running) return; nextPop(); }); };
   if (connected) openMic().then(ok => { if (ok) { L.calib = 0; go(); } else { status('Microphone is off', 'Allow the microphone, then press Start'); idle = true; buttons(); } });
   else go();
 }
-// hands off: wait until the guitar is quiet, then a random 1 to 2.5 s so nobody can guess the moment
+// fingers stay anchored (CJ Dec 7): wait until the strings are quiet (max 3 s), then a random 1 to 2.5 s so nobody can guess the moment
 function nextPop() {
   if (!running || !R) return;
-  if (R.i >= ROUND_N) return endRound();
+  if (R.i >= rN()) return endRound();
   R.phase = 'wait'; R.t0 = null; stopTick(); marks = {}; cur = -1;
   showBoard(false); $('cname').innerHTML = '&nbsp;'; $('capoLine').hidden = true; watch(null, '#5d554b'); $('tap').hidden = true;
-  status(`Chord ${R.i + 1} of ${ROUND_N}`, '');
+  status(`Chord ${R.i + 1} of ${rN()}`, '');
   const pop = () => { timer = setTimeout(() => { if (running && R && R.phase === 'wait') showChord(); }, 1000 + Math.random() * 1500); };
   if (!connected) return pop();
   let quiet = 0, waited = 0;
   const chk = () => { if (!running || !R || R.phase !== 'wait') return; waited += 50; quiet = level < .012 ? quiet + 50 : 0;
-    if (quiet >= 500 || waited >= 6000) return pop(); if (waited === 1500 && quiet < 50) $('sSmall').textContent = 'Let the strings go quiet'; timer = setTimeout(chk, 50); };
+    if (quiet >= 500 || waited >= 3000) return pop(); if (waited === 1500 && quiet < 50) $('sSmall').textContent = 'Let the strings go quiet'; timer = setTimeout(chk, 50); };
   chk();
 }
 function showChord() {
@@ -2020,8 +2021,8 @@ function finishPop(t, p, cl) {
   const c = CUR, k = bestKey(c), prev = SP.best[k], nb = prev == null || t < prev; if (nb) SP.best[k] = t; saveSP();
   const s = SPEED(t); R.res.push({ c, t, s, p, cl });
   watch(t, P.mode === 'record' ? scol(s) : '#18CEFB');
-  if (P.mode === 'record') { $('sBig').innerHTML = `Speed <span style="color:${scol(s)}">${s}</span>` + (p != null ? ` · Pitch <span style="color:${scol(p)}">${p}</span> · Clarity <span style="color:${scol(cl)}">${cl}</span>` : ''); $('sBig').classList.remove('blue'); $('sSmall').textContent = 'Hands off for the next one'; }
-  else status(nb && prev != null ? `New best for ${c.name.replace('#', '♯')}!` : 'Got it', prev != null && !nb ? `Your best: ${fmtS(prev)}` : 'Hands off for the next one', true);
+  if (P.mode === 'record') { $('sBig').innerHTML = `Speed <span style="color:${scol(s)}">${s}</span>` + (p != null ? ` · Pitch <span style="color:${scol(p)}">${p}</span> · Clarity <span style="color:${scol(cl)}">${cl}</span>` : ''); $('sBig').classList.remove('blue'); $('sSmall').textContent = 'Next chord coming'; }
+  else status(nb && prev != null ? `New best for ${c.name.replace('#', '♯')}!` : 'Got it', prev != null && !nb ? `Your best: ${fmtS(prev)}` : 'Next chord coming', true);
   R.i++; progress(); renderRound(); renderStrip();
   timer = setTimeout(nextPop, 1700);
 }
@@ -2067,7 +2068,7 @@ function renderRound() {
   $('rdHead').innerHTML = `<th>#</th><th>Chord</th><th>Time</th>${aud ? '<th>Speed</th><th>Pitch</th><th>Clarity</th><th>Total</th>' : ''}`;
   $('rdRows').innerHTML = L2.length ? L2.map((r, i) => { const T = r.p != null ? clamp(r.s * W_S + r.p * W_P + r.cl * W_C) : null;
     return `<tr><td class="mu">${i + 1}</td><td class="ch">${chordHTML(r.c.name)}</td><td class="tm">${fmtS(r.t)}</td>${aud ? `<td style="color:${scol(r.s)}">${r.s}</td><td style="color:${scol(r.p)}">${r.p}</td><td style="color:${scol(r.cl)}">${r.cl}</td><td style="color:${scol(T)};font-weight:700">${T}</td>` : ''}</tr>`; }).join('')
-    : `<tr><td colspan="7" class="pend">Your ${ROUND_N} chords show up here</td></tr>`;
+    : `<tr><td colspan="7" class="pend">Your ${rN()} chords show up here</td></tr>`;
 }
 function renderResults(L2) {
   const has = L2 && L2.length;
