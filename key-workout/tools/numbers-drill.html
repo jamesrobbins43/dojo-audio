@@ -1,0 +1,28 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Numbers Drill</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap">
+<style>html,body{margin:0;background:#000}body{padding:6px 0 28px}#kwMsg{color:#a69b8d;font:16px Outfit,system-ui,sans-serif;text-align:center;padding:40px 16px}</style>
+<div id="kwMsg">Loading…</div>
+<script>
+/* Key Workout tab: Numbers Drill (CJ Dec 7 2026: its own tab, just before Numbers Play Along). Runs the SAME code as
+   the live Numbers Drill page (/numbers-drill), loaded from that page each time, so the tab always matches the live tool. Key Workout changes: the key comes from Key Workout (no key picker), no title or
+   goal line, and its own saved settings ('dgkp-' in front) so the live tool's choices are never changed. */
+(function(){
+  var k=+new URLSearchParams(location.search).get("key"); if(!(k>=0&&k<12)) k=7;
+  var KEY=["C","Db","D","Eb","E","F","Gb","G","Ab","A","Bb","B"][k];
+  ['dgkp-dgnd:settings'].forEach(function(n){ var s={}; try{ s=JSON.parse(localStorage.getItem(n))||{}; }catch(e){} s.key=KEY; try{ localStorage.setItem(n,JSON.stringify(s)); }catch(e){} });
+  var msg=document.getElementById('kwMsg');
+  var KW='<script>/* Key Workout only */(function(){var n=0;(function go(){var h=document.getElementById("dgu-numbers-play-along");var r=h&&h.shadowRoot;if(!r||!r.querySelector("#setup")){if(++n<300)setTimeout(go,50);return;}'+
+    'var s=document.createElement("style");s.textContent=".wrap>header{display:none!important}#setup .kp,#setup .prow:has(#key){display:none!important}:host{padding-block:6px 28px!important}";r.appendChild(s);})();})();<\/script>';
+  fetch('/numbers-drill',{credentials:'same-origin',cache:'no-cache'}).then(function(r){ if(!r.ok) throw new Error(r.status); return r.text(); }).then(function(t){
+    var d=new DOMParser().parseFromString(t,'text/html'), host=d.getElementById('dgu-numbers-play-along'), box=host&&host.closest('.sqs-code-container');
+    if(!box) throw new Error('no tool');
+    var code=box.innerHTML.split("'dgnp:'").join("'dgkp-dgnd:'");
+    msg.remove();
+    document.body.appendChild(document.createRange().createContextualFragment(code+KW));
+  }).catch(function(){ msg.textContent='This tool could not load. Check your connection and tap the tab again.'; });
+})();
+</script>
