@@ -365,12 +365,11 @@ body:has(.ss-play){padding-block:4px 8px}
 .cico{display:none}
 .ss-play .conn.folded{position:absolute;left:0;top:0;z-index:30;background:transparent;padding:0!important}
 .ss-play .conn.folded .cline>*:not(.cico){display:none!important}
-.ss-play .cline .cico{display:grid;place-items:center;position:relative;width:46px;height:38px;border-radius:10px;border:1px solid var(--line);background:#0f0f0f;color:var(--brand);padding:0;cursor:pointer}
-.ss-play .cline.nomic .cico{color:#6d655c}
-.cico svg{width:28px;height:21px}
-.cico:hover,.cico:focus-visible{border-color:var(--brand)}
-.cico .ctip{display:none;position:absolute;left:0;top:calc(100% + 8px);white-space:nowrap;background:#15120f;color:var(--fg);font:600 14px/1.3 var(--font);padding:8px 12px;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.6);text-align:left;pointer-events:none}
-.cico .ctip small{display:block;font-weight:500;font-size:12px;color:var(--muted)}
+.ss-play .cline .cico{display:inline-flex;position:relative;color:#18CEFB;padding:5px 6px;border-radius:9px;border:1px solid transparent;background:none;cursor:pointer;transition:background .15s,border-color .15s}
+.ss-play .cline.nomic .cico{color:#7a7166}
+.cico svg{width:30px;height:22px;display:block}
+.cico:hover,.cico:focus-visible{background:rgba(24,206,251,.12);border-color:rgba(24,206,251,.35)}
+.cico .ctip{display:none;position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);white-space:pre;background:#1d1a17;border:1px solid #3a342d;color:#fff;font:500 14px/1.2 var(--font);letter-spacing:0;padding:7px 11px;border-radius:8px;z-index:30;pointer-events:none}
 .cico:hover .ctip,.cico:focus-visible .ctip{display:block}
 </style>
 <div class="wrap ss-wrap mode-practice" id="wrap">
@@ -389,7 +388,7 @@ body:has(.ss-play){padding-block:4px 8px}
       </div>
       <button class="link" id="noMic" type="button">I can't record. Let me practice without the mic.</button>
     </div>
-    <div class="cline" id="cLine"><button type="button" class="cico" id="cIco" aria-label="Interface"><svg viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="2" y="5" width="28" height="14" rx="3"/><circle cx="9" cy="12" r="3"/><circle cx="18" cy="12" r="3"/><circle cx="25.5" cy="9.5" r="1.3" fill="currentColor" stroke="none"/><path d="M24 14.5h3"/></svg><span class="ctip" id="cTip">Interface</span></button><span class="ttl">Step 1: Chords</span><span class="cdot"></span><span class="ctag">Input</span><span class="cname2" id="cName">Default microphone</span><button class="chg" id="cChange" type="button">Change</button></div>
+    <div class="cline" id="cLine"><button type="button" class="cico" id="cIco" aria-label="Interface"><svg viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="1.5" y="4.5" width="29" height="15" rx="3.5"/><circle cx="9" cy="12" r="3.6"/><circle cx="9" cy="12" r="1" fill="currentColor"/><circle cx="19.5" cy="12" r="3.6"/><circle cx="19.5" cy="12" r="1" fill="currentColor"/><line x1="26.5" y1="9" x2="26.5" y2="15"/></svg><span class="ctip" id="cTip">Interface</span></button><span class="ttl">Step 1: Chords</span><span class="cdot"></span><span class="ctag">Input</span><span class="cname2" id="cName">Default microphone</span><button class="chg" id="cChange" type="button">Change</button></div>
   </div>
 
   <div class="sets locked" id="sets">
@@ -1662,7 +1661,7 @@ function connUI() {
   $('wrap').classList.toggle('nomic', !connected);
   const o = $('input').selectedOptions[0];
   $('cName').textContent = connected ? (o && o.value !== '__ask' ? o.textContent : 'Default microphone') : 'No mic: practice only';
-  $('cTip').innerHTML = (connected ? 'Interface: ' + esc($('cName').textContent) : 'No mic: practice only') + '<small>Click to change</small>';
+  $('cTip').textContent = connected ? 'Interface: ' + $('cName').textContent.replace(/\s*\([0-9a-f]{4}:[0-9a-f]{4}\)\s*$/i, '') + '  (click to change)' : 'No interface: click to connect'; // same as Step 3
   modeUI();
   // no Settings screen (CJ Dec 3): once connected (or no mic) go straight to the tool, waiting for Start
   if (ok && !$('wrap').classList.contains('ss-play')) openTool();
