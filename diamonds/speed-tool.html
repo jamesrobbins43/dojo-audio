@@ -1955,7 +1955,8 @@ renderStrip = function () {
   $('tSetW').hidden = P.sec !== 'triad';
   $('tSet').innerHTML = SETS.map((s, i) => `<option value="${i}">${s.label}</option>`).join(''); $('tSet').value = P.set;
   const pool = poolNames();
-  $('cStrip').innerHTML = listFor(P.sec).map((c, i) => { const b = SP.best[bestKey(c)], on = pool.includes(c.name);
+  $('cStrip').innerHTML = listFor(P.sec).map((c, i) => { /* CJ Dec 7: only this round's times over the cards; a new round or a mode switch starts clean */
+    const mine = R && R.res ? R.res.filter(r => r.c.name === c.name).map(r => r.t) : [], b = mine.length ? Math.min(...mine) : null, on = pool.includes(c.name);
     return `<button type="button" class="cardc${on ? '' : ' out'}${on && CUR && CUR.name === c.name && (!running || (R && R.phase !== 'wait')) ? ' sel' : ''}" data-sec="${P.sec}" data-i="${i}" aria-pressed="${on}" title="${P.mode === 'record' ? 'Audition plays every chord' : on ? 'In this round. Tap to take it out.' : 'Tap to add it to the round'}" aria-label="${esc(c.name.replace('b', ' flat').replace('#', ' sharp').replace('/', ' over '))}">
       ${b != null ? `<span class="best" style="color:${connected ? scol(SPEED(b)) : '#a69b8d'}">${fmtS(b)}</span>` : ''}<span class="cn">${chordHTML(c.name)}</span>${cardSVG(c)}</button>`; }).join('');
 };
