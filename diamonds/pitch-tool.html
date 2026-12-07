@@ -374,6 +374,7 @@ body:has(.ss-play){padding-block:4px 8px}
 
 .ss-play .conn.pop{display:flex!important;position:absolute;left:0;top:0;z-index:40;width:min(580px,100%);background:#15120f;border:1px solid #3a342d;border-radius:14px;padding:18px 20px!important;box-shadow:0 14px 44px rgba(0,0,0,.75)}
 .ss-play .conn.pop .cline{display:none!important}
+.ss-play.wrap{padding-top:22px}.ss-play .conn.folded,.ss-play .conn.pop{top:18px} /* CJ Dec 7: never touch the top edge */
 </style>
 <div class="wrap ss-wrap mode-practice" id="wrap">
   <header>
@@ -1733,9 +1734,9 @@ function fitBoard() {
   if (!$('wrap').classList.contains('ss-play')) return;
   const vh = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--vh')) || innerHeight, r = document.documentElement.style;
   r.setProperty('--bw', '460px');
-  const st0 = document.querySelector('.stage'), over = st0.getBoundingClientRect().bottom + 10 - vh, w = $('board').getBoundingClientRect().width;
+  const st0 = document.querySelector('.stage'), over = st0.getBoundingClientRect().bottom + 30 - vh /* CJ Dec 7: margin at the bottom */, w = $('board').getBoundingClientRect().width;
   if (over > 0) { r.setProperty('--bw', Math.max(140, Math.floor(w - over / 1.15)) + 'px');
-    const o2 = st0.getBoundingClientRect().bottom + 10 - vh, w2 = $('board').getBoundingClientRect().width;
+    const o2 = st0.getBoundingClientRect().bottom + 30 - vh /* CJ Dec 7: margin at the bottom */, w2 = $('board').getBoundingClientRect().width;
     if (o2 > 0) r.setProperty('--bw', Math.max(140, Math.floor(w2 - o2 / 1.15)) + 'px'); }
 }
 addEventListener('resize', () => requestAnimationFrame(fitBoard));
