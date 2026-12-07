@@ -2213,9 +2213,13 @@ function showResults(L2, O) {
   $('rPass').innerHTML = '<div class="rparts">' + resData.parts.map(([k, v]) => `<span>${k}</span><b style="color:${v == null ? '#6d655c' : scol(v)}">${v == null ? '—' : v + '<small>%</small>'}</b>`).join('') + '</div>';
   $('rAvg').textContent = `Average time ${avg.toFixed(2)} s`;
   const n = v => v == null ? '<td>—</td>' : `<td style="color:${scol(v)}">${v}</td>`;
-  $('rTab').innerHTML = '<tr><th>Chord</th><th>Time</th><th>Speed</th><th>Pitch</th><th>Clarity</th><th>Score</th></tr>' + rows.map(r => `<tr><td>${r.html}</td><td>${r.t == null ? '—' : r.t.toFixed(2) + ' s'}</td>${n(r.s)}${n(r.p)}${n(r.cl)}${n(r.T)}</tr>`).join('');
-  $('rScr').classList.add('on');
+  $('rTab').innerHTML = '<tr><th>Chord</th><th>Time</th><th>Speed</th><th>Pitch</th><th>Clarity</th><th>Total</th></tr>' + rows.map(r => `<tr><td>${r.html}</td><td>${r.t == null ? '—' : r.t.toFixed(2) + ' s'}</td>${n(r.s)}${n(r.p)}${n(r.cl)}${n(r.T)}</tr>`).join('');
+  $('rScr').classList.add('on'); dropTable();
 }
+// CJ Dec 7: the chord table starts below the "Audition results" title (level with the key line), not at the very top
+function dropTable() { const rr = document.querySelector('#rScr .rr'), m = $('rMeta'); if (!rr || !m) return; rr.style.marginTop = '';
+  if (!$('rScr').classList.contains('on') || innerWidth <= 760) return; rr.style.marginTop = Math.max(0, Math.round(m.getBoundingClientRect().top - rr.getBoundingClientRect().top)) + 'px'; }
+addEventListener('resize', () => requestAnimationFrame(dropTable));
 function hideResults() { $('rScr').classList.remove('on'); }
 window.__dguSpeed = { showResults: (...a) => showResults(...a), listFor: (...a) => listFor(...a), SPEED: t => SPEED(t), halt: () => halt() }; // for silent tests
 $('rClose').onclick = hideResults;
@@ -2238,7 +2242,7 @@ $('rDl').onclick = () => {
   g.fillStyle = '#cfc7bb'; g.font = F(500, 18); g.fillText(`Average time ${D.avg.toFixed(2)} s`, 60, 372);
   const cx = [60, 480, 600, 720, 830, 940]; let y = 440;
   g.fillStyle = '#9a9186'; g.font = F(600, 14); g.textAlign = 'left'; g.fillText('CHORD', cx[0], y);
-  g.textAlign = 'right'; ['TIME', 'SPEED', 'PITCH', 'CLARITY', 'SCORE'].forEach((t, i) => g.fillText(t, cx[i + 1], y));
+  g.textAlign = 'right'; ['TIME', 'SPEED', 'PITCH', 'CLARITY', 'TOTAL'].forEach((t, i) => g.fillText(t, cx[i + 1], y));
   D.rows.forEach((r, i) => {
     const yy = y + 22 + i * rowH; g.fillStyle = '#1f1c19'; g.fillRect(60, yy, 880, 1);
     g.textAlign = 'left'; g.fillStyle = '#f2ede4'; g.font = F(700, 28); g.fillText(r.name, cx[0], yy + 42);
