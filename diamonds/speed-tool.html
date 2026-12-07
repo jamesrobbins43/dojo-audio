@@ -445,6 +445,17 @@ table.rd{width:100%;border-collapse:collapse;font-size:16px}
 #keyW{order:-1;align-self:center;justify-content:center}
 .secs{order:0}
 #tSetW{order:1}
+/* CJ Dec 7 (as Step 1): interface pop-up spaced out: title, full-width dropdown, big Connect, then the link; no sentence, label or meter */
+.conn.folded.pop .cfull{width:min(520px,calc(100vw - 40px))!important;padding:30px 32px 26px!important;gap:0!important}
+.conn.folded.pop .cfull h2{margin:0 0 24px!important;font-size:26px!important;line-height:1.2;padding-right:30px}
+.conn.folded.pop .cfull>p{display:none!important}
+.conn.folded.pop .crow{flex-direction:column;align-items:stretch;gap:18px;margin:0 0 22px}
+.conn.folded.pop .crow .opt{display:block;width:100%}
+.conn.folded.pop .lab,.conn.folded.pop .meter{display:none!important}
+.conn.folded.pop select{width:100%;padding:12px 14px;font-size:16px}
+.conn.folded.pop #cBtn{align-self:flex-start;min-width:160px;padding:12px 26px;font-size:17px}
+.conn.folded.pop .link{align-self:flex-start;font-size:15px!important}
+.conn.folded.pop .cx{top:14px;right:14px}
 /* CJ Dec 7: clicking the interface icon opens a small pop-up over the tool (no leaving the screen); picking an input closes it back to the icon */
 .conn.folded{position:relative}
 .conn .cx{display:none}
@@ -471,7 +482,7 @@ table.rd{width:100%;border-collapse:collapse;font-size:16px}
         <label class="opt"><span class="lab">Input</span><select id="input"><option value="">Default microphone</option></select><span class="meter" title="Input level"><i id="meter"></i></span></label>
         <button class="btn primary" id="cBtn" type="button">Connect</button>
       </div>
-      <button class="link" id="noMic" type="button">No interface? Use the timer instead.</button>
+      <button class="link" id="noMic" type="button">I can't record. Let me practice without the mic.</button>
     </div>
     <div class="cline" id="cLine"><span class="ttl">Step 2: Speed</span><span class="cico"><svg viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="1.5" y="4.5" width="29" height="15" rx="3.5"/><circle cx="9" cy="12" r="3.6"/><circle cx="9" cy="12" r="1" fill="currentColor"/><circle cx="19.5" cy="12" r="3.6"/><circle cx="19.5" cy="12" r="1" fill="currentColor"/><line x1="26.5" y1="9" x2="26.5" y2="15"/></svg></span><span class="cdot"></span><span class="ctag">Input</span><span class="cname2" id="cName">Default microphone</span><button class="chg" id="cChange" type="button">Change</button></div>
   </div>
