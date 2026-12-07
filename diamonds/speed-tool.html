@@ -505,6 +505,8 @@ table.rd{width:100%;border-collapse:collapse;font-size:16px}
 #rAvg{margin-top:10px}
 /* CJ Dec 7: the key pop-up sits above everything (chord cards, chord name, diagram) */
 .ss-play .crow2{position:relative;z-index:60}.ss-play .crow2 .cside{position:relative;z-index:61}.kp-pop{z-index:100}
+/* CJ Dec 7: the count-in never sits on top of the status line under it */
+.stage:has(> .prep.on) .rcol .status .small{visibility:hidden}
 /* CJ Dec 7: clicking the interface icon opens a small pop-up over the tool (no leaving the screen); picking an input closes it back to the icon */
 .conn.folded{position:relative}
 .conn .cx{display:none}
@@ -1909,8 +1911,10 @@ function renderChecks() { $('chk').innerHTML = CHECKS.map((t, i) => `<li><button
 $('chk').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b) return; checks[+b.dataset.c] = !checks[+b.dataset.c]; renderChecks(); });
 const KNUM = ['1','2m','3m','4','5','6m','7°'];
 function degreeOf(name) { const sc = [0,2,4,5,7,9,11].map(x => (P.key + x) % 12); return sc.indexOf((rootPc(name) + st.capo) % 12); }
+// CJ Dec 7: in Audition no chord is highlighted until one pops up (else it looks like that chord comes first)
+const curShown = () => P.mode !== 'record' || !!(R && (R.phase === 'go' || R.phase === 'between'));
 function kchartHTML() {
-  const sc = [0,2,4,5,7,9,11].map(x => (P.key + x) % 12), q = ['', 'm', 'm', '', '', 'm', '°'], d = degreeOf(CUR.name), sl = /\/([A-G][#b]?)$/.exec(CUR.name), bd = sl ? degreeOf(sl[1]) : -1; // CJ Dec 3: inversions also mark the bass note's degree
+  const sh = curShown(), sc = [0,2,4,5,7,9,11].map(x => (P.key + x) % 12), q = ['', 'm', 'm', '', '', 'm', '°'], d = sh ? degreeOf(CUR.name) : -1, sl = sh && /\/([A-G][#b]?)$/.exec(CUR.name), bd = sl ? degreeOf(sl[1]) : -1; // CJ Dec 3: inversions also mark the bass note's degree
   const nm = (pc, qq) => { const n = SND[pc]; return `<span class="lt">${n[0]}</span>` + (n[1] ? `<span class="acc">${n[1] === 'b' ? '♭' : '♯'}</span>` : '') + (qq === 'm' ? '<span class="m">m</span>' : qq === '°' ? '<span class="dg"></span>' : ''); };
   const num = (n) => n.replace(/m$/, '<span class="m">m</span>').replace('°', '<span class="dg"></span>');
   return KNUM.map((n, i) => `<div class="n${i === d ? ' on' : i === bd ? ' bass' : ''}">${num(n)}</div>`).join('') + sc.map((pc, i) => `<div class="c${i === d ? ' on' : i === bd ? ' bass' : ''}"><span class="nw">${nm(pc, q[i])}</span></div>`).join('');
@@ -2072,7 +2076,7 @@ renderStrip = function () {
   const pool = poolNames();
   $('cStrip').innerHTML = listFor(P.sec).map((c, i) => { /* CJ Dec 7: only this round's times over the cards; a new round or a mode switch starts clean */
     const mine = R && R.res ? R.res.filter(r => r.c.name === c.name).map(r => r.t) : [], b = mine.length ? Math.min(...mine) : null, on = pool.includes(c.name);
-    return `<button type="button" class="cardc${on ? '' : ' out'}${on && CUR && CUR.name === c.name && (!running || (R && R.phase !== 'wait')) ? ' sel' : ''}" data-sec="${P.sec}" data-i="${i}" aria-pressed="${on}" title="${P.mode === 'record' ? 'Audition plays every chord' : on ? 'In this round. Tap to take it out.' : 'Tap to add it to the round'}" aria-label="${esc(c.name.replace('b', ' flat').replace('#', ' sharp').replace('/', ' over '))}">
+    return `<button type="button" class="cardc${on ? '' : ' out'}${on && CUR && CUR.name === c.name && curShown() && (!running || (R && R.phase !== 'wait')) ? ' sel' : ''}" data-sec="${P.sec}" data-i="${i}" aria-pressed="${on}" title="${P.mode === 'record' ? 'Audition plays every chord' : on ? 'In this round. Tap to take it out.' : 'Tap to add it to the round'}" aria-label="${esc(c.name.replace('b', ' flat').replace('#', ' sharp').replace('/', ' over '))}">
       ${b != null ? `<span class="best" style="color:${connected ? scol(SPEED(b)) : '#a69b8d'}">${fmtS(b)}</span>` : ''}<span class="cn">${chordHTML(c.name)}</span>${cardSVG(c)}</button>`; }).join('');
   { const st0 = $('cStrip'), c0 = st0.querySelector('.cardc'), n = Math.max(listFor('anchor').length, listFor('triad').length); // CJ Dec 7: strip keeps the width of the bigger set
     if (c0) { const cs = getComputedStyle(st0), gap = parseFloat(cs.columnGap || cs.gap) || 0, pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight); st0.style.width = Math.ceil(n * c0.offsetWidth + (n - 1) * gap + pad) + 'px'; st0.style.maxWidth = '100%'; st0.style.justifyContent = 'flex-start'; } }
@@ -2137,7 +2141,7 @@ function nextPop() {
   if (!running || !R) return;
   if (R.i >= rN()) return endRound();
   R.phase = 'wait'; R.t0 = null; stopTick(); marks = {}; cur = -1;
-  showBoard(false); $('cname').innerHTML = '&nbsp;'; $('capoLine').hidden = true; renderStrip(); watch(null, '#5d554b'); $('tap').hidden = true;
+  showBoard(false); $('cname').innerHTML = '&nbsp;'; $('capoLine').hidden = true; renderStrip(); $('kChart').innerHTML = kchartHTML(); watch(null, '#5d554b'); $('tap').hidden = true;
   status(`Chord ${R.i + 1} of ${rN()}`, '');
   const pop = () => { timer = setTimeout(() => { if (running && R && R.phase === 'wait') showChord(); }, 1000 + Math.random() * 1500); };
   if (!connected) return pop();
