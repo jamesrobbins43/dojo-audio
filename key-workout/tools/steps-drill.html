@@ -218,7 +218,7 @@ const store = {
   set(k,v){ try{ localStorage.setItem('dgkp-dgsd:'+k, JSON.stringify(v)); }catch(e){} }
 };
 const settings = Object.assign({steps:['half','whole'], dirs:['up','down'], notes:'nat', str:'mix', chroma:false, keyMode:'all', keys:[7], mode:'steps', showSteps:false, pace:5, perRound:20, sound:true}, store.get('settings', {}));
-if(!Array.isArray(settings.steps)||!settings.steps.filter(k=>STEPS[k]).length) settings.steps=['half','whole'];
+settings.steps=['half','whole']; // Key Workout: always both half and whole steps, no Steps row (CJ Dec 7)
 settings.dirs=['up','down']; // no Direction option (CJ, Nov 6): up or down at random
 settings.notes='all'; // no Notes option (CJ, Nov 6): all 12 notes at random
 settings.str='mix'; // no String option (CJ, Nov 6): every note goes on a random string
@@ -236,7 +236,6 @@ function renderSets(){
   const seg=(label,items)=>{ const [l,cls='']=label.split(' '); return `<div class="prow"><div class="lab">${l}</div><div class="seg ${cls}" role="group" aria-label="${l}">${items}</div></div>`; };
   const both=(list,all)=>list.length===all.length;
   $('sets').innerHTML =
-    (settings.mode==='scale'?'':seg('Steps', `<button type="button" data-step="both" aria-pressed="${both(settings.steps,['half','whole'])}">Both</button>`+Object.keys(STEPS).map(k=>`<button type="button" data-step="${k}" aria-pressed="${settings.steps.length===1&&settings.steps[0]===k}">${STEPS[k].label}</button>`).join(''))) +
     seg('Keys', `<button type="button" data-kmode="all" aria-pressed="${settings.keyMode==='all'}">All keys</button><button type="button" data-kmode="pick" aria-pressed="${settings.keyMode==='pick'}">Choose keys</button>`) +
     (settings.keyMode==='pick' ? `<div class="prow"><div class="lab"></div><div class="seg keys" role="group" aria-label="Major keys">${KEYS.map(([n],k)=>`<button type="button" data-key="${k}" aria-pressed="${settings.keys.includes(k)}" aria-label="${n.replace('♭',' flat').replace('♯',' sharp')} major"><span class="kl">${n[0]}${n.length>1?`<span class="kacc">${n[1]}</span>`:''}</span></button>`).join('')}</div></div>` : '');
 }
