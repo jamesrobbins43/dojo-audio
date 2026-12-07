@@ -1805,7 +1805,7 @@ function renderStrip() {
   $('tSetW').hidden = false; $('tSetW').style.visibility = P.sec === 'triad' ? '' : 'hidden'; // CJ Dec 7: same space in Open and Triads, nothing moves
   $('tSet').innerHTML = SETS.map((s, i) => `<option value="${i}">${s.label}</option>`).join('');
   $('tSet').value = P.set;
-  const card = (c, sec, i) => { const b = !connected ? null : P.mode === 'record' ? (aud && sec === P.sec ? aud.res[i] : null) : P.best[bestKey(c)]; // CJ Dec 7: Audition shows only this audition's scores
+  const card = (c, sec, i) => { const b = !connected || P.mode !== 'record' ? null : (aud && sec === P.sec ? aud.res[i] : null); // CJ Dec 7: Audition shows only this audition's scores; Practice never shows a number
     return `<button type="button" class="cardc${sec === P.sec && i === P.i ? ' sel' : ''}" data-sec="${sec}" data-i="${i}" aria-label="${esc(c.name.replace('b', ' flat').replace('#', ' sharp').replace('/', ' over '))}">
       ${b != null ? `<span class="best" style="color:${scol(b)}">${b >= 80 ? '✓ ' : ''}${b}</span>` : ''}<span class="cn">${chordHTML(c.name)}</span>${cardSVG(c)}</button>`; };
   $('cStrip').innerHTML = listFor(P.sec).map((c, i) => card(c, P.sec, i)).join('');
@@ -1867,7 +1867,7 @@ let paused = false, done = false, curStep = null, pending = null;
 function setMode(m) {
   if (m === 'record' && !connected) return;
   if (P.mode === m) return;
-  P.mode = m; modeUI();
+  P.mode = m; modeUI(); renderStrip();
   if ($('wrap').classList.contains('ss-play')) { halt(); freshRun(); }
 }
 function modeUI() {
