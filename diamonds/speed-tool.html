@@ -424,12 +424,12 @@ table.rd{width:100%;border-collapse:collapse;font-size:16px}
 .kp-btn .acc,.kp-pop .acc{font-size:.62em;position:relative;top:-.42em;margin-left:.03em;font-weight:500}
 .kp-btn .cap{font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--muted,#9a9186);white-space:nowrap}
 .kp-btn:hover .big,.kp.open .kp-btn .big{color:var(--brand,#18CEFB)}
-.kp-pop{position:absolute;top:100%;right:0;z-index:45;display:none;grid-template-columns:repeat(4,auto);gap:6px;padding:12px;margin-top:2px;background:#15120f;border:1px solid #3a342d;border-radius:14px;box-shadow:0 12px 34px rgba(0,0,0,.6)}
+.kp-pop{position:absolute;top:100%;right:0;z-index:45;display:none;grid-template-columns:repeat(4,auto);gap:8px;padding:14px;margin-top:4px;background:#15120f;border:1px solid #4a433a;border-radius:16px;box-shadow:0 0 0 6px rgba(0,0,0,.55),0 22px 60px 10px rgba(0,0,0,.95),0 0 28px rgba(255,255,255,.07)} /* CJ Dec 7: shadow on every pop-up */
 .kp.left .kp-pop{right:auto;left:0}
 .kp.open .kp-pop{display:grid}
-.kp-pop button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:64px;padding:8px 8px 7px;background:#000;border:1px solid #2c2722;border-radius:10px;color:var(--fg,#f2ede4);font:inherit;cursor:pointer}
-.kp-pop button .big{font-size:22px;font-weight:700;line-height:1}
-.kp-pop button .cap{font-size:10.5px;font-weight:600;color:var(--muted,#9a9186);white-space:nowrap;line-height:1}
+.kp-pop button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:86px;padding:11px 10px 10px;background:#000;border:1px solid #2c2722;border-radius:10px;color:var(--fg,#f2ede4);font:inherit;cursor:pointer}
+.kp-pop button .big{font-size:27px;font-weight:700;line-height:1}
+.kp-pop button .cap{font-size:13.5px;font-weight:600;color:#cfc7bb;white-space:nowrap;line-height:1}
 .kp-pop button:hover{border-color:var(--brand,#18CEFB)}
 .kp-pop button[aria-selected="true"]{background:var(--brand,#18CEFB);border-color:var(--brand,#18CEFB);color:#001218}
 .kp-pop button[aria-selected="true"] .cap{color:#00303d}
@@ -441,7 +441,7 @@ table.rd{width:100%;border-collapse:collapse;font-size:16px}
 /* CJ Dec 7: clicking the interface icon opens a small pop-up over the tool (no leaving the screen); picking an input closes it back to the icon */
 .conn.folded{position:relative}
 .conn .cx{display:none}
-.conn.folded.pop .cfull{display:flex!important;flex-direction:column;gap:12px;position:absolute;top:calc(100% + 8px);left:0;z-index:40;width:min(440px,92vw);background:#0d0c0b;border:1px solid #3a342d;border-radius:14px;padding:16px 18px 14px;box-shadow:0 12px 34px rgba(0,0,0,.75);text-align:left}
+.conn.folded.pop .cfull{display:flex!important;flex-direction:column;gap:12px;position:absolute;top:calc(100% + 8px);left:0;z-index:40;width:min(440px,92vw);background:#15120f;border:1px solid #4a433a;border-radius:16px;padding:16px 18px 14px;box-shadow:0 0 0 6px rgba(0,0,0,.55),0 22px 60px 10px rgba(0,0,0,.95),0 0 28px rgba(255,255,255,.07);text-align:left}
 .conn.folded.pop .cfull h2{font-size:20px;padding-right:30px}
 .conn.folded.pop .cfull p{font-size:15px;margin:0}
 .conn.folded.pop .cx{display:block;position:absolute;top:8px;right:10px;background:none;border:0;color:#7a7166;font-size:24px;line-height:1;padding:4px 6px;cursor:pointer}
