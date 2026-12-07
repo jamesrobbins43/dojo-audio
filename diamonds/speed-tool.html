@@ -462,6 +462,36 @@ table.rd{width:100%;border-collapse:collapse;font-size:16px}
 .results .card.rec-only .how,#passB,#rkCard>h2{display:none!important}
 /* CJ Dec 7: Audition = one chance per round: no Redo, no Back */
 .wrap.mode-record #redo,.wrap.mode-record #back{display:none!important}
+/* CJ Dec 7 (as Step 1, ui-icons/results-screen.md): key block at the left edge, cards centered; status + stopwatch right of the diagram; Audition results on their own screen */
+@media (min-width:1180px){.ss-play .crow2{display:grid!important;grid-template-columns:minmax(max-content,1fr) auto 1fr;column-gap:56px;align-items:end}.ss-play .crow2 .cside{justify-self:start}}
+@media (min-width:901px){.ss-play .main{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}}
+.brow.modes .mcol.rcol{flex:0 0 180px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:14px;text-align:left}
+.rcol .watch{text-align:left;width:auto}
+.rcol .watch .t{font-size:clamp(40px,3.6vw,52px)!important}
+.rcol .status{min-height:0;text-align:left;align-items:flex-start;gap:8px}
+.rcol .status .big{font-size:26px!important;line-height:1.2}
+.rcol .status .small{min-height:0;font-size:16px;line-height:1.45;white-space:normal}
+.stage > .prep{flex-direction:column!important;gap:12px!important;font-size:clamp(30px,3vw,40px)!important;padding:10px 14px!important}
+.rscr{position:fixed;inset:0;z-index:70;background:#000;display:none;overflow:auto;padding:28px 24px 26px}
+.rscr.on{display:block}
+.rscr .rin{max-width:1100px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+.rscr .rk{font-size:14px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--brand)}
+.rscr h1{font-size:clamp(30px,4vw,42px);margin:8px 0 10px;line-height:1.15}
+.rscr .rm{font-size:17px;color:#cfc7bb;line-height:1.6}
+.rscr .rtop{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:30px 0 26px}
+.rscr .rtot{font-size:clamp(64px,9vw,96px);font-weight:800;line-height:1}
+.rscr .rtot small{font-size:.4em;margin-left:4px}
+.rscr .rtl{font-size:15px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-weight:600;margin-bottom:6px}
+.rscr .rpass{display:inline-block;margin-top:10px;padding:6px 14px;border-radius:999px;font-weight:700;font-size:15px}
+.rscr table{width:100%;border-collapse:collapse;font-size:20px}
+.rscr th{font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-align:right;padding:0 0 12px}
+.rscr th:first-child,.rscr td:first-child{text-align:left}
+.rscr td{padding:11px 0;border-top:1px solid #1f1c19;text-align:right;font-weight:700}
+.rscr td:first-child{font-size:24px}
+.rscr .rgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:56px;align-items:start;margin-top:12px}
+@media (max-width:760px){.rscr .rgrid{grid-template-columns:1fr;gap:20px}}
+.rscr .rbar{margin-top:auto;padding-top:30px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.rscr .rbar .l,.rscr .rbar .r{display:flex;gap:10px}
 /* CJ Dec 7: clicking the interface icon opens a small pop-up over the tool (no leaving the screen); picking an input closes it back to the icon */
 .conn.folded{position:relative}
 .conn .cx{display:none}
@@ -510,13 +540,11 @@ table.rd{width:100%;border-collapse:collapse;font-size:16px}
   </div>
 
   <div class="main">
-    <section class="stage" id="stage" data-cin-at=".board">
+    <section class="stage" id="stage" data-cin-at=".status">
       <div class="cname" id="cname"></div>
       <div class="csub" id="capoLine" hidden></div>
-      <div class="brow modes" role="group" aria-label="Mode"><div class="mcol"><button type="button" data-m="practice" aria-pressed="true">Practice</button><button type="button" data-m="record" aria-pressed="false">Audition</button></div><div class="bwrap"><div class="board" id="board"></div><div class="hands" id="hands" hidden><b>Get ready</b><span>Fingers stay in the anchor position.<br>The next chord pops up any second.</span></div></div><div class="mcol" aria-hidden="true"></div></div>
-      <div class="watch"><div class="t" id="tm">0.00<small>sec</small></div></div>
+      <div class="brow modes" role="group" aria-label="Mode"><div class="mcol"><button type="button" data-m="practice" aria-pressed="true">Practice</button><button type="button" data-m="record" aria-pressed="false">Audition</button></div><div class="bwrap"><div class="board" id="board"></div><div class="hands" id="hands" hidden><b>Get ready</b><span>Fingers stay in the anchor position.<br>The next chord pops up any second.</span></div></div><div class="mcol rcol"><div class="watch"><div class="t" id="tm">0.00<small>sec</small></div></div><div class="status"><div class="big" id="sBig">Ready</div><div class="small" id="sSmall"></div></div></div></div>
       <div class="hold" aria-hidden="true"><i id="hold"></i></div>
-      <div class="status"><div class="big" id="sBig">Ready</div><div class="small" id="sSmall"></div></div>
       <button class="tap" id="tap" type="button" hidden>I played it <span>Space</span></button>
       <div class="bar">
         <div class="l"><button class="btn" id="back" type="button">Back</button><button class="btn" id="go" type="button">Start</button></div>
@@ -525,6 +553,15 @@ table.rd{width:100%;border-collapse:collapse;font-size:16px}
     </section>
 
     <div class="celeb" id="celeb" role="dialog" aria-live="polite"><div class="box"><div class="tro">🎉</div><h2 id="celH">Congratulations!</h2><p id="celP"></p><div class="cb"><button class="btn primary" id="celNext" type="button"></button><button class="btn" id="celX" type="button">Keep practicing</button></div></div></div>
+    <div class="rscr" id="rScr" role="dialog" aria-label="Audition results"><div class="rin">
+      <div class="rgrid"><div class="rl">
+      <div class="rk" id="rKick">Step 2: Speed</div>
+      <h1>Audition results</h1>
+      <div class="rm" id="rMeta"></div>
+      <div class="rtop"><div><div class="rtl">Total</div><div class="rtot" id="rTot"></div></div><div id="rPass"></div><div class="rm" id="rAvg"></div></div>
+      </div><div class="rr"><table id="rTab"></table></div></div>
+      <div class="rbar"><div class="l"><button class="btn primary" id="rAgain" type="button">Go again</button><button class="btn" id="rClose" type="button">Back to chords</button></div><div class="r"><button class="btn" id="rDl" type="button">Download score</button></div></div>
+    </div></div>
     <section class="results">
       <div class="card rec-only">
         <div class="sc2">
@@ -1996,7 +2033,7 @@ renderStrip = function () {
     return `<button type="button" class="cardc${on ? '' : ' out'}${on && CUR && CUR.name === c.name && (!running || (R && R.phase !== 'wait')) ? ' sel' : ''}" data-sec="${P.sec}" data-i="${i}" aria-pressed="${on}" title="${P.mode === 'record' ? 'Audition plays every chord' : on ? 'In this round. Tap to take it out.' : 'Tap to add it to the round'}" aria-label="${esc(c.name.replace('b', ' flat').replace('#', ' sharp').replace('/', ' over '))}">
       ${b != null ? `<span class="best" style="color:${connected ? scol(SPEED(b)) : '#a69b8d'}">${fmtS(b)}</span>` : ''}<span class="cn">${chordHTML(c.name)}</span>${cardSVG(c)}</button>`; }).join('');
   { const st0 = $('cStrip'), c0 = st0.querySelector('.cardc'), n = Math.max(listFor('anchor').length, listFor('triad').length); // CJ Dec 7: strip keeps the width of the bigger set
-    if (c0) { const cs = getComputedStyle(st0), gap = parseFloat(cs.columnGap || cs.gap) || 0, pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight); st0.style.minWidth = `min(${Math.ceil(n * c0.offsetWidth + (n - 1) * gap + pad)}px, 100%)`; st0.style.justifyContent = 'flex-start'; } }
+    if (c0) { const cs = getComputedStyle(st0), gap = parseFloat(cs.columnGap || cs.gap) || 0, pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight); st0.style.width = Math.ceil(n * c0.offsetWidth + (n - 1) * gap + pad) + 'px'; st0.style.maxWidth = '100%'; st0.style.justifyContent = 'flex-start'; } }
 };
 $('cStrip').addEventListener('click', e => { const b = e.target.closest('[data-sec]'); if (!b) return; e.stopImmediatePropagation(); demoChord(listFor(P.sec)[+b.dataset.i]); if (P.mode === 'record' || running) return;
   const c = listFor(P.sec)[+b.dataset.i], p = poolNames(), k = poolKey();
@@ -2114,6 +2151,62 @@ function finishPop(t, p, cl) {
   R.i++; progress(); renderRound(); renderStrip();
   timer = setTimeout(nextPop, 1700);
 }
+
+// ---------- CJ Dec 7: Audition results on their own full screen, with a dated "Download score" (as Step 1) ----------
+let resData = null;
+const plainNm = n => n.replace(/#/g, '♯').replace(/([A-G])b/g, '$1♭');
+function showResults(L2, O) {
+  const d = new Date(), A = perChord(L2);
+  const rows = poolList().map(c => { const r = A.find(x => x.c.name === c.name); if (!r) return { name: plainNm(c.name), html: chordHTML(c.name), t: null, s: null, p: null, cl: null, T: null };
+    const s2 = SPEED(r.t), p = r.p != null ? Math.round(r.p) : null, cl = r.cl != null ? Math.round(r.cl) : null;
+    return { name: plainNm(c.name), html: chordHTML(c.name), t: r.t, s: s2, p, cl, T: p != null ? clamp(s2 * W_S + p * W_P + cl * W_C) : null }; });
+  const kind = P.sec === 'anchor' ? 'Open chords' : 'Triads · ' + SETS[P.set].label, avg = L2.reduce((a, r) => a + r.t, 0) / L2.length;
+  resData = { d, key: KEYNAME(P.key), kind, rows, tot: O, avg };
+  const when = d.toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }) + ', ' + d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+  $('rMeta').innerHTML = `Key of ${esc(resData.key)} · ${esc(kind)}<br>${esc(when)}`;
+  $('rTot').innerHTML = `${O}<small>%</small>`; $('rTot').style.color = scol(O);
+  const ok = O >= 80;
+  $('rPass').innerHTML = `<span class="rpass" style="background:${ok ? scol(O) : 'transparent'};color:${ok ? '#001218' : '#e6e0d6'};border:1px solid ${ok ? scol(O) : '#4a433a'}">${ok ? 'Passed' : (80 - O) + ' to go · 80 passes'}</span>`;
+  $('rAvg').textContent = `Average time ${avg.toFixed(2)} s`;
+  const n = v => v == null ? '<td>—</td>' : `<td style="color:${scol(v)}">${v}</td>`;
+  $('rTab').innerHTML = '<tr><th>Chord</th><th>Time</th><th>Speed</th><th>Pitch</th><th>Clarity</th><th>Score</th></tr>' + rows.map(r => `<tr><td>${r.html}</td><td>${r.t == null ? '—' : r.t.toFixed(2) + ' s'}</td>${n(r.s)}${n(r.p)}${n(r.cl)}${n(r.T)}</tr>`).join('');
+  $('rScr').classList.add('on');
+}
+function hideResults() { $('rScr').classList.remove('on'); }
+window.__dguSpeed = { showResults: (...a) => showResults(...a), listFor: (...a) => listFor(...a), SPEED: t => SPEED(t), halt: () => halt() }; // for silent tests
+$('rClose').onclick = hideResults;
+$('rAgain').onclick = () => { hideResults(); $('go').click(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') hideResults(); });
+$('rDl').onclick = () => {
+  if (!resData) return;
+  const D = resData, W = 1000, rowH = 64, H = 450 + D.rows.length * rowH + 60, cv = document.createElement('canvas'), sc = 2;
+  cv.width = W * sc; cv.height = H * sc; const g = cv.getContext('2d'); g.scale(sc, sc);
+  const F = (w, z) => `${w} ${z}px Outfit, Figtree, Arial, sans-serif`;
+  g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#18CEFB'; g.font = F(700, 16); g.fillText('DIAMONDS · STEP 2: SPEED', 60, 70);
+  g.fillStyle = '#f2ede4'; g.font = F(800, 40); g.fillText('Audition results', 60, 120);
+  g.fillStyle = '#cfc7bb'; g.font = F(500, 20);
+  g.fillText(`Key of ${D.key} · ${D.kind}`, 60, 160);
+  g.fillText(D.d.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) + ', ' + D.d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }), 60, 190);
+  g.fillStyle = '#9a9186'; g.font = F(600, 15); g.fillText('TOTAL', 60, 245);
+  g.fillStyle = scol(D.tot); g.font = F(800, 84); g.fillText(D.tot + '%', 60, 320);
+  g.font = F(700, 20); g.fillStyle = D.tot >= 80 ? scol(D.tot) : '#e6e0d6'; g.fillText(D.tot >= 80 ? 'Passed' : (80 - D.tot) + ' to go · 80 passes', 300, 290);
+  g.fillStyle = '#cfc7bb'; g.font = F(500, 18); g.fillText(`Average time ${D.avg.toFixed(2)} s`, 300, 320);
+  const cx = [60, 480, 600, 720, 830, 940]; let y = 400;
+  g.fillStyle = '#9a9186'; g.font = F(600, 14); g.textAlign = 'left'; g.fillText('CHORD', cx[0], y);
+  g.textAlign = 'right'; ['TIME', 'SPEED', 'PITCH', 'CLARITY', 'SCORE'].forEach((t, i) => g.fillText(t, cx[i + 1], y));
+  D.rows.forEach((r, i) => {
+    const yy = y + 22 + i * rowH; g.fillStyle = '#1f1c19'; g.fillRect(60, yy, 880, 1);
+    g.textAlign = 'left'; g.fillStyle = '#f2ede4'; g.font = F(700, 28); g.fillText(r.name, cx[0], yy + 42);
+    g.textAlign = 'right'; g.font = F(700, 24);
+    g.fillStyle = r.t == null ? '#6d655c' : '#f2ede4'; g.fillText(r.t == null ? '—' : r.t.toFixed(2) + ' s', cx[1], yy + 42);
+    [r.s, r.p, r.cl, r.T].forEach((v, k) => { g.fillStyle = v == null ? '#6d655c' : scol(v); g.fillText(v == null ? '—' : String(v), cx[k + 2], yy + 42); });
+  });
+  g.textAlign = 'left'; g.fillStyle = '#6d655c'; g.font = F(500, 13); g.fillText("Don't Give Up · dontgiveup.pro", 60, H - 30);
+  const pad = x => String(x).padStart(2, '0'), d = D.d;
+  const fn = `Diamonds-Step2-Speed-${D.key.split(' ')[0].replace('♭', 'b').replace('♯', '#')}-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.png`;
+  cv.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = fn; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }, 'image/png');
+};
 function endRound() {
   running = false; done = true; R.phase = null; stopTick(); L.armed = false; $('tap').hidden = true;
   const L2 = R.res, avg = L2.reduce((a, r) => a + r.t, 0) / L2.length;
@@ -2125,6 +2218,7 @@ function endRound() {
     const ok = O >= 80;
     status(ok ? 'Passed!' : 'Round complete', ok ? 'Fast and clean. Add another chord above, or go again.' : 'Go again to beat your score', ok);
     if (ok) $('sBig').style.color = scol(O);
+    showResults(L2, O);
   } else status('Round complete', connected ? 'See your strengths and your chords, then go again' : 'See your times and your chords, then go again', true);
   renderStrip(); buttons();
 }
