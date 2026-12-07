@@ -372,7 +372,7 @@ body:has(.ss-play){padding-block:4px 8px}
 .stage:has(> .prep.on) .status{visibility:hidden}
 #stgCard{display:none;flex:1 1 auto;max-width:560px;margin:0;text-align:left;align-self:center}
 .wrap.showres.mode-practice:not(.nomic) #stgCard{display:flex;flex-direction:column;justify-content:center} .wrap.showres.mode-practice:not(.nomic) #board,.wrap.showres.mode-practice:not(.nomic) #cname,.wrap.showres.mode-practice:not(.nomic) #capoLine{display:none!important} #stgCard{overflow:hidden;box-sizing:border-box}
-#stgCard{background:transparent!important;border:0!important;box-shadow:none!important;margin-left:44px!important;padding:6px 0!important;width:410px;max-width:calc(100% - 140px);flex:0 1 auto} .wrap.showres.mode-practice:not(.nomic) .brow.modes .mcol[aria-hidden]{display:none} #stgCard>h2,#stgCard .sh em,#stgCard .fx{display:none!important} /* CJ Dec 7: no card colour, no heading, no praise line, no Focus next; just the top strength + 2 sliders, away from the mode buttons */ /* CJ Dec 7: after the strum, strengths take the diagram's place; Your chords stays put on the right */ /* CJ Dec 7: Ready count-in sits on the status line, never on the diagram */
+#stgCard{background:transparent!important;border:0!important;box-shadow:none!important;margin-left:44px!important;padding:6px 0!important;width:410px;max-width:calc(100% - 140px);flex:0 1 auto} .wrap.showres.mode-practice:not(.nomic) .brow.modes .mcol:last-child{display:none} .fing{font-size:15px;font-weight:600;color:var(--brand);white-space:nowrap;min-width:84px} #stgCard>h2,#stgCard .sh em,#stgCard .fx{display:none!important} /* CJ Dec 7: no card colour, no heading, no praise line, no Focus next; just the top strength + 2 sliders, away from the mode buttons */ /* CJ Dec 7: after the strum, strengths take the diagram's place; Your chords stays put on the right */ /* CJ Dec 7: Ready count-in sits on the status line, never on the diagram */
 .wrap.ss-play{gap:12px}
 .board{max-width:min(350px,max(200px,calc((var(--vh,100vh) - 500px) / 1.154)))}
 .ss-play .results{gap:10px}.ss-play .card{padding:10px 16px}.ss-play .card h2{margin-bottom:4px;font-size:19px}.ss-play .row{min-height:26px;padding:2px 0}.ss-play .srow{min-height:28px;padding:2px 6px}.ss-play .sc strong{font-size:30px}.ss-play .sc .ov strong{font-size:48px}.ss-play .passb{margin-top:8px}
@@ -447,7 +447,7 @@ body:has(.ss-play){padding-block:4px 8px}
     <section class="stage" id="stage" data-cin-at=".status">
       <div class="cname" id="cname"></div>
       <div class="csub" id="capoLine" hidden></div>
-      <div class="brow modes" role="group" aria-label="Mode"><div class="mcol"><button type="button" data-m="practice" aria-pressed="true">Practice</button><button type="button" data-m="record" aria-pressed="false">Audition</button></div><div class="board" id="board"></div><div class="card prac-only stg" id="stgCard"><h2>Your strengths</h2><div id="stgBox"></div></div><div class="mcol" aria-hidden="true"></div></div>
+      <div class="brow modes" role="group" aria-label="Mode"><div class="mcol"><button type="button" data-m="practice" aria-pressed="true">Practice</button><button type="button" data-m="record" aria-pressed="false">Audition</button></div><div class="board" id="board"></div><div class="card prac-only stg" id="stgCard"><h2>Your strengths</h2><div id="stgBox"></div></div><div class="mcol"><div class="fing" id="fingLine" aria-live="polite"></div></div></div>
       <div class="hold" aria-hidden="true"><i id="hold"></i></div>
       <div class="status"><div class="big" id="sBig">Ready</div><div class="small" id="sSmall"></div></div>
       <div class="bar">
@@ -479,7 +479,7 @@ body:has(.ss-play){padding-block:4px 8px}
         <h2>Your chords</h2>
         <div id="chdBox"></div>
       </div>
-      <div class="card prac-only">
+      <div class="card prac-only" id="kicCard" hidden style="display:none"><!-- CJ Dec 7: Keep it clean removed -->
         <h2>Keep it clean</h2>
         <ul class="tips" id="pTips"></ul>
       </div>
@@ -868,6 +868,26 @@ const sLabelAny = s => (s === 0 ? 'Low E' : s === 5 ? 'High E' : SNAME[s]);
 // ---------- diagram ----------
 let marks = {}; // string -> 'good'|'warn'|'bad'
 let cur = -1;   // string being prompted
+// CJ Dec 7: finger numbers on the big diagram (low E .. high E; 0 = not fretted, 'T' = thumb)
+const FINGERS = {
+  '3,-1,0,0,3,3': [2,0,0,0,3,4], '-1,0,2,0,1,3': [0,0,2,0,1,4], '-1,2,-1,2,3,0': [0,1,0,2,3,0], '-1,3,-1,0,3,3': [0,2,0,0,3,4],
+  '-1,-1,0,2,3,3': [0,0,0,1,3,4], '0,2,-1,0,3,3': [0,1,0,0,3,4], '-1,2,0,0,3,3': [0,1,0,0,3,4], '2,-1,0,2,3,2': ['T',0,0,1,3,2],
+  '2,-1,0,2,3,0': ['T',0,0,1,3,0], '3,-1,0,0,1,-1': [3,0,0,0,1,0], '3,-1,0,2,3,0': [2,0,0,1,3,0], '-1,2,0,0,1,-1': [0,2,0,0,1,0],
+  '-1,0,2,2,3,0': [0,0,1,2,3,0], '-1,4,2,2,3,0': [0,4,1,2,3,0], '-1,0,2,0,1,0': [0,0,2,0,1,0], '0,3,2,0,1,0': [0,3,2,0,1,0],
+  '3,3,2,0,1,0': [4,3,2,0,1,0], '-1,0,0,2,3,0': [0,0,0,1,3,0], '-1,-1,0,2,1,1': [0,0,0,2,1,1], '0,2,-1,0,3,0': [0,1,0,0,3,0],
+  '0,2,2,0,0,0': [0,2,3,0,0,0], '-1,3,3,0,1,0': [0,3,4,0,1,0], '2,-1,2,2,0,0': [1,0,2,3,0,0], '-1,4,4,2,0,0': [0,3,4,1,0,0],
+  '-1,0,2,4,0,0': [0,0,1,3,0,0], '-1,2,4,4,0,0': [0,1,3,4,0,0], '-1,6,4,4,0,0': [0,4,1,2,0,0], '-1,4,2,4,0,0': [0,3,1,4,0,0],
+  '0,2,2,4,0,0': [0,1,2,4,0,0], '4,-1,2,4,0,0': [3,0,1,4,0,0], '4,-1,4,4,0,0': [1,0,2,3,0,0]
+};
+function fingersOf(c) {
+  const fr = c.frets, k = fr.join(',');
+  if (FINGERS[k]) return FINGERS[k];
+  // fallback (triads etc.): lowest fret = finger 1 (shared = small barre), each fret higher = next finger
+  const pos = fr.map(f => f > 0 ? f : null), on = pos.filter(f => f != null); if (!on.length) return fr.map(() => 0);
+  const lo = Math.min(...on), used = {};
+  return pos.map(f => { if (f == null) return 0; if (f === lo) return 1; let n = Math.min(4, 1 + f - lo); while (used[n] && n < 4) n++; used[n] = 1; return n; });
+}
+const fingerName = f => f === 'T' ? 'Thumb' : 'Finger ' + f;
 function drawBoard() {
   const c = chord(), fr = c.frets;
   const fretted = fr.filter(f => f > 0);
@@ -895,15 +915,16 @@ function drawBoard() {
       const y = y0 + (fr[s] - first + 0.5) * fh;
       const fill = mk || ((c.anchor || []).includes(s) ? '#18CEFB' : '#f1ebe2');
       g += `<g opacity="${dim ? 0.45 : 1}"><circle cx="${x}" cy="${y}" r="14" fill="${fill}"/>`;
-      const n = NOTE[shapePc(s)];
-      g += `<text x="${x - (n.length > 1 ? 3 : 0)}" y="${y + 5}" text-anchor="middle" font-family="'DGU Digits',Outfit,sans-serif" font-weight="700" font-size="14" fill="#000">${n[0]}</text>`;
-      if (n.length > 1) g += `<text x="${x + 5.5}" y="${y - 1}" text-anchor="middle" font-family="'DGU Digits',Outfit,sans-serif" font-weight="400" font-size="9" fill="#000">${n[1] === '#' ? '♯' : '♭'}</text>`;
+      const fg = fingersOf(c)[s] || ''; // CJ Dec 7: finger numbers, not note names
+      g += `<text x="${x}" y="${y + 5.5}" text-anchor="middle" font-family="'DGU Digits',Outfit,sans-serif" font-weight="700" font-size="16" fill="#000">${fg}</text>`;
       g += `</g>`;
     }
   }
   (c.opt || []).forEach(([s, f]) => { if (fr[s] >= 0) return; const x = sx(s); if (f === 0) g += `<circle cx="${x}" cy="${y0 - 22}" r="13" fill="none" stroke="#6d655c" stroke-width="2" stroke-dasharray="3 3"/>`; else g += `<circle cx="${x}" cy="${y0 + (f - first + 0.5) * fh}" r="13" fill="none" stroke="#6d655c" stroke-width="2" stroke-dasharray="3 3"/>`; });
   g += '</svg>';
   $('board').innerHTML = g;
+  // CJ Dec 7: during the single strings, small words to the right name the finger for that string
+  const fl = $('fingLine'); if (fl) { const fg = cur >= 0 && fr[cur] > 0 ? fingersOf(c)[cur] : null; fl.textContent = cur >= 0 ? (fg ? fingerName(fg) : (fr[cur] === 0 ? 'Open string' : '')) : ''; }
 }
 
 // ---------- results state ----------
