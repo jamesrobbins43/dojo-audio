@@ -229,6 +229,14 @@ select option,select optgroup{background:#000;color:var(--fg)}
 .status .hold{width:100%;max-width:200px;margin:10px auto 2px;visibility:hidden}.status .hold.on{visibility:visible} /* CJ Dec 7: bar under the Hold word */
 #chdCard{position:relative;padding:30px 40px 20px!important;margin-top:16px;overflow:visible}#chdCard>h2{position:absolute;top:0;left:50%;transform:translate(-50%,-50%);margin:0!important;padding:5px 18px;border:1px solid #3a342d;border-radius:10px;background:#000;white-space:nowrap;line-height:1.2} /* CJ Dec 7: more side room; title centered in its own box on the top line */
 .btn.ico{min-width:0!important;width:60px;height:44px;padding:0!important;display:inline-grid;place-items:center;border-radius:14px}.btn.ico svg{width:24px;height:24px}
+/* CJ Dec 7: shared step marker (ui-icons/step-marker.md) - which step you're on, every screen */
+.dsteps{display:inline-flex;align-items:center;gap:6px;font-family:inherit;user-select:none;pointer-events:auto}
+.dsteps i{font-style:normal;width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;font-size:12px;font-weight:700;color:#7d756b;border:1.5px solid #3a342d;line-height:1}
+.dsteps i.on{background:#18CEFB;border-color:#18CEFB;color:#000}
+.dsteps b{margin-left:6px;font-size:14px;font-weight:700;color:#18CEFB;letter-spacing:.02em}
+.wrap>.dsteps{position:absolute;top:19px;left:58px;z-index:31}
+.wrap:not(.ss-play)>.dsteps{display:none}@media (max-width:860px){.wrap>.dsteps b{display:none}}
+.rscr .rk .dsteps b{text-transform:none;letter-spacing:.02em;font-size:15px}
 #go.btn{min-width:0!important;width:60px;height:44px;padding:0!important;display:inline-grid;place-items:center;background:#18CEFB!important;border-color:#18CEFB!important;color:#000!important;border-radius:14px}#go.btn svg{width:22px;height:22px;fill:currentColor}#go.btn.pz{background:#ef4444!important;border-color:#ef4444!important;color:#fff!important}#go.btn:hover{filter:brightness(1.1)} /* CJ Dec 7: green play / red pause icon */
 </style>
 <style>.kwopt{flex-basis:100%;align-items:flex-start}.kwopt .lab{padding-top:9px}.kwchips{display:flex;flex-wrap:wrap;gap:6px}.kwchips button{border:1px solid var(--line);background:rgba(0,0,0,.45);color:var(--muted);border-radius:8px;padding:7px 13px;font:600 16px/1.15 var(--font);display:flex;flex-direction:column;align-items:center}.kwchips button small{font-size:11px;font-weight:500;opacity:.8}.kwchips button{position:relative}.kwtip{display:none;position:absolute;z-index:20;top:calc(100% + 6px);left:50%;transform:translateX(-50%);background:#15120f;border:0;border-radius:10px;padding:8px 10px 6px;flex-direction:column;align-items:center;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.6)}.kwtip b{font-size:15px;color:#f2b25c;font-weight:700;line-height:1}@media (hover:hover){.kwchips button:hover .kwtip{display:flex}}.kwchips button.show .kwtip{display:flex}.kwchips button:hover{color:var(--fg)}.kwchips button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#001218}.kwprog{font-size:15px;font-weight:600;color:var(--brand);min-height:20px;letter-spacing:.04em}#kwList{display:flex;flex-direction:column;gap:4px;margin-top:10px}.kwrow{display:flex;justify-content:space-between;align-items:center;border:1px solid transparent;background:transparent;color:var(--fg);border-radius:8px;padding:8px 12px;font:700 22px/1 var(--font);cursor:pointer;text-align:left}.kwrow:hover{border-color:var(--line)}.kwrow.on{background:rgba(24,206,251,.08);border-color:rgba(24,206,251,.45)}.kwrow strong{font-size:26px}</style>
@@ -484,6 +492,7 @@ body:has(.ss-play){padding-block:4px 8px}
 .audt b{font-size:28px}.audt small{font-size:.55em}
 </style>
 <div class="wrap ss-wrap mode-practice" id="wrap">
+  <div class="dsteps" data-step="1"></div>
   <header>
     <h1>Step 1: Chords</h1>
     <p class="sub">Every note of the chord in tune and clean</p>
@@ -530,7 +539,7 @@ body:has(.ss-play){padding-block:4px 8px}
 
     <div class="rscr" id="rScr" role="dialog" aria-label="Audition results"><div class="rin">
       <div class="rgrid"><div class="rl">
-      <div class="rk" id="rKick">Step 1: Chords</div>
+      <div class="rk" id="rKick"><div class="dsteps" data-step="1"></div></div>
       <h1>Audition results</h1>
       <div class="rm" id="rMeta"></div>
       <div class="rtop"><div><div class="rtl">Total</div><div class="rtot" id="rTot"></div></div><div id="rPass"></div></div>
@@ -2146,6 +2155,14 @@ function hear() {
   }).catch(() => { status('Sound did not load', 'Check your connection'); if (wasArmed) relisten(); });
 }
 $('hear').onclick = hear;
+// CJ Dec 7: shared step marker (ui-icons/step-marker.md)
+function dguSteps(el) {
+  const NAMES = ['Chords', 'Speed', 'Timing'], n = +el.dataset.step || 1;
+  el.setAttribute('role', 'img'); el.setAttribute('aria-label', 'Step ' + n + ' of 3: ' + NAMES[n - 1]);
+  el.innerHTML = NAMES.map((t, k) => '<i' + (k + 1 === n ? ' class="on"' : '') + ' title="Step ' + (k + 1) + ': ' + t + '">' + (k + 1) + '</i>').join('') + '<b>' + NAMES[n - 1] + '</b>';
+}
+document.querySelectorAll('.dsteps').forEach(dguSteps);
+
 
 // ---------- Record: score at the end, 80+ passes ----------
 function relisten() { if (curStep != null) queue.unshift(curStep); next(); }
