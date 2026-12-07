@@ -351,7 +351,13 @@ $('frame').addEventListener('load',()=>{
   if(ro) ro.disconnect();
   try{ const d=$('frame').contentDocument; d.documentElement.style.overflow='hidden'; ro=new ResizeObserver(fit); ro.observe(d.querySelector('.wrap')||d.body); ro.observe(d.body); [...d.body.children].forEach(e=>{ if(e.tagName!=='SCRIPT') ro.observe(e); }); fit(); }catch(e){}
 });
-key=(+new URLSearchParams(location.search).get("key"))||0; showLen();
+key=(+new URLSearchParams(location.search).get("key"))||0;
+// Key Workout page = timed workout only (CJ Dec 7): the page shows 10 / 20 / 30 min on the key line, so skip the length screen
+const KWLEN=(()=>{ try{ return !!(window.frameElement&&window.frameElement.dataset.kwlen==='1'); }catch(e){ return false; } })();
+if(KWLEN){ $('lenSeg').closest('.len').hidden=true; $('otherBtn').hidden=true;
+  window.__kwSetLen=n=>{ if(!LENGTHS[n]) return; len=n; store.set('len',len); drawParts(); };
+  showPlan(); }
+else showLen();
 dguSpace({host:$('frame'), act:function(){ try{ const R=$('frame').contentWindow.__dguSpace; if(R&&R.press) R.press(); }catch(e){} }});
 })();
 </script>
