@@ -371,6 +371,9 @@ body:has(.ss-play){padding-block:4px 8px}
 .cico:hover,.cico:focus-visible{background:rgba(24,206,251,.12);border-color:rgba(24,206,251,.35)}
 .cico .ctip{display:none;position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);white-space:pre;background:#1d1a17;border:1px solid #3a342d;color:#fff;font:500 14px/1.2 var(--font);letter-spacing:0;padding:7px 11px;border-radius:8px;z-index:30;pointer-events:none}
 .cico:hover .ctip,.cico:focus-visible .ctip{display:block}
+
+.ss-play .conn.pop{display:flex!important;position:absolute;left:0;top:0;z-index:40;width:min(580px,100%);background:#15120f;border:1px solid #3a342d;border-radius:14px;padding:18px 20px!important;box-shadow:0 14px 44px rgba(0,0,0,.75)}
+.ss-play .conn.pop .cline{display:none!important}
 </style>
 <div class="wrap ss-wrap mode-practice" id="wrap">
   <header>
@@ -1130,6 +1133,7 @@ $('input').onchange = async () => {
     L.calib = 0;
     if (!(await openMic())) stopAll(true);
   }
+  if ($('conn').classList.contains('pop')) tryConnect(); // picking an input in the pop-up connects and closes it
 };
 fillInputs();
 function closeMic() {
@@ -1664,6 +1668,7 @@ function connUI() {
   $('cTip').textContent = connected ? 'Interface: ' + $('cName').textContent.replace(/\s*\([0-9a-f]{4}:[0-9a-f]{4}\)\s*$/i, '') + '  (click to change)' : 'No interface: click to connect'; // same as Step 3
   modeUI();
   // no Settings screen (CJ Dec 3): once connected (or no mic) go straight to the tool, waiting for Start
+  if (ok && $('conn').classList.contains('pop')) { $('conn').classList.remove('pop'); $('conn').classList.add('folded'); openTool(); return; }
   if (ok && !$('wrap').classList.contains('ss-play')) openTool();
 }
 async function tryConnect() {
@@ -1681,7 +1686,12 @@ async function tryConnect() {
 }
 $('cBtn').onclick = tryConnect;
 $('noMic').onclick = () => { P.nomic = true; saveP(); connUI(); };
-$('cIco').onclick = () => $('cChange').click();
+// CJ Dec 7: the interface opens as a pop-up over the tool, then shrinks back to the icon
+function openPop() { halt(); idle = false; const c = $('conn'); c.classList.remove('folded'); c.classList.add('pop'); fillInputs(); }
+function closePop() { const c = $('conn'); if (!c.classList.contains('pop') || !(connected || P.nomic)) return; c.classList.remove('pop'); connUI(); openTool(); }
+$('cIco').onclick = e => { e.stopPropagation(); openPop(); };
+document.addEventListener('mousedown', e => { if ($('conn').classList.contains('pop') && !$('conn').contains(e.target)) closePop(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closePop(); });
 $('cChange').onclick = () => { halt(); idle = false; ssSetup(); $('conn').classList.remove('folded'); };
 // the input carries across tools: if the browser already allows the mic, start folded
 (async () => { try { const p = await navigator.permissions.query({ name: 'microphone' }); if (p.state === 'granted') { connected = true; await fillInputs(); } } catch (e) {}
@@ -1920,6 +1930,7 @@ dguSpace({ host: $('wrap'), act: () => { if (!$('wrap').classList.contains('ss-p
 dguNoFooter($('wrap'), $('wrap'), () => $('wrap').classList.contains('ss-play') && (running || paused));
 
 renderSettings(); renderChecks(); renderHeader(); drawBoard(); blankRows(); renderStrings(); renderTips(false); modeUI();
+if (!connected && !P.nomic) { openTool(); openPop(); } // CJ Dec 7: first visit = pop-up over the tool, no separate screen
 })();
 
 </script>
