@@ -492,6 +492,11 @@ table.rd{width:100%;border-collapse:collapse;font-size:16px}
 @media (max-width:760px){.rscr .rgrid{grid-template-columns:1fr;gap:20px}}
 .rscr .rbar{margin-top:auto;padding-top:30px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .rscr .rbar .l,.rscr .rbar .r{display:flex;gap:10px}
+/* CJ Dec 7 (as Step 1, results-screen.md section 5): center each block on the section beside it */
+@media (min-width:901px){.ss-play .stage{position:relative}.ss-play .brow.modes{justify-content:flex-start}.ss-play .board{margin-left:56px}.ss-play .main{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
+.ss-play .brow.modes .mcol.rcol{position:absolute;flex:none;transform:translate(-50%,-50%);align-items:center;text-align:center;z-index:2}
+.ss-play .hands{padding:0 6px}.ss-play .hands b{font-size:clamp(26px,2.6vw,34px)}.ss-play .hands span{font-size:16px;line-height:1.5;white-space:normal;max-width:240px}.ss-play .rcol .watch{text-align:center}.ss-play .rcol .status{text-align:center;align-items:center}}
+@media (min-width:1180px){.ss-play .crow2 .cside{position:relative;align-self:start}.ss-play .crow2 .cside #tSetW{position:absolute;top:calc(100% + 10px);left:0;right:0;display:flex;justify-content:center}.ss-play .crow2 .cside .secs{margin:0}}
 /* CJ Dec 7: clicking the interface icon opens a small pop-up over the tool (no leaving the screen); picking an input closes it back to the icon */
 .conn.folded{position:relative}
 .conn .cx{display:none}
@@ -543,7 +548,7 @@ table.rd{width:100%;border-collapse:collapse;font-size:16px}
     <section class="stage" id="stage" data-cin-at=".status">
       <div class="cname" id="cname"></div>
       <div class="csub" id="capoLine" hidden></div>
-      <div class="brow modes" role="group" aria-label="Mode"><div class="mcol"><button type="button" data-m="practice" aria-pressed="true">Practice</button><button type="button" data-m="record" aria-pressed="false">Audition</button></div><div class="bwrap"><div class="board" id="board"></div><div class="hands" id="hands" hidden><b>Get ready</b><span>Fingers stay in the anchor position.<br>The next chord pops up any second.</span></div></div><div class="mcol rcol"><div class="watch"><div class="t" id="tm">0.00<small>sec</small></div></div><div class="status"><div class="big" id="sBig">Ready</div><div class="small" id="sSmall"></div></div></div></div>
+      <div class="brow modes" role="group" aria-label="Mode"><div class="mcol"><button type="button" data-m="practice" aria-pressed="true">Practice</button><button type="button" data-m="record" aria-pressed="false">Audition</button></div><div class="bwrap"><div class="board" id="board"></div><div class="hands" id="hands" hidden><b>Get ready</b><span>Fingers stay in the anchor position. The next chord pops up any second.</span></div></div><div class="mcol rcol"><div class="watch"><div class="t" id="tm">0.00<small>sec</small></div></div><div class="status"><div class="big" id="sBig">Ready</div><div class="small" id="sSmall"></div></div></div></div>
       <div class="hold" aria-hidden="true"><i id="hold"></i></div>
       <button class="tap" id="tap" type="button" hidden>I played it <span>Space</span></button>
       <div class="bar">
@@ -1003,7 +1008,7 @@ function drawBoard() {
   }
   (c.opt || []).forEach(([s, f]) => { if (fr[s] >= 0) return; const x = sx(s); if (f === 0) g += `<circle cx="${x}" cy="${y0 - 22}" r="13" fill="none" stroke="#6d655c" stroke-width="2" stroke-dasharray="3 3"/>`; else g += `<circle cx="${x}" cy="${y0 + (f - first + 0.5) * fh}" r="13" fill="none" stroke="#6d655c" stroke-width="2" stroke-dasharray="3 3"/>`; });
   g += '</svg>';
-  $('board').innerHTML = g;
+  $('board').innerHTML = g; requestAnimationFrame(placeStatus);
 }
 
 // ---------- results state ----------
@@ -1903,6 +1908,34 @@ function kchartHTML() {
   return KNUM.map((n, i) => `<div class="n${i === d ? ' on' : i === bd ? ' bass' : ''}">${num(n)}</div>`).join('') + sc.map((pc, i) => `<div class="c${i === d ? ' on' : i === bd ? ' bass' : ''}"><span class="nw">${nm(pc, q[i])}</span></div>`).join('');
 }
 // shrink the big diagram until the tool fits the screen (CJ Dec 3: nothing cut off at the bottom)
+// CJ Dec 7 (as Step 1): key block centered on the chord-card boxes; chord name + progress bar centered on the diagram; stopwatch + status centered on the diagram's height, midway between it and the results column
+function placeSide() {
+  const sd = document.querySelector('.ss-play .crow2 .cside'), cd = document.querySelector('#cStrip .cardc');
+  if (!sd) return; sd.style.transform = '';
+  if (!cd || innerWidth < 1180) return;
+  const a = sd.getBoundingClientRect(), b = cd.getBoundingClientRect();
+  sd.style.transform = `translateY(${Math.round((b.top + b.bottom) / 2 - (a.top + a.bottom) / 2)}px)`;
+}
+function placeName() {
+  const b = $('board'); ['cname', 'capoLine'].forEach(id => { const e = $(id); if (!e) return; e.style.transform = '';
+    if (innerWidth < 901 || !b.offsetWidth) return; const r = e.getBoundingClientRect(), q = b.getBoundingClientRect();
+    e.style.transform = `translateX(${Math.round((q.left + q.right) / 2 - (r.left + r.right) / 2)}px)`; });
+  const hd = $('hands'); if (hd) { hd.style.left = hd.style.width = hd.style.right = ''; if (innerWidth >= 901 && b.offsetWidth) { const q = b.getBoundingClientRect(), w = hd.parentElement.getBoundingClientRect(); hd.style.left = (q.left - w.left) + 'px'; hd.style.width = q.width + 'px'; hd.style.right = 'auto'; } } // Get ready sits exactly over the diagram
+  const h = document.querySelector('.stage > .hold'); if (!h) return; h.style.transform = ''; h.style.width = ''; h.style.maxWidth = '';
+  if (innerWidth >= 901 && b.offsetWidth) { const q = b.getBoundingClientRect(), gw = Math.round(q.width * 176 / 260); h.style.width = gw + 'px'; h.style.maxWidth = 'none';
+    const r = h.getBoundingClientRect(); h.style.transform = `translateX(${Math.round((q.left + q.right) / 2 - (r.left + r.right) / 2)}px)`; }
+}
+function placeStatus() {
+  placeSide(); placeName();
+  const st = document.querySelector('.rcol'), stage = $('stage'), res = document.querySelector('.main > .results');
+  if (!st) return; st.style.left = st.style.top = st.style.width = '';
+  if (!res || innerWidth < 901 || !$('wrap').classList.contains('ss-play')) return;
+  const sv = $('board').querySelector('svg'); if (!sv) return;
+  const sr = stage.getBoundingClientRect(), rl = res.getBoundingClientRect().left, b = sv.getBoundingClientRect();
+  const top = b.top + b.height * 50 / 300, bot = b.top + b.height * 286 / 300, l = b.left + b.width * 218 / 260 + 40;
+  st.style.left = ((l + rl) / 2 - sr.left) + 'px'; st.style.top = ((top + bot) / 2 - sr.top) + 'px'; st.style.width = Math.max(120, Math.min(240, rl - l - 24)) + 'px';
+}
+addEventListener('resize', () => requestAnimationFrame(placeStatus));
 function fitBoard() {
   if (!$('wrap').classList.contains('ss-play')) return;
   const vh = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--vh')) || innerHeight, r = document.documentElement.style;
@@ -1911,13 +1944,14 @@ function fitBoard() {
   if (over > 0) { r.setProperty('--bw', Math.max(118, Math.floor(w - over / 1.15)) + 'px');
     const o2 = st0.getBoundingClientRect().bottom + 30 - vh, w2 = $('board').getBoundingClientRect().width;
     if (o2 > 0) r.setProperty('--bw', Math.max(118, Math.floor(w2 - o2 / 1.15)) + 'px'); }
+  placeStatus();
 }
 addEventListener('resize', () => requestAnimationFrame(fitBoard));
 let lastVh = '';
 new MutationObserver(() => { const v = document.documentElement.style.getPropertyValue('--vh'); if (v !== lastVh) { lastVh = v; requestAnimationFrame(fitBoard); } }).observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
 function renderHeader() {
   requestAnimationFrame(fitBoard);
-  $('kChart').innerHTML = kchartHTML(); renderStrip();
+  $('kChart').innerHTML = kchartHTML(); renderStrip(); requestAnimationFrame(placeStatus);
   $('cname').innerHTML = chordHTML(CUR.name);
   $('capoLine').hidden = !st.capo;
   $('capoLine').innerHTML = st.capo ? `Capo ${st.capo} · sounds like ${chordHTML(soundName(CUR.name))}` : '';
