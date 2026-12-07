@@ -229,6 +229,14 @@ select option,select optgroup{background:#000;color:var(--fg)}
 .status .hold{width:100%;max-width:200px;margin:10px auto 2px;visibility:hidden}.status .hold.on{visibility:visible} /* CJ Dec 7: bar under the Hold word */
 #chdCard{position:relative;padding:30px 40px 20px!important;margin-top:16px;overflow:visible}#chdCard>h2{position:absolute;top:0;left:50%;transform:translate(-50%,-50%);margin:0!important;padding:5px 18px;border:1px solid #3a342d;border-radius:10px;background:#000;white-space:nowrap;line-height:1.2} /* CJ Dec 7: more side room; title centered in its own box on the top line */
 .btn.ico{min-width:0!important;width:60px;height:44px;padding:0!important;display:inline-grid;place-items:center;border-radius:14px}.btn.ico svg{width:24px;height:24px}
+/* CJ Dec 7: Practice | Audition = one toggle like Open | Triads (Audition red when on) */
+.brow.modes .mcol:not(.rcol){flex:none!important;flex-direction:row!important;align-self:center;gap:0!important;border:1px solid var(--line);border-radius:999px;overflow:hidden;padding:0}
+.brow.modes .mcol:not(.rcol)>button{border:0!important;border-radius:0!important;opacity:1!important;background:transparent;color:var(--muted)!important;font-size:15px;padding:7px 16px}
+.brow.modes .mcol:not(.rcol)>button:hover:not(:disabled):not([aria-pressed="true"]){color:var(--fg)!important}
+.brow.modes .mcol:not(.rcol)>button[aria-pressed="true"]{background:var(--brand)!important;color:#001218!important}
+.brow.modes .mcol:not(.rcol)>button[data-m="record"][aria-pressed="true"]{background:#ff4d4d!important;color:#fff!important}
+.brow.modes .mcol:not(.rcol)>button:disabled{opacity:.35!important}
+.wrap.nomic .brow.modes .mcol:not(.rcol){border:0}
 /* CJ Dec 7: shared step marker (ui-icons/step-marker.md) - which step you're on, every screen */
 .dsteps{display:inline-flex;align-items:center;gap:6px;font-family:inherit;user-select:none;pointer-events:auto}
 .dsteps i{font-style:normal;width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;font-size:12px;font-weight:700;color:#7d756b;border:1.5px solid #3a342d;line-height:1}
