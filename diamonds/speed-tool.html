@@ -155,7 +155,7 @@ select option,select optgroup{background:#000;color:var(--fg)}
 <style>
 /* ===== DIAMONDS Pitch tool (course copy, Dec 2 2026): pick a key, tap a chord diagram, Practice it, Record it for a score ===== */
 :root{--accent:#18CEFB;--accent-ink:#001218;--yellow:#FFD23F}
-body{padding-block:20px 24px}
+body{padding-block:30px 30px;padding-left:max(28px,env(safe-area-inset-left,0px));padding-right:max(28px,env(safe-area-inset-right,0px))} /* CJ Dec 7: always a margin on every side, never touching the edges */
 .wrap{gap:16px}
 header .sub b{color:var(--brand);font-weight:600}
 /* connect panel: full until connected, then one line above the settings */
@@ -334,7 +334,7 @@ header .sub b{color:var(--brand);font-weight:600}
 .cline .ttl{display:none;font-weight:700;font-size:18px;color:var(--fg);margin-right:10px;flex:none}
 .ss-play .cline .ttl{display:inline}
 .ss-play header{display:none!important}
-body:has(.ss-play){padding-block:4px 8px}
+body:has(.ss-play){padding-block:30px 30px}
 .ss-play .conn.folded{padding:6px 14px}
 .ss-play .board{max-width:var(--bw,350px)}
 .ss-play .crow2{margin-bottom:14px!important}
@@ -408,6 +408,23 @@ table.rd{width:100%;border-collapse:collapse;font-size:16px}
 .conn.folded .cline .cico svg{width:30px;height:22px;display:block}
 .conn.folded .cline[data-tip]:hover::after{content:attr(data-tip);position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);white-space:nowrap;background:#1d1a17;border:1px solid #3a342d;color:#fff;font-size:14px;font-weight:500;letter-spacing:0;padding:7px 11px;border-radius:8px;z-index:30;pointer-events:none}
 .ss-play .cline .ttl{margin-right:6px}
+/* CJ Dec 7: short screens tighten the spacing so the margins stay (diagram shrinks first) */
+.ss-play.short .crow2{margin-bottom:16px!important}
+.ss-play.short .kchart.ktop{padding:0}
+.ss-play.short .watch .t{font-size:46px}
+.ss-play.short .stage{gap:6px}
+.ss-play.tiny .kchart.ktop{transform:scale(.85);transform-origin:top center;margin-bottom:-14px}
+.ss-play.tiny .watch .t{font-size:38px}
+/* CJ Dec 7: clicking the interface icon opens a small pop-up over the tool (no leaving the screen); picking an input closes it back to the icon */
+.conn.folded{position:relative}
+.conn .cx{display:none}
+.conn.folded.pop .cfull{display:flex!important;flex-direction:column;gap:12px;position:absolute;top:calc(100% + 8px);left:0;z-index:40;width:min(440px,92vw);background:#0d0c0b;border:1px solid #3a342d;border-radius:14px;padding:16px 18px 14px;box-shadow:0 12px 34px rgba(0,0,0,.75);text-align:left}
+.conn.folded.pop .cfull h2{font-size:20px;padding-right:30px}
+.conn.folded.pop .cfull p{font-size:15px;margin:0}
+.conn.folded.pop .cx{display:block;position:absolute;top:8px;right:10px;background:none;border:0;color:#7a7166;font-size:24px;line-height:1;padding:4px 6px;cursor:pointer}
+.conn.folded.pop .cx:hover{color:#fff}
+.conn.folded.pop .cline .cico{background:rgba(24,206,251,.12);border-color:rgba(24,206,251,.35)}
+.conn.folded.pop .cline[data-tip]:hover::after{display:none}
 </style>
 <div class="wrap ss-wrap mode-practice" id="wrap">
   <header>
@@ -417,8 +434,9 @@ table.rd{width:100%;border-collapse:collapse;font-size:16px}
 
   <div class="conn" id="conn">
     <div class="cfull">
-      <h2>Connect your guitar</h2>
-      <p>Pick the input your guitar or mic comes in on, then press Connect.</p>
+      <button class="cx" id="cX" type="button" aria-label="Close">&times;</button>
+      <h2 id="cH">Connect your guitar</h2>
+      <p id="cP">Pick the input your guitar or mic comes in on, then press Connect.</p>
       <div class="crow">
         <label class="opt"><span class="lab">Input</span><select id="input"><option value="">Default microphone</option></select><span class="meter" title="Input level"><i id="meter"></i></span></label>
         <button class="btn primary" id="cBtn" type="button">Connect</button>
@@ -1713,12 +1731,28 @@ async function tryConnect() {
   }
   connUI();
 }
-$('cBtn').onclick = tryConnect;
-$('noMic').onclick = () => { P.nomic = true; saveP(); connUI(); };
+$('cBtn').onclick = async () => { const was = connected; await tryConnect(); if (connected && $('conn').classList.contains('pop')) { popClose(); if (!was) { halt(); freshRun(); } } };
+$('noMic').onclick = () => { const pop = $('conn').classList.contains('pop'); if (pop) { connected = false; popClose(); halt(); } P.nomic = true; saveP(); connUI(); if (pop) freshRun(); };
 $('cChange').onclick = () => { halt(); idle = false; ssSetup(); $('conn').classList.remove('folded'); };
+// CJ Dec 7: the icon opens a pop-up over the tool instead of leaving the screen
+function popOpen() {
+  if (typeof pausePop === 'function' && running) pausePop();
+  $('cH').textContent = connected ? 'Interface' : 'Connect your guitar';
+  $('cBtn').textContent = connected ? 'Done' : 'Connect';
+  $('cP').textContent = connected ? 'Pick the input your guitar comes in on.' : 'Pick the input your guitar or mic comes in on, then press Connect.';
+  $('noMic').hidden = !connected;
+  $('conn').classList.add('pop');
+  if (connected && typeof openMic === 'function' && !stream) openMic().then(() => meterLoop());
+}
+function popClose() { $('conn').classList.remove('pop'); }
+function popToggle() { $('conn').classList.contains('pop') ? popClose() : popOpen(); }
+$('cX').onclick = e => { e.stopPropagation(); popClose(); };
 $('cLine').setAttribute('role', 'button'); $('cLine').tabIndex = 0;
-$('cLine').addEventListener('click', e => { if (!$('conn').classList.contains('folded') || e.target.closest('#cChange')) return; $('cChange').click(); });
-$('cLine').addEventListener('keydown', e => { if (e.key === 'Enter' && $('conn').classList.contains('folded')) $('cChange').click(); });
+$('cLine').addEventListener('click', e => { if (!$('conn').classList.contains('folded')) return; popToggle(); });
+$('cLine').addEventListener('keydown', e => { if (e.key === 'Enter' && $('conn').classList.contains('folded')) popToggle(); });
+$('input').addEventListener('change', () => { if (connected && $('input').value !== '__ask' && $('conn').classList.contains('pop')) { setTimeout(() => { connUI(); popClose(); }, 150); } });
+document.addEventListener('mousedown', e => { if ($('conn').classList.contains('pop') && !e.target.closest('#conn')) popClose(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('conn').classList.contains('pop')) popClose(); });
 // the input carries across tools: if the browser already allows the mic, start folded
 (async () => { try { const p = await navigator.permissions.query({ name: 'microphone' }); if (p.state === 'granted') { connected = true; await fillInputs(); } } catch (e) {}
   connUI(); })();
@@ -1758,11 +1792,11 @@ function kchartHTML() {
 function fitBoard() {
   if (!$('wrap').classList.contains('ss-play')) return;
   const vh = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--vh')) || innerHeight, r = document.documentElement.style;
-  r.setProperty('--bw', '460px');
-  const st0 = document.querySelector('.stage'), over = st0.getBoundingClientRect().bottom + 10 - vh, w = $('board').getBoundingClientRect().width;
-  if (over > 0) { r.setProperty('--bw', Math.max(140, Math.floor(w - over / 1.15)) + 'px');
-    const o2 = st0.getBoundingClientRect().bottom + 10 - vh, w2 = $('board').getBoundingClientRect().width;
-    if (o2 > 0) r.setProperty('--bw', Math.max(140, Math.floor(w2 - o2 / 1.15)) + 'px'); }
+  r.setProperty('--bw', '460px'); $('wrap').classList.toggle('short', vh < 880); $('wrap').classList.toggle('tiny', vh < 760);
+  const st0 = document.querySelector('.stage'), over = st0.getBoundingClientRect().bottom + 30 - vh, w = $('board').getBoundingClientRect().width;
+  if (over > 0) { r.setProperty('--bw', Math.max(118, Math.floor(w - over / 1.15)) + 'px');
+    const o2 = st0.getBoundingClientRect().bottom + 30 - vh, w2 = $('board').getBoundingClientRect().width;
+    if (o2 > 0) r.setProperty('--bw', Math.max(118, Math.floor(w2 - o2 / 1.15)) + 'px'); }
 }
 addEventListener('resize', () => requestAnimationFrame(fitBoard));
 let lastVh = '';
@@ -1918,7 +1952,7 @@ function freshRun() {
   renderRound(); renderResults(null);
   idle = true; done = false; paused = false; running = false; $('tap').hidden = true; $('go').disabled = false;
   const n = poolNames().length;
-  status('Ready', `${n === 1 ? 'One chord' : n + ' chords'} in this round. Tap the chords above to change them. Press Start or Space.`);
+  status('Ready', `${n === 1 ? 'One chord' : n + ' chords'} in this round. Tap above to change. Press Start.`);
   buttons();
 }
 function startRound() {
