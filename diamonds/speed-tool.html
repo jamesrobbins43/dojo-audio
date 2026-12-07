@@ -438,6 +438,13 @@ table.rd{width:100%;border-collapse:collapse;font-size:16px}
 .ss-play .conn.folded{position:absolute;left:0;top:0;z-index:30}
 .ss-play .cline .ttl{display:none!important}
 .wrap.ss-play{position:relative}
+/* CJ Dec 7 (as Step 1): strengths card stripped down: no card look, no heading, no praise line, no Focus next */
+#stgCard2{background:transparent;border:0;box-shadow:none}
+#stgCard2>h2,#stgCard2 .sh em,#stgCard2 .fx{display:none}
+/* CJ Dec 7 (as Step 1): big key letter on top, centered over Open/Triads */
+#keyW{order:-1;align-self:center;justify-content:center}
+.secs{order:0}
+#tSetW{order:1}
 /* CJ Dec 7: clicking the interface icon opens a small pop-up over the tool (no leaving the screen); picking an input closes it back to the icon */
 .conn.folded{position:relative}
 .conn .cx{display:none}
