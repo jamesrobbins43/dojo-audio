@@ -504,7 +504,7 @@ table.rd{width:100%;border-collapse:collapse;font-size:16px}
 .rscr .rr,.rscr .rbar{padding-right:56px}
 #rAvg{margin-top:10px}
 /* CJ Dec 7: the key pop-up sits above everything (chord cards, chord name, diagram) */
-.ss-play .crow2{position:relative;z-index:60}.ss-play .crow2 .cside{position:relative;z-index:61}.kp-pop{z-index:100}
+.ss-play .crow2{position:relative;z-index:60}.ss-play .conn.pop,.ss-play .conn.folded.pop{z-index:120!important}.ss-play .crow2 .cside{position:relative;z-index:61}.kp-pop{z-index:100}
 /* CJ Dec 7: the count-in never sits on top of the status line under it */
 .stage:has(> .prep.on) .rcol .status .small{visibility:hidden}
 /* CJ Dec 7: clicking the interface icon opens a small pop-up over the tool (no leaving the screen); picking an input closes it back to the icon */
@@ -2274,7 +2274,7 @@ function endRound() {
 }
 function pausePop() {
   if (!running) return; running = false; paused = true; L.armed = false; L.rec = null; clearTimeout(timer); stopTick(); prepCancel($('stage'));
-  if (R) { R.phase = null; R.t0 = null; } $('tap').hidden = true; showBoard(false); $('cname').innerHTML = '&nbsp;'; watch(null, '#5d554b');
+  if (R) { R.phase = null; R.t0 = null; } $('tap').hidden = true; showBoard(false); $('hands').hidden = true; /* CJ Dec 7: one message while paused */ $('cname').innerHTML = '&nbsp;'; watch(null, '#5d554b');
   status('Paused', 'Press Resume or Space to carry on. This chord starts over.'); buttons();
 }
 function resumePop() { paused = false; running = true; buttons(); if (connected) openMic().then(() => nextPop()); else nextPop(); }
