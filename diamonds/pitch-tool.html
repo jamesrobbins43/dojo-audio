@@ -368,7 +368,9 @@ body:has(.ss-play){padding-block:4px 8px}
 .kchart .bass .m,.kchart .bass .dg{color:#5d554b} /* CJ Dec 3: only the bass note, so its m / ° is greyed */
 .prep{position:absolute;inset:0;z-index:7;pointer-events:none;opacity:0;transition:opacity .2s}
 .prep.on{opacity:1}
-.stage:has(> .prep.on) .status{visibility:hidden} /* CJ Dec 7: Ready count-in sits on the status line, never on the diagram */
+.stage:has(> .prep.on) .status{visibility:hidden}
+#stgCard{display:none;flex:1 1 auto;max-width:560px;margin:0;text-align:left;align-self:center}
+.wrap.showres.mode-practice:not(.nomic) #stgCard{display:block} .wrap.showres.mode-practice:not(.nomic) #board,.wrap.showres.mode-practice:not(.nomic) #cname,.wrap.showres.mode-practice:not(.nomic) #capoLine{display:none!important} #stgCard{overflow:hidden;box-sizing:border-box} /* CJ Dec 7: after the strum, strengths take the diagram's place; Your chords stays put on the right */ /* CJ Dec 7: Ready count-in sits on the status line, never on the diagram */
 .wrap.ss-play{gap:12px}
 .board{max-width:min(350px,max(200px,calc((var(--vh,100vh) - 500px) / 1.154)))}
 .ss-play .results{gap:10px}.ss-play .card{padding:10px 16px}.ss-play .card h2{margin-bottom:4px;font-size:19px}.ss-play .row{min-height:26px;padding:2px 0}.ss-play .srow{min-height:28px;padding:2px 6px}.ss-play .sc strong{font-size:30px}.ss-play .sc .ov strong{font-size:48px}.ss-play .passb{margin-top:8px}
@@ -443,7 +445,7 @@ body:has(.ss-play){padding-block:4px 8px}
     <section class="stage" id="stage" data-cin-at=".status">
       <div class="cname" id="cname"></div>
       <div class="csub" id="capoLine" hidden></div>
-      <div class="brow modes" role="group" aria-label="Mode"><div class="mcol"><button type="button" data-m="practice" aria-pressed="true">Practice</button><button type="button" data-m="record" aria-pressed="false">Audition</button></div><div class="board" id="board"></div><div class="mcol" aria-hidden="true"></div></div>
+      <div class="brow modes" role="group" aria-label="Mode"><div class="mcol"><button type="button" data-m="practice" aria-pressed="true">Practice</button><button type="button" data-m="record" aria-pressed="false">Audition</button></div><div class="board" id="board"></div><div class="card prac-only stg" id="stgCard"><h2>Your strengths</h2><div id="stgBox"></div></div><div class="mcol" aria-hidden="true"></div></div>
       <div class="hold" aria-hidden="true"><i id="hold"></i></div>
       <div class="status"><div class="big" id="sBig">Ready</div><div class="small" id="sSmall"></div></div>
       <div class="bar">
@@ -470,10 +472,6 @@ body:has(.ss-play){padding-block:4px 8px}
         <h2>Check yourself</h2>
         <ul class="chk" id="chk"></ul>
         <p class="pnote" id="pNote">When all four are true, switch to Audition for your score. 80 or more passes.</p>
-      </div>
-      <div class="card prac-only stg" id="stgCard">
-        <h2>Your strengths</h2>
-        <div id="stgBox"></div>
       </div>
       <div class="card prac-only stg" id="chdCard">
         <h2>Your chords</h2>
@@ -1817,7 +1815,7 @@ function buttons() {
   $('redo').disabled = !(done || running || paused) || P.mode !== 'record';
 }
 function halt() {
-  idle = false;
+  idle = false; $('wrap').classList.remove('showres');
   $('celeb').classList.remove('on');
   running = false; paused = false; done = false; L.armed = false; L.rec = null; queue = []; pending = null; clearTimeout(timer);
   prepCancel($('stage')); cur = -1; closeMic(); $('hold').style.width = '0';
@@ -1836,7 +1834,16 @@ function audSum() {
   el.innerHTML = `<h2>Audition${fin ? '' : ` <small>${vals.length} of ${l.length}</small>`}</h2><div class="audl">` + l.map((c, i) => `<div class="audr${i === P.i && !fin ? ' cur' : ''}"><span>${chordHTML(c.name)}</span><b style="color:${got[i] != null ? scol(got[i]) : ''}">${got[i] != null ? got[i] : '—'}</b></div>`).join('') +
     `</div><div class="audt"><span>Total</span><b style="color:${tot != null ? scol(tot) : ''}">${tot != null ? tot + '<small>%</small>' : '—'}</b></div>`;
 }
+// CJ Dec 7: the strengths card sits where the diagram (and its name) were, same height, so nothing below moves
+function showRes() {
+  const W = $('wrap'), c = $('stgCard'), h = Math.round($('board').getBoundingClientRect().bottom - $('cname').getBoundingClientRect().top);
+  c.style.zoom = ''; c.style.height = '';
+  W.classList.add('showres');
+  if (c.scrollHeight > h) c.style.zoom = Math.max(.6, h / c.scrollHeight).toFixed(3);
+  c.style.height = Math.round(h / (parseFloat(c.style.zoom) || 1)) + 'px';
+}
 function freshRun() {
+  $('wrap').classList.remove('showres');
   if (aud && listFor(P.sec).every((c, i) => aud.res[i] != null)) aud = null; // finished: Go again / Redo start a new audition
   if (P.mode === 'record' && !aud) { aud = { res: [] }; if (P.i !== 0) pick(P.sec, 0); }
   if (P.mode !== 'record') aud = null;
@@ -1956,8 +1963,8 @@ const finish0 = finish;
 finish = function () {
   if (P.mode === 'practice') { // no score in Practice: go round again
     { const O = scores(); if (O != null) { P.prac[bestKey(CUR)] = O; saveP(); } } $('stgBox').innerHTML = strengthsHTML(lastSc, stgWhy()); $('chdBox').innerHTML = chordsRank(); // CJ Dec 5: strengths vs focus next, no percentages
-    cur = -1; drawBoard(); status('Round done', 'See your strengths, then go again', true);
-    timer = setTimeout(() => { if (!running) return; strum = null; picks = {}; marks = {}; drawBoard(); begin(runSteps()); }, 2200);
+    cur = -1; drawBoard(); status('Round done', 'Press Go again (or Space) to play it again', true);
+    done = true; running = false; prepCancel($('stage')); showRes(); buttons(); // CJ Dec 7: results replace the diagram until Go again
     return;
   }
   finish0();
