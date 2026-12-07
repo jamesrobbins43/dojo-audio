@@ -393,6 +393,21 @@ table.rd{width:100%;border-collapse:collapse;font-size:16px}
 .wn{margin:12px 0 0;text-align:center;font-size:16px;line-height:1.6}.wn b{color:#ff5c5c}.wn:empty{display:none}
 .results .card h2{text-align:center}
 @media (max-width:600px){.rk{grid-template-columns:minmax(0,1fr)}}
+/* CJ Dec 7 (as Step 1): key chart on top, centered; chord row centered; more room above the diagram */
+.ss-wrap:not(.ss-play) #kChart{display:none}
+.ss-play .kchart.ktop{padding:4px 0 0}
+.ss-play .crow2{justify-content:center;margin-bottom:34px!important}
+/* CJ Dec 7: a minimized panel becomes a small symbol; hover says what it is, click opens it (same icon as Step 3) */
+.cline .cico{display:none}
+.conn.folded,.ss-play .conn.folded{background:none!important;border:0;border-radius:0;padding:0!important;gap:0;min-height:0;align-self:flex-start}
+.conn.folded .cline{width:auto;position:relative;cursor:pointer}
+.conn.folded .cline .cdot,.conn.folded .cline .ctag,.conn.folded .cline .cname2,.conn.folded .cline .chg{display:none!important}
+.conn.folded .cline .cico{display:inline-flex;color:#18CEFB;padding:5px 6px;border-radius:9px;border:1px solid transparent;transition:background .15s,border-color .15s}
+.conn.folded .cline.nomic .cico{color:#7a7166}
+.conn.folded .cline:hover .cico{background:rgba(24,206,251,.12);border-color:rgba(24,206,251,.35)}
+.conn.folded .cline .cico svg{width:30px;height:22px;display:block}
+.conn.folded .cline[data-tip]:hover::after{content:attr(data-tip);position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);white-space:nowrap;background:#1d1a17;border:1px solid #3a342d;color:#fff;font-size:14px;font-weight:500;letter-spacing:0;padding:7px 11px;border-radius:8px;z-index:30;pointer-events:none}
+.ss-play .cline .ttl{margin-right:6px}
 </style>
 <div class="wrap ss-wrap mode-practice" id="wrap">
   <header>
@@ -410,7 +425,7 @@ table.rd{width:100%;border-collapse:collapse;font-size:16px}
       </div>
       <button class="link" id="noMic" type="button">No interface? Use the timer instead.</button>
     </div>
-    <div class="cline" id="cLine"><span class="ttl">Step 2: Speed</span><span class="cdot"></span><span class="ctag">Input</span><span class="cname2" id="cName">Default microphone</span><button class="chg" id="cChange" type="button">Change</button></div>
+    <div class="cline" id="cLine"><span class="ttl">Step 2: Speed</span><span class="cico"><svg viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="1.5" y="4.5" width="29" height="15" rx="3.5"/><circle cx="9" cy="12" r="3.6"/><circle cx="9" cy="12" r="1" fill="currentColor"/><circle cx="19.5" cy="12" r="3.6"/><circle cx="19.5" cy="12" r="1" fill="currentColor"/><line x1="26.5" y1="9" x2="26.5" y2="15"/></svg></span><span class="cdot"></span><span class="ctag">Input</span><span class="cname2" id="cName">Default microphone</span><button class="chg" id="cChange" type="button">Change</button></div>
   </div>
 
   <div class="sets locked" id="sets">
@@ -418,6 +433,7 @@ table.rd{width:100%;border-collapse:collapse;font-size:16px}
   </div>
   <button class="ss-go locked" id="bigGo" type="button">Start</button>
 
+  <div class="kchart ktop" id="kChart" aria-label="Chords in the key"></div>
   <div class="crow2" id="cRow">
     <div class="cside">
       <button type="button" class="ss-back" id="toSet" aria-label="Stop and go back to Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Settings</button>
@@ -445,7 +461,6 @@ table.rd{width:100%;border-collapse:collapse;font-size:16px}
 
     <div class="celeb" id="celeb" role="dialog" aria-live="polite"><div class="box"><div class="tro">🎉</div><h2 id="celH">Congratulations!</h2><p id="celP"></p><div class="cb"><button class="btn primary" id="celNext" type="button"></button><button class="btn" id="celX" type="button">Keep practicing</button></div></div></div>
     <section class="results">
-      <div class="kchart" id="kChart" aria-label="Chords in the key"></div>
       <div class="card rec-only">
         <div class="sc2">
           <div class="tot"><span class="tag">Total</span><strong id="spO">—</strong></div>
@@ -1680,6 +1695,7 @@ function connUI() {
   $('wrap').classList.toggle('nomic', !connected);
   const o = $('input').selectedOptions[0];
   $('cName').textContent = connected ? (o && o.value !== '__ask' ? o.textContent : 'Default microphone') : 'No mic: practice only';
+  { const nm0 = (connected ? (o && o.value !== '__ask' ? o.textContent : 'Default microphone') : '').replace(/\s*\([0-9a-f]{4}:[0-9a-f]{4}\)\s*$/i, ''); $('cLine').dataset.tip = connected ? 'Interface: ' + nm0 + '  (click to change)' : 'No interface: click to connect'; }
   modeUI();
   // no Settings screen (CJ Dec 3): once connected (or no mic) go straight to the tool, waiting for Start
   if (ok && !$('wrap').classList.contains('ss-play')) openTool();
@@ -1700,6 +1716,9 @@ async function tryConnect() {
 $('cBtn').onclick = tryConnect;
 $('noMic').onclick = () => { P.nomic = true; saveP(); connUI(); };
 $('cChange').onclick = () => { halt(); idle = false; ssSetup(); $('conn').classList.remove('folded'); };
+$('cLine').setAttribute('role', 'button'); $('cLine').tabIndex = 0;
+$('cLine').addEventListener('click', e => { if (!$('conn').classList.contains('folded') || e.target.closest('#cChange')) return; $('cChange').click(); });
+$('cLine').addEventListener('keydown', e => { if (e.key === 'Enter' && $('conn').classList.contains('folded')) $('cChange').click(); });
 // the input carries across tools: if the browser already allows the mic, start folded
 (async () => { try { const p = await navigator.permissions.query({ name: 'microphone' }); if (p.state === 'granted') { connected = true; await fillInputs(); } } catch (e) {}
   connUI(); })();
@@ -1917,7 +1936,7 @@ function nextPop() {
   if (R.i >= ROUND_N) return endRound();
   R.phase = 'wait'; R.t0 = null; stopTick(); marks = {}; cur = -1;
   showBoard(false); $('cname').innerHTML = '&nbsp;'; $('capoLine').hidden = true; watch(null, '#5d554b'); $('tap').hidden = true;
-  status('Hands off', `Chord ${R.i + 1} of ${ROUND_N}`);
+  status(`Chord ${R.i + 1} of ${ROUND_N}`, '');
   const pop = () => { timer = setTimeout(() => { if (running && R && R.phase === 'wait') showChord(); }, 1000 + Math.random() * 1500); };
   if (!connected) return pop();
   let quiet = 0, waited = 0;
