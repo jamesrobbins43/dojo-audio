@@ -268,7 +268,7 @@ const store={ get(k,d){ try{ const v=localStorage.getItem('dgwo:'+k); return v==
               set(k,v){ try{ localStorage.setItem('dgwo:'+k,JSON.stringify(v)); }catch(e){} } };
 const keyHTML=n=>n[0]+(n[1]?`<span class="kacc">${n[1]}</span>`:'');
 const col=s=>s>=90?'#18CEFB':s>=70?'#3ccf6e':s>=50?'#f0b429':'#ff5c5c';
-let key=null, part=0, scores=[], t0=0, clockT=null;
+let key=null, part=0, scores=[], t0=0, clockT=null, pausedMs=0, pauseAt=0;
 const paceOf=id=>PACE[id][lvl];
 function count(id,m){ const c=PACE[id], p=paceOf(id); return Math.max(6,Math.min(40,Math.floor(m*60/(p+c.rev(p))))); }
 
@@ -301,8 +301,12 @@ function showPlan(){
   showLast();
 }
 function showLast(){ const l=store.get('last:'+key+':'+lvl,null); $('last').textContent=l?`Last time in ${KEYS[key]} at ${LEVELS[lvl]}: ${l.ov} overall.`:''; }
-function begin(){ part=0; scores=[]; t0=Date.now(); show('run'); clearInterval(clockT); clockT=setInterval(tick,1000); tick(); load(); }
-function tick(){ const s=Math.floor((Date.now()-t0)/1000); $('clock').textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`; }
+function begin(){ part=0; scores=[]; t0=Date.now(); pausedMs=0; pauseAt=0; show('run'); clearInterval(clockT); clockT=setInterval(tick,250); tick(); load(); }
+// the workout clock stops while the part is paused (CJ Dec 18): the part's Pause button reads "Resume" while paused
+function framePaused(){ try{ const b=$('frame').contentDocument.getElementById('pauseBtn'); return !!(b&&b.textContent.trim()==='Resume'&&b.getClientRects().length); }catch(e){ return false; } }
+function activeMs(){ const now=Date.now(); return (pauseAt||now)-t0-pausedMs; }
+function tick(){ const now=Date.now(), p=framePaused(); if(p&&!pauseAt) pauseAt=now; else if(!p&&pauseAt){ pausedMs+=now-pauseAt; pauseAt=0; }
+  const s=Math.floor(activeMs()/1000); $('clock').textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`; }
 function load(){
   const [id,t]=PARTS[part];
   $('now').innerHTML=`${t} <span>· part ${part+1} of ${PARTS.length}</span>`;
@@ -328,7 +332,7 @@ function partDone(score){
 }
 function next(){ if(part<PARTS.length-1){ part++; load(); window.scrollTo({top:0,behavior:'smooth'}); } else finish(); }
 function finish(){
-  const ov=Math.round(scores.reduce((a,s)=>a+(s||0),0)/PARTS.length), mins=Math.round((Date.now()-t0)/60000);
+  const ov=Math.round(scores.reduce((a,s)=>a+(s||0),0)/PARTS.length), mins=Math.round(activeMs()/60000);
   show('final');
   $('ov').innerHTML=`<span class="kwlv">${LEVELS[lvl]}</span><b style="color:${col(ov)}">${ov}</b><span>overall in ${KEYS[key]}, ${mins} min</span>`;
   $('rows').innerHTML=PARTS.map(([,t],i)=>{ const s=scores[i]; return `<div class="row"><span>${t}</span><span class="tr"><i style="width:${s||0}%;background:${col(s||0)}"></i></span><b style="color:${s==null?'var(--muted)':col(s)}">${s==null?'–':s}</b></div>`; }).join('');
