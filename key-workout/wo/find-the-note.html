@@ -494,7 +494,7 @@ function enter(){
   S.d=delayAt(S.i,S.seq.length);
   $('progress').innerHTML=`${S.i+1}<span class="of">of</span>${S.seq.length}`;
   $('qNote').innerHTML=c.name.replace(/([♯♭])/,(m)=>`<span class="acc${m==='♭'?' flat':''}">${m}</span>`);
-  if(c.high) $('qNote').insertAdjacentHTML('beforeend','<span class="hi">HIGH</span>');
+  if(c.high) $('qNote').insertAdjacentHTML('beforeend','<span class="hi">HIGH</span>'); else if(c.frets.length===1&&c.frets[0]===0) $('qNote').insertAdjacentHTML('beforeend','<span class="hi">OPEN</span>'); // OPEN label (CJ Dec 18)
   $('qString').textContent=strName(c.s);
   $('qNote').nextElementSibling.hidden = false; // always "on A-string", even with one string picked (CJ Nov 23)
   drawBoard(c);
@@ -670,10 +670,10 @@ function loop(){
     if(L.arm&&!L.hit){
       const A=L.arm; A.peak=Math.max(A.peak,rms);
       if(mm){ A.fs.push(mm); if(A.fs.length>6) A.fs.shift(); }
-      if(++A.n>45&&!L.hit) L.arm=null; // ~0.75 s with no clear pitch: wait for the next attack
+      if(++A.n>(A.bad?75:45)&&!L.hit) L.arm=null; // ~0.75 s with no clear pitch: wait for the next attack
       if(A.fs.length>=4){
         const q=A.fs.slice(-4).sort((x,y)=>x-y), md=(q[1]+q[2])/2;
-        if(q[3]-q[0]<.6) heard(L,Math.round(md),A.t);
+        if(q[3]-q[0]<.6){ const r=Math.round(md), cd=L.card, tg=cd.frets.map(f=>STRINGS[cd.s].midi+f); if(tg.includes(r)||((r%12)+12)%12===cd.pc){ heard(L,r,A.t); } else { /* a wrong-looking note only counts once it holds ~0.2 s (CJ Dec 18), so a string still ringing from the last note or the pick attack can't turn a right note into a wrong one */ if(A.bad&&A.bad.r===r) A.bad.n++; else A.bad={r,n:1}; if(A.bad.n>=12) heard(L,r,A.t); } }
       }
     } else if(L.hit){
       // Pitch: how far the held note sits from the true note, in cents, once the pick attack has passed
@@ -694,7 +694,7 @@ function tuner(mm){
     tn.textContent=NATURAL.includes(pc)?SHARP[pc]:SHARP[pc]+'/'+FLAT[pc];
     tc.textContent=ok?'In tune':Math.abs(c)+(c>0?' sharp':' flat'); tc.className='tmc'+(ok?' ok':'');
     nd.className='tmn'+(ok?' ok':''); nd.style.left=(50+Math.max(-50,Math.min(50,c)))+'%';
-  } else if(!TM.h.length){ tn.textContent='–'; tc.textContent=''; nd.className='tmn idle'; nd.style.left='50%'; }
+  } else if(!TM.h.length){ tn.textContent=''; tc.textContent=''; nd.className='tmn idle'; nd.style.left='50%'; }
 }
 function heard(L,midi,t){
   const c=L.card, base=STRINGS[c.s].midi, targets=c.frets.map(f=>base+f);
@@ -1007,7 +1007,7 @@ function dguAnsRight(root, o){
   dguAnsRight(r); } go(); })();
 </script>
 <script>/* dgu-ftn-dec18 (CJ Dec 18 2026, same as live /find-the-note): Show answer DGU blue; HIGH label DGU blue; timer bar exactly as wide as the neck. */
-(function(){var n=0;(function go(){var h=document.getElementById('dgu-find-the-note');var r=h&&h.shadowRoot;var nb=r&&r.getElementById('nextBtn'),tm=r&&r.querySelector('.timer'),sv=r&&r.getElementById('board');if(!nb||!tm||!sv){if(++n<200)setTimeout(go,50);return;}if(r.querySelector('style[data-dgu-ftn]'))return;var s=document.createElement('style');s.setAttribute('data-dgu-ftn','dec18');s.textContent='#nextBtn.dgu-ans{background:#18CEFB!important;border-color:#18CEFB!important;color:#000!important;font-weight:800!important}.q .note .hi,.q .note .lo{color:#18CEFB!important}.stage .timer{align-self:flex-start;box-sizing:border-box;max-width:none}';r.appendChild(s);
+(function(){var n=0;(function go(){var h=document.getElementById('dgu-find-the-note');var r=h&&h.shadowRoot;var nb=r&&r.getElementById('nextBtn'),tm=r&&r.querySelector('.timer'),sv=r&&r.getElementById('board');if(!nb||!tm||!sv){if(++n<200)setTimeout(go,50);return;}if(r.querySelector('style[data-dgu-ftn]'))return;var s=document.createElement('style');s.setAttribute('data-dgu-ftn','dec18');s.textContent='#nextBtn.dgu-ans{background:#18CEFB!important;border-color:#18CEFB!important;color:#000!important;font-weight:800!important}.q .note .hi,.q .note .lo{color:#18CEFB!important;font-size:26px!important;letter-spacing:.12em!important;margin-bottom:.02em!important}.stage .timer{align-self:flex-start;box-sizing:border-box;max-width:none}';r.appendChild(s);
 var sync=function(){var on=/^\s*show answer\s*$/i.test(nb.textContent)&&!nb.disabled;nb.classList.toggle('dgu-ans',on);};new MutationObserver(sync).observe(nb,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['disabled']});sync();
 var q=0;function fit(){q=0;var best=null,bw=0;[].forEach.call(sv.querySelectorAll('line'),function(l){if(l.getAttribute('y1')!==l.getAttribute('y2'))return;var b=l.getBoundingClientRect();if(b.width>bw){bw=b.width;best=b;}});if(!best||bw<50)return;tm.style.marginLeft='0px';tm.style.marginRight='0px';var t=tm.getBoundingClientRect();if(!t.height&&!t.width)return;tm.style.width=Math.round(bw)+'px';tm.style.marginLeft=Math.round(best.left-t.left)+'px';}
 function later(){if(!q)q=requestAnimationFrame(fit);}new MutationObserver(later).observe(sv,{childList:true,subtree:true,attributes:true});if(window.ResizeObserver)new ResizeObserver(later).observe(sv);window.addEventListener('resize',later);later();})();})();
