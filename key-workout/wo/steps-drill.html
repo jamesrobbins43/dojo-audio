@@ -420,7 +420,16 @@ function pluckBuffer(midi){
   let m=0; for(let i=0;i<len;i++) m=Math.max(m,Math.abs(d[i])); for(let i=0;i<len;i++) d[i]/=m||1;
   return bufCache[midi]=buf;
 }
+/* CJ's own guitar (dojo-audio notes/, recorded and cleaned 2026-12-18): every string, open to fret 12. Replaces the old tonejs notes. */
+window.DGU_NOTES={base:'https://cdn.jsdelivr.net/gh/jamesrobbins43/dojo-audio@f389d5504c7de8725fea39bffe981ab6943c552d/notes/', names:{40:'LowE',45:'A',50:'D',55:'G',59:'B',64:'HighE'},
+  url(open,fret){ const n=this.names[open]; return (n&&fret>=0&&fret<=12)?this.base+n+'-'+String(fret).padStart(2,'0')+'.mp3':null; }};
+window.GUITAR_TONES={acoustic:{}};
+for(let m=40;m<=76;m++){ let op=40; for(const x of [40,45,50,55,59,64]) if(x<=m) op=x; window.GUITAR_TONES.acoustic[m]=window.DGU_NOTES.url(op,m-op); }
 const TONE='acoustic', sampleCache={};
+function exactNote(open,fret){ // the recording of this exact string + fret, when there is one
+  const N=window.DGU_NOTES, url=(N&&open!=null)?N.url(open,fret):null; if(!url||!ctx) return null;
+  return sampleCache[url]||(sampleCache[url]=fetch(url).then(r=>{ if(!r.ok) throw r.status; return r.arrayBuffer(); }).then(ab=>new Promise((res,rej)=>ctx.decodeAudioData(ab,res,rej))));
+}
 function nearestKey(tone,midi){
   const keys=Object.keys((window.GUITAR_TONES||{})[tone]||{}).map(Number);
   if(!keys.length) return null;
@@ -443,14 +452,15 @@ function startBuffer(buf,vol,rate,when,len){
   src.connect(g).connect(a.destination); src.start(t); src.stop(t+L+.05);
   const v={src,g}; voices.push(v); src.onended=()=>{ voices=voices.filter(x=>x!==v); };
 }
-function playMidi(midi,when,len){
+function playMidi(midi,when,len,open,fret){
+  const ex=exactNote(open,fret); if(ex) return ex.then(b=>startBuffer(b,.6,1,when,len)).catch(()=>playMidi(midi,when,len));
   const key=nearestKey(TONE,midi), vol=.6;
   if(key==null) return startBuffer(pluckBuffer(midi),.3,1,when,len);
   sampleBuffer(TONE,key).then(b=>startBuffer(b,vol,Math.pow(2,(midi-key)/12),when,len)).catch(()=>startBuffer(pluckBuffer(midi),.3,1,when,len));
 }
 // the given note when it appears; only the answer note when it is revealed
-function playGiven(c,force){ if((!settings.sound&&!force)||!c||!audio()) return; stopAll(); playMidi(c.m1,0,2.4); }
-function playStep(c,force){ if((!settings.sound&&!force)||!c||!audio()) return; stopAll(); playMidi(c.m2,0,2.4); }
+function playGiven(c,force){ if((!settings.sound&&!force)||!c||!audio()) return; stopAll(); playMidi(c.m1,0,2.4,OPEN[c.str],c.fret); }
+function playStep(c,force){ if((!settings.sound&&!force)||!c||!audio()) return; stopAll(); playMidi(c.m2,0,2.4,OPEN[c.str],c.to2); }
 // Major Scale mode: the missing chord, strummed low to high in root position
 function playChord(c,force){ if((!settings.sound&&!force)||!c||!audio()) return; stopAll(); c.midis.forEach((m,k)=>playMidi(m,k*.04,2)); }
 function preloadSamples(){ if(!ctx) return; for(let m=50;m<=70;m++){ const key=nearestKey(TONE,m); if(key!=null) sampleBuffer(TONE,key).catch(()=>{}); } }
