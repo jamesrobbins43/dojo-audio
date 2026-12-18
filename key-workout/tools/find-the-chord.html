@@ -80,7 +80,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .scale .deg .m{font-weight:500}
 .scale .deg .dim svg{display:block;height:.42em;width:auto;margin:.02em 0 0 .06em}
 .scale .ch .dim{display:inline-block;vertical-align:top}
-.scale .ch .dim svg{display:block;height:.26em;width:auto;margin:.14em 0 0 .05em}
+.scale .ch .dim svg{display:block;height:.3em;width:auto;margin:.3em 0 0 .06em}
 .scale .ch{width:100%;height:clamp(52px,11vw,110px);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:clamp(22px,6vw,52px);line-height:1;letter-spacing:-.01em}
 .scale .ch .nm{display:inline;white-space:nowrap}
 .scale .ch .acc{font-size:.8em;font-weight:400;vertical-align:.4em;margin-left:.02em}
@@ -350,7 +350,7 @@ function drawBoard(c,revealed,popAns){
   svg.innerHTML=h;
   svg.setAttribute('aria-label', c?`${c.from} on the ${STRING_NAMES[c.str]} string, fret ${c.fret}`+(revealed?`; answer ${c.to} at fret ${c.to2}`:''):'Guitar neck');
 }
-const DIMSVG='<span class="dim"><svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></span>';
+const DIMSVG='<span class="dim"><svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.4" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>';
 const DEGS=['1','2m','3m','4','5','6m','7°'];
 function degHTML(d){ return `<span class="deg" aria-label="${d.replace('°',' diminished')}">${d[0]}${d.includes('m')?'<span class="m">m</span>':''}${d.includes('°')?DIMSVG:''}</span>`; }
 function chordHTML(ch){ const n=ch.name; return `<span class="nm">${n[0]}${n[1]?`<span class="acc">${n[1]}</span>`:''}${ch.q==='min'?'<span class="m">m</span>':''}${ch.q==='dim'?DIMSVG:''}</span>`; }
