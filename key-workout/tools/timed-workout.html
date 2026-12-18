@@ -303,7 +303,7 @@ function showPlan(){
 function showLast(){ const l=store.get('last:'+key+':'+lvl,null); $('last').textContent=l?`Last time in ${KEYS[key]} at ${LEVELS[lvl]}: ${l.ov} overall.`:''; }
 function begin(){ part=0; scores=[]; t0=Date.now(); pausedMs=0; pauseAt=0; show('run'); clearInterval(clockT); clockT=setInterval(tick,250); tick(); load(); }
 // the workout clock stops while the part is paused (CJ Dec 18): the part's Pause button reads "Resume" while paused
-function framePaused(){ try{ const b=$('frame').contentDocument.getElementById('pauseBtn'); return !!(b&&b.textContent.trim()==='Resume'&&b.getClientRects().length); }catch(e){ return false; } }
+function framePaused(){ try{ const d=$('frame').contentDocument, b=d.getElementById('pauseBtn')||d.getElementById('go'); /* Chord Clean-up's main button is #go (CJ Dec 18) */ return !!(b&&b.textContent.trim()==='Resume'&&b.getClientRects().length); }catch(e){ return false; } }
 function activeMs(){ const now=Date.now(); return (pauseAt||now)-t0-pausedMs; }
 function tick(){ const now=Date.now(), p=framePaused(); if(p&&!pauseAt) pauseAt=now; else if(!p&&pauseAt){ pausedMs+=now-pauseAt; pauseAt=0; }
   const s=Math.floor(activeMs()/1000); $('clock').textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`; }
