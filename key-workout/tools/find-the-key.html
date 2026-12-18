@@ -115,7 +115,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .nm .acc{font-size:.8em;font-weight:400;vertical-align:.5em;margin-left:.02em}
 .nm .m{font-size:.66em;font-weight:500;margin-left:.02em}
 .nm .dim{display:inline-block;vertical-align:top}
-.nm .dim svg{display:block;height:.26em;width:auto;margin:.14em 0 0 .05em}
+.nm .dim svg{display:block;height:.3em;width:auto;margin:.3em 0 0 .06em}
 /* slash chords: the bass part after the slash is a little smaller and hugs its letters (like Numbers Play Along) */
 .nm .sl{font-size:.78em;margin-left:-.04em}
 .nm .sl .acc{font-size:.82em}
@@ -225,7 +225,7 @@ const save=()=>store.set('settings',settings);
 const maxSize=()=>4; // always 4 chords: 1, 4, 5 and one of the extras (CJ, Nov 16)
 
 /* ---------- Labels ---------- */
-const DIMSVG='<span class="dim"><svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></span>';
+const DIMSVG='<span class="dim"><svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.4" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>';
 const spokenDeg=d=>d.replace('m',' minor').replace('°',' diminished').replace('/',' over ');
 function degInner(d){ if(d.includes('/')) return `${d[0]}<span class="sl">/${d[2]}</span>`; return `${d[0]}${d.includes('m')?'<span class="m">m</span>':''}${d.includes('°')?DIMSVG:''}`; }
 function degHTML(d,cls){ return `<span class="deg${cls?' '+cls:''}" aria-label="${spokenDeg(d)}">${degInner(d)}</span>`; }
