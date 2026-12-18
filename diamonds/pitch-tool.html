@@ -498,6 +498,16 @@ body:has(.ss-play){padding-block:4px 8px}
 .audr b{font-size:18px}
 .audt{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-weight:700;font-size:18px}
 .audt b{font-size:28px}.audt small{font-size:.55em}
+/* CJ Dec 18: big coloured level bar while the mic listens; the listening part turns yellow (how-to + settings stay blue) */
+.lvbig{display:flex;align-items:center;gap:10px;width:220px;max-width:100%;margin:10px auto 0;visibility:hidden}
+.wrap.live .lvbig.on{visibility:visible}
+.lvbig svg{width:22px;height:22px;flex:none;fill:var(--brand)}
+.lvbig .tr{flex:1;height:18px;border-radius:99px;background:#1d1a17;box-shadow:inset 0 0 0 1px #3a332c;overflow:hidden}
+.lvbig .tr i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#2fd06b 0%,#2fd06b 62%,#f5c518 82%,#ff4d4d 100%);clip-path:inset(0 100% 0 0)}
+.wrap.live .stage{--brand:#e09a3e}
+.wrap.live .stage .mcol:not(.rcol){--brand:#18CEFB}
+.meter{width:90px!important;height:10px!important}
+.meter i{width:100%!important;background:linear-gradient(90deg,#2fd06b 0%,#2fd06b 62%,#f5c518 82%,#ff4d4d 100%)!important;clip-path:inset(0 100% 0 0)}
 </style>
 <div class="wrap ss-wrap mode-practice" id="wrap">
   <div class="dsteps" data-step="1"></div>
@@ -538,7 +548,7 @@ body:has(.ss-play){padding-block:4px 8px}
     <section class="stage" id="stage" data-cin-at=".status">
       <div class="cname" id="cname"></div>
       <div class="csub" id="capoLine" hidden></div>
-      <div class="brow modes" role="group" aria-label="Mode"><div class="mcol"><button type="button" data-m="practice" aria-pressed="true">Practice</button><button type="button" data-m="record" aria-pressed="false">Audition</button></div><div class="board" id="board"></div><div class="card prac-only stg" id="stgCard"><h2>Your strengths</h2><div id="stgBox"></div></div><div class="mcol rcol"><div class="fing" id="fingLine" aria-live="polite"></div><div class="status"><div class="big" id="sBig">Ready</div><div class="hold" aria-hidden="true"><i id="hold"></i></div><div class="small" id="sSmall"></div></div></div></div>
+      <div class="brow modes" role="group" aria-label="Mode"><div class="mcol"><button type="button" data-m="practice" aria-pressed="true">Practice</button><button type="button" data-m="record" aria-pressed="false">Audition</button></div><div class="board" id="board"></div><div class="card prac-only stg" id="stgCard"><h2>Your strengths</h2><div id="stgBox"></div></div><div class="mcol rcol"><div class="fing" id="fingLine" aria-live="polite"></div><div class="status"><div class="big" id="sBig">Ready</div><div class="hold" aria-hidden="true"><i id="hold"></i></div><div class="small" id="sSmall"></div><div class="lvbig" id="lvBig" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg><span class="tr"><i id="lvBigI"></i></span></div></div></div></div>
       <div class="bar">
         <div class="l"><button class="btn" id="back" type="button" hidden style="display:none">Back</button><!-- CJ Dec 7: no Back button --></div><!-- CJ Dec 7: play/pause sits with the hear + next icons -->
         <div class="r"><button class="btn" id="go" type="button">Pause</button><button class="btn ico" id="hear" type="button" title="Hear the chord" aria-label="Hear the chord"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.6v12.8l-4.8-3.9H4z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.4a8 8 0 0 1 0 11.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button><button class="btn rec-only" id="redo" type="button" hidden style="display:none">Redo</button><!-- CJ Dec 7: one chance per Audition round, no Redo --><button class="btn ico" id="nextC" type="button" title="Next chord" aria-label="Next chord"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12.5 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
@@ -1296,12 +1306,16 @@ fillInputs();
 function closeMic() {
   if (proc) { proc.onaudioprocess = null; try { proc.disconnect(); src.disconnect(); } catch (e) {} }
   if (stream) stream.getTracks().forEach(t => t.stop());
-  stream = proc = src = null; level = 0; $('meter').style.width = '0';
+  stream = proc = src = null; level = 0; dguLv(0, false);
+}
+function dguLv(p, on) { // CJ Dec 18: settings meter + big level bar by the status while listening
+  const c = `inset(0 ${100 - p}% 0 0 round 99px)`;
+  $('meter').style.clipPath = c; $('lvBigI').style.clipPath = c; $('lvBig').classList.toggle('on', !!on);
 }
 function meterLoop() {
-  if (!stream) return;
+  if (!stream) return dguLv(0, false);
   const d = 20 * Math.log10(level + 1e-9);
-  $('meter').style.width = Math.max(0, Math.min(100, (d + 60) / 60 * 100)) + '%';
+  dguLv(Math.max(0, Math.min(100, (d + 60) / 60 * 100)), true);
   requestAnimationFrame(meterLoop);
 }
 function onBlock(e) {
@@ -1977,6 +1991,7 @@ function buttons() {
   g.classList.toggle('pz', playing); g.title = lab + ' (Space)'; g.setAttribute('aria-label', lab);
   g.innerHTML = playing ? '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z"/></svg>';
   $('redo').disabled = !(done || running || paused) || P.mode !== 'record';
+  $('wrap').classList.toggle('live', !!(running || paused)); // CJ Dec 18: yellow while the real run is listening
 }
 function halt() {
   idle = false; $('wrap').classList.remove('showres');
