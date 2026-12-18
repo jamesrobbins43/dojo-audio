@@ -598,13 +598,16 @@ function enterScale(c,rev,sound){
 function reveal(){ S.phase='reveal'; enter(true); }
 function advance(){ if(S.i>=S.seq.length-1) return idle(true); S.i++; S.phase='ask'; enter(true); }
 /* CJ Dec 18: the right answer can sit anywhere in the row of five, ends included. The five are neighbouring notes in pitch order
-   (key notes only in a key, all 12 otherwise), slid so the answer lands on a random spot. */
+   (key notes only in a key, all 12 otherwise), slid so the answer lands on a random spot.
+   CJ Dec 18 (later): on a whole step, most of the time (80%) the notes a half step either side of the answer are choices too,
+   even outside the key (B whole step up in D: C, C♯, D); the answer then sits in one of the middle three spots. */
 function stepOpts(c,apc){
-  const pcs=c.key>=0?keyScale(c.key).map(t=>t.pc):[0,1,2,3,4,5,6,7,8,9,10,11], line=[];
+  const near=c.st==='whole'&&Math.random()<.8, base=c.key>=0?keyScale(c.key).map(t=>t.pc):[0,1,2,3,4,5,6,7,8,9,10,11];
+  const pcs=near?base.concat([(apc+11)%12,(apc+1)%12]):base, line=[];
   for(let k=-11;k<=11;k++) if(k&&pcs.includes((c.pc+k+120)%12)) line.push(k);
   const ai=line.findIndex(k=>Math.abs(k)<=2&&(c.pc+k+120)%12===apc);
   if(ai<0) return [-2,-1,1,2,Math.random()<.5?-3:3].sort((x,y)=>x-y);
-  const s=ai-Math.floor(Math.random()*5); return line.slice(s,s+5);
+  const s=ai-(near?1+Math.floor(Math.random()*3):Math.floor(Math.random()*5)); return line.slice(s,s+5);
 }
 /* Tap to answer (CJ Nov 23): five note choices under the diagram (the answer, the notes a half and whole step either side of
    the given note, and one more a half step further out on a random side, like the Key Workout Test). A tap shows the answer at once;
