@@ -663,9 +663,9 @@ renderSets(); syncMute(); idle();
   const CFG=Object.assign({n:Math.round(num('n',8)), pace:num('pace',20), lvl:QS.get('lvl')||'i', str:+(QS.get('str')||0)}, window.KWWO||{});
   const LVNAME={b:'Beginner',i:'Intermediate',p:'Pro'}[CFG.lvl]||'Intermediate';   // level (CJ Nov 23): Beginner / Intermediate / Pro
   try{ store.set=function(){}; }catch(e){}   // the workout never changes the member's own tool settings // the workout page passes the member's seconds per question and the count that fits (CJ Nov 18)
-  window.KWLV=CFG.lvl; settings.extras=CFG.lvl==='b'?[5]:CFG.lvl==='p'?[1,2,5,6,7,8]:[1,2,5,7,8]; settings.perRound=CFG.n; settings.pace=CFG.pace; settings.sound=true; settings.showKey=false;
+  window.KWLV=CFG.lvl; settings.extras=CFG.lvl==='b'?[5]:CFG.lvl==='p'?[1,2,5,6,7,8]:[1,2,5,7,8]; settings.perRound=CFG.n; settings.pace=CFG.pace; settings.sound=false;   /* silent tool (CJ Dec 18) */ settings.showKey=false;
   const css=document.createElement('style');
-  css.textContent=`#setup,#undoBtn,#stepsBtn,#chromaBtn,#keyBtn,#tip{display:none!important}
+  css.textContent=`#setup,#muteBtn,#undoBtn,#stepsBtn,#chromaBtn,#keyBtn,#tip{display:none!important}
 .wo-ch{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:16px auto 12px;max-width:640px;min-height:58px}
 .wo-ch button{flex:0 1 auto;min-width:76px;padding:10px 16px;border-radius:12px;border:1.5px solid rgba(255,255,255,.45);background:#14110e;color:#f1ebe2;font:inherit;font-weight:700;font-size:26px;line-height:1.15;cursor:pointer}
 .wo-ch button:hover:not(:disabled){border-color:#18CEFB}

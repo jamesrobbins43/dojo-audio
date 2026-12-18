@@ -752,9 +752,9 @@ renderSets(); renderChroma(); syncChroma(); syncSteps(); syncMute(); idle();
   const CFG=Object.assign({n:Math.round(num('n',10)), pace:num('pace',12), lvl:QS.get('lvl')||'i', str:+(QS.get('str')||0)}, window.KWWO||{});
   const LVNAME={b:'Beginner',i:'Intermediate',p:'Pro'}[CFG.lvl]||'Intermediate';   // level (CJ Nov 23): Beginner / Intermediate / Pro
   try{ store.set=function(){}; }catch(e){}   // the workout never changes the member's own tool settings // the workout page passes the member's seconds per question and the count that fits (CJ Nov 18)
-  window.KWTWO=CFG.lvl==='b'?(n=>n):CFG.lvl==='p'?(n=>0):(n=>n-Math.round(n/3)); settings.mode='scale'; settings.perRound=CFG.n; settings.pace=CFG.pace; settings.sound=true; settings.showSteps=CFG.lvl==='b'; settings.chroma=false; try{syncMode();}catch(e){} try{syncChroma();}catch(e){}
+  window.KWTWO=CFG.lvl==='b'?(n=>n):CFG.lvl==='p'?(n=>0):(n=>n-Math.round(n/3)); settings.mode='scale'; settings.perRound=CFG.n; settings.pace=CFG.pace; settings.sound=false;   /* silent tool, no chord sounds (CJ Dec 18) */ settings.showSteps=CFG.lvl==='b'; settings.chroma=false; try{syncMode();}catch(e){} try{syncChroma();}catch(e){}
   const css=document.createElement('style');
-  css.textContent=`#setup,#undoBtn,#stepsBtn,#chromaBtn,#keyBtn,#tip{display:none!important}
+  css.textContent=`#setup,#muteBtn,#undoBtn,#stepsBtn,#chromaBtn,#keyBtn,#tip{display:none!important}
 .wo-ch{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:16px auto 12px;max-width:640px;min-height:58px}
 .wo-ch button{flex:0 1 auto;min-width:76px;padding:10px 16px;border-radius:12px;border:1.5px solid rgba(255,255,255,.45);background:#14110e;color:#f1ebe2;font:inherit;font-weight:700;font-size:26px;line-height:1.15;cursor:pointer}
 .wo-ch button:hover:not(:disabled){border-color:#18CEFB}
@@ -837,15 +837,19 @@ renderSets(); renderChroma(); syncChroma(); syncSteps(); syncMute(); idle();
     }
   }
   function pick(i){
-    if(!S||S.over||S.paused||S.phase!=='ask') return;
+    if(!S||S.over||S.phase!=='ask') return;
     const r=rec(); if(r.done) return;
+    if(S.paused) togglePause();   // a tap while paused just carries on (CJ Dec 18)
     const sl=r.slots[r.got.length], o=sl.opts[i], left=sl.pool?sl.pool.filter(x=>!r.got.some(g=>g.ok&&g.k===x)):[sl.ans], ok=left.includes(o.k);
     r.got.push({k:o.k,ok,i});
     woFill(r.got.length-1,r,o,ok);
     const bs=[...$('woCh').querySelectorAll('button')];
     bs[i].classList.add(ok?'ok':'no'); if(!ok) sl.opts.forEach((x,j)=>{ if(left.includes(x.k)) bs[j].classList.add('ans'); });
     bs.forEach(b=>b.disabled=true);
-    if(r.got.length>=r.slots.length){ r.done=true; clearT(); setTimeout(()=>{ if(S&&!S.over&&S.phase==='ask') reveal(); },typeof woNow!=='undefined'&&woNow?0:ok?500:1100); }   // Steps Drill: the answer shows on the diagram at once (CJ Nov 22)
+    if(r.got.length>=r.slots.length){ r.done=true; clearT();
+      // CJ Dec 18: respond right away once answered: show the answer at once; all right = next chord after 1 s, a miss keeps the answer up for the usual time
+      reveal();
+      if(r.got.every(g=>g.ok)){ clearT(); S.remaining=1000; S.t0=performance.now(); if(!S.paused) S.timer=setTimeout(advance,1000); } }   // Steps Drill: the answer shows on the diagram at once (CJ Nov 22)
     else setTimeout(()=>{ if(S&&!S.over&&S.phase==='ask') draw(); },ok?350:900);
   }
   const _enter=enter; enter=function(){ const v=_enter.apply(this,arguments); draw(); return v; };
