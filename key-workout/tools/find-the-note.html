@@ -353,7 +353,16 @@ function pluckBuffer(midi){
   return bufCache[midi]=buf;
 }
 /* Recorded guitar tones (window.GUITAR_TONES[tone][midi]). The nearest recorded note is pitch-shifted with playbackRate. Falls back to the synth if decoding fails. */
+/* CJ's own guitar (dojo-audio notes/, recorded and cleaned 2026-12-18): every string, open to fret 12. Replaces the old tonejs notes. */
+window.DGU_NOTES={base:'https://cdn.jsdelivr.net/gh/jamesrobbins43/dojo-audio@f389d5504c7de8725fea39bffe981ab6943c552d/notes/', names:{40:'LowE',45:'A',50:'D',55:'G',59:'B',64:'HighE'},
+  url(open,fret){ const n=this.names[open]; return (n&&fret>=0&&fret<=12)?this.base+n+'-'+String(fret).padStart(2,'0')+'.mp3':null; }};
+window.GUITAR_TONES={acoustic:{}};
+for(let m=40;m<=76;m++){ let op=40; for(const x of [40,45,50,55,59,64]) if(x<=m) op=x; window.GUITAR_TONES.acoustic[m]=window.DGU_NOTES.url(op,m-op); }
 const sampleCache={};
+function exactNote(open,fret){ // the recording of this exact string + fret, when there is one
+  const N=window.DGU_NOTES, url=(N&&open!=null)?N.url(open,fret):null; if(!url||!ctx) return null;
+  return sampleCache[url]||(sampleCache[url]=fetch(url).then(r=>{ if(!r.ok) throw r.status; return r.arrayBuffer(); }).then(ab=>new Promise((res,rej)=>ctx.decodeAudioData(ab,res,rej))));
+}
 function nearestKey(tone,midi){
   const keys=Object.keys((window.GUITAR_TONES||{})[tone]||{}).map(Number);
   if(!keys.length) return null;
@@ -378,7 +387,8 @@ function startBuffer(buf,vol,rate,when){
 // Record mode: the answer sound is cut off the moment the next note starts listening, so a device microphone never hears it
 const PLAYING=[];
 function hush(){ if(!ctx) return; const t=ctx.currentTime; PLAYING.splice(0).forEach(({src,g})=>{ try{ g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value,t); g.gain.linearRampToValueAtTime(0,t+.03); src.stop(t+.05); }catch(e){} }); }
-function playMidi(midi,when){
+function playMidi(midi,when,open,fret){
+  const ex=exactNote(open,fret); if(ex) return ex.then(b=>startBuffer(b,.9,1,when)).catch(()=>playMidi(midi,when));
   const tone=settings.tone, key=nearestKey(tone,midi);
   if(key==null) return startBuffer(pluckBuffer(midi),.45,1,when);
   sampleBuffer(tone,key).then(b=>startBuffer(b,.9,Math.pow(2,(midi-key)/12),when)).catch(()=>startBuffer(pluckBuffer(midi),.45,1,when));
@@ -388,9 +398,9 @@ function play(card){
   const a=audio(); if(!a) return;
   const midi=STRINGS[card.s].midi+card.frets[0];
   ringFor = S&&S.d<=2.5 ? 1.1 : 2.2;
-  playMidi(midi);
+  playMidi(midi,0,STRINGS[card.s].midi,card.frets[0]);
 }
-function preloadSamples(){ if(!ctx) return; const t=settings.tone; for(const k of settings.strings) for(let f=0;f<=12;f++){ const key=nearestKey(t,STRINGS[k].midi+f); if(key!=null) sampleBuffer(t,key).catch(()=>{}); } }
+function preloadSamples(){ if(!ctx) return; const t=settings.tone; for(const k of settings.strings) for(let f=0;f<=12;f++){ const ex=exactNote(STRINGS[k].midi,f); if(ex){ ex.catch(()=>{}); continue; } const key=nearestKey(t,STRINGS[k].midi+f); if(key!=null) sampleBuffer(t,key).catch(()=>{}); } }
 
 /* ---------- Session ---------- */
 let S=null; // {level, seq, i, phase:'ask'|'reveal', paused, t0, remaining, timer}
