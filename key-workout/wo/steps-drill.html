@@ -597,6 +597,15 @@ function enterScale(c,rev,sound){
 }
 function reveal(){ S.phase='reveal'; enter(true); }
 function advance(){ if(S.i>=S.seq.length-1) return idle(true); S.i++; S.phase='ask'; enter(true); }
+/* CJ Dec 18: the right answer can sit anywhere in the row of five, ends included. The five are neighbouring notes in pitch order
+   (key notes only in a key, all 12 otherwise), slid so the answer lands on a random spot. */
+function stepOpts(c,apc){
+  const pcs=c.key>=0?keyScale(c.key).map(t=>t.pc):[0,1,2,3,4,5,6,7,8,9,10,11], line=[];
+  for(let k=-11;k<=11;k++) if(k&&pcs.includes((c.pc+k+120)%12)) line.push(k);
+  const ai=line.findIndex(k=>Math.abs(k)<=2&&(c.pc+k+120)%12===apc);
+  if(ai<0) return [-2,-1,1,2,Math.random()<.5?-3:3].sort((x,y)=>x-y);
+  const s=ai-Math.floor(Math.random()*5); return line.slice(s,s+5);
+}
 /* Tap to answer (CJ Nov 23): five note choices under the diagram (the answer, the notes a half and whole step either side of
    the given note, and one more a half step further out on a random side, like the Key Workout Test). A tap shows the answer at once;
    the round ends with how many taps were right. Saying it out loud still works: the timer and Show answer are unchanged. */
@@ -606,7 +615,7 @@ function tapQ(c){
   const d=c.dr==='up'?1:-1, apc=(c.pc+d*(c.st==='whole'?2:1)+12)%12, s=c.from+c.to;
   const nm=pc=>{ if(c.key>=0){ const t=keyScale(c.key).find(x=>x.pc===pc); if(t) return t.name; return (FLAT_KEYS.includes(c.key)?FLAT:SHARP)[pc]; }
     return (s.includes('♭')?FLAT:s.includes('♯')?SHARP:d>0?SHARP:FLAT)[pc]; };
-  const opts=(c.key>=0?(()=>{ const rel=keyScale(c.key).map(t=>{ let k=(t.pc-c.pc+12)%12; if(k>6) k-=12; return k; }).filter(k=>k!==0), dn=rel.filter(k=>k<0).sort((a,b)=>b-a), up=rel.filter(k=>k>0).sort((a,b)=>a-b); return [dn[1],dn[0],up[0],up[1],(Math.random()<.5&&dn[2]!=null)||up[2]==null?dn[2]:up[2]].filter(k=>k!=null).sort((x,y)=>x-y); })():[-2,-1,1,2,Math.random()<.5?-3:3].sort((x,y)=>x-y)).map(k=>{ const pc=(c.pc+k+12)%12; return {pc, n:pc===apc?c.to:nm(pc)}; });
+  const opts=stepOpts(c,apc).map(k=>{ const pc=(c.pc+k+12)%12; return {pc, n:pc===apc?c.to:nm(pc)}; });
   return c._tap={opts, apc, pick:null};
 }
 function tapUndo(c){ const q=c._tap; if(!q||q.pick==null) return; TAP.total--; if(q.opts[q.pick].pc===q.apc) TAP.right--; q.pick=null; }
@@ -842,7 +851,7 @@ renderSets(); renderChroma(); syncChroma(); syncSteps(); syncMute(); idle();
     const any=c.key<0, sc=any?[]:keyScale(c.key), nm=pc=>{ const t=sc.find(x=>x.pc===pc); return t?t.name:(any?(/♭/.test(c.from+c.to)?FLAT:SHARP):FLAT_KEYS.includes(c.key)?FLAT:SHARP)[pc]; };   // Pro: any of the 12 notes, sharps and flats (CJ Nov 23)
     const apc=(c.pc+DIRS[c.dr].s*STEPS[c.st].n+12)%12;
     // five choices (CJ Nov 22): one extra note a half step further out on a random side, so the start note isn't always in the middle
-    const opts=(any?[-2,-1,1,2,Math.random()<.5?-3:3].sort((x,y)=>x-y):(()=>{ const rel=keyScale(c.key).map(t=>{ let k=(t.pc-c.pc+12)%12; if(k>6) k-=12; return k; }).filter(k=>k!==0), dn=rel.filter(k=>k<0).sort((a,b)=>b-a), up=rel.filter(k=>k>0).sort((a,b)=>a-b); return [dn[1],dn[0],up[0],up[1],(Math.random()<.5&&dn[2]!=null)||up[2]==null?dn[2]:up[2]].filter(k=>k!=null).sort((x,y)=>x-y); })()).map(s=>{ const pc=(c.pc+s+12)%12; return {k:String(pc), h:acc(pc===apc?c.to:nm(pc))}; });
+    const opts=stepOpts(c,apc).map(s=>{ const pc=(c.pc+s+12)%12; return {k:String(pc), h:acc(pc===apc?c.to:nm(pc))}; });
     return [{opts, ans:String(apc)}];
   }
   function woMark(){} function woFill(){} function woDone(){}
