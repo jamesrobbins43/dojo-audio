@@ -217,7 +217,7 @@ select option,select optgroup{background:#000;color:var(--fg)}
 .wrap.showres.mode-practice:not(.nomic) #stgCard{flex:0 1 360px}}
 
 /* CJ Dec 7: center each block on the section beside it: key letter + Open/Triads centered on the chord-card boxes; string-group picker hangs below without moving them */
-@media (min-width:1180px){.ss-play .crow2 .cside{position:relative;align-self:start}.ss-play .crow2 .cside #tSetW{position:absolute;top:calc(100% + 10px);left:0;right:0;display:flex;justify-content:center}.ss-play .crow2 .cside .secs{margin:0}}
+@media (min-width:1180px){.ss-play .crow2 .cside{position:relative;align-self:start}.ss-play .crow2 .cside #tSetW{position:absolute;top:calc(100% + 10px);left:0;right:0;display:flex;flex-direction:column;align-items:center}.ss-play .crow2 .cside .secs{margin:0}}
 
 .rscr .rparts{display:grid;grid-template-columns:auto auto;column-gap:28px;row-gap:10px;align-items:baseline;margin-top:18px}
 .rscr .rparts span{font-size:19px;color:#cfc7bb}.rscr .rparts b{font-size:28px;font-weight:800;text-align:right}.rscr .rparts small{font-size:.55em;margin-left:2px}
@@ -376,6 +376,7 @@ header .sub b{color:var(--brand);font-weight:600}
 .secs button{border:0;background:transparent;color:var(--muted);font-weight:600;font-size:15px;padding:7px 16px}
 .secs button[aria-pressed="true"]{background:var(--brand);color:#001218}
 #tSetW select{font-size:14px;padding:4px 8px}
+#tSetW{display:flex;flex-direction:column;align-items:stretch;gap:8px} /* CJ Dec 21: string group + inversion, stacked */
 .strip{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;min-width:0;flex:1;padding:22px 2px 2px}
 .strip .cardc{flex:0 0 auto;width:94px;padding:6px 2px 4px;border-radius:12px}
 .strip .cardc .cn{font-size:19px}
@@ -544,7 +545,7 @@ body:has(.ss-play){padding-block:4px 8px}
       <button type="button" class="ss-back" id="toSet" aria-label="Stop and go back to Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Settings</button>
       <div class="secs" role="group" aria-label="Chord kind"><button type="button" data-s="anchor" aria-pressed="true">Open</button><button type="button" data-s="triad" aria-pressed="false">Triads</button></div>
       <div class="opt" id="keyW"><select id="keySel" aria-label="Key"></select></div>
-      <label class="opt" id="tSetW"><select id="tSet" aria-label="String group"></select></label>
+      <div class="opt" id="tSetW"><select id="tSet" aria-label="String group"></select><select id="tInv" aria-label="Inversion"></select></div>
     </div>
     <div class="strip" id="cStrip" role="group" aria-label="Chords"></div>
   </div>
@@ -1724,30 +1725,33 @@ const capoOf = k => (COURSE[k] && COURSE[k].capo) || 0;
 const SETS = [ // string groups, top first (string index of the lowest string in the group)
   { lo: 3, label: 'High E · B · G' }, { lo: 2, label: 'B · G · D' }, { lo: 1, label: 'G · D · A' }, { lo: 0, label: 'D · A · Low E' }
 ];
-// a close triad (span 4 frets or less) of the chord on the 3 strings from `lo`, frets 5-12, nearest to the top group's spot
-function triVoice(t, lo) {
-  if (lo === 3) { const f = [-1,-1,-1,-1,-1,-1]; t.top.forEach((v, k) => f[3 + k] = v); return f; }
-  const want = t.top.reduce((a, b) => a + b, 0) / 3, OPN = NQ.OPEN.slice(lo, lo + 3);
+// CJ Dec 21: every string group has all 3 inversions; the student picks one (P.inv) and sees only that one.
+// inv 0 = root position (root on the lowest string of the group), 1 = 1st inversion (3rd in the bass), 2 = 2nd inversion (5th in the bass).
+// Close voicing (span 4 frets or less), frets 1-17; the spot closest to the course's 5th-12th fret range wins, lower on a tie.
+const INVS = ['Root position', '1st inversion', '2nd inversion'];
+function triVoice(t, lo, inv) {
+  inv = inv || 0;
+  const order = [0, 1, 2].map(k => t.pcs[(inv + k) % 3]), OPN = NQ.OPEN.slice(lo, lo + 3);
   let best = null;
-  for (let a = 5; a <= 12; a++) for (let b = 5; b <= 12; b++) for (let c = 5; c <= 12; c++) {
-    const fr = [a, b, c], pcs = fr.map((f, k) => (OPN[k] + f) % 12);
+  for (let a = 1; a <= 17; a++) for (let b = 1; b <= 17; b++) for (let c = 1; c <= 17; c++) {
+    const fr = [a, b, c];
     if (Math.max(...fr) - Math.min(...fr) > 4) continue;
-    if (!t.pcs.every(p => pcs.includes(p))) continue;
-    const d = Math.abs((a + b + c) / 3 - want);
-    if (!best || d < best.d) best = { d, fr };
+    if (!fr.every((f, k) => (OPN[k] + f) % 12 === order[k])) continue;
+    const m = (a + b + c) / 3, d = m < 5 ? 5 - m : m > 12 ? m - 12 : 0;
+    if (!best || d < best.d || (d === best.d && m < best.m)) best = { d, m, fr };
   }
   if (!best) return null;
   const f = [-1,-1,-1,-1,-1,-1]; best.fr.forEach((v, k) => f[lo + k] = v); return f;
 }
 
 // ---------- state ----------
-let P = { key: 7, sec: 'anchor', i: 0, set: 0, mode: 'practice', nomic: false, best: {}, prac: {} };
+let P = { key: 7, sec: 'anchor', i: 0, set: 0, inv: 0, mode: 'practice', nomic: false, best: {}, prac: {} };
 try { const s = JSON.parse(localStorage.getItem('dgu-dia-pitch') || '{}');
-  if (COURSE[s.key]) P.key = s.key; if (s.sec === 'triad') P.sec = 'triad'; if (s.i >= 0) P.i = s.i; if (s.set >= 0 && s.set < 4) P.set = s.set;
+  if (COURSE[s.key]) P.key = s.key; if (s.sec === 'triad') P.sec = 'triad'; if (s.i >= 0) P.i = s.i; if (s.set >= 0 && s.set < 4) P.set = s.set; if (s.inv >= 0 && s.inv < 3) P.inv = s.inv;
   if (s.best && typeof s.best === 'object') P.best = s.best; P.nomic = !!s.nomic; if (s.prac && typeof s.prac === 'object') P.prac = s.prac; } catch (e) {}
-const saveP = () => { try { localStorage.setItem('dgu-dia-pitch', JSON.stringify({ key: P.key, sec: P.sec, i: P.i, set: P.set, best: P.best, nomic: P.nomic, prac: P.prac })); } catch (e) {} };
+const saveP = () => { try { localStorage.setItem('dgu-dia-pitch', JSON.stringify({ key: P.key, sec: P.sec, i: P.i, set: P.set, inv: P.inv, best: P.best, nomic: P.nomic, prac: P.prac })); } catch (e) {} };
 const listFor = sec => sec === 'anchor' ? COURSE[P.key].anchor.map(c => Object.assign({ group: 'anchor' }, c))
-  : COURSE[P.key].triads.map(t => ({ group: 'triad', name: t.name, frets: triVoice(t, SETS[P.set].lo) || [-1,-1,-1,-1,-1,-1] }));
+  : COURSE[P.key].triads.map(t => ({ group: 'triad', name: t.name, frets: triVoice(t, SETS[P.set].lo, P.inv) || [-1,-1,-1,-1,-1,-1] }));
 let CUR = listFor(P.sec)[P.i] || listFor('anchor')[0];
 const bestKey = c => P.key + ':' + c.group + ':' + c.name + ':' + c.frets.join(',');
 const optMidi = () => (CUR.opt || []).map(o => NQ.OPEN[o[0]] + o[1] + st.capo);
@@ -1844,7 +1848,7 @@ function renderStrip() {
   document.querySelectorAll('.secs [data-s]').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.s === P.sec)); b.innerHTML = (b.dataset.s === 'anchor' ? 'Open' : 'Triads') + (connected && secDone(b.dataset.s) ? '' : ''); });
   $('tSetW').hidden = false; $('tSetW').style.visibility = P.sec === 'triad' ? '' : 'hidden'; // CJ Dec 7: same space in Open and Triads, nothing moves
   $('tSet').innerHTML = SETS.map((s, i) => `<option value="${i}">${s.label}</option>`).join('');
-  $('tSet').value = P.set;
+  $('tSet').value = P.set; $('tInv').innerHTML = INVS.map((s, i) => `<option value="${i}">${s}</option>`).join(''); $('tInv').value = P.inv;
   const card = (c, sec, i) => { const b = !connected || P.mode !== 'record' ? null : (aud && sec === P.sec ? aud.res[i] : null); // CJ Dec 7: Audition shows only this audition's scores; Practice never shows a number
     return `<button type="button" class="cardc${sec === P.sec && i === P.i ? ' sel' : ''}" data-sec="${sec}" data-i="${i}" aria-label="${esc(c.name.replace('b', ' flat').replace('#', ' sharp').replace('/', ' over '))}">
       ${b != null ? `<span class="best" style="color:${scol(b)}">${b}</span>` : ''}<span class="cn">${chordHTML(c.name)}</span>${cardSVG(c)}</button>`; };
@@ -1856,6 +1860,7 @@ function renderStrip() {
 function pick(sec, i) { P.sec = sec; P.i = i; CUR = listFor(sec)[i]; saveP(); renderSettings(); }
 $('keys').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b || b.disabled) return; P.key = +b.dataset.k; spellKey(P.key); pick('anchor', 0); });
 $('tSet').onchange = () => { P.set = +$('tSet').value; saveP(); if (P.sec === 'triad') { halt(); CUR = listFor('triad')[P.i] || listFor('triad')[0]; startExercise(); } };
+$('tInv').onchange = () => { P.inv = +$('tInv').value; saveP(); if (P.sec === 'triad') { halt(); CUR = listFor('triad')[P.i] || listFor('triad')[0]; startExercise(); } };
 $('cStrip').addEventListener('click', e => { const b = e.target.closest('[data-sec]'); if (!b) return; halt(); pick(b.dataset.sec, +b.dataset.i); startExercise(); });
 document.querySelector('.secs').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (!b || b.dataset.s === P.sec) return; halt(); pick(b.dataset.s, 0); startExercise(); });
 $('bigGo').onclick = () => { stopDemo(); startExercise(); };
@@ -2012,7 +2017,7 @@ function showResults() {
   const l = listFor(P.sec), d = new Date();
   const rows = l.map((c, i) => ({ name: plainName(c.name), html: chordHTML(c.name), p: aud.det[i] ? aud.det[i].Pitch : null, c: aud.det[i] ? aud.det[i].Clarity : null, t: aud.res[i] || 0 }));
   const tot = Math.round(rows.reduce((a, r) => a + r.t, 0) / rows.length);
-  const kind = P.sec === 'anchor' ? 'Open chords' : 'Triads · ' + SETS[P.set].label;
+  const kind = P.sec === 'anchor' ? 'Open chords' : 'Triads · ' + SETS[P.set].label + ' · ' + INVS[P.inv];
   resData = { d, key: KEYNAME(P.key), kind, rows, tot };
   const when = d.toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }) + ', ' + d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
   $('rMeta').innerHTML = `Key of ${esc(resData.key)} · ${esc(kind)}<br>${esc(when)}`;
