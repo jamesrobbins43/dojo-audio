@@ -157,6 +157,16 @@ button.btn:not(.ico),button.chg,button.link,button.tap,button[data-m],button[dat
 /* CJ Dec 21: bigger chord names in the results table */
 .rscr td:first-child{font-size:34px!important}
 </style>
+<style data-dgu-cardplus>
+.strip .cardc .spk{display:flex;align-items:center;justify-content:center;width:30px;height:22px;margin-top:3px;border-radius:7px;color:#8a8a8a;cursor:pointer;transition:color .15s,background .15s}
+.strip .cardc .spk:hover{color:var(--brand,#18CEFB);background:#1b1b1b}
+.strip .cardc .spk.on{color:var(--brand,#18CEFB)}
+.strip .cardc .spk svg{width:18px!important;height:18px;display:block}
+.dgu-zoom{position:fixed;z-index:150;pointer-events:none;background:#0b0b0b;border:1px solid #2a2a2a;border-radius:16px;padding:16px 22px 18px;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:0 0 0 6px rgba(0,0,0,.55),0 22px 60px 10px rgba(0,0,0,.95),0 0 28px rgba(255,255,255,.07);opacity:0;transform:scale(.96);transition:opacity .14s,transform .14s}
+.dgu-zoom.on{opacity:1;transform:none}
+.dgu-zoom .cn{font:700 40px/1.1 var(--font,Outfit,sans-serif);color:#fff}
+.dgu-zoom svg{width:250px;height:auto;display:block}
+</style>
 </head>
 <body>
 <style>
@@ -2427,6 +2437,54 @@ dguSpace({ host: $('wrap'), act: () => { if (!$('wrap').classList.contains('ss-p
 dguNoFooter($('wrap'), $('wrap'), () => $('wrap').classList.contains('ss-play') && (running || paused));
 
 renderSettings(); renderChecks(); renderHeader(); drawBoard(); modeUI(); renderRound();
+// CJ Dec 21: chord cards: hover 1 second = big diagram; speaker icon under each card plays CJ's recorded demo chord (Open), a sampled strum for Triads
+(function () {
+  const strip = document.getElementById('cStrip'); if (!strip) return;
+  const SPK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.6v12.8l-4.8-3.9H4z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.4a8 8 0 0 1 0 11.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>';
+  // ---- speaker icon under every card ----
+  const addSpk = () => strip.querySelectorAll('.cardc').forEach(b => { if (!b.querySelector('.spk')) b.insertAdjacentHTML('beforeend', `<span class="spk" title="Hear the chord" aria-hidden="true">${SPK}</span>`); });
+  new MutationObserver(addSpk).observe(strip, { childList: true }); addSpk();
+  // CJ's recorded open chords: diamonds/open-chords/<Key>/<degree>.m4a, cards are in the order 1 2m 3m 4 5 6m 1/3 5/7
+  const SRC = 'https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/2d1ef10/diamonds/open-chords/';
+  const KF = ['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'], DEG = ['1','2m','3m','4','5','6m','1-3','5-7'];
+  let au = null, onEl = null;
+  function stopAu() { if (au) { au.pause(); au = null; } if (onEl) { onEl.classList.remove('on'); onEl = null; } }
+  function synth(c) { // triads have no recordings yet: a plain sampled strum
+    try { pctx = pctx || new (window.AudioContext || window.webkitAudioContext)(); if (pctx.state === 'suspended') pctx.resume(); } catch (e) { return; }
+    const ns = c.frets.map((f, s) => f >= 0 ? NQ.OPEN[s] + f + st.capo : null).filter(m => m != null).map(m => ({ m, k: Math.max(GS.lo, Math.min(GS.hi, m)) }));
+    Promise.all(ns.map(n => gsBuf(n.k))).then(bs => { const t0 = pctx.currentTime + .03;
+      bs.forEach((b, i) => { const src = pctx.createBufferSource(), g = pctx.createGain(); src.buffer = b; src.playbackRate.value = Math.pow(2, (ns[i].m - ns[i].k) / 12); g.gain.value = .45; src.connect(g); g.connect(pctx.destination); src.start(t0 + .035 * i); src.stop(t0 + .035 * i + 2.4); }); }).catch(() => {});
+  }
+  function playCard(card, spk) {
+    const i = +card.dataset.i, sec = card.dataset.sec || P.sec, c = listFor(sec)[i]; if (!c) return;
+    if (typeof running !== 'undefined' && running && typeof halt === 'function') halt(); // never let the mic hear the speakers
+    stopAu();
+    if (sec === 'anchor' && i < DEG.length) {
+      au = new Audio(SRC + KF[P.key] + '/' + DEG[i] + '.m4a'); onEl = spk; spk.classList.add('on');
+      const me = au; au.onended = () => { if (au === me) stopAu(); };
+      au.play().catch(() => { if (au === me) { stopAu(); synth(c); } });
+    } else synth(c);
+  }
+  document.addEventListener('click', e => { const spk = e.target.closest && e.target.closest('#cStrip .spk'); if (!spk) return;
+    e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); hideZ(); playCard(spk.closest('.cardc'), spk); }, true);
+  // ---- hover a card for 1 second: big diagram ----
+  const z = document.createElement('div'); z.className = 'dgu-zoom'; z.setAttribute('aria-hidden', 'true'); document.body.appendChild(z);
+  let zt = null, zc = null;
+  function hideZ() { clearTimeout(zt); zt = null; zc = null; z.classList.remove('on'); }
+  function showZ(card) {
+    const svg = card.querySelector(':scope > svg'), cn = card.querySelector('.cn'); if (!svg) return;
+    z.innerHTML = (cn ? `<span class="cn">${cn.innerHTML}</span>` : '') + svg.outerHTML;
+    const r = card.getBoundingClientRect(), w = z.offsetWidth, h = z.offsetHeight, vw = innerWidth, vh = innerHeight, m = 12;
+    let x = r.left + r.width / 2 - w / 2; x = Math.max(m, Math.min(vw - w - m, x));
+    let y = r.bottom + 10; if (y + h > vh - m) y = r.top - h - 10; if (y < m) y = Math.max(m, vh - h - m);
+    z.style.left = x + 'px'; z.style.top = y + 'px'; z.classList.add('on');
+  }
+  strip.addEventListener('pointerover', e => { if (e.pointerType && e.pointerType !== 'mouse') return; const c = e.target.closest('.cardc'); if (!c || c === zc) return;
+    hideZ(); zc = c; zt = setTimeout(() => { if (zc === c) showZ(c); }, 1000); });
+  strip.addEventListener('pointerout', e => { const c = e.target.closest('.cardc'); if (c && !c.contains(e.relatedTarget)) hideZ(); });
+  strip.addEventListener('pointerdown', hideZ); strip.addEventListener('scroll', hideZ);
+  new MutationObserver(hideZ).observe(strip, { childList: true });
+})();
 })();
 
 </script>
