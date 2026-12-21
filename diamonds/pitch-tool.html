@@ -1658,8 +1658,21 @@ function prep(host,done){ if(getComputedStyle(host).position==='static') host.st
 function prepCancel(host){ const o=host.querySelector(':scope > .prep'); if(!o) return; (o._t||[]).forEach(clearTimeout); o._t=[]; o.className='prep'; }
 
 // ---------- course chords ----------
+// ACE triads in key k: ace(k, names in 1 2m 3m 4 5 6m order) -> [{ name, v: [set][pos] = six-string frets }]
+function ace(k, names) {
+  const C = [ // key of C, [shape 1, shape 2, shape 3], each [D-G-B frets, G-B-E frets]
+    [[[5,5,5],[5,5,3]], [[5,5,6],[5,6,3]], [[5,4,3],[4,3,3]]],              // A shape (barre C at fret 3)
+    [[[14,12,13],[12,13,12]], [[15,12,13],[12,13,13]], [[12,12,12],[12,12,10]]], // C shape (fret 12)
+    [[[10,9,8],[9,8,8]], [[10,10,8],[10,8,8]], [[9,7,8],[7,8,7]]]          // E shape (fret 8)
+  ];
+  const shift = C.map(pos => { const all = pos.flat(2); let best = null; // move each position by k or k-12: no open strings, closest to frets 5-12
+    for (const d of [k, k - 12]) { const f = all.map(x => x + d); if (Math.min(...f) < 1) continue; const m = f.reduce((a, b) => a + b, 0) / f.length, dd = m < 5 ? 5 - m : m > 12 ? m - 12 : 0; if (!best || dd < best.dd) best = { dd, d }; }
+    return best.d; });
+  const SHAPE = [0, 1, 2, 1, 2, 0];
+  return names.map((n, i) => ({ name: n, v: [0, 1].map(si => C.map((pos, pi) => { const f = [-1,-1,-1,-1,-1,-1]; pos[SHAPE[i]][si].forEach((x, j) => f[2 + si + j] = x + shift[pi]); return f; })) }));
+}
 // Anchored open chords: CJ's Anchored shapes (same as the diagrams test page, key of G). anchor = strings drawn in DGU blue,
-// opt = notes that may ring [string, fret] (not tested). Triads: ONE group per key on the top 3 strings, frets 5-12.
+// opt = notes that may ring [string, fret] (not tested). Triads: ACE worship triads (see ace()).
 const KEYS = ['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
 const COURSE = {
   7: {
@@ -1673,23 +1686,12 @@ const COURSE = {
       { name: 'G/B',  frets: [-1,2,-1,0,3,3], anchor: [4,5] }, // CJ Dec 21: open D muted
       { name: 'D/F#', frets: [2,-1,0,2,3,2],  anchor: [4] }
     ],
-    // proposed triad group for G (frets 5-10, High E-B-G strings) until CJ sends the exact shapes
-    triads: [
-      { name: 'G',  pcs: [7,11,2],  top: [7,8,7] },
-      { name: 'Am', pcs: [9,0,4],   top: [9,10,8] },
-      { name: 'Bm', pcs: [11,2,6],  top: [7,7,7] },
-      { name: 'C',  pcs: [0,4,7],   top: [9,8,8] },
-      { name: 'D',  pcs: [2,6,9],   top: [7,7,5] },
-      { name: 'Em', pcs: [4,7,11],  top: [9,8,7] }
-    ]
+    triads: ace(7, ['G','Am','Bm','C','D','Em'])
   }
 };
 // C, D and E families (CJ Dec 3): anchored shapes from Chord Trainer's "Open - Anchored" (names as plain chords, like G).
 // Their 1/3 and 5/7 slash chords (Dec 4) are Claude's proposal: the family's 1 and 5 shapes with the bass moved to the 3rd, like G/B and D/F# in G.
 // Step 2: Timing checks the same shapes (PSHF in its code block).
-// Triads are MY PROPOSAL (close triads on G-B-E, frets 5-12) until CJ sends the real groups.
-const tri = (names, tops) => names.map((n, i) => { const m = /^([A-G]#?)(m?)$/.exec(n), r = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'].indexOf(m[1]);
-  return { name: n, pcs: [r, (r + (m[2] ? 3 : 4)) % 12, (r + 7) % 12], top: tops[i] }; });
 COURSE[0] = {
   anchor: [
     { name: 'C/G', frets: [3,3,2,0,1,0],   anchor: [4] },
@@ -1701,7 +1703,7 @@ COURSE[0] = {
     { name: 'C/E', frets: [0,3,2,0,1,0],   anchor: [4] },
     { name: 'G/B', frets: [-1,2,0,0,0,-1], anchor: [] } // CJ Dec 7: open B string (was x2001x)
   ],
-  triads: tri(['C','Dm','Em','F','G','Am'], [[9,8,8],[10,10,10],[9,8,7],[10,10,8],[7,8,7],[9,10,8]])
+  triads: ace(0, ['C','Dm','Em','F','G','Am'])
 };
 COURSE[2] = {
   anchor: [
@@ -1714,7 +1716,7 @@ COURSE[2] = {
     { name: 'D/F#', frets: [2,-1,0,2,3,0], anchor: [4] },
     { name: 'A/C#', frets: [-1,4,2,2,3,0], anchor: [4] }
   ],
-  triads: tri(['D','Em','F#m','G','A','Bm'], [[7,7,5],[9,8,7],[6,7,5],[7,8,7],[6,5,5],[7,7,7]])
+  triads: ace(2, ['D','Em','F#m','G','A','Bm'])
 };
 COURSE[4] = {
   anchor: [
@@ -1727,41 +1729,26 @@ COURSE[4] = {
     { name: 'E/G#',  frets: [4,-1,2,4,0,0], anchor: [3] },
     { name: 'B/D#',  frets: [-1,6,4,4,0,0], anchor: [3] }
   ],
-  triads: tri(['E','F#m','G#m','A','B','C#m'], [[9,9,7],[11,10,9],[8,9,7],[9,10,9],[8,7,7],[9,9,9]])
+  triads: ace(4, ['E','F#m','G#m','A','B','C#m'])
 };
 // capo keys (CJ Dec 3): D♭ = C capo 1, E♭ = D capo 1, F = E capo 1, G♭ = E capo 2, A♭/A/B♭/B = G capo 1-4
 [[1,0],[3,2],[5,4],[6,4],[8,7],[9,7],[10,7],[11,7]].forEach(([k, b]) => { COURSE[k] = { capo: k - b, shapeKey: b, anchor: COURSE[b].anchor, triads: COURSE[b].triads }; });
 const capoOf = k => (COURSE[k] && COURSE[k].capo) || 0;
-const SETS = [ // string groups, top first (string index of the lowest string in the group)
-  { lo: 3, label: 'High E · B · G' }, { lo: 2, label: 'B · G · D' }, { lo: 1, label: 'G · D · A' }, { lo: 0, label: 'D · A · Low E' }
-];
-// CJ Dec 21: every string group has all 3 inversions; the student picks one (P.inv) and sees only that one.
-// inv 0 = root position (root on the lowest string of the group), 1 = 1st inversion (3rd in the bass), 2 = 2nd inversion (5th in the bass).
-// Close voicing (span 4 frets or less), frets 1-17; the spot closest to the course's 5th-12th fret range wins, lower on a tie.
-const INVS = ['Root position', '1st inversion', '2nd inversion'];
-function triVoice(t, lo, inv) {
-  inv = inv || 0;
-  const order = [0, 1, 2].map(k => t.pcs[(inv + k) % 3]), OPN = NQ.OPEN.slice(lo, lo + 3);
-  let best = null;
-  for (let a = 1; a <= 17; a++) for (let b = 1; b <= 17; b++) for (let c = 1; c <= 17; c++) {
-    const fr = [a, b, c];
-    if (Math.max(...fr) - Math.min(...fr) > 4) continue;
-    if (!fr.every((f, k) => (OPN[k] + f) % 12 === order[k])) continue;
-    const m = (a + b + c) / 3, d = m < 5 ? 5 - m : m > 12 ? m - 12 : 0;
-    if (!best || d < best.d || (d === best.d && m < best.m)) best = { d, m, fr };
-  }
-  if (!best) return null;
-  const f = [-1,-1,-1,-1,-1,-1]; best.fr.forEach((v, k) => f[lo + k] = v); return f;
-}
+// CJ Dec 21: Triads = the ACE Triad Method for Worship (Simple Chords PDF p.11), no open strings.
+// Three shapes per position: shape 1 = 1 and 6m, shape 2 = 4 and 2m, shape 3 = 5 and 3m (altered for worship, played exactly as taught).
+// Positions follow the A, C and E barre-chord shapes; the student picks ONE position (P.inv) and ONE string group (P.set) at a time.
+// D-G-B shapes are CJ's; G-B-E (CJ: "take the lowest note and add it on the high end") keeps the G and B notes and moves the D-string note to the high E.
+const SETS = [ { lo: 2, label: 'D · G · B' }, { lo: 3, label: 'G · B · E' } ];
+const INVS = ['A shape', 'C shape', 'E shape'];
 
 // ---------- state ----------
 let P = { key: 7, sec: 'anchor', i: 0, set: 0, inv: 0, mode: 'practice', nomic: false, best: {}, prac: {} };
 try { const s = JSON.parse(localStorage.getItem('dgu-dia-pitch') || '{}');
-  if (COURSE[s.key]) P.key = s.key; if (s.sec === 'triad') P.sec = 'triad'; if (s.i >= 0) P.i = s.i; if (s.set >= 0 && s.set < 4) P.set = s.set; if (s.inv >= 0 && s.inv < 3) P.inv = s.inv;
+  if (COURSE[s.key]) P.key = s.key; if (s.sec === 'triad') P.sec = 'triad'; if (s.i >= 0) P.i = s.i; if (s.set >= 0 && s.set < 2) P.set = s.set; if (s.inv >= 0 && s.inv < 3) P.inv = s.inv;
   if (s.best && typeof s.best === 'object') P.best = s.best; P.nomic = !!s.nomic; if (s.prac && typeof s.prac === 'object') P.prac = s.prac; } catch (e) {}
 const saveP = () => { try { localStorage.setItem('dgu-dia-pitch', JSON.stringify({ key: P.key, sec: P.sec, i: P.i, set: P.set, inv: P.inv, best: P.best, nomic: P.nomic, prac: P.prac })); } catch (e) {} };
 const listFor = sec => sec === 'anchor' ? COURSE[P.key].anchor.map(c => Object.assign({ group: 'anchor' }, c))
-  : COURSE[P.key].triads.map(t => ({ group: 'triad', name: t.name, frets: triVoice(t, SETS[P.set].lo, P.inv) || [-1,-1,-1,-1,-1,-1] }));
+  : COURSE[P.key].triads.map(t => ({ group: 'triad', name: t.name, frets: t.v[P.set][P.inv] }));
 let CUR = listFor(P.sec)[P.i] || listFor('anchor')[0];
 const bestKey = c => P.key + ':' + c.group + ':' + c.name + ':' + c.frets.join(',');
 const optMidi = () => (CUR.opt || []).map(o => NQ.OPEN[o[0]] + o[1] + st.capo);
