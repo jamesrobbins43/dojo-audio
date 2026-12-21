@@ -1012,22 +1012,26 @@ function fingersOf(c) {
   return pos.map(f => { if (f == null) return 0; if (f === lo) return 1; let n = Math.min(4, 1 + f - lo); while (used[n] && n < 4) n++; used[n] = 1; return n; });
 }
 const fingerName = f => f === 'T' ? 'Thumb' : 'Finger ' + f;
+// CJ Dec 21: no empty fret at the bottom: as many frets as the chords of this set need (at least 3), same for every chord in the set so nothing jumps
+const fretSpan = c => { const fr = c.frets, on = fr.filter(f => f > 0), hi = on.length ? Math.max(...on) : 0, first = hi <= 4 ? 1 : Math.min(...on);
+  const all = on.concat((c.opt || []).filter(o => o[1] > 0 && fr[o[0]] < 0).map(o => o[1])); return Math.max(3, ...all.map(f => f - first + 1)); };
+const setFrets = c => { let l = []; try { l = listFor(c && c.group === 'triad' ? 'triad' : (c && c.group) || P.sec); } catch (e) {} return Math.max(c ? fretSpan(c) : 3, ...l.map(fretSpan)); };
 function drawBoard() {
   const c = chord(), fr = c.frets;
   const fretted = fr.filter(f => f > 0);
   const hi = fretted.length ? Math.max(...fretted) : 0, lo = fretted.length ? Math.min(...fretted) : 0;
   const first = hi <= 4 ? 1 : lo;
-  const nF = 4;
+  const nF = setFrets(c);
   // vertical chord box: low E on the left, nut on top, string names above the nut
-  const W = 260, H = 300, x0 = 42, x1 = W - 42, y0 = 50, y1 = H - 14;
+  const W = 260, H = 50 + nF * 59 + 14, x0 = 42, x1 = W - 42, y0 = 50, y1 = H - 14; // 59 = one fret, as before
   const fh = (y1 - y0) / nF, sx = s => x0 + (x1 - x0) * s / 5;
   const col = { good: 'var(--good)', warn: 'var(--warn)', bad: 'var(--bad)' };
   let g = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(c.label)} chord shape">`;
   for (let i = 0; i <= nF; i++) { const y = y0 + i * fh; g += `<line x1="${sx(0)}" y1="${y}" x2="${sx(5)}" y2="${y}" stroke="#6d655c" stroke-width="${i === 0 && first === 1 ? 3 : 1.5}"/>`; }
-  if (first > 1) g += `<text x="${x0 - 14}" y="${y0 + fh / 2 + 5}" text-anchor="end" font-family="'DGU Digits',Outfit,sans-serif" font-size="15" fill="#a69b8d"><tspan font-weight="600">${first}</tspan><tspan font-size="12" font-weight="300" fill="#8a8178">fr</tspan></text>`;
+  if (first > 1) g += `<text x="${x0 - 14}" y="${y0 + fh / 2 + 7}" text-anchor="end" font-family="'DGU Digits',Outfit,sans-serif" font-size="20" fill="#a69b8d"><tspan font-weight="600">${first}</tspan><tspan font-size="14" font-weight="300" fill="#8a8178">fr</tspan></text>`;
   for (let s = 0; s < 6; s++) {
     const on = fr[s] >= 0, x = sx(s), dim = !on || (cur >= 0 && cur !== s);
-    const op = !on ? 0.28 : dim ? 0.45 : 1;
+    const op = !on ? 0.15 : dim ? 0.28 : 1; // CJ Dec 21: grayed-out parts darker (was .28 / .45)
     g += `<line x1="${x}" y1="${y0}" x2="${x}" y2="${y1}" stroke="#e9e2d4" stroke-width="${1 + (5 - s) * 0.32}" opacity="${op}"/>`;
     const nameSize = on ? 19 : 15;
     const isOpen = fr[s] === 0;
@@ -1038,7 +1042,7 @@ function drawBoard() {
     if (fr[s] > 0) {
       const y = y0 + (fr[s] - first + 0.5) * fh;
       const fill = mk || ((c.anchor || []).includes(s) ? '#18CEFB' : '#f1ebe2');
-      g += `<g opacity="${dim ? 0.45 : 1}"><circle cx="${x}" cy="${y}" r="14" fill="${fill}"/>`;
+      g += `<g opacity="${dim ? 0.28 : 1}"><circle cx="${x}" cy="${y}" r="14" fill="${fill}"/>`;
       const fg = fingersOf(c)[s] || ''; // CJ Dec 7: finger numbers, not note names
       g += `<text x="${x}" y="${y + 5.5}" text-anchor="middle" font-family="'DGU Digits',Outfit,sans-serif" font-weight="700" font-size="16" fill="#000">${fg}</text>`;
       g += `</g>`;
@@ -1774,11 +1778,11 @@ $('celX').onclick = () => $('celeb').classList.remove('on');
 // ---------- small diagram for the cards ----------
 function cardSVG(c) {
   const fr = c.frets, on = fr.filter(f => f > 0), hi = on.length ? Math.max(...on) : 0, base = hi <= 4 ? 1 : Math.min(...on);
-  const X0 = 22, DX = 15, Y0 = 22, DY = 19, W = X0 * 2 + DX * 5, /* CJ Dec 3: grid centered under the name */ H = Y0 + DY * 4 + 4;
+  const X0 = 22, DX = 15, Y0 = 22, DY = 19, W = X0 * 2 + DX * 5, /* CJ Dec 3: grid centered under the name */ NF = setFrets(c), H = Y0 + DY * NF + 4;
   const opt = {}; (c.opt || []).forEach(o => opt[o[0]] = o[1]);
-  let g = `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">`;
-  for (let f = 0; f <= 4; f++) g += `<line x1="${X0}" x2="${X0 + 5 * DX}" y1="${Y0 + f * DY}" y2="${Y0 + f * DY}" stroke="${f === 0 && base === 1 ? '#d9d9d9' : '#4a4a4a'}" stroke-width="${f === 0 && base === 1 ? 4 : 1.5}"/>`;
-  for (let s = 0; s < 6; s++) g += `<line x1="${X0 + s * DX}" x2="${X0 + s * DX}" y1="${Y0}" y2="${Y0 + 4 * DY}" stroke="${fr[s] < 0 && opt[s] == null ? '#333' : '#a8a8a8'}" stroke-width="1.3"/>`;
+  let g = `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true" overflow="visible" style="overflow:visible">`; // room for "12fr" left of the grid
+  for (let f = 0; f <= NF; f++) g += `<line x1="${X0}" x2="${X0 + 5 * DX}" y1="${Y0 + f * DY}" y2="${Y0 + f * DY}" stroke="${f === 0 && base === 1 ? '#d9d9d9' : '#4a4a4a'}" stroke-width="${f === 0 && base === 1 ? 4 : 1.5}"/>`;
+  for (let s = 0; s < 6; s++) g += `<line x1="${X0 + s * DX}" x2="${X0 + s * DX}" y1="${Y0}" y2="${Y0 + NF * DY}" stroke="${fr[s] < 0 && opt[s] == null ? '#222' : '#a8a8a8'}" stroke-width="1.3"/>`;
   fr.forEach((f, s) => { const x = X0 + s * DX, blue = (c.anchor || []).includes(s);
     if (f < 0 && opt[s] != null) { const o = opt[s];
       if (o === 0) g += `<circle cx="${x}" cy="${Y0 - 9}" r="4" fill="none" stroke="#555" stroke-width="1.5"/>`;
@@ -1786,7 +1790,7 @@ function cardSVG(c) {
     if (f < 0) g += `<text x="${x}" y="${Y0 - 5}" text-anchor="middle" font-size="12" fill="#777">×</text>`;
     else if (f === 0) g += `<circle cx="${x}" cy="${Y0 - 9}" r="4" fill="none" stroke="#d9d9d9" stroke-width="1.5"/>`;
     else g += `<circle cx="${x}" cy="${Y0 + (f - base + .5) * DY}" r="6.6" fill="${blue ? '#18CEFB' : '#fff'}"/>`; });
-  if (base > 1) g += `<text x="${X0 - 4}" y="${Y0 + .5 * DY + 4}" text-anchor="end" font-size="11" font-family="'DGU Digits',Outfit,sans-serif" fill="#a69b8d">${base}fr</text>`;
+  if (base > 1) g += `<text x="${X0 - 4}" y="${Y0 + .5 * DY + 4}" text-anchor="end" font-size="12.5" font-family="'DGU Digits',Outfit,sans-serif" fill="#a69b8d">${base}fr</text>`;
   return g + '</svg>';
 }
 
@@ -1963,7 +1967,7 @@ function placeStatus() {
   let top, bot, right;
   if (showing) { const c = $('stgCard').getBoundingClientRect(), tk = [...$('stgCard').querySelectorAll('.sr .tk')].map(e => e.getBoundingClientRect()), tg = [...$('stgCard').querySelectorAll('.sr .tg')].map(e => e.getBoundingClientRect().right);
     top = tk.length ? tk[0].top : c.top; bot = tk.length ? tk[tk.length - 1].bottom : c.bottom; right = (tg.length ? Math.max(...tg) : c.right) + 32; } // CJ Dec 7: centered on the two bars, clear of the tags
-  else { const sv = $('board').querySelector('svg'); if (!sv) return; const b = sv.getBoundingClientRect(); top = b.top + b.height * 50 / 300; bot = b.top + b.height * 286 / 300; right = b.left + b.width * 218 / 260 + 40; }
+  else { const sv = $('board').querySelector('svg'); if (!sv) return; const b = sv.getBoundingClientRect(); top = b.top + b.height * 50 / sv.viewBox.baseVal.height; bot = b.top + b.height * (sv.viewBox.baseVal.height - 14) / sv.viewBox.baseVal.height; right = b.left + b.width * 218 / 260 + 40; }
   const l = right, w = Math.max(170, Math.min(240, rl - l - 24));
   st.style.left = ((l + rl) / 2 - sr.left) + 'px'; st.style.top = ((top + bot) / 2 - sr.top) + 'px'; st.style.width = w + 'px';
 }
@@ -2312,7 +2316,7 @@ dguNoFooter($('wrap'), $('wrap'), () => $('wrap').classList.contains('ss-play') 
 
 renderSettings(); renderChecks(); renderHeader(); drawBoard(); blankRows(); renderStrings(); renderTips(false); modeUI();
 if (!connected && !P.nomic) { openTool(); openPop(); } // CJ Dec 7: first visit = pop-up over the tool, no separate screen
-// CJ Dec 21: chord cards: hover 1 second = big diagram; speaker icon under each card plays CJ's recorded demo chord (Open), a sampled strum for Triads
+// CJ Dec 21: chord cards: hover 0.75 second = big diagram (CJ: was 1 s); speaker icon under each card plays CJ's recorded demo chord (Open), a sampled strum for Triads
 (function () {
   const strip = document.getElementById('cStrip'); if (!strip) return;
   const SPK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.6v12.8l-4.8-3.9H4z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.4a8 8 0 0 1 0 11.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>';
@@ -2355,7 +2359,7 @@ if (!connected && !P.nomic) { openTool(); openPop(); } // CJ Dec 7: first visit 
     z.style.left = x + 'px'; z.style.top = y + 'px'; z.classList.add('on');
   }
   strip.addEventListener('pointerover', e => { if (e.pointerType && e.pointerType !== 'mouse') return; const c = e.target.closest('.cardc'); if (!c || c === zc) return;
-    hideZ(); zc = c; zt = setTimeout(() => { if (zc === c) showZ(c); }, 1000); });
+    hideZ(); zc = c; zt = setTimeout(() => { if (zc === c) showZ(c); }, 750); });
   strip.addEventListener('pointerout', e => { const c = e.target.closest('.cardc'); if (c && !c.contains(e.relatedTarget)) hideZ(); });
   strip.addEventListener('pointerdown', hideZ); strip.addEventListener('scroll', hideZ);
   new MutationObserver(hideZ).observe(strip, { childList: true });
