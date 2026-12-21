@@ -498,7 +498,7 @@ body:has(.ss-play){padding-block:4px 8px}
 .ss-play .cline.nomic .cico{color:#7a7166}
 .cico svg{width:30px;height:22px;display:block}
 .cico:hover,.cico:focus-visible{background:rgba(24,206,251,.12);border-color:rgba(24,206,251,.35)}
-.cico .ctip{display:none;position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);white-space:pre;background:#1d1a17;border:1px solid #3a342d;color:#fff;font:500 14px/1.2 var(--font);letter-spacing:0;padding:7px 11px;border-radius:8px;z-index:30;pointer-events:none}
+.cico .ctip{display:none;position:absolute;left:0;top:calc(100% + 8px);transform:none;white-space:pre;background:#1d1a17;border:1px solid #3a342d;color:#fff;font:500 14px/1.2 var(--font);letter-spacing:0;padding:7px 11px;border-radius:8px;z-index:140;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.7)} /* CJ Dec 21: label BELOW the icon, never over the step marker */
 .cico:hover .ctip,.cico:focus-visible .ctip{display:block}
 
 .ss-play .conn.pop{display:flex!important;position:absolute;left:0;top:0;z-index:40;width:min(580px,100%);background:#15120f;border:1px solid #3a342d;border-color:#4a433a;border-radius:14px;padding:18px 20px!important;box-shadow:0 0 0 6px rgba(0,0,0,.55),0 22px 60px 10px rgba(0,0,0,.95),0 0 28px rgba(255,255,255,.07)}
