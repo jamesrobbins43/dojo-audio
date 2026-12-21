@@ -424,7 +424,7 @@ table.rd{width:100%;border-collapse:collapse;font-size:16px}
 .conn.folded .cline.nomic .cico{color:#7a7166}
 .conn.folded .cline:hover .cico{background:rgba(24,206,251,.12);border-color:rgba(24,206,251,.35)}
 .conn.folded .cline .cico svg{width:30px;height:22px;display:block}
-.conn.folded .cline[data-tip]:hover::after{content:attr(data-tip);position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);white-space:nowrap;background:#1d1a17;border:1px solid #3a342d;color:#fff;font-size:14px;font-weight:500;letter-spacing:0;padding:7px 11px;border-radius:8px;z-index:30;pointer-events:none}
+.conn.folded .cline[data-tip]:hover::after{content:attr(data-tip);position:absolute;left:0;top:calc(100% + 8px);transform:none;white-space:nowrap;background:#1d1a17;border:1px solid #3a342d;color:#fff;font-size:14px;font-weight:500;letter-spacing:0;padding:7px 11px;border-radius:8px;z-index:140;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.7)} /* CJ Dec 21: label BELOW the icon, never over the step marker */
 .ss-play .cline .ttl{margin-right:6px}
 /* CJ Dec 7: short screens tighten the spacing so the margins stay (diagram shrinks first) */
 .ss-play.short .crow2{margin-bottom:36px!important}
