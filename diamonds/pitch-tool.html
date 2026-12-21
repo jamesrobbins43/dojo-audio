@@ -244,6 +244,13 @@ select option,select optgroup{background:#000;color:var(--fg)}
 .dsteps b{margin-left:6px;font-size:14px;font-weight:700;color:#18CEFB;letter-spacing:.02em}
 .wrap>.dsteps{position:absolute;top:19px;left:58px;z-index:31}
 .wrap:not(.ss-play)>.dsteps{display:none}@media (max-width:860px){.wrap>.dsteps b{display:none}}
+/* CJ Dec 21: "?" how-to icon right of the step marker; its blue boxes show over everything */
+.howq{display:none}
+.ss-play .howq{display:inline-grid;place-items:center;position:absolute;top:17px;left:340px;z-index:31;width:26px;height:26px;border-radius:50%;border:1.5px solid #7d756b;background:none;color:#c2b9ad;font:700 15px/1 var(--font);cursor:pointer;padding:0;transition:color .15s,border-color .15s,background .15s}
+.ss-play .howq:hover,.ss-play .howq:focus-visible,.ss-play .howq.on{color:#18CEFB;border-color:#18CEFB;background:rgba(24,206,251,.12)}
+.howq .ctip{display:none;position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);white-space:pre;background:#1d1a17;border:1px solid #3a342d;color:#fff;font:500 14px/1.2 var(--font);padding:7px 11px;border-radius:8px;z-index:140;box-shadow:0 10px 30px rgba(0,0,0,.7)}
+.howq:hover .ctip,.howq:focus-visible .ctip{display:block}
+.ss-play .coach.how{display:block!important;z-index:130}
 .rscr .rk .dsteps b{text-transform:none;letter-spacing:.02em;font-size:15px}
 #go.btn{min-width:0!important;width:60px;height:44px;padding:0!important;display:inline-grid;place-items:center;background:#18CEFB!important;border-color:#18CEFB!important;color:#000!important;border-radius:14px}#go.btn svg{width:22px;height:22px;fill:currentColor}#go.btn.pz{background:#ef4444!important;border-color:#ef4444!important;color:#fff!important}#go.btn:hover{filter:brightness(1.1)} /* CJ Dec 7: green play / red pause icon */
 </style>
@@ -501,6 +508,7 @@ body:has(.ss-play){padding-block:4px 8px}
 </style>
 <div class="wrap ss-wrap mode-practice" id="wrap">
   <div class="dsteps" data-step="1"></div>
+  <button type="button" class="howq" id="howBtn" aria-label="How to use this step">?<span class="ctip">How to use this step</span></button>
   <header>
     <h1>Step 1: Chords</h1>
     <p class="sub">Every note of the chord in tune and clean</p>
@@ -1367,6 +1375,7 @@ function coach(host,el,text,below){
   void c.offsetWidth; c.classList.add('on');
 }
 async function begin(steps) {
+  howStop();
   if (!(await openMic())) return;
   running = true; queue = steps.slice(); L.calib = 0; buttons(); next();
 }
@@ -1876,7 +1885,7 @@ async function tryConnect() {
 $('cBtn').onclick = tryConnect;
 $('noMic').onclick = () => { P.nomic = true; saveP(); connUI(); };
 // CJ Dec 7: the interface opens as a pop-up over the tool, then shrinks back to the icon
-function openPop() { halt(); idle = false; const c = $('conn'); c.classList.remove('folded'); c.classList.add('pop'); fillInputs(); }
+function openPop() { howStop(); halt(); idle = false; const c = $('conn'); c.classList.remove('folded'); c.classList.add('pop'); fillInputs(); }
 function closePop() { const c = $('conn'); if (!c.classList.contains('pop') || !(connected || P.nomic)) return; c.classList.remove('pop'); connUI(); openTool(); }
 $('cIco').onclick = e => { e.stopPropagation(); openPop(); };
 document.addEventListener('mousedown', e => { if ($('conn').classList.contains('pop') && !$('conn').contains(e.target)) closePop(); });
@@ -2084,7 +2093,7 @@ function freshRun() {
   begin(runSteps()); // CJ Dec 7: no Ready count-in in Step 1 (not timed): straight to the prompt
 }
 let idle = false;
-function openTool() { aud = null; demoDone = true; renderHeader(); ssPlay(); modeUI(); halt(); freshRun(); if (P.mode === 'practice' && !connected) return; halt(); idle = true; status('Ready', 'Press Start or Space when your guitar is in hand'); buttons(); }
+function openTool() { aud = null; demoDone = true; renderHeader(); ssPlay(); modeUI(); halt(); freshRun(); setTimeout(placeHow, 50); howAuto(); if (P.mode === 'practice' && !connected) return; halt(); idle = true; status('Ready', 'Press Start or Space when your guitar is in hand'); buttons(); }
 function startExercise() { idle = false; aud = null;
   renderHeader(); ssPlay(); modeUI(); halt(); freshRun();
 }
@@ -2238,7 +2247,7 @@ closeMic = function () { L.armed = false; };
 // ---------- the how-to demo (DGU blue boxes) on the Settings screen: plays twice, then points at Start ----------
 let demoT = null, demoDone = false;
 function stopDemo() { clearTimeout(demoT); demoT = null; demoDone = true; coach($('wrap'), null); document.querySelectorAll('.cardc.pulse').forEach(c => c.classList.remove('pulse')); }
-function demoX() { stopDemo(); }
+function demoX() { stopDemo(); howStop(); }
 function startDemo() {
   if (demoDone || $('sets').classList.contains('locked')) return;
   const W = $('wrap'), steps = [
@@ -2256,6 +2265,34 @@ function startDemo() {
     n++; demoT = setTimeout(step, 4200);
   })();
 }
+
+// ---------- CJ Dec 21: how-to boxes. Play once on the first visit; the ? icon plays them again ----------
+let howT = null, howOn = false;
+const HOW_KEY = 'dgu-s1-howto';
+const shown = e => !!(e && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden');
+function howStop() { clearTimeout(howT); howT = null; $('howBtn').classList.remove('on'); if (!howOn) return; howOn = false; const c = $('wrap').querySelector(':scope > .coach'); if (c) c.classList.remove('how'); coach($('wrap'), null); }
+function howStart() {
+  howStop();
+  const W = $('wrap'), q = s => W.querySelector(s), steps = [
+    [() => q('.cside .kp') || $('keyW'), 'Pick your band\'s key', false],
+    [() => q('.cside .secs'), 'Start with Open chords', true],
+    [() => $('cStrip'), 'Tap a chord to learn it', true],
+    [() => q('.modes .mcol'), 'Practice: one string at a time, then strum. Audition: one strum, get a score.', false],
+    [() => $('go'), 'Press Play or Space to start', false]
+  ].filter(st => shown(st[0]()));
+  let n = 0; howOn = true; $('howBtn').classList.add('on');
+  (function step() {
+    if (!howOn) return;
+    if (n >= steps.length) { howStop(); return; }
+    const [el, txt, below] = steps[n++];
+    coach(W, el(), txt, below); W.querySelector(':scope > .coach').classList.add('how');
+    howT = setTimeout(step, 4500);
+  })();
+}
+function howAuto() { let seen = '1'; try { seen = localStorage.getItem(HOW_KEY); localStorage.setItem(HOW_KEY, '1'); } catch (e) {} if (!seen) setTimeout(() => { if (!running && !$('conn').classList.contains('pop')) howStart(); }, 700); }
+function placeHow() { const d = $('wrap').querySelector(':scope > .dsteps'); if (d && d.offsetWidth) $('howBtn').style.left = (d.offsetLeft + d.offsetWidth + 14) + 'px'; }
+$('howBtn').onclick = e => { e.stopPropagation(); if (howOn) howStop(); else { placeHow(); howStart(); } };
+window.addEventListener('resize', placeHow);
 
 // ---------- screens, Space, footer ----------
 function ssScreen(play) { const w = $('wrap'); if (w.classList.contains('ss-play') === play) return; w.classList.toggle('ss-play', play); const r = w.getBoundingClientRect(); if (r.top < 0 || (play && r.top > 80)) window.scrollBy(0, r.top - 12); }
