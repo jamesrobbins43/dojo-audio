@@ -914,7 +914,22 @@ const NQ = (() => {
     return { ring: r, f, cents: f ? cents(f, fExp) : null, frames: fs.length, clarity, noise };
   }
 
-  return { OPEN, mf, cents, analyzeStrum, analyzeNote, nameChord, ring };
+  /* CJ Dec 21 2026 (Clarity): each played string's note level just after the strum and 0.8 s later (dB, peak bin within
+     40 cents or 2 bins of the note). Compared with CJ's own clean recording of the chord (REFLV) to find strings that are
+     much weaker than they should be (muted) or die much faster (half muted), including strings that share a note. */
+  function stringLevels(x, sr, voicing) {
+    const r = ring(x, sr);
+    let N = 1; while (N < sr * 0.3) N <<= 1;
+    const at = t => Math.min(r.peakIdx + Math.round(sr * t), x.length - N);
+    const s1 = at(0.03), s2 = at(0.8);
+    if (s1 < 0 || s2 <= s1 + sr * 0.3) return null;
+    const A = spectrum(x, s1, N), B = spectrum(x, s2, N);
+    const lv = (sp, f) => { const k = f * N / sr, w = Math.max(2, k * (Math.pow(2, 40 / 1200) - 1)); let m = -300;
+      for (let i = Math.max(1, Math.floor(k - w)); i <= Math.min(sp.length - 1, Math.ceil(k + w)); i++) if (sp[i] > m) m = sp[i]; return m; };
+    return voicing.map(m => m == null ? null : { e: lv(A, mf(m)), l: lv(B, mf(m)) });
+  }
+
+  return { OPEN, mf, cents, analyzeStrum, analyzeNote, nameChord, ring, stringLevels };
 })();
 </script>
 <script>
@@ -1075,9 +1090,11 @@ function judgeStrum(r) {
   rows.push(strumRow('Chord tones', missingT.length ? 'bad' : 'good', targetPcs.map(pc => `<span class="tone ${heardPcs.has(pc) ? 'ok' : 'no'}">${noteHTML(pc)}</span>`).join('')));
   // strings
   const miss = r.strings.map((s, i) => s && !s.shared && !s.present ? i : -1).filter(i => i >= 0);
-  if (miss.length) {
-    rows.push(strumRow('Strings', 'bad', miss.map(i => sLabel(i, true)).join(', ') + (miss.length > 1 ? " didn't ring" : " didn't ring")));
+  const half = r.strings.map((s, i) => s && s.present && s.half ? i : -1).filter(i => i >= 0); // CJ Dec 21: weak or dying fast
+  if (miss.length || half.length) {
+    rows.push(strumRow('Strings', miss.length ? 'bad' : 'warn', [miss.length ? miss.map(i => sLabel(i, true)).join(', ') + " didn't ring" : '', half.length ? half.map(i => sLabel(i, true)).join(', ') + ' half muted' : ''].filter(Boolean).join(' · ')));
     miss.forEach(i => tips.push(fr[i] > 0 ? `The ${sLabel(i, true)} isn't ringing. Press right behind fret ${fr[i]} on your fingertip so nothing touches it.` : `The open ${sLabel(i, true)} isn't ringing. Arch your fingers so they don't lean on it.`));
+    half.forEach(i => tips.push(fr[i] > 0 ? `The ${sLabel(i, true)} sounds half muted. Press right behind fret ${fr[i]} on your fingertip.` : `The open ${sLabel(i, true)} sounds half muted. Arch your fingers so they don't brush it.`));
   } else rows.push(strumRow('Strings', 'good', 'All ringing'));
   // extra notes
   if (r.wrong.length) {
@@ -1420,7 +1437,7 @@ function finish() {
   marks = {};
   if (strum) {
     $('strumRows').innerHTML = strum.j.rows;
-    played().forEach(s => { const q = strum.r.strings[s]; if (q && !q.shared && !q.present) marks[s] = 'bad'; });
+    played().forEach(s => { const q = strum.r.strings[s]; if (q && !q.shared && !q.present) marks[s] = 'bad'; else if (q && q.half) marks[s] = 'warn'; });
   }
   Object.keys(picks).forEach(s => marks[s] = picks[s].j.cls);
   drawBoard(); renderStrings();
@@ -1494,7 +1511,9 @@ function stgWhy() {
   const tn = done.filter(s => picks[s].a.f && picks[s].j.cents != null).sort((a, b) => Math.abs(picks[b].j.cents) - Math.abs(picks[a].j.cents))[0];
   if (tn != null) { const c = picks[tn].j.cents; W.Pitch = Math.abs(c) <= 5 ? 'Every string in tune' : `${sLabel(tn)} string ${Math.abs(c) <= 15 ? 'a little ' : ''}${c > 0 ? 'sharp' : 'flat'}`; }
   const cl = done.map(s => [s, picks[s].j.txt]).find(([s, t]) => /Muted|Choked|buzz/.test(t) || !picks[s].a.f);
-  W.Clarity = cl ? `${sLabel(cl[0])} string ${!picks[cl[0]].a.f || /Muted/.test(cl[1]) ? 'muted' : /Choked/.test(cl[1]) ? 'half muted' : 'buzzing'}` : 'Every string sounded clean';
+  const sq = strum ? pl.find(s => { const q = strum.r.strings[s]; return q && ((!q.shared && !q.present) || q.half); }) : undefined;
+  W.Clarity = cl ? `${sLabel(cl[0])} string ${!picks[cl[0]].a.f || /Muted/.test(cl[1]) ? 'muted' : /Choked/.test(cl[1]) ? 'half muted' : 'buzzing'}`
+    : sq != null ? `${sLabel(sq)} string ${strum.r.strings[sq].present ? 'half muted' : 'muted'} in the strum` : 'Every string sounded clean';
   if (strum) { const rg = strum.r.ring, bt = Math.min(4, Math.round(rg.seconds / (60 / 72))); W.Sustain = rg.full || bt >= 4 ? 'Rang the full 4 counts' : `Rang ${bt} of 4 counts`; }
   return W;
 }
@@ -1511,13 +1530,14 @@ function scores() {
     parts.r.push([susScore(r.ring, SUS_STRUM), done.length ? 0.5 : 1]);
     const off = r.strings.filter(q => q && q.present && !q.shared && q.cents != null);
     if (!done.length && off.length) parts.t.push([clamp(off.reduce((a, q) => a + tuneScore(q.cents), 0) / off.length), 1]);
-    /* CJ Dec 4 2026: Clarity = how clean the strings sound (extra notes only count in Notes): each string rings 100 or not 0,
-       and a clear buzz on the strum costs one string's worth (light 85, strong 60). Normal string noise costs nothing. */
-    if (!done.length) {
-      const sv = pl.map(s => { const q = r.strings[s]; return q && !q.shared && !q.present ? 0 : 100; });
-      const lo = LOOSE(), bz = r.noise == null ? 0 : r.noise > (lo ? 8 : BZ.hard) ? 2 : r.noise > (lo ? 2 : BZ.light) ? 1 : 0;
-      if (bz) { const k = sv.indexOf(100); if (k >= 0) sv[k] = bz === 2 ? (lo ? 80 : 60) : (lo ? 95 : 85); }
-      parts.c.push([clamp(sv.reduce((a, v) => a + v, 0) / sv.length), 1]);
+    /* CJ Dec 21 2026: Clarity of the strum, checked against CJ's own clean recording (refCheck), gentle so nobody is
+       discouraged: a string that rings 100, half muted (weak or dying fast) 75, not ringing 40. Buzz now costs points by how
+       buzzy the strum is, across the whole chord: nothing up to -6 dB (normal string noise), then sliding up to 15 points
+       off at +8 dB and above (Practice: half that). Counted in Practice too, next to the single strings. */
+    {
+      const sv = pl.map(s => { const q = r.strings[s]; return q && !q.shared && !q.present ? 40 : q && q.half ? 75 : 100; });
+      const bzOff = r.noise == null ? 0 : Math.max(0, Math.min(1, (r.noise + 6) / 14)) * (LOOSE() ? 7.5 : 15);
+      parts.c.push([clamp(sv.reduce((a, v) => a + v, 0) / sv.length - bzOff), 1]);
     }
   }
   if (done.length) {
@@ -1532,10 +1552,10 @@ function scores() {
       const j = picks[s].j, nz = picks[s].a.noise;
       const lo = LOOSE(), v = !picks[s].a.f || /Muted/.test(j.txt) ? 0 : /Choked/.test(j.txt) ? (lo ? 85 : 70) : /buzz/.test(j.txt) ? (nz != null && nz > (lo ? -6 : BZ.pickHard) ? (lo ? 80 : 60) : (lo ? 95 : 85)) : 100;
       return a + v;
-    }, 0) / done.length, 1]);
+    }, 0) / done.length, 1]); // CJ Dec 21: the strum (above) counts as much as the single strings
   }
   const avg = arr => { if (!arr.length) return null; const w = arr.reduce((a, x) => a + x[1], 0); return clamp(arr.reduce((a, x) => a + x[0] * x[1], 0) / w); };
-  const N = avg(parts.n), T = avg(parts.t), R = avg(parts.r), C = avg(parts.c);
+  const N = avg(parts.n), T = avg(parts.t), R = avg(parts.r), C = parts.c.length ? Math.max(10, avg(parts.c)) : null; // CJ Dec 21: Clarity never below 10, like Pitch
   /* CJ Dec 6 2026: Step 1 scores ONLY Pitch and Clarity (Notes + Sustain come back in Step 3). Weights: Pitch 50, Clarity 50 (Claude's proposal). */
   const ws = [[T, .50], [C, .50]].filter(x => x[0] != null);
   const O = ws.length ? clamp(ws.reduce((a, x) => a + x[0] * x[1], 0) / ws.reduce((a, x) => a + x[1], 0)) : null;
@@ -2136,18 +2156,44 @@ function practice() {
       if (!running || P.mode !== 'practice') return;
       const r = analyze(x, sr); strum = { r, j: judgeStrum(r) };
       pTips(strum.j.tips);
-      marks = {}; played().forEach(s => { const q = r.strings[s]; if (q && !q.shared) marks[s] = q.present ? (q.cents != null && Math.abs(q.cents) > 15 ? 'warn' : 'good') : 'bad'; });
+      marks = {}; played().forEach(s => { const q = r.strings[s]; if (q && !q.shared) marks[s] = q.present ? (q.half || (q.cents != null && Math.abs(q.cents) > 15) ? 'warn' : 'good') : 'bad'; });
       drawBoard();
       const miss = played().filter(s => marks[s] === 'bad');
-      if (!miss.length && !r.wrong.length) status('Clean!', 'Every string rang. Strum again, or switch to Audition.', true);
+      const hm = played().filter(s => marks[s] === 'warn' && r.strings[s] && r.strings[s].half);
+      if (hm.length && !miss.length && !r.wrong.length) status(`${hm.map(s => sLabel(s)).join(', ')} half muted`, strum.j.tips[0] ? esc(strum.j.tips[0]) : 'Strum again');
+      else if (!miss.length && !r.wrong.length) status('Clean!', 'Every string rang. Strum again, or switch to Audition.', true);
       else status(miss.length ? `${miss.map(s => sLabel(s)).join(', ')} didn't ring` : 'An extra note rang', strum.j.tips[0] ? esc(strum.j.tips[0]) : 'Strum again');
       timer = setTimeout(practice, 1400);
     });
   });
 }
 // analysis wrapper: notes that may ring (opt) are not "extra"
+/* CJ Dec 21 2026 (Clarity): every Open chord strum is compared, string by string, with CJ's own clean recording of that
+   chord in that key (open-chord-samples, mean of the L and R takes; [level just after the strum, level 0.8 s later] in dB).
+   The overall level and tone of the student's guitar and mic are taken out first (a straight-line fit across the strings),
+   so only a string that stands out is flagged. Not ringing: 18 dB or more weaker than it should be (15 for a string that
+   shares its note with a lower string). Half muted: 12 dB weaker, or 8 dB weaker and dying 24 dB faster than in CJ's take. */
+const REFLV = {"0":[[[-30,-28],[-24,-20],[-29,-28],[-32,-25],[-25,-25],[-28,-28]],[0,0,[-33,-30],[-29,-31],[-29,-27],[-32,-30]],[[-38,-34],[-24,-26],[-23,-22],[-28,-30],[-22,-23],[-24,-24]],[0,[-25,-23],[-30,-35],[-27,-27],[-32,-29],[-38,-53]],[[-25,-22],0,[-30,-27],[-24,-22],[-31,-31],0],[0,[-29,-26],[-31,-34],[-27,-27],[-28,-29],[-24,-22]],[[-34,-33],[-22,-19],[-25,-25],[-32,-30],[-25,-29],[-27,-26]],[0,[-22,-20],[-45,-57],[-29,-27],[-28,-28],0]],"1":[[[-26,-21],[-23,-19],[-43,-51],[-26,-29],[-30,-25],[-39,-55]],[0,0,[-29,-28],[-25,-24],[-28,-26],[-30,-29]],[[-37,-30],[-26,-24],[-24,-22],[-27,-27],[-29,-33],[-31,-33]],[0,[-26,-24],[-31,-34],[-26,-25],[-22,-20],[-39,-57]],[[-26,-22],0,[-28,-24],[-21,-24],[-34,-28],0],[0,[-27,-24],[-30,-35],[-25,-25],[-29,-29],[-29,-23]],[[-31,-28],[-21,-19],[-25,-31],[-29,-26],[-25,-31],[-33,-38]],[0,[-23,-20],[-47,-61],[-25,-28],[-30,-38],0]],"2":[[0,[-30,-28],[-32,-27],[-22,-32],[-31,-23],[-29,-27]],[[-36,-34],[-25,-22],0,[-29,-28],[-30,-27],[-29,-27]],[[-35,-52],0,[-39,-55],[-26,-23],[-46,-65],[-43,-58]],[[-27,-25],0,[-26,-25],[-27,-28],[-28,-22],[-45,-58]],[0,[-32,-28],[-29,-28],[-28,-26],[-29,-24],[-23,-32]],[0,[-25,-22],0,[-26,-29],[-28,-23],[-44,-63]],[[-26,-23],0,[-29,-27],[-25,-26],[-32,-33],[-47,-66]],[0,[-25,-23],[-30,-29],[-22,-24],[-49,-57],[-28,-26]]],"3":[[0,[-27,-23],[-34,-23],[-21,-23],[-22,-19],[-29,-30]],[[-32,-28],[-24,-22],0,[-25,-25],[-28,-25],[-29,-39]],[[-26,-26],0,[-42,-59],[-24,-22],[-56,-61],[-47,-60]],[[-25,-21],0,[-28,-25],[-26,-23],[-30,-21],[-44,-62]],[0,[-22,-21],[-31,-37],[-18,-19],[-27,-27],[-20,-23]],[0,[-21,-18],0,[-27,-23],[-28,-24],[-48,-67]],[[-27,-25],0,[-25,-23],[-26,-23],[-22,-20],[-55,-67]],[0,[-23,-23],[-29,-28],[-23,-21],[-49,-58],[-30,-29]]],"4":[[[-32,-30],[-59,-78],[-20,-17],[-34,-29],[-34,-29],[-21,-22]],[0,[-46,-60],[-27,-39],[-28,-32],[-30,-30],[-30,-29]],[[-24,-21],0,[-29,-32],[-27,-25],[-27,-25],[-39,-35]],[0,[-30,-26],[-27,-32],[-22,-31],[-22,-31],[-26,-21]],[0,[-24,-20],[-31,-38],[-19,-23],[-19,-23],[-36,-35]],[0,[-22,-24],[-38,-54],[-30,-32],[-30,-32],[-34,-33]],[[-23,-20],0,[-28,-30],[-27,-28],[-27,-28],[-28,-28]],[0,[-22,-21],[-32,-38],[-23,-25],[-23,-25],[-47,-59]]],"5":[[[-39,-31],[-69,-88],[-21,-18],[-23,-25],[-23,-25],[-19,-25]],[0,[-42,-61],[-28,-35],[-26,-25],[-33,-34],[-29,-25]],[[-22,-20],0,[-32,-33],[-26,-27],[-26,-27],[-38,-34]],[0,[-28,-24],[-32,-42],[-28,-21],[-28,-21],[-21,-32]],[0,[-25,-22],[-30,-33],[-21,-21],[-21,-21],[-35,-34]],[0,[-22,-21],[-45,-52],[-33,-33],[-33,-33],[-37,-34]],[[-22,-20],0,[-29,-35],[-26,-24],[-26,-24],[-28,-24]],[0,[-22,-22],[-28,-30],[-23,-26],[-23,-26],[-55,-60]]],"6":[[[-29,-30],[-58,-90],[-23,-22],[-22,-19],[-22,-19],[-20,-25]],[0,[-42,-63],[-27,-38],[-26,-27],[-33,-27],[-32,-27]],[[-21,-20],0,[-29,-30],[-26,-20],[-26,-20],[-39,-34]],[0,[-24,-20],[-28,-34],[-21,-27],[-21,-27],[-23,-29]],[0,[-22,-20],[-29,-29],[-32,-18],[-32,-18],[-40,-33]],[0,[-20,-19],[-40,-53],[-31,-28],[-31,-28],[-35,-33]],[[-25,-23],0,[-30,-36],[-27,-19],[-27,-19],[-31,-28]],[0,[-26,-30],[-31,-31],[-23,-20],[-23,-20],[-52,-61]]],"7":[[[-30,-28],0,[-33,-31],[-30,-25],[-23,-30],[-31,-24]],[0,[-32,-28],[-35,-35],[-32,-30],[-30,-32],[-25,-23]],[0,[-24,-22],0,[-28,-30],[-30,-25],0],[0,[-27,-23],0,[-31,-28],[-29,-25],[-24,-27]],[0,0,[-30,-27],[-32,-33],[-24,-25],[-29,-29]],[[-33,-31],[-26,-23],0,[-34,-27],[-34,-27],[-27,-31]],[0,[-25,-22],0,[-28,-26],[-29,-23],[-26,-27]],[[-28,-25],0,[-27,-25],[-27,-28],[-28,-28],[-31,-48]]],"8":[[[-26,-25],0,[-29,-27],[-24,-21],[-28,-23],[-27,-27]],[0,[-29,-26],[-34,-41],[-24,-26],[-27,-29],[-29,-24]],[0,[-25,-22],0,[-29,-29],[-26,-23],0],[0,[-23,-22],0,[-27,-27],[-27,-23],[-27,-25]],[0,0,[-29,-26],[-24,-22],[-22,-18],[-30,-29]],[[-35,-31],[-27,-22],0,[-27,-26],[-30,-24],[-30,-35]],[0,[-23,-20],0,[-25,-25],[-29,-23],[-25,-40]],[[-25,-23],0,[-26,-26],[-26,-22],[-29,-28],[-37,-39]]],"9":[[[-28,-25],0,[-33,-31],[-26,-23],[-26,-32],[-26,-20]],[0,[-27,-24],[-33,-38],[-23,-22],[-26,-28],[-26,-22]],[0,[-22,-19],0,[-23,-29],[-26,-23],0],[0,[-23,-20],0,[-28,-24],[-28,-24],[-22,-21]],[0,0,[-31,-32],[-26,-28],[-28,-21],[-30,-28]],[[-29,-28],[-25,-26],0,[-28,-24],[-32,-29],[-25,-22]],[0,[-26,-21],0,[-24,-21],[-26,-23],[-27,-38]],[[-23,-20],0,[-29,-30],[-26,-26],[-28,-21],[-27,-38]]],"10":[[[-26,-20],0,[-33,-34],[-24,-27],[-21,-30],[-23,-23]],[0,[-28,-25],[-33,-34],[-28,-28],[-25,-25],[-20,-19]],[0,[-22,-20],0,[-23,-26],[-24,-23],0],[0,[-25,-24],0,[-26,-23],[-28,-22],[-25,-18]],[0,0,[-29,-34],[-24,-23],[-19,-21],[-27,-27]],[[-26,-23],[-25,-23],0,[-29,-26],[-29,-26],[-23,-19]],[0,[-24,-22],0,[-26,-25],[-26,-23],[-28,-23]],[[-25,-21],0,[-29,-36],[-22,-22],[-24,-21],[-38,-39]]],"11":[[[-23,-20],0,[-34,-39],[-21,-21],[-20,-18],[-25,-27]],[0,[-27,-24],[-32,-31],[-27,-25],[-27,-24],[-22,-31]],[0,[-24,-22],0,[-23,-23],[-22,-19],0],[0,[-25,-24],0,[-24,-22],[-23,-21],[-22,-37]],[0,0,[-31,-34],[-22,-20],[-18,-23],[-27,-28]],[[-27,-23],[-25,-22],0,[-26,-24],[-27,-23],[-24,-26]],[0,[-25,-22],0,[-29,-26],[-27,-23],[-27,-24]],[[-21,-18],0,[-28,-32],[-22,-20],[-22,-26],[-34,-40]]]};
+function refCheck(r, x, sr) {
+  if (!CUR || CUR.group !== 'anchor' || !REFLV[P.key] || !REFLV[P.key][P.i]) return;
+  const ref = REFLV[P.key][P.i], v = voicing(), lv = NQ.stringLevels(x, sr, v); if (!lv) return;
+  const S = v.map((m, s) => m != null && lv[s] && ref[s] ? s : -1).filter(s => s >= 0); if (S.length < 3) return;
+  const med = a => { const b = a.slice().sort((p, q) => p - q), n = b.length; return n % 2 ? b[(n - 1) / 2] : (b[n / 2 - 1] + b[n / 2]) / 2; };
+  const xo = s => Math.log2(NQ.mf(v[s]) / 110), d = s => lv[s].e - ref[s][0];
+  const sl = []; for (let i = 0; i < S.length; i++) for (let j = i + 1; j < S.length; j++) { const dx = xo(S[j]) - xo(S[i]); if (Math.abs(dx) > 0.2) sl.push((d(S[j]) - d(S[i])) / dx); }
+  const slope = Math.max(-6, Math.min(6, sl.length ? med(sl) : 0)), b = med(S.map(s => d(s) - slope * xo(s)));
+  const dd = s => (lv[s].l - lv[s].e) - (ref[s][1] - ref[s][0]), md = med(S.map(dd));
+  S.forEach(s => {
+    const q = r.strings[s]; if (!q) return;
+    const dev = d(s) - b - slope * xo(s), dec = dd(s) - md;
+    q.dev = dev; q.dec = dec;
+    if (dev <= (q.shared ? -15 : -18)) { q.present = false; q.shared = false; q.refMiss = true; }
+    else if (q.present && (dev <= -12 || (dec <= -24 && dev <= -8))) { q.half = true; q.shared = false; }
+  });
+}
 function analyze(x, sr) {
   const r = NQ.analyzeStrum(x, sr, voicing(), st.capo), om = optMidi();
+  try { refCheck(r, x, sr); } catch (e) {}
   if (om.length) r.wrong = r.wrong.filter(w => !om.some(m => m % 12 === w.midi % 12));
   /* CJ Dec 4 2026: an extra note that is part of the chord is fine, unless it is lower than the chord's bass note
      (a low E under C, or an open A or low E under D, must be muted) */
@@ -2194,10 +2240,12 @@ function relisten() { if (curStep != null) queue.unshift(curStep); next(); }
 function fbStrum() {
   const r = strum.r; reveal = true;
   $('strumRows').innerHTML = strum.j.rows;
-  played().forEach(s => { const q = r.strings[s]; if (q && !q.shared && !q.present) marks[s] = 'bad'; else if (!marks[s] && q && !q.shared) marks[s] = q.cents != null && Math.abs(q.cents) > 15 ? 'warn' : 'good'; });
+  played().forEach(s => { const q = r.strings[s]; if (q && !q.shared && !q.present) marks[s] = 'bad'; else if (!marks[s] && q && !q.shared) marks[s] = q.half || (q.cents != null && Math.abs(q.cents) > 15) ? 'warn' : 'good'; });
   cur = -1; drawBoard(); renderStrings(); renderTips(false); pTips(strum.j.tips);
   const miss = played().filter(s => marks[s] === 'bad');
-  if (!miss.length && !r.wrong.length) status('Clean strum!', 'Every string rang', true);
+  const hm = played().filter(s => marks[s] === 'warn' && r.strings[s] && r.strings[s].half);
+  if (hm.length && !miss.length && !r.wrong.length) status(`${hm.map(s => sLabel(s)).join(', ')} half muted`, strum.j.tips[0] ? esc(strum.j.tips[0]) : 'Strum again');
+  else if (!miss.length && !r.wrong.length) status('Clean strum!', 'Every string rang', true);
   else status(miss.length ? `${miss.map(s => sLabel(s)).join(', ')} didn't ring` : 'An extra note rang', strum.j.tips[0] ? esc(strum.j.tips[0]) : '');
   return 1800;
 }
