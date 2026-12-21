@@ -167,6 +167,29 @@ button.btn:not(.ico),button.chg,button.link,button.tap,button[data-m],button[dat
 .dgu-zoom .cn{font:700 40px/1.1 var(--font,Outfit,sans-serif);color:#fff}
 .dgu-zoom svg{width:250px;height:auto;display:block}
 </style>
+<style>
+/* CJ Dec 21: start screen asks one question at a time (key, Open/Triads, Worship/Standard, strings, shape/inversion), then the tool */
+#qs{position:fixed;inset:0;z-index:110;background:#000;display:none;flex-direction:column;align-items:center;overflow:auto;padding:22px 20px 30px;font-family:Outfit,system-ui,sans-serif;color:#f4efe8}
+body.qs-on #qs{display:flex}
+#qs .qdots{display:flex;gap:8px;align-self:flex-end;min-height:12px}
+#qs .qdots b{width:10px;height:10px;border-radius:50%;background:#2c2722}#qs .qdots b.on{background:#18CEFB}
+#qs .qbox{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:30px;width:100%;max-width:900px}
+#qs h2{font:700 clamp(28px,4.2vw,44px)/1.12 Outfit,sans-serif;margin:0}
+#qs .qsub{color:#a69b8d;margin-top:-16px;font:16px/1.5 var(--body)}
+#qs .qopts{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+#qs .qo{background:#14110e;border:2px solid #2c2722;color:#f4efe8;border-radius:16px;padding:20px 28px;font:600 22px Outfit,sans-serif;cursor:pointer;min-width:190px;display:flex;flex-direction:column;align-items:center;gap:6px}
+#qs .qo small{font:400 15px/1.35 var(--body);color:#a69b8d}
+#qs .qo.was{border-color:rgba(24,206,251,.55)}
+#qs .qo:hover,#qs .qo:focus-visible{border-color:#18CEFB;outline:none}
+#qs .qkeys .qo{min-width:112px;padding:14px 16px;font-size:30px}#qs .qkeys .qo small{font-size:13px}
+#qs .qback{background:none;border:0;color:#a69b8d;font:16px var(--body);cursor:pointer;padding:10px}#qs .qback:hover{color:#f4efe8}
+#qs .qsame{background:#18CEFB;color:#000;border:0;border-radius:999px;padding:12px 26px;font:600 17px var(--body);cursor:pointer}
+/* the choices now live on the start screen: the tool shows a short summary + Change instead of the key letter, Open/Triads and dropdowns */
+.cside #keyW,.cside .kp,.cside .secs,.cside #tSetW{display:none!important}
+#qSum{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;min-width:150px}
+#qSum .qk{font:700 44px/1 Outfit,sans-serif}#qSum .ql{font:600 15px/1.35 var(--body);color:#f4efe8}#qSum .ql2{font:14px/1.35 var(--body);color:#a69b8d}
+#qSum button{background:none;border:0;color:#18CEFB;font:600 15px var(--body);text-decoration:underline;cursor:pointer;padding:6px}
+</style>
 </head>
 <body>
 <style>
@@ -2498,7 +2521,63 @@ renderSettings(); renderChecks(); renderHeader(); drawBoard(); modeUI(); renderR
   strip.addEventListener('pointerdown', hideZ); strip.addEventListener('scroll', hideZ);
   new MutationObserver(hideZ).observe(strip, { childList: true });
 })();
+// ---------- CJ Dec 21: start screen, one question at a time, then the tool ----------
+(function () {
+  const Q = document.createElement('div'); Q.id = 'qs'; Q.setAttribute('role', 'dialog'); Q.setAttribute('aria-label', 'Choose your chords'); document.body.appendChild(Q);
+  const side = document.querySelector('.cside'); const sum = document.createElement('div'); sum.id = 'qSum'; if (side) side.appendChild(sum);
+  const A = {}, ORDER = [9, 10, 11, 0, 1, 2, 3, 4, 5, 6, 7, 8]; // CJ Dec 7: keys start at A
+  const capoTxt = k => capoOf(k) ? `${KEYS[COURSE[k].shapeKey]} capo ${capoOf(k)}` : '';
+  const WS = { worship: 'Worship triads', std: 'Standard triads' };
+  const descr = () => P.sec === 'anchor' ? ['Open chords', ''] : [WS[P.tst] || WS.worship, curSets()[P.set].label + ' · ' + curInvs()[P.inv]];
+  const steps = [
+    { id: 'key', q: 'Which key do you want to work on?', sub: 'Pick your band\u2019s most important key first.', cls: 'qkeys', cur: () => P.key, html: true, opts: () => ORDER.filter(k => COURSE[k]).map(k => [k, keyHTML(KEYS[k]), capoTxt(k)]) },
+    { id: 'sec', q: 'Which chords?', cur: () => P.sec, opts: () => [['anchor', 'Open chords', 'Anchored shapes near the nut'], ['triad', 'Triads', '3-note chords higher up the neck']] },
+    { id: 'tst', q: 'Which triads?', when: () => A.sec === 'triad', cur: () => P.tst, opts: () => [['worship', 'Worship triads', 'One shape for each pair of chords'], ['std', 'Standard triads', 'Root position and inversions']] },
+    { id: 'set', q: 'Which strings?', when: () => A.sec === 'triad', cur: () => A.tst === P.tst ? P.set : -1, opts: () => (A.tst === 'std' ? SETS_S : SETS_W).map((s, i) => [i, s.label, '']) },
+    { id: 'inv', q: () => A.tst === 'std' ? 'Which inversion?' : 'Which shape?', when: () => A.sec === 'triad', cur: () => A.tst === P.tst ? P.inv : -1,
+      opts: () => A.tst === 'std' ? [[0, 'Root position', 'Root on the lowest string'], [1, '1st inversion', '3rd on the lowest string'], [2, '2nd inversion', '5th on the lowest string']]
+        : [[0, 'A shape', 'Around the A barre chord'], [1, 'C shape', 'Around the C barre chord'], [2, 'E shape', 'Around the E barre chord']] }
+  ];
+  const live = () => steps.filter(s => !s.when || s.when());
+  let at = 0;
+  const esc2 = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function draw() {
+    const L = live(), s = L[at], q = typeof s.q === 'function' ? s.q() : s.q, cur = String(s.cur());
+    const [d1, d2] = descr();
+    Q.innerHTML = `<div class="qdots">${L.map((x, i) => `<b class="${i <= at ? 'on' : ''}"></b>`).join('')}</div><div class="qbox"><h2>${q}</h2>${s.sub ? `<div class="qsub">${s.sub}</div>` : ''}
+      <div class="qopts ${s.cls || ''}">${s.opts().map(([v, l, d]) => `<button type="button" class="qo${String(v) === cur ? ' was' : ''}" data-v="${esc2(v)}"><span>${s.html ? l : esc2(l)}</span>${d ? `<small>${esc2(d)}</small>` : ''}</button>`).join('')}</div>
+      ${at === 0 && Q.dataset.seen ? `<button type="button" class="qsame">Same as last time: ${keyHTML(KEYS[P.key])} · ${esc2(d1)}${d2 ? ' · ' + esc2(d2) : ''}</button>` : ''}
+      ${at ? '<button type="button" class="qback">\u2039 Back</button>' : ''}</div>`;
+    Q.querySelectorAll('.qo').forEach(b => b.addEventListener('click', () => { const v = b.dataset.v; A[s.id] = /^\d+$/.test(v) ? +v : v; at++; if (at >= live().length) finish(); else draw(); }));
+    const bk = Q.querySelector('.qback'); if (bk) bk.addEventListener('click', () => { at--; draw(); });
+    const sm = Q.querySelector('.qsame'); if (sm) sm.addEventListener('click', () => close(false));
+  }
+  function finish() {
+    const keyChanged = A.key !== P.key;
+    P.key = A.key; P.sec = A.sec;
+    if (A.sec === 'triad') { P.tst = A.tst; P.set = A.set; P.inv = A.inv; }
+    P.i = 0; saveP();
+    if (keyChanged) spellKey(P.key);
+    close(true);
+  }
+  function close(changed) {
+    document.body.classList.remove('qs-on'); Q.dataset.seen = '1';
+    try { halt(); pick(P.sec, P.i || 0); renderStrip(); if (typeof renderHeader === 'function') renderHeader(); if (typeof drawBoard === 'function') drawBoard(); startExercise(); } catch (e) {}
+    paintSum();
+    if (window.__howLater && typeof howStart === 'function') { window.__howLater = 0; setTimeout(() => { if (!running) howStart(); }, 500); }
+  }
+  function paintSum() {
+    const [d1, d2] = descr();
+    sum.innerHTML = `<div class="qk">${keyHTML(KEYS[P.key])}</div><div class="ql">${esc2(d1)}</div>${d2 ? `<div class="ql2">${esc2(d2)}</div>` : ''}<button type="button" id="qChange">Change</button>`;
+    sum.querySelector('#qChange').addEventListener('click', e => { e.stopPropagation(); open(); });
+  }
+  function open() { try { if (typeof howStop === 'function') howStop(); halt(); } catch (e) {} for (const k in A) delete A[k]; at = 0; document.body.classList.add('qs-on'); draw(); }
+  try { Q.dataset.seen = localStorage.getItem('dgu-qs-seen') ? '1' : ''; localStorage.setItem('dgu-qs-seen', '1'); } catch (e) {}
+  paintSum(); open();
+  const rs = renderStrip; if (typeof rs === 'function') { try { renderStrip = function () { const r = rs.apply(this, arguments); paintSum(); return r; }; } catch (e) {} }
 })();
+})();
+
 
 </script>
 </body>
