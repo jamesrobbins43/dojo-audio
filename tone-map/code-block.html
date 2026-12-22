@@ -47,11 +47,17 @@ button:disabled{opacity:.4;cursor:default}
 .rp .lnk{border:0;background:none;padding:0;color:var(--blue);font-weight:600;font-size:15px}
 .rp .cname,.rp .lnk{display:none}
 .rp.ok .cname,.rp.ok .lnk{display:inline}
-.rp.ok:not(.chg) select,.rp.ok:not(.chg) .meter,.rp.ok:not(.chg) .rinfo,.rp.ok #conn{display:none}
+.rp.ok:not(.chg) select,.rp.ok:not(.chg) .rinfo,.rp.ok #conn{display:none}
 .rp.chg .cname{display:none}
 .meter{flex:1;min-width:100px;max-width:240px;height:8px;border-radius:99px;background:#111a1d;overflow:hidden}
 .meter b{display:block;height:100%;width:0;background:var(--good);border-radius:99px}
 .meter b.hot{background:var(--bad)}
+/* live input meter while measuring (CJ Dec 21: show the tool is hearing them) */
+.live{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:8px 12px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.live .lt{font-size:15px;font-weight:700;color:var(--muted);text-align:right}
+.live .lt.on{color:var(--blue)}.live .lt.hot{color:var(--bad)}
+.live .meter{grid-column:1/-1;max-width:none;height:14px}
+.live .meter b,.rp .meter b{background:var(--blue)}.live .meter b.hot,.rp .meter b.hot{background:var(--bad)}
 .rinfo{flex-basis:100%;font-size:14px;line-height:1.35}
 .rinfo:empty{display:none}
 .btn.recgo{background:var(--bad);border-color:var(--bad);color:#fff;min-width:110px}
@@ -209,6 +215,7 @@ var HTML=`
   <div class="stage">
    <div class="mapbox"><svg class="map" id="mapR" viewBox="0 0 1000 660" aria-label="Your tone map"></svg></div>
    <div class="side" id="side">
+    <div class="live" id="live" hidden><span class="lab">Input</span><span class="lt" id="liveT"></span><div class="meter" title="Input level"><b id="mtr2"></b></div></div>
     <div class="tgt" id="tgt" hidden><div class="lab">Match this · CJ’s tone</div><div class="rig" id="tRig"></div><div class="treads" id="tReads"></div><button class="btn" id="tPlay" type="button">▶ Hear CJ’s tone</button></div>
     <div class="status" id="status"></div>
     <div class="strums" id="strums"></div>
@@ -249,7 +256,7 @@ function fft(re,im){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j
  for(let len=2;len<=n;len<<=1){const a=-2*Math.PI/len,wr=Math.cos(a),wi=Math.sin(a),hl=len>>1;for(let i=0;i<n;i+=len){let cr=1,ci=0;for(let j=0;j<hl;j++){const k=i+j,l=k+hl,tr=re[l]*cr-im[l]*ci,ti=re[l]*ci+im[l]*cr;re[l]=re[k]-tr;im[l]=im[k]-ti;re[k]+=tr;im[k]+=ti;const nr=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=nr}}}}
 const nfft=sr=>sr>60000?16384:8192;
 function hann(N){const w=new Float32Array(N);for(let i=0;i<N;i++)w[i]=0.5-0.5*Math.cos(2*Math.PI*i/N);return w}
-function noiseSpec(x,sr){const N=nfft(sr),w=hann(N),P=new Float64Array(N/2);let n=0;for(let s=0;s+N<=x.length;s+=N>>1){const re=new Float64Array(N),im=new Float64Array(N);for(let i=0;i<N;i++)re[i]=x[s+i]*w[i];fft(re,im);for(let k=0;k<N/2;k++)P[k]+=re[k]*re[k]+im[k]*im[k];n++}if(!n)return null;for(let k=0;k<N/2;k++)P[k]/=n;return P}
+function noiseSpec(x,sr,N){N=N||nfft(sr);const w=hann(N),P=new Float64Array(N/2);let n=0;for(let s=0;s+N<=x.length;s+=N>>1){const re=new Float64Array(N),im=new Float64Array(N);for(let i=0;i<N;i++)re[i]=x[s+i]*w[i];fft(re,im);for(let k=0;k<N/2;k++)P[k]+=re[k]*re[k]+im[k]*im[k];n++}if(!n)return null;for(let k=0;k<N/2;k++)P[k]/=n;return P}
 // x starts just before the strum and runs ~2.4 s after it
 function feats(x,sr,noise){
  const h=Math.round(sr*0.01),nf=Math.floor(x.length/h),e=new Float32Array(nf);
@@ -288,6 +295,39 @@ function feats(x,sr,noise){
  const core=band(500,2000);
  return {att,fl:fl/n,hi:L(band(2000,5000)/core),lm:L(band(100,400)/band(400,1600)),lv:20*Math.log10(m(0,30)+1e-9),peak,fz:L(band(5000,9000)/core),mush:mu/n,attack,decay,choke,gain,gfl:gf/gn,gfz,gn,nxd:nx-pk,pk,p0};
 }
+// ---------- Lead: one single note (Dec 21, CJ: "everything is registering as the cleanest and very warm") ----------
+// The chord gain reading looks for fizz filling the gaps BETWEEN overtones. A single note has nothing in those gaps, however
+// much gain is on, so every lead note read clean; and its warm/bright centre ignored which note was played.
+// feats1 finds the note's pitch, then measures overtone strength, how evenly the overtones line up, and how each part fades.
+const nfft1=sr=>sr>60000?8192:4096;
+function pitch(x,sr,st){ // autocorrelation on ~decimated signal, 70-1350 Hz
+ const D=Math.max(1,Math.round(sr/12000)),n=Math.floor(sr*0.12/D),y=new Float32Array(n*2);const r=sr/D;
+ for(let i=0;i<y.length;i++){let s=0;for(let k=0;k<D;k++)s+=x[st+i*D+k]||0;y[i]=s/D}
+ const lo=Math.floor(r/1350),hi=Math.ceil(r/70);const c=[];let best=0;
+ for(let l=lo;l<=hi;l++){let a=0,b=0,d=0;for(let i=0;i<n;i++){a+=y[i]*y[i+l];b+=y[i]*y[i];d+=y[i+l]*y[i+l]}c[l]=a/Math.sqrt(b*d+1e-20);if(c[l]>best)best=c[l]}
+ for(let l=lo+1;l<hi;l++)if(c[l]>best*.93&&c[l]>=c[l-1]&&c[l]>=c[l+1]){const den=c[l-1]-2*c[l]+c[l+1];return r/(l+(den?(c[l-1]-c[l+1])/(2*den):0))}
+ return 200}
+function feats1(x,sr,noise){const N=sr>60000?8192:4096,bw=sr/N,w=hann(N),h=Math.round(sr*.01),nf=Math.floor(x.length/h),e=[];
+ for(let f=0;f<nf;f++){let s=0;for(let i=f*h;i<f*h+h;i++)s+=x[i]*x[i];e[f]=Math.sqrt(s/h)}
+ let pk=0;for(let f=0;f<Math.min(nf,70);f++)if(e[f]>e[pk])pk=f;let p0=0;while(p0<pk&&e[p0]<e[pk]*.5)p0++;const a=p0*h;
+ const f0=pitch(x,sr,a+Math.round(.08*sr));
+ const win=(t0,t1)=>{const B=[0,0,0,0];let n=0;for(let s=a+Math.round(t0*sr);s+N<=Math.min(x.length,a+Math.round(t1*sr));s+=N>>1){const re=new Float64Array(N),im=new Float64Array(N);for(let i=0;i<N;i++)re[i]=x[s+i]*w[i];fft(re,im);
+   for(let k=Math.ceil(70/bw);k<9000/bw;k++){let p=re[k]*re[k]+im[k]*im[k];if(noise)p=Math.max(p-1.5*noise[k],p*.02);const f=k*bw;B[f<500?0:f<2000?1:f<5000?2:3]+=p}n++}return B.map(v=>10*Math.log10(v/n+1e-12))};
+ // harmonic envelope: how jagged from one overtone to the next (a clean string is jagged, distortion fills it in) - not affected by EQ
+ const M=sr>60000?16384:8192,wb=hann(M),bm=sr/M,Q=new Float64Array(M/2);
+ for(let q=0;q<3;q++){const s=a+Math.round((.05+.06*q)*sr);const re=new Float64Array(M),im=new Float64Array(M);for(let i=0;i<M;i++)re[i]=(x[s+i]||0)*wb[i];fft(re,im);for(let k=0;k<M/2;k++)Q[k]+=re[k]*re[k]+im[k]*im[k]}
+ const H=[];for(let n=1;n*f0<5200&&n<=24;n++){const c=n*f0*(1+.00004*n*n),wd=Math.max(2*bm,f0*.12);let p=0;for(let k=Math.max(1,Math.floor((c-wd)/bm));k<=(c+wd)/bm;k++)p=Math.max(p,Q[k]);H.push(10*Math.log10(p+1e-9))}
+ let rg=0,rn=0;for(let i=1;i<H.length-1;i++){rg+=Math.min(20,Math.abs(H[i]-(H[i-1]+H[i+1])/2));rn++}rg=rn?rg/rn:0;
+ const lev=(u,v)=>{let s=0,c=0;for(let f=p0+u;f<p0+v&&f<nf;f++){s+=e[f]*e[f];c++}return 10*Math.log10(s/c+1e-12)};
+ const at=lev(0,5)-lev(12,25), dm=lev(5,12)-lev(25,45);
+ const E=win(.03,.35),Lt=win(.6,1.1);const tot=B=>10*Math.log10(B.reduce((s,v)=>s+10**(v/10),0));
+ const te=tot(E),tl=tot(Lt);
+ return {f0,rg,at,dm,lf:Math.log2(f0/220),lo:E[0]-te,mi:E[1]-te,hi:E[2]-te,vh:E[3]-te,dt:tl-te,dhi:(Lt[2]-tl)-(E[2]-te),dvh:(Lt[3]-tl)-(E[3]-te)}}
+// LEADW turns those readings into the SAME x / y the chord map gives for the same amp settings. Fitted on CJ's 78 clean single notes and a
+// G chord built from them, both run through the same ~520 simulated amp + EQ settings. To recalibrate: refit on real lead recordings.
+const LEADW=/*LEADW*/{"k":["lo","mi","hi","vh","dhi","dvh","dt","rg","at","dm","lf"],"r":[[-57.32,-0.16],[-14.97,-0.09],[-31.46,-3.57],[-78.04,-24.25],[-26.59,0.19],[-30.6,6.07],[-8.52,-0.2],[2.17,15.23],[-1.78,5.04],[-0.3,4.49],[-1.41,1.58]],"c":[-4.47,-2.62,-13.87,-42.31,-13.59,-13.81,-3.97,5.18,1.71,2.15,0.09],"s":[8.5,4.25,6.36,12.6,7.52,10.78,1.85,1.8,1.28,1.07,0.8],"x":[58.43,6.45,-7.21,16.6,21.64,-8.81,18.91,-1.18,1.07,0.73,-1.08,9.49,0.14,0.35,-0.94,-1.15,1.44,2.28,-1.32,-1.19,-0.89,-2.13,-3.1,-3.42,-3.89,-2.2,1.71,-6.05,-4.33,1.53,4.49,1.45,3.92,3.31,0.04,-1.89,-3.5,-5,-0.06,0.42,-0.86,4.59,-2.22,2.86,-0.18,-3.06,0.74,-2.96,-0.09,-2.04,-3.03,0.39,-6.15,1.12,-1.2,-2.86,-5.94,3.07,-1.11,1.17,-3.77,2.11,-0.96,-1.85,0.75,-2.87,2.15,0.77,-0.12,0.66,1.03,-3.42,1.26,-2.49,-0.41,1.79,-2.13,3.34],"y":[40.04,6.45,-14.2,-4.43,24,-9.91,6.84,4.81,-7.21,-11.42,-2.67,5.29,-0.27,-4.71,0.1,-0.76,-0.43,1.08,1.1,-0.51,-1.83,0.76,-3.5,-7.57,0.97,-4.6,2.78,-1.75,-2.78,2.31,2.01,-3.44,4.32,1.42,0.63,1.63,1.03,0.66,4.81,0.07,0.54,2.36,2.04,-4.22,-3.06,-4.44,-1.39,-1.7,-2.19,-4.04,-2.66,-0.82,-0.43,0.76,-2.2,0.01,1.07,-0.13,1.69,-0.19,-2.23,4.27,1.27,2.34,1.74,-1.94,6.46,10.49,1.06,-0.54,-0.81,-0.64,-3.07,0.94,3.81,3.71,-0.06,6.87],"lm":[-1.823,0.18,0.021,-0.493,0.219,0.115,-0.251,0.165,-0.15,0.099,-0.189,0.221,0.026,0.26,0.106,0.045,-0.015,-0.127,0.055,0.056,0.025,0.042,-0.054,0.053,0.086,0.063,0.132,-0.016,0.068,0.023,0.047,-0.06,0.405,0.001,-0.045,0.127,0.301,0.212,0.002,-0.002,-0.015,0.131,0.093,-0.188,-0.134,-0.047,0.021,0.032,0.075,-0.061,0.07,-0.011,-0.001,0.02,-0.082,0.062,-0.118,-0.153,-0.202,0.116,0.02,-0.117,0.06,0.097,0.057,-0.001,0.046,0.055,0.052,0.042,-0.111,0.109,-0.042,-0.019,-0.046,0.017,-0.007,-0.203]}/*END*/;
+function leadXY(L){ const v=LEADW.k.map((k,i)=>(Math.max(LEADW.r[i][0],Math.min(LEADW.r[i][1],L[k]))-LEADW.c[i])/LEADW.s[i]), q=[1,...v]; for(let i=0;i<v.length;i++) for(let j=i;j<v.length;j++) q.push(v[i]*v[j]);
+ const d=w=>q.reduce((s,a,i)=>s+a*w[i],0); return {x:d(LEADW.x),y:d(LEADW.y),lm:d(LEADW.lm)}; }
 // middle of the map for each chord = average of CJ's Clean, Stage 1 and Stage 2 recordings of it
 // Dec 6 (CJ: "a pretty bright tone" read Balanced): centre = CJ's calibration-take tones (1.2 dB darker than the mp3s),
 // EQ scale 6→8 per dB and Balanced ends at 60, so a bright tone reads Bright (CJ's bright edge-of-breakup take ~70-80).
@@ -315,7 +355,9 @@ function LX(y){ const z=ZONES[ZR]; if(!z.xl) return ZX[0]; const v=y==null?40:y,
 function RX(y){ const z=ZONES[ZR]; if(!z.xr) return ZX[1]; const v=y==null?40:y, a=z.xr.length===3?z.xr:[z.xr[0],z.xr[0],z.xr[1]];   // CJ Dec 6: mid gain bright side was too bright too: 87 at the bottom, 81 at y 40, 78 at the top
  if(v<=40){ const k=clamp((v-ZY[0])/(40-ZY[0]),0,1); return a[0]+(a[1]-a[0])*k; }
  const k=clamp((v-40)/(ZY[1]-40),0,1); return a[1]+(a[2]-a[1])*k; }
-function place(F,chord,inp){const B=BASE[chord]||BASE.G;   // lead single notes use the 'lead' entry (first guess)
+function place(F,chord,inp){
+ if(chord==='lead'&&F.one){ const o=F.one, x=clamp(o.x-(inp==='mic'?20:0),0,100), y=clamp(o.y,0,100); return {x,y,dHi:(o.x-50-0.15*Math.max(0,y-25))/8+0.3*o.lm,dLm:o.lm}; }   // mic: same shift as chords
+ const B=BASE[chord]||BASE.G;   // lead single notes use the 'lead' entry (first guess)
  // Gain = distortion content only (fizz filling the gaps between overtones), not pick-vs-sustain loudness,
  // so a compressor on a clean tone doesn't read as dirty. F.gain comes from feats (5-9 kHz, first 0.75 s of each strum).
  // Knots (Dec 6, windows start at the attack) from CJ's G samples, CJ's 5-stage take and CJ's G edge-of-breakup take:
@@ -338,7 +380,8 @@ function place(F,chord,inp){const B=BASE[chord]||BASE.G;   // lead single notes 
  const x=clamp(50+8*(dHi-wl*dLm)+0.15*Math.max(0,y-25),0,100);
  return {x,y,dHi,dLm};
 }
-function avgF(list){const o={};for(const k of ['att','fl','hi','lm','lv','fz','mush','attack','decay','choke','gain','gfl','gfz'])o[k]=list.reduce((s,f)=>s+f[k],0)/list.length;return o}
+function avgF(list){const o={};for(const k of ['att','fl','hi','lm','lv','fz','mush','attack','decay','choke','gain','gfl','gfz'])o[k]=list.reduce((s,f)=>s+f[k],0)/list.length;
+ if(list.every(f=>f.one)){o.one={};for(const k of ['x','y','lm'])o.one[k]=list.reduce((s,f)=>s+f.one[k],0)/list.length}return o}
 
 // ================= words + tips =================
 function xWord(x,y){const R=RX(y),L=LX(y);return x<L-16?'Very muddy':x<L?'Muddy':x<Math.max(46,L+4)?'Slightly warm':x<=Math.min(60,R-6)?'Balanced':x<=R?'Bright':x<R+8?'Brittle':'Very brittle'}
@@ -459,7 +502,7 @@ function paintSet(){
  root.querySelectorAll('#mode button').forEach(b=>b.classList.toggle('on',b.dataset.m===ST.mode));
  segSet('chordSeg',ST.chord); segSet('inSeg',ST.inp); segSet('nSeg',ST.n); segSet('roleSeg',ST.role); segSet('tgtSeg',ST.tgt); segSet('chSeg',ST.ch); $('optCh').hidden=!rec0(); $('optSamp').hidden=!rec0();
  const mt=ST.mode==='match'; $('optTgt').hidden=!mt; $('optRole').hidden=mt;
- $('roleHint').textContent=ST.role==='lead'?(ST.mode==='rec'?'Pick single notes and let them ring. Lead box is a first guess for now.':'The box moves up for more gain. (CJ’s single-note lead samples coming.)'):'Diamonds zone: open chords and triads.';
+ $('roleHint').textContent=ST.role==='lead'?(ST.mode==='rec'?'Pick single notes and let them ring.':'The box moves up for more gain. (CJ’s single-note lead samples coming.)'):'Diamonds zone: open chords and triads.';
  $('optChord').hidden=ST.role==='lead'&&(ST.mode==='rec'||ST.mode==='shape');
  const rec=ST.mode!=='prac';   // Record and Match both listen to the student
  $('modeHint').textContent=ST.mode==='shape'?'Always listening: strum, change a knob, strum again, and watch the dot move.':mt?'Hear one of CJ’s tones, then record yours and compare them side by side.':rec?'Measure your own tone through your input.':'Hear CJ’s tones and see how the knobs move them on the map.';
@@ -510,7 +553,11 @@ async function openStream(id){ closeStream(); const c=audio();
  R.src=c.createMediaStreamSource(s); R.an=c.createAnalyser(); R.an.fftSize=2048; R.src.connect(R.an); R.src.connect(R.node); R.mb=new Float32Array(2048);
 }
 function meterLoop(){ cancelAnimationFrame(R.raf); const f=()=>{ if(!R.an) return; R.an.getFloatTimeDomainData(R.mb); let m=0; for(let i=0;i<R.mb.length;i++){const v=Math.abs(R.mb[i]);if(v>m)m=v}
- const b=$('mtr'); b.style.width=Math.min(100,Math.max(0,(20*Math.log10(m+1e-9)+60)/60*100))+'%'; b.classList.toggle('hot',m>.97); chHint(); R.raf=requestAnimationFrame(f); }; f(); }
+ // jumps up with the pick, falls back smoothly
+ const now=performance.now(), db=20*Math.log10(m+1e-9); R.lvl=Math.max(db,(R.lvl==null?-90:R.lvl)-Math.min(100,now-(R.lt||now))*0.06); R.lt=now; if(m>.97) R.hotT=now;
+ const w=Math.min(100,Math.max(0,(R.lvl+60)/60*100))+'%', hot=now-(R.hotT||-9999)<900; for(const id of ['mtr','mtr2']){ const b=$(id); b.style.width=w; b.classList.toggle('hot',hot); }
+ if(db>-42) R.hearT=now; const hear=now-(R.hearT||-9999)<350, tx=hot?'Too loud':hear?'Hearing you':'Waiting for your guitar', lt=$('liveT'); if(lt.textContent!==tx) lt.textContent=tx; lt.className='lt'+(hot?' hot':hear?' on':'');
+ chHint(); R.raf=requestAnimationFrame(f); }; f(); }
 let chT=0; function chHint(){ const t=performance.now(); if(t-chT<400) return; chT=t; const db=v=>v>1e-5?Math.round(20*Math.log10(v))+' dB':'silent';
  $('chHint').textContent=!R.stream?'':CH.same?(CH.st?'Channels 1 and 2 are identical: the interface is sending the same (mono) signal to both.':'The browser is getting one channel'+(R.chans?' (opened '+R.chans+')':'')+'. Pick your interface by name (not “Default”) under Change.'):'Ch 1: '+db(CH.l)+' · Ch 2: '+db(CH.r)+' · using '+({L:'channel 1',R:'channel 2',mix:'both mixed'})[chUse()]+'. If playback sounds thin or dry, try the other channel.'; }
 function connect(){ if(R.state==='arm') return;
@@ -567,8 +614,9 @@ function grab(){
  const sl=ringGet(from,len+pre,REC.ringL), sr2=ringGet(from,len+pre,REC.ringR);
  REC.onAt=-1; REC.cool=REC.total+Math.round(REC.sr*0.3);
  (REC.segs||(REC.segs=[])).push({l:sl,r:sr2}); if(REC.segs.length>10) REC.segs.shift(); $('saveW').hidden=false;
- const F=feats(seg,REC.sr,REC.noise);
- REC.lr=CH.same?null:{L:feats(sl,REC.sr,REC.noise),R:feats(sr2,REC.sr,REC.noise)};
+ const meas=x=>{ const f=feats(x,REC.sr,REC.noise); if(f&&ck()==='lead') f.one=leadXY(feats1(x,REC.sr,REC.noise1)); return f; };
+ const F=meas(seg);
+ REC.lr=CH.same?null:{L:meas(sl),R:meas(sr2)};
  let msg='';
  if(!F) msg='Couldn’t hear that one. Strum again.';
  else if(F.peak>0.97) msg='Too loud: your input is clipping, which sounds like distortion. Turn your interface input down and strum again.';
@@ -651,7 +699,7 @@ async function startRec(){
  // quiet floor = the quieter part of the count-in (ignores a strum or a knock during it)
  const rs=REC.noiseBuf.map(c=>c.r).sort((a,b)=>a-b); REC.nfl=rs.length?Math.min(rs[Math.floor(rs.length*0.2)],0.01):0.001;
  const q=REC.noiseBuf.filter(c=>c.r<=REC.nfl*2+1e-6), nb=q.length?Float32Array.from(q.flatMap(c=>Array.from(c.x))):null;
- REC.noise=nb&&nb.length>nfft(REC.sr)?noiseSpec(nb,REC.sr):null; REC.quiet=nb?nb.slice(0,REC.sr):null;
+ REC.noise=nb&&nb.length>nfft(REC.sr)?noiseSpec(nb,REC.sr):null; REC.noise1=nb&&nb.length>nfft1(REC.sr)?noiseSpec(nb,REC.sr,nfft1(REC.sr)):null; REC.quiet=nb?nb.slice(0,REC.sr):null;
  if(nb&&nb.length){ let s2=0; for(let i=0;i<nb.length;i++) s2+=nb[i]*nb[i]; REC.noiseLv=20*Math.log10(Math.sqrt(s2/nb.length)+1e-9); } else REC.noiseLv=null;
  REC.phase='listen'; REC.cool=REC.total; paintRec();
 }
@@ -848,7 +896,7 @@ function show(sc){ screen=sc; const z=sc==='run'&&ST.mode!=='match'?ST.role:'rhy
 function footer(hide){ const f=document.querySelector('footer,#footer-sections'); if(f) f.style.display=hide?'none':''; }
 function startRun(){
  stopRec(); stopPlay(); show('run'); drawExamples(MR); $('res').hidden=true; $('warn').textContent=''; $('strums').innerHTML=''; MR.layer.innerHTML=''; overText(MR,'');
- const rec=ST.mode!=='prac'; $('bench').hidden=true; $('again').hidden=true; $('hearMe').hidden=true; $('pp').hidden=!rec; /* CJ Dec 5: no gain/knob panel in Practice, tap the map instead */ $('tgt').hidden=ST.mode!=='match';
+ const rec=ST.mode!=='prac'; $('bench').hidden=true; $('live').hidden=!rec; $('again').hidden=true; $('hearMe').hidden=true; $('pp').hidden=!rec; /* CJ Dec 5: no gain/knob panel in Practice, tap the map instead */ $('tgt').hidden=ST.mode!=='match';
  $('again').textContent=ST.mode==='match'?'Record again':'Check again';
  if(rec){ if(!R.stream){ show('set'); paintSet(); return; } REC.before=null; if(ST.mode==='match') matchSetup(); else startRec(); }
  else{ PR.last=null; segSet('toneSeg',PR.tone); $('pp').textContent='▶ Play'; const s=$('status'); s.className='status blue'; s.textContent='Tap anywhere on the map to hear that spot.'; }
