@@ -961,7 +961,7 @@ function audDraw(){ if(!AUD_ONLY||(S&&!S.over)) return; const host=$('card').clo
  $('main').innerHTML='<div class="slots'+(pr.bars.every(b=>b.length===1)?' narrow':'')+'">'+pr.bars.map(b=>{ const sp=b.length>1, un=sp&&b.some(c=>c.b!==b[0].b); return '<div class="slot'+(sp?' split':'')+'"><div class="row'+(sp?'':' one')+'">'+b.map(c=>'<span class="cw'+(sp&&c.at+c.b===4&&c.b===1?' end':'')+'" style="'+(sp?'grid-column:'+(c.at+1)+' / span '+c.b:'')+'"><span class="hm">'+(un?'|'.repeat(c.b):'')+'</span>'+lab(nm(c.n))+'</span>').join('')+'</div><div class="cnt"></div></div>'; }).join('')+'</div>';
  const seen=[], list=[]; pr.bars.forEach(b=>b.forEach(c=>{ if(seen.indexOf(c.n)<0){ seen.push(c.n); list.push(c.n); } }));
  const cap=pcap(), dg=pitchOn();
- $('main').insertAdjacentHTML('beforeend','<div class="au-ch">'+list.map(n=>{ const fr=dg?pshape(n):null; return '<div class="au-c">'+lab(LETTER[n])+(fr?dgSvg(fr,null,opD(n)):'')+'</div>'; }).join('')+'</div>'+(dg&&cap?'<p class="au-cap">Capo '+cap+'</p>':RS.shape==='triad'?'<p class="au-cap">'+triTxt()+'</p>':''));
+ $('main').insertAdjacentHTML('beforeend','<div class="au-ch">'+list.map(n=>{ const fr=dg?pshape(n):null; return '<div class="au-c">'+lab(LETTER[n])+(fr?dgSvg(fr):'')+'</div>'; }).join('')+'</div>'+(dg&&cap?'<p class="au-cap">Capo '+cap+'</p>':RS.shape==='triad'?'<p class="au-cap">'+triTxt()+'</p>':''));
  coach(host,$('main').querySelector('.slots'),'Play along from start to finish and strum each chord on the change. Your best full take today goes on the board. Pick Open or Triads, then press Start.',false); }
 drawExample.aud=audDraw;
 if(AUD_ONLY){ const h1=root.querySelector('header h1'); if(h1) h1.textContent='Daily Audition';
@@ -1204,20 +1204,18 @@ function tagJudge(e){
 }
 /* CJ Dec 3 2026: a small diagram of the taught shape under each chord; on every strum each string's dot turns
    blue (right note), yellow (right note, out of tune) or red (wrong or missing note), so you see it without reading */
-const opD=n=>RS.shape==='triad'?null:POPT[n];
-function dgSvg(fr,st,op){ const pl=fr.filter(f=>f>0), hi=pl.length?Math.max(...pl):0, lo=pl.length?Math.min(...pl):1, base=hi<=4?1:lo;
+function dgSvg(fr,st){ const pl=fr.filter(f=>f>0), hi=pl.length?Math.max(...pl):0, lo=pl.length?Math.min(...pl):1, base=hi<=4?1:lo;
   const X=i=>11+i*7, Y=k=>13+k*11, C={b:'#18CEFB',y:'#e8c548',r:'#ff5c5c'};
   let s='<svg viewBox="0 0 50 62" aria-hidden="true">';
   for(let k=0;k<=4;k++) s+=`<line x1="${X(0)}" x2="${X(5)}" y1="${Y(k)}" y2="${Y(k)}" stroke="#6d665e" stroke-width="${k===0&&base===1?2.4:1}"/>`;
   for(let i=0;i<6;i++) s+=`<line x1="${X(i)}" x2="${X(i)}" y1="${Y(0)}" y2="${Y(4)}" stroke="#6d665e" stroke-width="1"/>`;
   if(base>1) s+=`<text x="0" y="${Y(0)+8}" font-size="8" fill="#9a9188">${base}</text>`;
   fr.forEach((f,i)=>{ const c=st&&C[st[i]], dim='#bdb6ab';
-    if(f<0&&(op||[]).some(o=>o[0]===i&&o[2]===2)) s+=`<circle cx="${X(i)}" cy="6" r="3" fill="none" stroke="#9a9188" stroke-width="1.1" stroke-dasharray="1.6 1.3"/>`;
-    else if(f<0) s+=`<text x="${X(i)}" y="9" font-size="9" fill="#9a9188" text-anchor="middle">\u00d7</text>`;
+    if(f<0) s+=`<text x="${X(i)}" y="9" font-size="9" fill="#9a9188" text-anchor="middle">\u00d7</text>`;
     else if(f===0) s+=`<circle cx="${X(i)}" cy="6" r="3" fill="${c||'none'}" stroke="${c||dim}" stroke-width="1.3"/>`;
     else s+=`<circle cx="${X(i)}" cy="${Y(f-base+1)-5.5}" r="3.5" fill="${c||dim}"/>`; });
   return s+'</svg>'; }
-rpaDg=(si,ci,n)=>{ if(!pitchOn()) return null; if(RS.rec) return null; /* CJ Dec 7 2026: diagrams only when the diagram icon is on (Practice only), never automatic in Audition */ if(!RS.rec){ if(!RS.showDg) return null; const f0=pshape(n); return f0?dgSvg(f0,null,opD(n)):null; } /* CJ Dec 7 2026: Practice shows the chord diagrams when the diagram icon is on */ const fr=pshape(n); if(!fr) return null; return dgSvg(fr,R&&R.S===S&&R.dg?R.dg[S.cur+':'+si+':'+ci]:null,opD(n)); }; /* always there in Record so nothing moves */
+rpaDg=(si,ci,n)=>{ if(!pitchOn()) return null; if(RS.rec) return null; /* CJ Dec 7 2026: diagrams only when the diagram icon is on (Practice only), never automatic in Audition */ if(!RS.rec){ if(!RS.showDg) return null; const f0=pshape(n); return f0?dgSvg(f0):null; } /* CJ Dec 7 2026: Practice shows the chord diagrams when the diagram icon is on */ const fr=pshape(n); if(!fr) return null; return dgSvg(fr,R&&R.S===S&&R.dg?R.dg[S.cur+':'+si+':'+ci]:null); }; /* always there in Record so nothing moves */
 function dgSet(e,st){ (R.dg=R.dg||{})[e.ii+':'+e.si+':'+e.ci]=st; lastKey=''; }
 function dgQueue(e){ if(e.si==null||!mic||!pitchOn()) return; const fr=pshape(e.n); if(!fr) return;
   (R.dgq=R.dgq||[]).push(e); } /* CJ Dec 3 2026: the dots show only the notes heard, never timing (a missed change is still read) */
@@ -1582,7 +1580,10 @@ const CM = (() => {
   const midi = (fr, cap) => fr.map((f, s) => f >= 0 ? NQ.OPEN[s] + f + cap : null);
   const key = a => [...new Set(a.filter(m => m != null))].sort((x, y) => x - y).join();
   // prev = the chord just before this one (Step 3): on the strings this chord doesn't use, its notes may still be ringing
+  // soft = a string of the shape that may be left out: for the check it is a string that may ring
+  const loose = c => c.soft ? { ...c, frets: c.frets.map((f, s) => c.soft.includes(s) ? -1 : f), opt: (c.opt || []).concat(c.soft.map(s => [s, c.frets[s]])) } : c;
   function match(x, sr, c, set, cap, prev) {
+    c = loose(c); set = set.map(loose);
     const S = sound(x, sr), v = midi(c.frets, cap), notes = v.filter(m => m != null), may = (c.opt || []).map(o => NQ.OPEN[o[0]] + o[1] + cap);
     const pv = prev ? midi(prev.frets, cap) : null, tail = pv ? pv.filter((m, s) => m != null && c.frets[s] < 0) : []; may.push(...tail);
     const me = fit(S, notes, may), out = { wrong: null, note: null, name: null, ringing: 0, of: notes.length };
@@ -1629,9 +1630,10 @@ const PSHF={
   G:{'1':[3,-1,0,0,3,3],'2m':[-1,0,2,0,1,3],'3m':[-1,2,-1,2,3,-1],'4':[-1,3,-1,0,3,3],'5':[-1,-1,0,2,3,3],'6m':[0,2,-1,0,3,3],'1/3':[-1,2,-1,0,3,3],'5/7':[2,-1,0,2,3,2]},
   C:{'1':[3,3,2,0,1,0],'2m':[-1,-1,0,2,1,1],'3m':[0,2,2,0,0,0],'4':[-1,3,3,0,1,-1],'5':[3,-1,0,0,1,-1],'6m':[-1,0,2,0,1,0],'1/3':[0,3,2,0,1,0],'5/7':[-1,2,-1,0,0,-1]},
   D:{'1':[-1,0,0,2,3,0],'2m':[0,2,-1,0,3,0],'3m':[2,-1,2,2,-1,0],'4':[3,-1,0,2,3,-1],'5':[-1,0,2,2,2,0],'6m':[-1,2,-1,2,3,-1],'1/3':[2,-1,0,2,3,-1],'5/7':[-1,4,2,2,2,0]},
-  E:{'1':[-1,7,9,9,0,0],'2m':[2,-1,2,2,0,0],'3m':[4,-1,4,4,0,0],'4':[-1,0,2,4,0,0],'5':[-1,2,4,4,0,0],'6m':[-1,4,6,6,0,0],'1/3':[4,-1,2,4,0,0],'5/7':[-1,6,4,4,0,-1]}}; // CJ Dec 22 2026: B/D\u266f without the open High E; key of D: G, Bm, D/F\u266f without it too, but it may ring (POPTF)
+  E:{'1':[0,7,9,9,0,0],'2m':[2,-1,2,2,0,0],'3m':[4,-1,4,4,0,0],'4':[-1,0,2,4,0,0],'5':[-1,2,4,4,0,0],'6m':[-1,4,6,6,0,0],'1/3':[4,-1,2,4,0,0],'5/7':[-1,6,4,4,0,-1]}}; // CJ Dec 22 2026: B/D\u266f without the open High E; key of D: G, Bm, D/F\u266f without it too, but it may ring (POPTF)
 // 1/3 and 5/7 in the C, D and E families are Claude's proposal (Dec 4 2026): the family's 1 and 5 shapes with the bass moved to the 3rd, like G/B and D/F\u266f in G.
-const POPTF={G:{'3m':[[2,0]],'4':[[2,2]],'5':[[1,0]],'1/3':[[2,0]]},C:{'5/7':[[2,0],[5,3]]},D:{'4':[[5,0]],'6m':[[2,0],[5,0]],'1/3':[[5,0]]},E:{'1':[[0,0,2]]}}; // CJ Dec 22: new E (B shape at fret 7): the open low E may ring; 2 = shown as an open circle
+const POPTF={G:{'3m':[[2,0]],'4':[[2,2]],'5':[[1,0]],'1/3':[[2,0]]},C:{'5/7':[[2,0],[5,3]]},D:{'4':[[5,0]],'6m':[[2,0],[5,0]],'1/3':[[5,0]]},E:{}};
+const PSOFT=n=>RS.shape!=='triad'&&PFAM[settings.key]==='E'&&n==='1'?[0]:undefined; // CJ Dec 22: E = 079900; no penalty if the open low E is left out
 const PCAPO={C:0,Db:1,D:0,Eb:1,E:0,F:1,Gb:2,G:0,Ab:1,A:2,Bb:3,B:4};
 const PFAM={C:'C',Db:'C',D:'D',Eb:'D',E:'E',F:'E',Gb:'E',G:'G',Ab:'G',A:'G',Bb:'G',B:'G'};
 const PSH=new Proxy({},{get:(o,n)=>(PSHF[PFAM[settings.key]]||{})[n]});
@@ -1743,14 +1745,15 @@ function pitchCheck(x,num,prev,tg){
   if(r.ring.peakAbs<-50) return {pc:null,why:'Not heard'};
   const om=(RS.shape==='triad'?[]:(POPT[num]||[])).map(o=>NQ.OPEN[o[0]]+o[1]+cap);
   if(om.length) r.wrong=r.wrong.filter(w=>!om.some(m=>m%12===w.midi%12));
+  (PSOFT(num)||[]).forEach(i=>{ const q=r.strings[i]; if(q&&!q.present){ q.present=true; q.shared=true; } });
   /* Dec 4 2026 (CJ: 'Wrong chord' on chords clearly played): the chord before is still ringing at the change, so its notes are not
      extra notes of this chord. Playing the old chord again is still caught, because this chord's own strings are missing. */
   const pf=prev&&prev!==num?pshape(prev):null;
   if(pf){ const pp=new Set(pf.map((f,s)=>f>=0?(NQ.OPEN[s]+f+cap)%12:-1)); r.wrong=r.wrong.filter(w=>!pp.has(w.midi%12)); }
   /* Dec 22 2026 (CJ: wrong chords must not pass): CM.match, the same check as Steps 1 and 2, decides wrong chord / wrong note */
   let M=null; try{ const SETN=RS.shape==='triad'?['1','2m','3m','4','5','6m']:['1','2m','3m','4','5','6m','1/3','5/7'], op=n=>RS.shape==='triad'?undefined:POPT[n];
-    const set=SETN.map(n=>({name:n,frets:pshape(n),opt:op(n)})).filter(c=>c.frets), pr=prev&&prev!==num?pshape(prev):null;
-    M=CM.match(x,ctx.sampleRate,{name:num,frets:fr,opt:op(num)},set,cap,pr?{frets:pr}:null); }catch(e){}
+    const set=SETN.map(n=>({name:n,frets:pshape(n),opt:op(n),soft:PSOFT(n)})).filter(c=>c.frets), pr=prev&&prev!==num?pshape(prev):null;
+    M=CM.match(x,ctx.sampleRate,{name:num,frets:fr,opt:op(num),soft:PSOFT(num)},set,cap,pr?{frets:pr}:null); }catch(e){}
   if(M){ r.wrong=M.note?[{midi:M.note.midi}]:M.wrong?[{midi:0},{midi:0}]:[]; if(M.note&&!M.note.open){ const q=r.strings[M.note.s]; if(q){ q.present=false; q.shared=false; } } }
   const pl=fr.map((f,s)=>f>=0?s:-1).filter(s=>s>=0), spc=s=>(NQ.OPEN[s]+fr[s])%12;
   /* CJ Dec 4 2026: an extra note that is part of the chord is fine, unless it is lower than the chord's bass note

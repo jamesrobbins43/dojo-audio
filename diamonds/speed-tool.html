@@ -1035,7 +1035,10 @@ const CM = (() => {
   const midi = (fr, cap) => fr.map((f, s) => f >= 0 ? NQ.OPEN[s] + f + cap : null);
   const key = a => [...new Set(a.filter(m => m != null))].sort((x, y) => x - y).join();
   // prev = the chord just before this one (Step 3): on the strings this chord doesn't use, its notes may still be ringing
+  // soft = a string of the shape that may be left out: for the check it is a string that may ring
+  const loose = c => c.soft ? { ...c, frets: c.frets.map((f, s) => c.soft.includes(s) ? -1 : f), opt: (c.opt || []).concat(c.soft.map(s => [s, c.frets[s]])) } : c;
   function match(x, sr, c, set, cap, prev) {
+    c = loose(c); set = set.map(loose);
     const S = sound(x, sr), v = midi(c.frets, cap), notes = v.filter(m => m != null), may = (c.opt || []).map(o => NQ.OPEN[o[0]] + o[1] + cap);
     const pv = prev ? midi(prev.frets, cap) : null, tail = pv ? pv.filter((m, s) => m != null && c.frets[s] < 0) : []; may.push(...tail);
     const me = fit(S, notes, may), out = { wrong: null, note: null, name: null, ringing: 0, of: notes.length };
@@ -1841,7 +1844,7 @@ COURSE[2] = {
 };
 COURSE[4] = {
   anchor: [
-    { name: 'E',     frets: [-1,7,9,9,0,0], anchor: [], opt: [[0,0]] }, // CJ Dec 22: the B shape moved up; the open low E may ring
+    { name: 'E',     frets: [0,7,9,9,0,0],  anchor: [], soft: [0] }, // CJ Dec 22: the B shape moved up, with the open low E (no penalty if it is left out)
     { name: 'F#m',   frets: [2,-1,2,2,0,0], anchor: [] },
     { name: 'G#m',   frets: [4,-1,4,4,0,0], anchor: [3] },
     { name: 'A',     frets: [-1,0,2,4,0,0], anchor: [3] },
@@ -2190,6 +2193,7 @@ $('toSet').onclick = toSettings;
 // analysis wrapper: notes that may ring (opt) are not "extra"
 function analyze(x, sr) {
   const r = NQ.analyzeStrum(x, sr, voicing(), st.capo), om = optMidi();
+  (CUR.soft || []).forEach(s => { const q = r.strings[s]; if (q && !q.present) { q.present = true; q.shared = true; } }); // left out: fine
   if (om.length) r.wrong = r.wrong.filter(w => !om.some(m => m % 12 === w.midi % 12));
   /* CJ Dec 4 2026: an extra note that is part of the chord is fine, unless it is lower than the chord's bass note
      (a low E under C, or an open A or low E under D, must be muted) */
