@@ -1771,6 +1771,15 @@ COURSE[4] = {
 };
 // capo keys (CJ Dec 3): D♭ = C capo 1, E♭ = D capo 1, F = E capo 1, G♭ = E capo 2, A♭/A/B♭/B = G capo 1-4
 [[1,0],[3,2],[5,4],[6,4],[8,7],[9,7],[10,7],[11,7]].forEach(([k, b]) => { COURSE[k] = { capo: k - b, shapeKey: b, anchor: COURSE[b].anchor, triads: COURSE[b].triads }; });
+// CJ Dec 21: Open chords come in two kinds. Worship open chords = the anchored shapes above; Standard open chords = the usual
+// first-position chords (Claude's proposal, awaiting CJ): 1 2m 3m 4 5 6m of each shape family, barre where no open shape exists.
+const STD_OPEN = {
+  0: [['C',[-1,3,2,0,1,0]],['Dm',[-1,-1,0,2,3,1]],['Em',[0,2,2,0,0,0]],['F',[1,3,3,2,1,1]],['G',[3,2,0,0,0,3]],['Am',[-1,0,2,2,1,0]]],
+  2: [['D',[-1,-1,0,2,3,2]],['Em',[0,2,2,0,0,0]],['F#m',[2,4,4,2,2,2]],['G',[3,2,0,0,0,3]],['A',[-1,0,2,2,2,0]],['Bm',[-1,2,4,4,3,2]]],
+  4: [['E',[0,2,2,1,0,0]],['F#m',[2,4,4,2,2,2]],['G#m',[4,6,6,4,4,4]],['A',[-1,0,2,2,2,0]],['B',[-1,2,4,4,4,2]],['C#m',[-1,4,6,6,5,4]]],
+  7: [['G',[3,2,0,0,0,3]],['Am',[-1,0,2,2,1,0]],['Bm',[-1,2,4,4,3,2]],['C',[-1,3,2,0,1,0]],['D',[-1,-1,0,2,3,2]],['Em',[0,2,2,0,0,0]]]
+};
+const stdOpen = k => (STD_OPEN[COURSE[k].shapeKey != null ? COURSE[k].shapeKey : k] || []).map(([name, frets]) => ({ group: 'anchor', name, frets, anchor: [] }));
 const capoOf = k => (COURSE[k] && COURSE[k].capo) || 0;
 // CJ Dec 21: Triads = the ACE Triad Method for Worship (Simple Chords PDF p.11), no open strings.
 // Three shapes per position: shape 1 = 1 and 6m, shape 2 = 4 and 2m, shape 3 = 5 and 3m (altered for worship, played exactly as taught).
@@ -1799,12 +1808,12 @@ function triVoice(t, lo, inv) {
 }
 
 // ---------- state ----------
-let P = { key: 7, sec: 'anchor', i: 0, set: 0, inv: 0, tst: 'worship', mode: 'practice', nomic: false, best: {}, prac: {} };
+let P = { key: 7, sec: 'anchor', i: 0, set: 0, inv: 0, tst: 'worship', ost: 'worship', mode: 'practice', nomic: false, best: {}, prac: {} };
 try { const s = JSON.parse(localStorage.getItem('dgu-dia-pitch') || '{}');
-  if (COURSE[s.key]) P.key = s.key; if (s.sec === 'triad') P.sec = 'triad'; if (s.i >= 0) P.i = s.i; if (s.tst === 'std') P.tst = 'std'; if (s.set >= 0 && s.set < (P.tst === 'std' ? 4 : 2)) P.set = s.set; if (s.inv >= 0 && s.inv < 3) P.inv = s.inv;
+  if (COURSE[s.key]) P.key = s.key; if (s.sec === 'triad') P.sec = 'triad'; if (s.i >= 0) P.i = s.i; if (s.ost === 'std') P.ost = 'std'; if (s.tst === 'std') P.tst = 'std'; if (s.set >= 0 && s.set < (P.tst === 'std' ? 4 : 2)) P.set = s.set; if (s.inv >= 0 && s.inv < 3) P.inv = s.inv;
   if (s.best && typeof s.best === 'object') P.best = s.best; P.nomic = !!s.nomic; if (s.prac && typeof s.prac === 'object') P.prac = s.prac; } catch (e) {}
-let saveP = () => { try { localStorage.setItem('dgu-dia-pitch', JSON.stringify({ key: P.key, sec: P.sec, i: P.i, set: P.set, inv: P.inv, tst: P.tst, best: P.best, nomic: P.nomic, prac: P.prac })); } catch (e) {} };
-const listFor = sec => sec === 'anchor' ? COURSE[P.key].anchor.map(c => Object.assign({ group: 'anchor' }, c))
+let saveP = () => { try { localStorage.setItem('dgu-dia-pitch', JSON.stringify({ key: P.key, sec: P.sec, i: P.i, set: P.set, inv: P.inv, tst: P.tst, ost: P.ost, best: P.best, nomic: P.nomic, prac: P.prac })); } catch (e) {} };
+const listFor = sec => sec === 'anchor' ? P.ost === 'std' ? stdOpen(P.key) : COURSE[P.key].anchor.map(c => Object.assign({ group: 'anchor' }, c))
   : P.tst === 'std' ? COURSE[P.key].triads.map(t => ({ group: 'triad', name: t.name, frets: triVoice(t, SETS_S[P.set].lo, P.inv) }))
   // CJ Dec 21: Worship triads = 3 cards, one per ACE shape, titled with the two chords that share it (1/6m, 4/2m, 5/3m).
   // The card is one shape, so it is one chord check and one score; name = the major chord (key chart, sounds), pair = both names for display.
@@ -2143,16 +2152,16 @@ function demoChord(c) {
 // No interface: a timer runs and the student taps "I played it" (or Space). End of round: chords ranked by Speed, Pitch, Clarity.
 const SP = (() => { try { return JSON.parse(localStorage.getItem('dgu-dia-speed') || '{}'); } catch (e) { return {}; } })();
 SP.pool = SP.pool2 = SP.pool2 || {}; /* CJ Dec 7: fresh pools (old saved picks were often 1-2 chords) */ SP.best = SP.best || {}; SP.aud = SP.aud || {};
-if (COURSE[SP.key]) { P.key = SP.key; spellKey(P.key); } if (SP.sec === 'anchor' || SP.sec === 'triad') P.sec = SP.sec; if (SP.tst === 'std') P.tst = 'std'; if (SP.set >= 0 && SP.set < (P.tst === 'std' ? 4 : 2)) P.set = SP.set; if (SP.inv >= 0 && SP.inv < 3) P.inv = SP.inv;
+if (COURSE[SP.key]) { P.key = SP.key; spellKey(P.key); } if (SP.sec === 'anchor' || SP.sec === 'triad') P.sec = SP.sec; if (SP.ost === 'std') P.ost = 'std'; if (SP.tst === 'std') P.tst = 'std'; if (SP.set >= 0 && SP.set < (P.tst === 'std' ? 4 : 2)) P.set = SP.set; if (SP.inv >= 0 && SP.inv < 3) P.inv = SP.inv;
 if (SP.mode === 'record' || SP.mode === 'practice') P.mode = SP.mode;
-const saveSP = () => { SP.key = P.key; SP.sec = P.sec; SP.set = P.set; SP.inv = P.inv; SP.tst = P.tst; SP.mode = P.mode; try { localStorage.setItem('dgu-dia-speed', JSON.stringify(SP)); } catch (e) {} };
+const saveSP = () => { SP.key = P.key; SP.sec = P.sec; SP.set = P.set; SP.inv = P.inv; SP.tst = P.tst; SP.ost = P.ost; SP.mode = P.mode; try { localStorage.setItem('dgu-dia-speed', JSON.stringify(SP)); } catch (e) {} };
 saveP = saveSP; // Step 2 never writes Step 1's saved data
 const ROUND_P = 8; const rN = () => R && R.order ? R.order.length : P.mode === 'record' ? listFor(P.sec).length : poolNames().length; /* CJ Dec 7: Practice = every chord of the round once, in order (was 8 random pop-ups). */ /* Practice: 8 pop-ups from the picked chords. Audition (CJ Dec 7): every chord in the set, once each */
 /* Speed score (Claude's proposal, CJ saw it in the mockup): 100 at 1 s or faster, then the same gentle-then-steep curve as the other scores, never below 10.
    1.5 s 95, 2 s 89, 3 s 73, 4 s 45, 5 s+ 10 */
 const SPEED = t => { if (t <= 1) return 100; const x = (t - 1) / 4; return x >= 1 ? 10 : Math.max(10, Math.floor(100 * (1 - (Math.exp(2 * x) - 1) / (Math.exp(2) - 1)))); };
 const W_S = .5, W_P = .25, W_C = .25; // Total = Speed 50, Pitch 25, Clarity 25
-const poolKey = () => P.key + ':' + P.sec + (P.sec === 'triad' ? ':' + P.tst + ':' + P.set + (P.inv ? ':i' + P.inv : '') : '');
+const poolKey = () => P.key + ':' + P.sec + (P.sec === 'anchor' && P.ost === 'std' ? ':std' : '') + (P.sec === 'triad' ? ':' + P.tst + ':' + P.set + (P.inv ? ':i' + P.inv : '') : '');
 const passed1 = c => (P.best[bestKey(c)] || 0) >= 80;
 function poolNames() { const l = listFor(P.sec); if (P.mode === 'record') return l.map(c => c.name); let p = (SP.pool[poolKey()] || []).filter(n => l.some(c => c.name === n));
   if (!p.length) p = l.map(c => c.name); return l.filter(c => p.includes(c.name)).map(c => c.name); } // CJ Dec 7: default = every chord of the set, in card order
@@ -2303,7 +2312,7 @@ function showResults(L2, O) {
   const rows = poolList().map(c => { const r = A.find(x => x.c.name === c.name); if (!r) return { name: namePlain(c, plainNm), html: nameHTML(c), t: null, s: null, p: null, cl: null, T: null };
     const s2 = SPEED(r.t), p = r.p != null ? Math.round(r.p) : null, cl = r.cl != null ? Math.round(r.cl) : null;
     return { name: namePlain(c, plainNm), html: nameHTML(c), t: r.t, s: s2, p, cl, T: p != null ? clamp(s2 * W_S + p * W_P + cl * W_C) : null }; });
-  const kind = P.sec === 'anchor' ? 'Open chords' : 'Triads · ' + (P.tst === 'std' ? 'Standard · ' : 'Worship · ') + curSets()[P.set].label + ' · ' + curInvs()[P.inv], avg = L2.reduce((a, r) => a + r.t, 0) / L2.length;
+  const kind = P.sec === 'anchor' ? (P.ost === 'std' ? 'Standard open chords' : 'Worship open chords') : 'Triads · ' + (P.tst === 'std' ? 'Standard · ' : 'Worship · ') + curSets()[P.set].label + ' · ' + curInvs()[P.inv], avg = L2.reduce((a, r) => a + r.t, 0) / L2.length;
   resData = { d, key: KEYNAME(P.key), kind, rows, tot: O, avg };
   const when = d.toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }) + ', ' + d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
   $('rMeta').innerHTML = `Key of ${esc(resData.key)} · ${esc(kind)}<br>${esc(when)}`;
@@ -2505,7 +2514,7 @@ renderSettings(); renderChecks(); renderHeader(); drawBoard(); modeUI(); renderR
     const i = +card.dataset.i, sec = card.dataset.sec || P.sec, c = listFor(sec)[i]; if (!c) return;
     if (typeof running !== 'undefined' && running && typeof halt === 'function') halt(); // never let the mic hear the speakers
     stopAu();
-    if (sec === 'anchor' && i < DEG.length) {
+    if (sec === 'anchor' && P.ost !== 'std' && i < DEG.length) { // CJ's recordings are the Worship open chords
       au = new Audio(SRC + KF[P.key] + '/' + DEG[i] + '.m4a'); onEl = spk; spk.classList.add('on');
       const me = au; au.onended = () => { if (au === me) stopAu(); };
       au.play().catch(() => { if (au === me) { stopAu(); synth(c); } });
@@ -2564,10 +2573,11 @@ renderSettings(); renderChecks(); renderHeader(); drawBoard(); modeUI(); renderR
   const A = {}, ORDER = [9, 10, 11, 0, 1, 2, 3, 4, 5, 6, 7, 8]; // CJ Dec 7: keys start at A
   const capoTxt = k => capoOf(k) ? `${KEYS[COURSE[k].shapeKey]} capo ${capoOf(k)}` : '';
   const WS = { worship: 'Worship triads', std: 'Standard triads' };
-  const descr = () => P.sec === 'anchor' ? ['Open chords', ''] : [WS[P.tst] || WS.worship, curSets()[P.set].label + ' · ' + curInvs()[P.inv]];
+  const descr = () => P.sec === 'anchor' ? [P.ost === 'std' ? 'Standard open chords' : 'Worship open chords', ''] : [WS[P.tst] || WS.worship, curSets()[P.set].label + ' · ' + curInvs()[P.inv]];
   const steps = [
     { id: 'key', q: 'Choose your key', cls: 'qkeys', cur: () => P.key, html: true, opts: () => ORDER.filter(k => COURSE[k]).map(k => [k, keyHTML(KEYS[k]), capoTxt(k)]) },
-    { id: 'sec', q: 'Which chords?', cur: () => P.sec, opts: () => [['anchor', 'Open chords', 'Anchored shapes near the nut'], ['triad', 'Triads', '3-note chords higher up the neck']] },
+    { id: 'sec', q: 'Which chords?', cur: () => P.sec, opts: () => [['anchor', 'Open chords', 'Chords near the nut'], ['triad', 'Triads', '3-note chords higher up the neck']] },
+    { id: 'ost', q: 'Which open chords?', when: () => A.sec === 'anchor', cur: () => P.ost, opts: () => [['worship', 'Worship open chords', 'Anchored shapes, top strings ring'], ['std', 'Standard open chords', 'The usual first-position chords']] },
     { id: 'tst', q: 'Which triads?', when: () => A.sec === 'triad', cur: () => P.tst, opts: () => [['worship', 'Worship triads', 'One shape for each pair of chords'], ['std', 'Standard triads', 'Root position and inversions']] },
     { id: 'set', q: 'Which strings?', when: () => A.sec === 'triad', cur: () => A.tst === P.tst ? P.set : -1, opts: () => (A.tst === 'std' ? SETS_S : SETS_W).map((s, i) => [i, s.label, '', strPic(s.lo)]) },
     { id: 'inv', q: () => A.tst === 'std' ? 'Which inversion?' : 'Which shape?', when: () => A.sec === 'triad', cur: () => A.tst === P.tst ? P.inv : -1,
@@ -2595,7 +2605,7 @@ renderSettings(); renderChecks(); renderHeader(); drawBoard(); modeUI(); renderR
   function finish() {
     const keyChanged = A.key !== P.key;
     P.key = A.key; P.sec = A.sec;
-    if (A.sec === 'triad') { P.tst = A.tst; P.set = A.set; P.inv = A.inv; }
+    if (A.sec === 'triad') { P.tst = A.tst; P.set = A.set; P.inv = A.inv; } else P.ost = A.ost;
     P.i = 0; saveP();
     if (keyChanged) spellKey(P.key);
     close(true);
