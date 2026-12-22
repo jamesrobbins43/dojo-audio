@@ -447,8 +447,8 @@ function drawExample(i=0,step=-1){
   // play along: one bar per chord, the small beat number walks 1 2 3 4
   if(step<=0){
     $('chart').classList.remove('off');
-    $('main').innerHTML='<div class="slots narrow">'+['1','4','5','4'].map(n=>`<div class="slot"><div class="row one"><span class="cw"><span class="hm"></span>${lab(settings.useNums?n:LETTER[n])}</span></div><div class="cnt"></div></div>`).join('')+'</div>';
-    let k=0; const tick=()=>{ const sl=$('main').querySelectorAll('.slot'); sl.forEach(x=>x.querySelector('.cnt').innerHTML=''); const si=Math.floor(k/4)%4, bib=k%4; sl[si].querySelector('.cnt').innerHTML=`<span>${bib+1}</span>`; placeCount(si,[{n:'',at:0,b:4}],bib); k++; };
+    $('main').innerHTML='<div class="slots narrow">'+['1','4','5','4'].map(n=>`<div class="slot ex"><div class="row one"><span class="cw"><span class="hm"></span>${lab(settings.useNums?n:LETTER[n])}</span></div><div class="cnt"></div></div>`).join('')+'</div>';
+    let k=0; const tick=()=>{ const sl=$('main').querySelectorAll('.slot.ex'); if(sl.length<4){ demoX(); return; } sl.forEach(x=>x.querySelector('.cnt').innerHTML=''); const si=Math.floor(k/4)%4, bib=k%4; sl[si].querySelector('.cnt').innerHTML=`<span>${bib+1}</span>`; placeCount(si,[{n:'',at:0,b:4}],bib); k++; };
     clearInterval(demoTick); tick(); demoTick=setInterval(tick,850);
     demoBar(35000); coach(host,$('main').querySelector('.slot .cw'),'Play along: strum each chord with the band, one bar each.',true); next(11000,i,2); // no beat-count box (CJ Nov 17)
   }else if(step===1){ coach(host,$('main').querySelector('.cnt span'),'This small number counts the beats: 1, 2, 3, 4.',true); next(11000,i,2); }
@@ -914,7 +914,8 @@ setup.appendChild(rowShape);
 { const w=$('rsSetW'), mk=(id,l)=>{ const s=document.createElement('select'); s.id=id; s.className='tsel'; s.setAttribute('aria-label',l); return s; }; w.classList.add('tri3'); w.insertBefore(mk('rsTst','Which triads'),w.firstChild); w.appendChild(mk('rsInv','Shape or inversion'));
   $('rsTst').innerHTML='<option value="worship">Worship triads</option><option value="std">Standard triads</option>';
   const cs=document.createElement('style'); cs.textContent='#rsSetW.tri3{display:inline-flex;align-items:center;gap:8px}#rsSetW .tsel{height:42px;padding:0 10px;border:1px solid var(--line,#333);border-radius:10px;background:#1f1f1f;color:var(--fg);font-size:15px;cursor:pointer}#rsSetW .tsel:hover{border-color:#18CEFB}@media(max-width:700px){#rsSetW.tri3{gap:6px;margin-left:0!important}#rsSetW .tsel{font-size:14px;padding:0 6px;max-width:128px}}'; root.appendChild(cs);
-  $('rsTst').addEventListener('change',e=>{ RS.tst=e.target.value; RS.set=0; RS.inv=0; rsSave(); triSync(); share3(); }); $('rsInv').addEventListener('change',e=>{ RS.inv=+e.target.value||0; rsSave(); share3(); }); }
+  $('rsTst').addEventListener('change',e=>{ RS.tst=e.target.value; RS.set=0; RS.inv=0; rsSave(); triSync(); demoUI(); share3(); }); $('rsInv').addEventListener('change',e=>{ RS.inv=+e.target.value||0; rsSave(); share3(); }); }
+function demoUI(){ const o=RS.shape==='triad'&&tkind()==='std'; $('rsDemo').disabled=o; $('rsDemoW').style.opacity=o?'.45':''; $('rsDemoW').dataset.tip=o?'Demo chords: Open and Worship triads only':'Play demo chords'; }
 function triSync(){ const T=tkind(); if(!(RS.set<TSETS[T].length)) RS.set=0; if(!(RS.inv<3)) RS.inv=0; if($('rsSet').dataset.t!==T){ $('rsSet').dataset.t=T; $('rsSet').innerHTML=TSETS[T].map((s,i)=>`<option value="${i}">${s.label}</option>`).join(''); $('rsInv').innerHTML=TINVS[T].map((s,i)=>`<option value="${i}">${s}</option>`).join(''); }
   $('rsTst').value=T; $('rsSet').value=String(RS.set); $('rsInv').value=String(RS.inv); }
 /* Dec 22 2026: one choice for all the steps (localStorage 'dgu-course', written by Steps 1 and 2 too) */
@@ -923,7 +924,7 @@ function rsSync(){
 $('rsMode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===(RS.rec?'record':'practice'))));
 $('rsStrum').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===RS.strum)));
 $('rsShape').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===(RS.shape==='triad'?'triad':'anchor')))); $('rsSetW').hidden=RS.shape!=='triad'; triSync();
-$('rsNote').hidden=false; $('rsNote').style.visibility=RS.rec?'':'hidden'; $('rsDemo').checked=!!RS.demo; $('rsDemo').disabled=RS.shape==='triad'; $('rsDemoW').style.opacity=RS.shape==='triad'?'.45':''; $('rsDemoW').dataset.tip=RS.shape==='triad'?'Demo chords: Open only':'Play demo chords'; $('rsDgW').hidden=!!RS.rec; { const rb=root.getElementById('redoBtn'); if(rb) rb.style.display=RS.rec?'none':''; } { const nb=root.getElementById('nextBtn'); if(nb) nb.classList.toggle('aud-hide',!!RS.rec); } /* CJ Dec 7 2026: no Next in Audition either */ /* CJ Dec 7 2026: Audition = one chance, no Start over */ if(RS.rec&&RS.showDg){ RS.showDg=false; $('rsDg').checked=false; } /* CJ Dec 7 2026: chord diagrams option only in Practice */ /* CJ Dec 3 2026: keep its space in Practice so nothing moves */ rowStrum.hidden=true; /* CJ Dec 2: Every beat / Eighth notes hidden for now, may come back (was: !RS.rec) */ try{ rsSyncUI(); }catch(e){}
+$('rsNote').hidden=false; $('rsNote').style.visibility=RS.rec?'':'hidden'; $('rsDemo').checked=!!RS.demo; demoUI(); $('rsDgW').hidden=!!RS.rec; { const rb=root.getElementById('redoBtn'); if(rb) rb.style.display=RS.rec?'none':''; } { const nb=root.getElementById('nextBtn'); if(nb) nb.classList.toggle('aud-hide',!!RS.rec); } /* CJ Dec 7 2026: no Next in Audition either */ /* CJ Dec 7 2026: Audition = one chance, no Start over */ if(RS.rec&&RS.showDg){ RS.showDg=false; $('rsDg').checked=false; } /* CJ Dec 7 2026: chord diagrams option only in Practice */ /* CJ Dec 3 2026: keep its space in Practice so nothing moves */ rowStrum.hidden=true; /* CJ Dec 2: Every beat / Eighth notes hidden for now, may come back (was: !RS.rec) */ try{ rsSyncUI(); }catch(e){}
 }
 $('rsDg').addEventListener('change',e=>{ RS.showDg=e.target.checked; lastKey=''; });
 $('rsMode').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; RS.rec=b.dataset.v==='record'; RS.prac=false; rsSave(); rsSync(); });
@@ -1045,17 +1046,22 @@ function clipBeats(it){
 function chordAt(pr,k){ if(k>=68) return pr.dia; const b=pr.bars[Math.floor((k-4)/4)%pr.bars.length], at=(k-4)%4; let cur=b[0]; b.forEach(x=>{ if(x.at<=at+1e-6) cur=x; }); return cur.n; }
 /* CJ Dec 6 2026: Demo = CJ's own Open chord strums (left + right guitar) play on every chord change with the track,
    so students hear how it should sound. Samples: dojo-audio diamonds/open-chords/<key>/<1|2m|3m|1-3|4|5|6m|5-7>.m4a. No mic, no score. */
-const DEMO_BASE='https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/2d1ef10/diamonds/open-chords/';
+/* Dec 22 2026: all sounds are CJ's new guitar, and worship triads have their own recordings too (standard triads have none, so no demo there).
+   The sounds before that: dojo-audio 2d1ef10, diamonds/open-chords/ (open chords only). */
+const DEMO_BASE='https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/8f2d387b1d0a741e907c901a81bde09c0a5f5304/diamonds/suhr/';
+const demoOff=()=>RS.shape==='triad'&&tkind()==='std';
+function demoId(n){ if(RS.shape!=='triad') return 'open-chords/'+keyId(settings.key)+'/'+n.replace('/','-');
+  const f=pshape(n)||[], lo=f.findIndex(v=>v>=0); return 'triads/'+(lo===3?'GBE':'DGB')+'_'+f.filter(v=>v>=0).join('-'); }
 const demoBuf={}; let DM=null;
 function demoLoad(id){ if(!demoBuf[id]) demoBuf[id]=fetch(DEMO_BASE+id+'.m4a').then(r=>{ if(!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(ab=>new Promise((res,rej)=>ctx.decodeAudioData(ab,res,rej))).then(b=>(demoBuf[id]=b)).catch(()=>{ delete demoBuf[id]; return null; }); return demoBuf[id]; }
 function demoStop(){ if(!DM) return; const t=ctx?ctx.currentTime:0; DM.srcs.forEach(x=>{ try{ x.g.gain.cancelScheduledValues(t); x.g.gain.setValueAtTime(x.g.gain.value,t); x.g.gain.linearRampToValueAtTime(0,t+.04); x.s.stop(t+.05); }catch(e){} }); DM=null; }
-function demoEvents(){ const ev=[], k=keyId(settings.key);
+function demoEvents(){ const ev=[];
   S.items.forEach(it=>{ if(it.type!=='play') return; const t0=it.start+PLAY_OFFSET, pr=it.pr, off=clipBeats(it), at=x=>t0+x*it.beat+off[Math.floor(x)];
-    for(let b=0;b<16;b++) pr.bars[b%pr.bars.length].forEach(c=>ev.push({t:at(4+b*4+c.at),id:k+'/'+c.n.replace('/','-')}));
-    ev.push({t:at(68),id:k+'/'+pr.dia.replace('/','-')}); });
+    for(let b=0;b<16;b++) pr.bars[b%pr.bars.length].forEach(c=>ev.push({t:at(4+b*4+c.at),id:demoId(c.n)}));
+    ev.push({t:at(68),id:demoId(pr.dia)}); });
   ev.sort((a,b)=>a.t-b.t); ev.forEach(e=>demoLoad(e.id)); return ev; }
 function demoTick(){
-  if(!RS.demo||RS.shape==='triad'||!S||S.over||S.paused||S.waiting||S.loading||!ctx){ demoStop(); return; }
+  if(!RS.demo||demoOff()||!S||S.over||S.paused||S.waiting||S.loading||!ctx){ demoStop(); return; }
   const p=pos();
   if(!DM||DM.S!==S||p<DM.p-.15||p>DM.p+.6){ demoStop(); DM={S,ev:demoEvents(),i:0,srcs:[],p}; while(DM.i<DM.ev.length&&DM.ev[DM.i].t-.4<p) DM.i++; }
   DM.p=p;
@@ -1594,7 +1600,7 @@ const CM = (() => {
       for (let s = 0; s < 6; s++) {
         const f0 = c.frets[s], L = [];
         if (fr[s] !== f0) continue;
-        if (f0 < 0) { if (!(c.opt || []).some(q => q[0] === s)) L.push(0); } else { for (let q = Math.max(0, f0 - 2); q <= f0 + 2; q++) if (q !== f0) L.push(q); if (f0 > 2) L.push(0); }
+        if (f0 < 0) { if (!(c.opt || []).some(q => q[0] === s && q[1] === 0)) L.push(0); } else { for (let q = Math.max(0, f0 - 2); q <= f0 + 2; q++) if (q !== f0) L.push(q); if (f0 > 2) L.push(0); }
         for (const q of L) { const w = fr.slice(); w[s] = q; const f = fit(S, midi(w, cap).filter(m => m != null), may); if (cur.s - f.s > Math.max(1.2, me.u * 0.12) && cur.u - f.u > Math.max(0.8, me.u * 0.084) && (!a || f.s < a.f.s)) a = { f, s, fret: q, fr: w }; }
       }
       if (!a) break;
@@ -1616,11 +1622,11 @@ const CM = (() => {
    Triads are checked in every key. ===== */
 const PSHF={
   G:{'1':[3,-1,0,0,3,3],'2m':[-1,0,2,0,1,3],'3m':[-1,2,-1,2,3,-1],'4':[-1,3,-1,0,3,3],'5':[-1,-1,0,2,3,3],'6m':[0,2,-1,0,3,3],'1/3':[-1,2,-1,0,3,3],'5/7':[2,-1,0,2,3,2]},
-  C:{'1':[3,3,2,0,1,0],'2m':[-1,-1,0,2,1,1],'3m':[0,2,2,0,0,0],'4':[-1,3,3,0,1,0],'5':[3,-1,0,0,1,-1],'6m':[-1,0,2,0,1,0],'1/3':[0,3,2,0,1,0],'5/7':[-1,2,0,0,0,-1]},
+  C:{'1':[3,3,2,0,1,0],'2m':[-1,-1,0,2,1,1],'3m':[0,2,2,0,0,0],'4':[-1,3,3,0,1,-1],'5':[3,-1,0,0,1,-1],'6m':[-1,0,2,0,1,0],'1/3':[0,3,2,0,1,0],'5/7':[-1,2,-1,0,0,-1]},
   D:{'1':[-1,0,0,2,3,0],'2m':[0,2,-1,0,3,0],'3m':[2,-1,2,2,-1,0],'4':[3,-1,0,2,3,-1],'5':[-1,0,2,2,2,0],'6m':[-1,2,-1,2,3,-1],'1/3':[2,-1,0,2,3,-1],'5/7':[-1,4,2,2,2,0]},
-  E:{'1':[0,2,2,4,0,0],'2m':[-1,4,4,2,0,0],'3m':[4,-1,4,4,0,0],'4':[-1,0,2,4,0,0],'5':[-1,2,4,4,0,0],'6m':[-1,4,2,4,0,0],'1/3':[4,-1,2,4,0,0],'5/7':[-1,6,4,4,0,-1]}}; // CJ Dec 22 2026: B/D\u266f without the open High E; key of D: G, Bm, D/F\u266f without it too, but it may ring (POPTF)
+  E:{'1':[0,2,2,4,0,0],'2m':[2,-1,2,2,0,0],'3m':[4,-1,4,4,0,0],'4':[-1,0,2,4,0,0],'5':[-1,2,4,4,0,0],'6m':[-1,4,2,4,0,0],'1/3':[4,-1,2,4,0,0],'5/7':[-1,6,4,4,0,-1]}}; // CJ Dec 22 2026: B/D\u266f without the open High E; key of D: G, Bm, D/F\u266f without it too, but it may ring (POPTF)
 // 1/3 and 5/7 in the C, D and E families are Claude's proposal (Dec 4 2026): the family's 1 and 5 shapes with the bass moved to the 3rd, like G/B and D/F\u266f in G.
-const POPTF={G:{'3m':[[2,0]],'4':[[2,2]],'5':[[1,0]]},C:{},D:{'4':[[5,0]],'6m':[[2,0],[5,0]],'1/3':[[5,0]]},E:{}};
+const POPTF={G:{'3m':[[2,0]],'4':[[2,2]],'5':[[1,0]],'1/3':[[2,0]]},C:{'5/7':[[2,0],[5,3]]},D:{'4':[[5,0]],'6m':[[2,0],[5,0]],'1/3':[[5,0]]},E:{}};
 const PCAPO={C:0,Db:1,D:0,Eb:1,E:0,F:1,Gb:2,G:0,Ab:1,A:2,Bb:3,B:4};
 const PFAM={C:'C',Db:'C',D:'D',Eb:'D',E:'E',F:'E',Gb:'E',G:'G',Ab:'G',A:'G',Bb:'G',B:'G'};
 const PSH=new Proxy({},{get:(o,n)=>(PSHF[PFAM[settings.key]]||{})[n]});

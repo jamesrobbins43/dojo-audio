@@ -1054,7 +1054,7 @@ const CM = (() => {
       for (let s = 0; s < 6; s++) {
         const f0 = c.frets[s], L = [];
         if (fr[s] !== f0) continue;
-        if (f0 < 0) { if (!(c.opt || []).some(q => q[0] === s)) L.push(0); } else { for (let q = Math.max(0, f0 - 2); q <= f0 + 2; q++) if (q !== f0) L.push(q); if (f0 > 2) L.push(0); }
+        if (f0 < 0) { if (!(c.opt || []).some(q => q[0] === s && q[1] === 0)) L.push(0); } else { for (let q = Math.max(0, f0 - 2); q <= f0 + 2; q++) if (q !== f0) L.push(q); if (f0 > 2) L.push(0); }
         for (const q of L) { const w = fr.slice(); w[s] = q; const f = fit(S, midi(w, cap).filter(m => m != null), may); if (cur.s - f.s > Math.max(1.2, me.u * 0.12) && cur.u - f.u > Math.max(0.8, me.u * 0.084) && (!a || f.s < a.f.s)) a = { f, s, fret: q, fr: w }; }
       }
       if (!a) break;
@@ -1799,7 +1799,7 @@ const COURSE = {
       { name: 'C',    frets: [-1,3,-1,0,3,3], anchor: [4,5], opt: [[2,2]] },
       { name: 'D',    frets: [-1,-1,0,2,3,3], anchor: [4,5], opt: [[1,0]] },
       { name: 'Em',   frets: [0,2,-1,0,3,3],  anchor: [4,5] },
-      { name: 'G/B',  frets: [-1,2,-1,0,3,3], anchor: [4,5] }, // CJ Dec 21: open D muted
+      { name: 'G/B',  frets: [-1,2,-1,0,3,3], anchor: [4,5], opt: [[2,0,1]] }, // CJ Dec 21: open D muted
       { name: 'D/F#', frets: [2,-1,0,2,3,2],  anchor: [4] }
     ],
     triads: ace(7, ['G','Am','Bm','C','D','Em'])
@@ -1813,11 +1813,11 @@ COURSE[0] = {
     { name: 'C/G', frets: [3,3,2,0,1,0],   anchor: [4] },
     { name: 'Dm',  frets: [-1,-1,0,2,1,1], anchor: [4] },
     { name: 'Em',  frets: [0,2,2,0,0,0],   anchor: [] },
-    { name: 'F',   frets: [-1,3,3,0,1,0],  anchor: [4] },
+    { name: 'F',   frets: [-1,3,3,0,1,-1], anchor: [4] },
     { name: 'G',   frets: [3,-1,0,0,1,-1], anchor: [4] },
     { name: 'Am',  frets: [-1,0,2,0,1,0],  anchor: [4] },
     { name: 'C/E', frets: [0,3,2,0,1,0],   anchor: [4] },
-    { name: 'G/B', frets: [-1,2,0,0,0,-1], anchor: [] } /* CJ Dec 7: x2000x, B string open */
+    { name: 'G/B', frets: [-1,2,-1,0,0,-1], anchor: [], opt: [[2,0,1],[5,3,1]] } /* CJ Dec 7: x2000x, B string open */
   ],
   triads: ace(0, ['C','Dm','Em','F','G','Am'])
 };
@@ -1838,7 +1838,7 @@ COURSE[2] = {
 COURSE[4] = {
   anchor: [
     { name: 'E',     frets: [0,2,2,4,0,0],  anchor: [3] },
-    { name: 'F#m/C#', frets: [-1,4,4,2,0,0], anchor: [] },
+    { name: 'F#m',   frets: [2,-1,2,2,0,0], anchor: [] },
     { name: 'G#m',   frets: [4,-1,4,4,0,0], anchor: [3] },
     { name: 'A',     frets: [-1,0,2,4,0,0], anchor: [3] },
     { name: 'B',     frets: [-1,2,4,4,0,0], anchor: [3] },
@@ -2626,12 +2626,15 @@ renderSettings(); renderChecks(); renderHeader(); drawBoard(); modeUI(); renderR
   // ---- speaker icon under every card ----
   const addSpk = () => strip.querySelectorAll('.cardc').forEach(b => { if (!b.querySelector('.spk')) b.insertAdjacentHTML('beforeend', `<span class="spk" title="Hear the chord" aria-hidden="true">${SPK}</span>`); });
   new MutationObserver(addSpk).observe(strip, { childList: true }); addSpk();
-  // CJ's recorded open chords: diamonds/open-chords/<Key>/<degree>.m4a, cards are in the order 1 2m 3m 4 5 6m 1/3 5/7
-  const SRC = 'https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/2d1ef10/diamonds/open-chords/';
+  // CJ's recorded chords, new guitar (Dec 22): suhr/open-chords/<Key>/<degree>.m4a (cards are in the order 1 2m 3m 4 5 6m 1/3 5/7) and suhr/triads/<strings>_<frets>.m4a (worship triads).
+  // The sounds before that: dojo-audio 2d1ef10, diamonds/open-chords/ (open chords only)
+  const SRC = 'https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/8f2d387b1d0a741e907c901a81bde09c0a5f5304/diamonds/suhr/';
   const KF = ['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'], DEG = ['1','2m','3m','4','5','6m','1-3','5-7'];
+  const recOf = (sec, i, c) => { if (sec === 'anchor') return i < DEG.length ? 'open-chords/' + KF[P.key] + '/' + DEG[i] : null;
+    const on = c.frets.filter(f => f >= 0), g = { 2: 'DGB', 3: 'GBE' }[c.frets.findIndex(f => f >= 0)]; return P.tst !== 'std' && g ? 'triads/' + g + '_' + on.join('-') : null; };
   let au = null, onEl = null;
   function stopAu() { if (au) { au.pause(); au = null; } if (onEl) { onEl.classList.remove('on'); onEl = null; } }
-  function synth(c) { // triads have no recordings yet: a plain sampled strum
+  function synth(c) { // standard triads have no recordings: a plain sampled strum
     try { pctx = pctx || new (window.AudioContext || window.webkitAudioContext)(); if (pctx.state === 'suspended') pctx.resume(); } catch (e) { return; }
     const ns = c.frets.map((f, s) => f >= 0 ? NQ.OPEN[s] + f + st.capo : null).filter(m => m != null).map(m => ({ m, k: Math.max(GS.lo, Math.min(GS.hi, m)) }));
     Promise.all(ns.map(n => gsBuf(n.k))).then(bs => { const t0 = pctx.currentTime + .03;
@@ -2640,9 +2643,9 @@ renderSettings(); renderChecks(); renderHeader(); drawBoard(); modeUI(); renderR
   function playCard(card, spk) {
     const i = +card.dataset.i, sec = card.dataset.sec || P.sec, c = listFor(sec)[i]; if (!c) return;
     if (typeof running !== 'undefined' && running && typeof halt === 'function') halt(); // never let the mic hear the speakers
-    stopAu();
-    if (sec === 'anchor' && i < DEG.length) {
-      au = new Audio(SRC + KF[P.key] + '/' + DEG[i] + '.m4a'); onEl = spk; spk.classList.add('on');
+    stopAu(); const rec = recOf(sec, i, c);
+    if (rec) {
+      au = new Audio(SRC + rec + '.m4a'); onEl = spk; spk.classList.add('on');
       const me = au; au.onended = () => { if (au === me) stopAu(); };
       au.play().catch(() => { if (au === me) { stopAu(); synth(c); } });
     } else synth(c);
