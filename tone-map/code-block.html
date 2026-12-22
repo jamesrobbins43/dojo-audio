@@ -94,6 +94,7 @@ svg.map{display:block;width:100%;height:auto;max-height:calc(100vh - 230px);min-
 .map .tap{fill:none;stroke:var(--blue);stroke-width:3;stroke-dasharray:6 5}.map .tapd{fill:var(--blue)}.map .tapt{font:700 18px var(--font);fill:var(--blue);stroke:#1f1f1f;stroke-width:7px;paint-order:stroke;stroke-linejoin:round}
 .map#mapR.taphere{cursor:crosshair}
 .map .ctr{stroke:#1f1f1f;stroke-width:14px;paint-order:stroke;stroke-linejoin:round}
+.map .cgl{stroke:var(--yellow);stroke-width:2.5;stroke-dasharray:10 7;opacity:.8}.map .cgt{fill:var(--yellow);font:700 20px var(--font)}
 .map .ld{fill:#ffb347;font:800 24px var(--font);letter-spacing:.12em}
 .map .al{fill:var(--fg);font:700 27px var(--font)}
 .map .el{fill:#e2716f;font:700 24px var(--font)}
@@ -325,8 +326,8 @@ function feats1(x,sr,noise){const N=sr>60000?8192:4096,bw=sr/N,w=hann(N),h=Math.
  const te=tot(E),tl=tot(Lt);
  return {f0,rg,at,dm,lf:Math.log2(f0/220),lo:E[0]-te,mi:E[1]-te,hi:E[2]-te,vh:E[3]-te,dt:tl-te,dhi:(Lt[2]-tl)-(E[2]-te),dvh:(Lt[3]-tl)-(E[3]-te)}}
 // LEADW turns those readings into the SAME x / y the chord map gives for the same amp settings. Fitted on CJ's 78 clean single notes and a
-// G chord built from them, both run through the same ~520 simulated amp + EQ settings. Dec 22: refit with CJ's 12 real notes (6 clean -> gain ~4, 6 lead tone -> ~57, the middle of the lead zone).
-const LEADW=/*LEADW*/{"k":["lo","mi","hi","vh","dhi","dvh","dt","rg","at","dm","lf"],"r":[[-65.95,-0.16],[-14.97,-0.07],[-31.46,-3.57],[-78.04,-24.25],[-26.59,0.19],[-30.6,6.07],[-10.95,-0.2],[2.17,19.85],[-1.78,5.04],[-0.63,5.7],[-1.41,1.59]],"c":[-4.47,-2.62,-13.87,-42.31,-13.59,-13.81,-3.97,5.18,1.71,2.15,0.09],"s":[8.5,4.25,6.36,12.6,7.52,10.78,1.85,1.8,1.28,1.07,0.8],"x":[61.31,0.61,-1.96,9.35,9.01,-0.86,4.06,-2.1,-0.95,1.37,2.95,-2.66,-0.06,0.32,-0.96,-4.31,0.18,-0.35,-0.71,-0.93,-1.42,0.01,0.48,1.1,-1.54,-2.55,-0.76,-2.44,-2.06,-0.11,1.01,1.72,-0.9,0.74,-0.59,0.05,-2.96,-2.73,1.57,-1.56,0.8,1.73,-2.96,0.94,-2.52,-1.7,-0.27,-2.55,-0.74,0.57,-0.22,-0.44,-1.3,1.52,-0.58,0.08,-0.81,1.53,0.7,2.15,0.15,-1.37,-0.49,-0.02,0.71,0.93,1.47,2.29,-0.3,0.87,-1.38,1.2,2.85,0.3,1.04,-0.37,-0.1,-0.74],"y":[37.12,0.09,-5.52,-1.49,10.77,-1.87,3.8,7.62,-4.26,-6.73,-3.4,1.63,-0.33,-2.12,1.31,-1.04,-1.68,-1.78,-1.22,-0.34,-1.2,-1.1,-0.03,-0.39,-1.09,-4.37,2.23,1.3,1.49,1.81,1.4,-1.61,0.6,0.63,2.23,0.48,-1.61,-1.49,2.53,0.09,1.74,-0.88,-1.13,-0.19,-1.63,0.92,1.1,-0.75,-1.97,-0.41,0.18,-0.2,-0.2,0.86,-1.06,0.63,-0.16,1.47,-1.19,0.7,-1.65,0.78,-5.63,-1.23,-0.41,-2.17,2.5,1,-0.21,0.23,0,-0.9,-0.27,-0.13,3.14,1.39,3.7,2],"lm":[-1.823,0.18,0.021,-0.493,0.219,0.115,-0.251,0.165,-0.15,0.099,-0.189,0.221,0.026,0.26,0.106,0.045,-0.015,-0.127,0.055,0.056,0.025,0.042,-0.054,0.053,0.086,0.063,0.132,-0.016,0.068,0.023,0.047,-0.06,0.405,0.001,-0.045,0.127,0.301,0.212,0.002,-0.002,-0.015,0.131,0.093,-0.188,-0.134,-0.047,0.021,0.032,0.075,-0.061,0.07,-0.011,-0.001,0.02,-0.082,0.062,-0.118,-0.153,-0.202,0.116,0.02,-0.117,0.06,0.097,0.057,-0.001,0.046,0.055,0.052,0.042,-0.111,0.109,-0.042,-0.019,-0.046,0.017,-0.007,-0.203]}/*END*/;
+// G chord built from them, both run through the same ~520 simulated amp + EQ settings. Dec 22: refit with CJ's 12 real notes (6 clean -> gain ~4, 6 lead tone -> ~72, clearly above CJ's driven chords at ~53).
+const LEADW=/*LEADW*/{"k":["lo","mi","hi","vh","dhi","dvh","dt","rg","at","dm","lf"],"r":[[-65.95,-0.16],[-14.97,-0.07],[-31.46,-3.57],[-78.04,-24.25],[-26.59,0.19],[-30.6,6.07],[-10.95,-0.2],[2.17,19.85],[-1.78,5.04],[-0.63,5.7],[-1.41,1.59]],"c":[-4.47,-2.62,-13.87,-42.31,-13.59,-13.81,-3.97,5.18,1.71,2.15,0.09],"s":[8.5,4.25,6.36,12.6,7.52,10.78,1.85,1.8,1.28,1.07,0.8],"x":[61.31,0.61,-1.96,9.35,9.01,-0.86,4.06,-2.1,-0.95,1.37,2.95,-2.66,-0.06,0.32,-0.96,-4.31,0.18,-0.35,-0.71,-0.93,-1.42,0.01,0.48,1.1,-1.54,-2.55,-0.76,-2.44,-2.06,-0.11,1.01,1.72,-0.9,0.74,-0.59,0.05,-2.96,-2.73,1.57,-1.56,0.8,1.73,-2.96,0.94,-2.52,-1.7,-0.27,-2.55,-0.74,0.57,-0.22,-0.44,-1.3,1.52,-0.58,0.08,-0.81,1.53,0.7,2.15,0.15,-1.37,-0.49,-0.02,0.71,0.93,1.47,2.29,-0.3,0.87,-1.38,1.2,2.85,0.3,1.04,-0.37,-0.1,-0.74],"y":[40.26,-0.76,-3.76,-0.66,9.85,-2.7,4.25,6.65,-5.14,-8.35,-4.96,1.34,-0.34,-2.36,1.29,-1.89,-0.62,-1.45,-1.12,-0.13,-0.9,-0.6,-0.82,-0.14,-0.39,-4.39,2.24,1.19,1.41,1.46,-0.46,-2.5,0.27,0.29,2.01,0.11,-2.39,-1.38,2.47,-0.35,1.41,-0.85,-1.41,-0.23,-1.51,1.07,1.33,-0.19,-1.87,-0.33,-0.68,-0.53,-0.99,1.16,-0.63,1.06,-0.79,0.2,-1.5,0.77,-1.67,0.63,-5.91,-1.37,-0.79,-1.16,2.75,1.14,-0.07,0.19,0.16,-0.58,0.05,1.04,3.97,1.74,4.48,1.28],"lm":[-1.823,0.18,0.021,-0.493,0.219,0.115,-0.251,0.165,-0.15,0.099,-0.189,0.221,0.026,0.26,0.106,0.045,-0.015,-0.127,0.055,0.056,0.025,0.042,-0.054,0.053,0.086,0.063,0.132,-0.016,0.068,0.023,0.047,-0.06,0.405,0.001,-0.045,0.127,0.301,0.212,0.002,-0.002,-0.015,0.131,0.093,-0.188,-0.134,-0.047,0.021,0.032,0.075,-0.061,0.07,-0.011,-0.001,0.02,-0.082,0.062,-0.118,-0.153,-0.202,0.116,0.02,-0.117,0.06,0.097,0.057,-0.001,0.046,0.055,0.052,0.042,-0.111,0.109,-0.042,-0.019,-0.046,0.017,-0.007,-0.203]}/*END*/;
 function leadXY(L){ const v=LEADW.k.map((k,i)=>(Math.max(LEADW.r[i][0],Math.min(LEADW.r[i][1],L[k]))-LEADW.c[i])/LEADW.s[i]), q=[1,...v]; for(let i=0;i<v.length;i++) for(let j=i;j<v.length;j++) q.push(v[i]*v[j]);
  const d=w=>q.reduce((s,a,i)=>s+a*w[i],0); return {x:d(LEADW.x),y:d(LEADW.y),lm:d(LEADW.lm)}; }
 // middle of the map for each chord = average of CJ's Clean, Stage 1 and Stage 2 recordings of it
@@ -340,10 +341,16 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // Lead box (single notes): shifted up (more gain) and right (less warm). Lead numbers are a first guess until CJ's single-note samples arrive.
 // CJ Dec 5 (later): a good real tone read muddy at x~33, y~22: zone widened, mostly on the warm side.
 // CJ Dec 6: after recalibrating, the bottom-left of the box (x 28) sounded too warm to be in the zone: warm edge back to 38.
-const ZONES={rhythm:{x:[34,87],y:[10,65],xl:[40,34,38],xr:[87,81,78],lo:'Edge',hi:'Crunch',name:'SWEET SPOT'},lead:{x:[34,90],y:[30,70],lo:'Mid gain',hi:'Crunch',name:'LEAD ZONE'}};
+const ZONES={rhythm:{x:[34,87],y:[10,65],xl:[40,34,38],xr:[87,81,78],lo:'Edge',hi:'Crunch',name:'SWEET SPOT'},lead:{x:[28,94],y:[25,90],lo:'Mid gain',hi:'Crunch',name:'LEAD ZONE'}};
 let ZR='rhythm',ZX=ZONES.rhythm.x,ZY=ZONES.rhythm.y;
 const ck=()=>ST.role==='lead'&&(ST.mode==='rec'||ST.mode==='shape')?'lead':ST.chord;
-function setZone(r){ ZR=r; ZX=ZONES[r].x; ZY=ZONES[r].y; }
+// CJ Dec 22: "Lead tone is very subjective, there needs to be some wiggle room. The key is that lead tone is usually just more driven
+// than the other chord tones." So the lead box is wide, and when the student has checked a chord today (same input) its bottom edge
+// follows THEIR chord gain (minus 8 points of slack, since readings wobble) instead of a fixed number.
+const CG={get(){ try{ const c=JSON.parse(localStorage.getItem('dgtm:chordGain')||'null'); return c&&c.inp===ST.inp&&Date.now()-c.at<12*3600e3?c.y:null; }catch(e){ return null; } },
+ set(y){ try{ localStorage.setItem('dgtm:chordGain',JSON.stringify({y,inp:ST.inp,at:Date.now()})); }catch(e){} }};
+let ZC=null;   // the student's own chord gain, when judging lead
+function setZone(r){ ZR=r; ZX=ZONES[r].x; ZC=r==='lead'&&ST.mode!=='prac'?CG.get():null; ZY=ZC==null?ZONES[r].y:[clamp(ZC-8,15,60),ZONES[r].y[1]]; }
 // CJ Dec 6: the top right of the box was a little too brittle: the bright edge leans in as gain goes up
 // (rhythm: 87 up to y 40, then in to 80 at the top of the box).
 // CJ Dec 6: cleaner tones on the warm side were still too warm: the warm edge leans in at low gain
@@ -388,14 +395,14 @@ function avgF(list){const o={};for(const k of ['att','fl','hi','lm','lv','fz','m
 function xWord(x,y){const R=RX(y),L=LX(y);return x<L-16?'Very muddy':x<L?'Muddy':x<Math.max(46,L+4)?'Slightly warm':x<=Math.min(60,R-6)?'Balanced':x<=R?'Bright':x<R+8?'Brittle':'Very brittle'}
 function yWord(y){ const f=(y-ZY[0])/(ZY[1]-ZY[0]);
  // CJ Dec 5: crunch = the upper gain level inside the zone; the middle is "mid gain". Distortion/fuzz above the lead box is too much.
- if(ZR==='lead') return y<ZY[0]-15?'Too clean for lead':y<ZY[0]?'Not quite enough gain for lead':y<45?'Mid gain':y<=ZY[1]?'Crunch':y<ZY[1]+18?'Distortion / fuzz':'Choked';
+ if(ZR==='lead') return y<ZY[0]?(ZC!=null?'Cleaner than your chords':'Light on gain for lead'):y<45?'Mid gain':y<=70?'Crunch':y<=ZY[1]?'High gain':'Choked';
  return y<ZY[0]-6?'Thin, no edge':y<ZY[0]?'A bit thin':f<.3?'Edge of breakup':y<45?'Mid gain':y<=ZY[1]?'Crunch':y<ZY[1]+18?'Lead territory':'Choked'; }
 function amt(d,per){const n=Math.min(2,Math.max(.5,Math.round(d/per*2)/2));return n===.5?'about half a number':n===1?'about 1 number':n===1.5?'about 1½ numbers':'about 2 numbers'}
 function judge(p){
  const tips=[],probs=[];
  const R=RX(p.y),L=LX(p.y); const dx=p.x<L?L-p.x:p.x>R?p.x-R:0, dy=p.y<ZY[0]?ZY[0]-p.y:p.y>ZY[1]?p.y-ZY[1]:0;
- if(p.y<ZY[0]){probs.push(ZR==='lead'?'Not enough gain for lead':p.y<ZY[0]-6?'Thin':'A bit thin');tips.push('Turn <b>Gain</b> up '+amt(dy+4,10)+'.');tips.push(['sm','Or dig in a little harder with your pick.']);}
- if(p.y>ZY[1]){const lt=ZR==='rhythm'&&p.y<ZY[1]+18;probs.push(lt?'Lead-level gain':p.y>=84?'Choked':ZR==='lead'?'Too much gain (distortion / fuzz)':'Too much gain');tips.push('Turn <b>Gain</b> down '+amt(dy+4,16)+(lt?' for rhythm':'')+'.');tips.push(['sm',lt?'This much gain suits a lead tone. Switch to Lead if that’s what you’re after.':p.y>=84?'Too much gain squeezes the life out of the chord and chokes it. Back off until each string speaks.':'Or roll your guitar’s Volume knob back to about 8.']);}
+ if(p.y<ZY[0]){probs.push(ZR==='lead'?(ZC!=null?'Less driven than your chords':'A bit clean for lead'):p.y<ZY[0]-6?'Thin':'A bit thin');tips.push('Turn <b>Gain</b> up '+amt(dy+4,10)+'.');tips.push(['sm',ZR==='lead'?'Lead is your call, but it usually has more drive than your chords.':'Or dig in a little harder with your pick.']);}
+ if(p.y>ZY[1]){const lt=ZR==='rhythm'&&p.y<ZY[1]+18;probs.push(lt?'Lead-level gain':p.y>=(ZR==='lead'?ZY[1]:84)?'Choked':'Too much gain');tips.push('Turn <b>Gain</b> down '+amt(dy+4,16)+(lt?' for rhythm':'')+'.');tips.push(['sm',lt?'This much gain suits a lead tone. Switch to Lead if that’s what you’re after.':p.y>=84?'Too much gain squeezes the life out of the chord and chokes it. Back off until each string speaks.':'Or roll your guitar’s Volume knob back to about 8.']);}
  if(p.x<L){probs.push(p.x<L-16?'Very muddy':'Muddy');
   if(p.dLm>1.5){tips.push('Turn <b>Bass</b> down '+amt(dx+3,5.5)+'.'); if(dx>8) tips.push('Then <b>Treble</b> up about half a number.');}
   else{tips.push('Turn <b>Treble</b> up '+amt(dx+3,9)+'.'); if(p.dLm>0) tips.push(['sm','If it still sounds thick, take a little <b>Bass</b> out.']);}}
@@ -403,11 +410,16 @@ function judge(p){
   tips.push('Turn <b>Treble</b> down '+amt(dx+3,9)+'.');
   if(p.dLm<-2.5) tips.push('Add a little <b>Bass</b>, about half a number.'); else tips.push(['sm','Or roll your guitar’s Tone knob back a little.']);}
  let v,cls;
- if(!probs.length){v=ZR==='lead'?'In the lead zone':'In the sweet spot';cls='ok';
+ if(!probs.length){v=ZR==='lead'?'Works for lead':'In the sweet spot';cls='ok';
+  if(ZR==='lead'){ const more=ZC==null?null:p.y-ZC;
+   tips.push(more==null?'Leave it there if you like how it sounds.':more>=5?'More driven than your chords, so it will stand out.':'About as driven as your chords.');
+   if(more!=null&&more<5) tips.push(['sm','A touch more <b>Gain</b> helps lead stand out, if you like it.']);
+   if(more==null) tips.push(['sm','Check a chord in Rhythm first, and Lead will compare the two.']);
+   return {v,cls,tips}; }
   const near=Math.min(p.x-L,R-p.x,p.y-ZY[0],ZY[1]-p.y);
   if(near<5){ if(p.x-L<5) tips.push(['sm','At the warm edge. A touch more <b>Treble</b> gives some room.']); else if(R-p.x<5) tips.push(['sm','At the bright edge. A touch less <b>Treble</b> gives some room.']); else if(p.y-ZY[0]<5) tips.push(['sm','Just at the edge of breakup. A touch more <b>Gain</b> if you want more grit.']); else tips.push(['sm','Close to the dirty edge. A touch less <b>Gain</b> keeps it clear.']); }
   tips.unshift('Leave it there. This tone works.');}
- else{v=probs.map((t,i)=>i?t.toLowerCase():t).join(' and ');cls=(dx>14||dy>14)?'bad':'warn';}
+ else{v=probs.map((t,i)=>i?t.toLowerCase():t).join(' and ');cls=ZR==='lead'?'warn':(dx>14||dy>14)?'bad':'warn';}
  return {v,cls,tips};
 }
 
@@ -421,9 +433,11 @@ function drawMap(svg){
  s+=`<line class="ax" x1="${MX(0)}" y1="${MY(50)}" x2="${MX(100)}" y2="${MY(50)}"/><line class="ax" x1="${MX(50)}" y1="${MY(0)}" x2="${MX(50)}" y2="${MY(100)}"/>`;
  // inside the box, at its edges: Warm / Bright, Edge of breakup / Crunch
  // CJ Dec 5: Crunch sits on the centre line; Warm / Bright just under it
- const zm=MY(50)+32; s+=`<text class="al" x="${MX(LX(50))+10}" y="${zm}">Warm</text><text class="al" x="${MX(RX(50))-10}" y="${zm}" text-anchor="end">Bright</text>`;
+ const zm=ZC!=null?MY(74):MY(50)+32;   // lead with a chord line: keep the labels clear of it
+ s+=`<text class="al" x="${MX(LX(50))+10}" y="${zm}">Warm</text><text class="al" x="${MX(RX(50))-10}" y="${zm}" text-anchor="end">Bright</text>`;
  // CJ Dec 5: no "sweet spot" title; the gain edges are labelled inside the box like Warm / Bright
- s+=`<text class="al" x="${MX((LX(ZY[0])+RX(ZY[0]))/2)}" y="${MY(ZY[0])-12}" text-anchor="middle">${ZONES[ZR].lo}</text><text class="al" x="${MX((ZX[0]+ZX[1])/2)}" y="${MY(50)-12}" text-anchor="middle">${ZONES[ZR].hi}</text>`;
+ if(ZC==null) s+=`<text class="al" x="${MX((LX(ZY[0])+RX(ZY[0]))/2)}" y="${MY(ZY[0])-12}" text-anchor="middle">${ZONES[ZR].lo}</text><text class="al" x="${MX((ZX[0]+ZX[1])/2)}" y="${MY(50)-12}" text-anchor="middle">${ZONES[ZR].hi}</text>`;
+ if(ZC!=null) s+=`<line class="cgl" x1="${MX(ZX[0])}" y1="${MY(ZC)}" x2="${MX(84)}" y2="${MY(ZC)}"/><text class="cgt" x="${MX(ZX[0])+12}" y="${MY(ZC)-10}">Your chords</text>`;
  // outside the box: what goes wrong
  s+=`<text class="el" x="${MX(0)+8}" y="${MY(50)-12}">MUDDY</text><text class="el" x="${MX(100)-8}" y="${MY(50)-12}" text-anchor="end">BRITTLE</text>`;
  s+=`<text class="el ctr" x="${MX(50)}" y="${MY(0)-12}" text-anchor="middle">THIN</text><text class="el ctr" x="${MX(50)}" y="${MY(100)+28}" text-anchor="middle">CHOKED</text>`;
@@ -503,7 +517,7 @@ function paintSet(){
  root.querySelectorAll('#mode button').forEach(b=>b.classList.toggle('on',b.dataset.m===ST.mode));
  segSet('chordSeg',ST.chord); segSet('inSeg',ST.inp); segSet('nSeg',ST.n); segSet('roleSeg',ST.role); segSet('tgtSeg',ST.tgt); segSet('chSeg',ST.ch); $('optCh').hidden=!rec0(); $('optSamp').hidden=!rec0();
  const mt=ST.mode==='match'; $('optTgt').hidden=!mt; $('optRole').hidden=mt;
- $('roleHint').textContent=ST.role==='lead'?(ST.mode==='rec'?'Pick single notes and let them ring.':'The box moves up for more gain. (CJ’s single-note lead samples coming.)'):'Diamonds zone: open chords and triads.';
+ $('roleHint').textContent=ST.role==='lead'?(ST.mode==='prac'?'The box moves up for more gain.':CG.get()!=null?'Pick single notes. Lead is compared with the chord tone you checked today.':'Pick single notes. Check a chord in Rhythm first, and Lead will compare the two.'):'Diamonds zone: open chords and triads.';
  $('optChord').hidden=ST.role==='lead'&&(ST.mode==='rec'||ST.mode==='shape');
  const rec=ST.mode!=='prac';   // Record and Match both listen to the student
  $('modeHint').textContent=ST.mode==='shape'?'Always listening: strum, change a knob, strum again, and watch the dot move.':mt?'Hear one of CJ’s tones, then record yours and compare them side by side.':rec?'Measure your own tone through your input.':'Hear CJ’s tones and see how the knobs move them on the map.';
@@ -645,6 +659,7 @@ function finishRec(){
  const F=avgF(REC.got), p=place(F,ck(),ST.inp);
  readings(F,p,{rec:true,dyn:dynamics(REC.got),snr:REC.noiseLv!=null?F.lv-REC.noiseLv:null});
  if(ST.mode==='match'&&MT.p){ showMatch(p,F); REC.last=p; $('again').hidden=false; $('pp').hidden=true; footer(false); paintRec(); return; }
+ if(ST.role==='rhythm') CG.set(p.y);
  if(REC.before) ghost(MR,REC.before,p);
  mark(MR,p,{label:REC.before?'Now':'Your tone'});
  showResult(p);
@@ -823,6 +838,7 @@ const med=a=>{const b=a.slice().sort((x,y)=>x-y),m=b.length>>1;return b.length%2
 function shapeStrum(F){
  const raw=place(F,ck(),ST.inp); SH.raw=(SH.raw||[]).concat([raw]).slice(-8);
  const last=SH.raw.slice(-3), p={x:med(last.map(o=>o.x)),y:med(last.map(o=>o.y)),dHi:med(last.map(o=>o.dHi)),dLm:med(last.map(o=>o.dLm))};
+ if(ST.role==='rhythm') CG.set(p.y);
  const prev=SH.hist[SH.hist.length-1]||null; SH.hist.push(p); if(SH.hist.length>8) SH.hist.shift();
  MR.layer.innerHTML=''; drawShapeTarget();
  SH.raw.forEach((o,i,a)=>{ const c=svgEl('circle',{cx:MX(o.x),cy:MY(o.y),r:6,class:'sd'}); c.style.opacity=String(i>=a.length-3?.6:.2); MR.layer.appendChild(c); });
