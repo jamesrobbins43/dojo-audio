@@ -312,6 +312,7 @@ body.qs-on #qs{display:flex}
 #qs .qsub{color:#a69b8d;margin-top:-16px;font:16px/1.5 var(--body)}
 #qs .qopts{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
 #qs .qo{background:#14110e;border:2px solid #2c2722;color:#f4efe8;border-radius:16px;padding:20px 28px;font:600 22px Outfit,sans-serif;cursor:pointer;min-width:190px;display:flex;flex-direction:column;align-items:center;gap:6px}
+#qs .qneck{margin-top:8px}
 #qs .qo small{font:400 15px/1.35 var(--body);color:#a69b8d}
 #qs .qo.was{border-color:rgba(24,206,251,.55)}
 #qs .qo:hover,#qs .qo:focus-visible{border-color:#18CEFB;outline:none}
@@ -2533,11 +2534,15 @@ if (!connected && !P.nomic) { openTool(); openPop(); } // CJ Dec 7: first visit 
     { id: 'key', q: 'Choose your key', cls: 'qkeys', cur: () => P.key, html: true, opts: () => ORDER.filter(k => COURSE[k]).map(k => [k, keyHTML(KEYS[k]), capoTxt(k)]) },
     { id: 'sec', q: 'Which chords?', cur: () => P.sec, opts: () => [['anchor', 'Open chords', 'Anchored shapes near the nut'], ['triad', 'Triads', '3-note chords higher up the neck']] },
     { id: 'tst', q: 'Which triads?', when: () => A.sec === 'triad', cur: () => P.tst, opts: () => [['worship', 'Worship triads', 'One shape for each pair of chords'], ['std', 'Standard triads', 'Root position and inversions']] },
-    { id: 'set', q: 'Which strings?', when: () => A.sec === 'triad', cur: () => A.tst === P.tst ? P.set : -1, opts: () => (A.tst === 'std' ? SETS_S : SETS_W).map((s, i) => [i, s.label, '']) },
+    { id: 'set', q: 'Which strings?', when: () => A.sec === 'triad', cur: () => A.tst === P.tst ? P.set : -1, opts: () => (A.tst === 'std' ? SETS_S : SETS_W).map((s, i) => [i, s.label, '', strPic(s.lo)]) },
     { id: 'inv', q: () => A.tst === 'std' ? 'Which inversion?' : 'Which shape?', when: () => A.sec === 'triad', cur: () => A.tst === P.tst ? P.inv : -1,
       opts: () => A.tst === 'std' ? [[0, 'Root position', 'Root on the lowest string'], [1, '1st inversion', '3rd on the lowest string'], [2, '2nd inversion', '5th on the lowest string']]
         : [[0, 'A shape', 'Around the A barre chord'], [1, 'C shape', 'Around the C barre chord'], [2, 'E shape', 'Around the E barre chord']] }
   ];
+  // CJ Dec 21: a small neck picture on each string choice (Low E on the left, like the chord diagrams); the chosen 3 strings in blue
+  const strPic = lo => { const X = i => 14 + i * 18, on = i => i >= lo && i < lo + 3;
+    return `<svg class="qneck" viewBox="0 0 118 92" width="118" height="92" aria-hidden="true">${[0, 1, 2, 3].map(r => `<line x1="14" x2="104" y1="${8 + r * 18}" y2="${8 + r * 18}" stroke="#3a342d" stroke-width="${r ? 1.5 : 4}"/>`).join('')}`
+      + [0, 1, 2, 3, 4, 5].map(i => `<line x1="${X(i)}" x2="${X(i)}" y1="8" y2="62" stroke="${on(i) ? '#18CEFB' : '#4a433a'}" stroke-width="${on(i) ? 3.4 : 1.6}"/><text x="${X(i)}" y="84" text-anchor="middle" font-size="13" font-weight="700" fill="${on(i) ? '#18CEFB' : '#6d655c'}" font-family="Outfit,sans-serif">${'EADGBE'[i]}</text>`).join('') + '</svg>'; };
   const live = () => steps.filter(s => !s.when || s.when());
   let at = 0;
   const esc2 = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -2545,7 +2550,7 @@ if (!connected && !P.nomic) { openTool(); openPop(); } // CJ Dec 7: first visit 
     const L = live(), s = L[at], q = typeof s.q === 'function' ? s.q() : s.q, cur = String(s.cur());
     const [d1, d2] = descr();
     Q.innerHTML = `<div class="qdots">${L.map((x, i) => `<b class="${i <= at ? 'on' : ''}"></b>`).join('')}</div><div class="qbox"><h2>${q}</h2>${s.sub ? `<div class="qsub">${s.sub}</div>` : ''}
-      <div class="qopts ${s.cls || ''}">${s.opts().map(([v, l, d]) => `<button type="button" class="qo${String(v) === cur ? ' was' : ''}" data-v="${esc2(v)}"><span>${s.html ? l : esc2(l)}</span>${d ? `<small>${esc2(d)}</small>` : ''}</button>`).join('')}</div>
+      <div class="qopts ${s.cls || ''}">${s.opts().map(([v, l, d, pic]) => `<button type="button" class="qo${String(v) === cur ? ' was' : ''}" data-v="${esc2(v)}"><span>${s.html ? l : esc2(l)}</span>${d ? `<small>${esc2(d)}</small>` : ''}${pic || ''}</button>`).join('')}</div>
       ${at === 0 && Q.dataset.seen ? `<button type="button" class="qsame">Same as last time: ${keyHTML(KEYS[P.key])} · ${esc2(d1)}${d2 ? ' · ' + esc2(d2) : ''}</button>` : ''}
       ${at ? '<button type="button" class="qback">\u2039 Back</button>' : ''}</div>`;
     Q.querySelectorAll('.qo').forEach(b => b.addEventListener('click', () => { const v = b.dataset.v; A[s.id] = /^\d+$/.test(v) ? +v : v; at++; if (at >= live().length) finish(); else draw(); }));
