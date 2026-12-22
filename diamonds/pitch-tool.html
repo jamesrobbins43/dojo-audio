@@ -14,7 +14,7 @@
 /* Chord Clean-up: strum a chord once, then pick each string; the mic checks notes, tuning, ring and buzz */
 :root{
   color-scheme:dark;
-  --bg:#000000; --surface:#181410; --fg:#f1ebe2; --muted:#a69b8d; --line:#2e2822;
+  --bg:#111111; --surface:#1f1f1f; --fg:#f1ebe2; --muted:#a69b8d; --line:#3a3a3a;
   --brand:#18CEFB; /* Don't Give Up blue */
   --good:#5cbf80; --warn:#e8a54a; --bad:#ef6a5e;
   --font:"DGU Digits","Outfit",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -43,7 +43,7 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--brand);outline
 .opt{display:flex;align-items:center;gap:10px}
 .opt .lab{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
 select{-webkit-appearance:none;-moz-appearance:none;appearance:none;font:inherit;font-size:16px;font-weight:600;background:rgba(0,0,0,.45) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23a69b8d' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 10px center/12px 8px!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:6px;padding:6px 32px 6px 10px!important;color:var(--fg);max-width:100%}
-select option,select optgroup{background:#000;color:var(--fg)}
+select option,select optgroup{background:var(--bg);color:var(--fg)}
 #chord{min-width:190px}
 #triOpt select{margin-right:6px}
 #input{min-width:190px;max-width:320px;text-overflow:ellipsis}
@@ -82,7 +82,7 @@ select option,select optgroup{background:#000;color:var(--fg)}
 .extag{font-size:16px;font-weight:600;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px}
 .wrap{position:relative}
 /* demo callout (CJ, Nov 17): one short instruction at a time, pointing at the part of the screen it describes */
-.coach{position:absolute;z-index:6;max-width:min(340px,86%);padding:9px 14px;border-radius:10px;background:#000;border:2px solid #18CEFB;color:#fff;font-size:18px;font-weight:500;box-shadow:0 6px 24px rgba(0,0,0,.6);line-height:1.3;text-align:center;pointer-events:none;opacity:0;transform:translateY(6px);transition:opacity .25s,transform .25s;font-family:inherit}
+.coach{position:absolute;z-index:6;max-width:min(340px,86%);padding:9px 14px;border-radius:10px;background:var(--bg);border:2px solid #18CEFB;color:#fff;font-size:18px;font-weight:500;box-shadow:0 6px 24px rgba(0,0,0,.6);line-height:1.3;text-align:center;pointer-events:none;opacity:0;transform:translateY(6px);transition:opacity .25s,transform .25s;font-family:inherit}
 .coach.on{opacity:1;transform:none;pointer-events:auto}.coach .cx{position:absolute;top:2px;right:4px;width:28px;height:28px;border:0;background:none;color:#fff;font:inherit;font-size:22px;line-height:1;cursor:pointer;opacity:.75;padding:0}.coach .cx:hover{opacity:1}.coach{padding-right:34px}.coach .ct{text-wrap:balance}
 .coach::before{content:"";position:absolute;left:var(--px,50%);top:calc(100% + 2px);width:3px;height:22px;background:#18CEFB;transform:translateX(-50%)}
 .coach::after{content:"";position:absolute;left:var(--px,50%);top:calc(100% + 22px);transform:translateX(-50%);border:9px solid transparent;border-bottom:0;border-top:11px solid #18CEFB}
@@ -160,7 +160,7 @@ select option,select optgroup{background:#000;color:var(--fg)}
 .kp-pop{position:absolute;top:100%;right:0;z-index:45;display:none;grid-template-columns:repeat(4,auto);gap:8px;padding:14px;margin-top:4px;background:#15120f;border:1px solid #4a433a;border-radius:16px;box-shadow:0 0 0 6px rgba(0,0,0,.55),0 22px 60px 10px rgba(0,0,0,.95),0 0 28px rgba(255,255,255,.07)} /* CJ Dec 7: shadow on every pop-up */
 .kp.left .kp-pop{right:auto;left:0}
 .kp.open .kp-pop{display:grid}
-.kp-pop button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:86px;padding:11px 10px 10px;background:#000;border:1px solid #2c2722;border-radius:10px;color:var(--fg,#f2ede4);font:inherit;cursor:pointer}
+.kp-pop button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:86px;padding:11px 10px 10px;background:var(--bg);border:1px solid #2c2722;border-radius:10px;color:var(--fg,#f2ede4);font:inherit;cursor:pointer}
 .kp-pop button .big{font-size:27px;font-weight:700;line-height:1}
 .kp-pop button .cap{font-size:13.5px;font-weight:600;color:#cfc7bb;white-space:nowrap;line-height:1}
 .kp-pop button:hover{border-color:var(--brand,#18CEFB)}
@@ -169,7 +169,7 @@ select option,select optgroup{background:#000;color:var(--fg)}
 .cside .kp{align-self:flex-start;margin-top:2px}
 .ss-play .cside #keyW{order:-1;align-self:center;justify-content:center} .ss-play .cside .secs{order:0} .ss-play .cside #tSetW{order:1} /* CJ Dec 7: key letter on top, centered; Open/Triads below */
 /* CJ Dec 7: Audition results on their own full screen, with a dated Download score */
-.rscr{position:fixed;inset:0;z-index:70;background:#000;display:none;overflow:auto;padding:28px 24px 26px}
+.rscr{position:fixed;inset:0;z-index:70;background:var(--bg);display:none;overflow:auto;padding:28px 24px 26px}
 .rscr.on{display:block}
 .rscr .rin{max-width:1100px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
 .rscr .rk{font-size:14px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--brand)}
@@ -228,7 +228,7 @@ select option,select optgroup{background:#000;color:var(--fg)}
 .ss-play .crow2{position:relative;z-index:60}.ss-play .crow2 .cside{position:relative;z-index:61}.kp-pop{z-index:100} .ss-play .conn.pop{z-index:120!important} /* interface pop-up stays above the key row */
 #stgCard .sr{grid-template-columns:64px minmax(0,1fr) auto!important}#stgCard .tg{text-align:left!important;padding-left:4px} /* CJ Dec 7: tag right next to its bar */
 .status .hold{width:100%;max-width:200px;margin:10px auto 2px;visibility:hidden}.status .hold.on{visibility:visible} /* CJ Dec 7: bar under the Hold word */
-#chdCard{position:relative;padding:30px 40px 20px!important;margin-top:16px;overflow:visible}#chdCard>h2{position:absolute;top:0;left:50%;transform:translate(-50%,-50%);margin:0!important;padding:5px 18px;border:1px solid #3a342d;border-radius:10px;background:#000;white-space:nowrap;line-height:1.2} /* CJ Dec 7: more side room; title centered in its own box on the top line */
+#chdCard{position:relative;padding:30px 40px 20px!important;margin-top:16px;overflow:visible}#chdCard>h2{position:absolute;top:0;left:50%;transform:translate(-50%,-50%);margin:0!important;padding:5px 18px;border:1px solid #3a342d;border-radius:10px;background:var(--bg);white-space:nowrap;line-height:1.2} /* CJ Dec 7: more side room; title centered in its own box on the top line */
 .btn.ico{min-width:0!important;width:60px;height:44px;padding:0!important;display:inline-grid;place-items:center;border-radius:14px}.btn.ico svg{width:24px;height:24px}
 /* CJ Dec 7: Practice | Audition = one toggle like Open | Triads (Audition red when on) */
 .brow.modes .mcol:not(.rcol){flex:none!important;flex-direction:row!important;align-self:center;gap:0!important;border:1px solid var(--line);border-radius:999px;overflow:hidden;padding:0}
@@ -300,6 +300,7 @@ button.btn:not(.ico),button.chg,button.link,button.tap,button[data-m],button[dat
 .schd h2{margin:0;font-size:22px;font-weight:700}
 .scx{border:0;background:transparent;color:var(--muted);font-size:30px;line-height:1;cursor:pointer;padding:0 4px}.scx:hover{color:var(--fg)}
 .wrap.scopen .results .card{border-color:#2c2722}
+html,body{background:#111111!important}.cardc{background:#1f1f1f!important}.ss-play .scbtn{background:#1a1a1a!important}#qs .qo{background:#1f1f1f!important} /* CJ Dec 22: dark gray #111111 for all backgrounds, cards a step lighter */
 .ss-play .howq{left:auto!important;right:0!important}.howq .ctip{left:auto!important;right:calc(100% + 10px)!important} /* CJ Dec 22: ? at the right of the screen */
 .rscr h1{margin-top:30px!important} /* CJ Dec 22: more room between the step dots and the Audition results title */
 .ss-play .rcol .status .big{font-size:32px!important} /* CJ Dec 22: instruction slightly bigger */
@@ -307,7 +308,7 @@ button.btn:not(.ico),button.chg,button.link,button.tap,button[data-m],button[dat
 </style>
 <style>
 /* CJ Dec 21: start screen asks one question at a time (key, Open/Triads, Worship/Standard, strings, shape/inversion), then the tool */
-#qs{position:fixed;inset:0;z-index:110;background:#000;display:none;flex-direction:column;align-items:center;overflow:auto;padding:22px 20px 30px;font-family:Outfit,system-ui,sans-serif;color:#f4efe8}
+#qs{position:fixed;inset:0;z-index:110;background:var(--bg);display:none;flex-direction:column;align-items:center;overflow:auto;padding:22px 20px 30px;font-family:Outfit,system-ui,sans-serif;color:#f4efe8}
 body.qs-on #qs{display:flex}
 #qs .qdots{display:flex;gap:8px;align-self:flex-end;min-height:12px}
 #qs .qdots b{width:10px;height:10px;border-radius:50%;background:#2c2722}#qs .qdots b.on{background:#18CEFB}
@@ -361,7 +362,7 @@ header .sub b{color:var(--brand);font-weight:600}
 /* settings: key, then the two chord sections with diagrams */
 .sets{flex-direction:column;align-items:stretch;gap:18px;flex-wrap:nowrap}
 .keys{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;flex:1;max-width:760px}
-.keys button{border:0;background:#000;color:var(--fg);font:700 22px/1 var(--font);padding:12px 0;min-width:0}
+.keys button{border:0;background:var(--bg);color:var(--fg);font:700 22px/1 var(--font);padding:12px 0;min-width:0}
 .keys button:hover:not(:disabled){color:var(--brand)}
 .keys button[aria-pressed="true"]{background:var(--brand);color:#001218}
 .keys button:disabled{color:#3d3832;cursor:default}
@@ -375,7 +376,7 @@ header .sub b{color:var(--brand);font-weight:600}
 .gh h2{margin:0}
 .gh .gsub{color:var(--muted);font-size:15px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
-.cardc{position:relative;border:1px solid var(--line);background:#000;border-radius:12px;padding:8px 4px 6px;color:var(--fg);display:flex;flex-direction:column;align-items:center;gap:2px;transition:border-color .15s,transform .15s}
+.cardc{position:relative;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:8px 4px 6px;color:var(--fg);display:flex;flex-direction:column;align-items:center;gap:2px;transition:border-color .15s,transform .15s}
 .cardc:hover{border-color:var(--brand)}
 .cardc.sel{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand) inset}
 .cardc .cn{font:700 22px/1.1 var(--font)}
@@ -473,7 +474,7 @@ header .sub b{color:var(--brand);font-weight:600}
 .secs button .ok{font-size:.85em;margin-left:5px}
 .celeb{position:absolute;inset:-8px;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.82);border-radius:16px;overflow:hidden}
 .celeb.on{display:flex}
-.celeb .box{position:relative;z-index:2;text-align:center;max-width:520px;padding:30px 28px;border:2px solid var(--brand);border-radius:18px;background:#000;box-shadow:0 0 40px rgba(24,206,251,.35);animation:cpop .5s cubic-bezier(.2,1.4,.4,1)}
+.celeb .box{position:relative;z-index:2;text-align:center;max-width:520px;padding:30px 28px;border:2px solid var(--brand);border-radius:18px;background:var(--bg);box-shadow:0 0 40px rgba(24,206,251,.35);animation:cpop .5s cubic-bezier(.2,1.4,.4,1)}
 .celeb .tro{font-size:56px;line-height:1}
 .celeb h2{font-size:clamp(30px,4vw,44px);margin:10px 0 6px;color:var(--brand)}
 .celeb p{color:var(--fg);font-size:18px;margin:0 0 20px}
@@ -488,7 +489,7 @@ header .sub b{color:var(--brand);font-weight:600}
 .cside .ss-back{padding:6px 14px 6px 10px;font-size:15px}
 .strip .cardc{border-color:transparent;background:#0f0f0f}
 .strip .cardc:hover{border-color:#3a3a3a}
-.strip .cardc.sel{border-color:var(--brand);background:#000}
+.strip .cardc.sel{border-color:var(--brand);background:var(--bg)}
 .wrap:not(.nomic) .nomic-only{display:none!important}
 .results .card{background:transparent;border:1px solid #1f1f1f}
 .results .card h2{font-size:17px!important;color:var(--muted);font-weight:600;letter-spacing:.02em}
@@ -1683,7 +1684,7 @@ function dguTap(b){ if(!b||b.disabled||!b.getClientRects().length) return false;
 function dguNoFooter(host,wrap,on){
   const d=document, de=d.documentElement;
   if(!d.getElementById('dgu-nofoot')){ const s=d.createElement('style'); s.id='dgu-nofoot';
-    s.textContent='html[data-dgu-tool],html[data-dgu-tool] body,html[data-dgu-tool] #siteWrapper,html[data-dgu-tool] .site-wrapper,html[data-dgu-tool] main,html[data-dgu-tool] #page{background:#000!important}'+
+    s.textContent='html[data-dgu-tool],html[data-dgu-tool] body,html[data-dgu-tool] #siteWrapper,html[data-dgu-tool] .site-wrapper,html[data-dgu-tool] main,html[data-dgu-tool] #page{background:var(--bg)!important}'+
       'html[data-dgu-tool] footer,html[data-dgu-tool] #footer-sections,html[data-dgu-tool] .dgu-below{display:none!important}'+
       'html[data-dgu-tool] .dgu-sec{min-height:0!important}html[data-dgu-tool] .dgu-sec .content-wrapper{padding-bottom:0!important}'+
       'html[data-dgu-tool] .dgu-sec .fluid-engine{grid-template-rows:none!important;grid-auto-rows:auto!important}';
@@ -2161,7 +2162,7 @@ $('rDl').onclick = () => {
   const R = resData, W = 1000, rowH = 64, H = 420 + R.rows.length * rowH + 60, cv = document.createElement('canvas'), sc = 2;
   cv.width = W * sc; cv.height = H * sc; const g = cv.getContext('2d'); g.scale(sc, sc);
   const F = (w, z) => `${w} ${z}px Outfit, Figtree, Arial, sans-serif`;
-  g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#111111'; g.fillRect(0, 0, W, H);
   g.fillStyle = '#18CEFB'; g.font = F(700, 16); g.fillText('DIAMONDS · STEP 1: CHORDS', 60, 70);
   g.fillStyle = '#f2ede4'; g.font = F(800, 40); g.fillText('Audition results', 60, 120);
   g.fillStyle = '#cfc7bb'; g.font = F(500, 20);
