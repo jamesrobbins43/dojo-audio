@@ -647,7 +647,7 @@ table.rd{width:100%;border-collapse:collapse;font-size:16px}
       <div class="rm" id="rMeta"></div>
       <div class="rtop"><div><div class="rtl">Total</div><div class="rtot" id="rTot"></div></div><div id="rPass"></div><div class="rm" id="rAvg"></div></div>
       </div><div class="rr"><table id="rTab"></table></div></div>
-      <div class="rbar"><div class="l"><button class="btn primary" id="rAgain" type="button">Go again</button><button class="btn" id="rClose" type="button">Back to chords</button></div><div class="r"><button class="btn" id="rDl" type="button">Download score</button></div></div>
+      <div class="rbar"><div class="l"><button class="btn primary" id="rAgain" type="button">Go again</button><button class="btn" id="rClose" type="button">Back to chords</button></div><div class="r"><button class="btn nx" type="button" onclick="window.dispatchEvent(new CustomEvent('dgu-step',{detail:3}))">Next: Step 3 Timing ›</button><button class="btn" id="rDl" type="button">Download score</button></div></div>
     </div></div>
     <div class="rscr pscr" id="pScr" role="dialog" aria-label="Practice results"><div class="rin">
       <div class="rk"><div class="dsteps" data-step="2"></div></div>
@@ -655,7 +655,7 @@ table.rd{width:100%;border-collapse:collapse;font-size:16px}
       <div class="rm" id="pMeta"></div></div>
       <div><div class="pbig" id="pBig"></div><div class="pbest" id="pBest"></div></div></div>
       <div class="pbody" id="pBody"></div>
-      <div class="rbar"><div class="l"><button class="btn primary" id="pAgain" type="button">Do over</button><button class="btn" id="pWork" type="button" hidden></button><button class="btn" id="pClose" type="button">Back to chords</button></div></div>
+      <div class="rbar"><div class="l"><button class="btn primary" id="pAgain" type="button">Do over</button><button class="btn" id="pWork" type="button" hidden></button><button class="btn" id="pClose" type="button">Back to chords</button></div><div class="r"><button class="btn nx" type="button" onclick="window.dispatchEvent(new CustomEvent('dgu-step',{detail:3}))">Next: Step 3 Timing ›</button></div></div>
     </div></div>
     <div class="scback" id="scBack"></div>
     <section class="results" id="scPop" role="dialog" aria-label="Scores"><div class="schd"><h2 id="scTtl">Scores</h2><button type="button" class="scx" id="scX" aria-label="Close">&times;</button></div>
@@ -1000,8 +1000,71 @@ const NQ = (() => {
     return { ring: r, f, cents: f ? cents(f, fExp) : null, frames: fs.length, clarity, noise };
   }
 
-  return { OPEN, mf, cents, analyzeStrum, analyzeNote, nameChord, ring };
+  return { OPEN, mf, cents, analyzeStrum, analyzeNote, nameChord, ring, spectrum, peaks };
 })();
+// ---------- which chord was that? (Dec 22 2026, CJ: wrong chords must not score) ----------
+// Compares everything that sounded with the chord asked for, every other chord of the same set, and the asked chord with one
+// finger or string off. Same code in Steps 1 and 2. Checked against CJ's own recordings (open-chord-samples, guitar-notes).
+//   wrong: null | 'chord' (another chord of the set: name) | 'tuning' (the whole shape a fret or two away) | 'notes' (2+ wrong notes)
+//   note:  one wrong note { s, fret, midi, open } : it gets named, it is not a wrong chord (CJ, Step 3 rule)
+//   ringing: how many of the chord's strings can be heard. A muted string is never a wrong note.
+const CM = (() => {
+  const RNG = 32, FMAX = 1400, TOL = 38, LO = -20;
+  function sound(x, sr) {
+    const r = NQ.ring(x, sr); let N = 1; while (N < sr * 0.6) N <<= 1;
+    const sp = NQ.spectrum(x, Math.min(r.peakIdx + Math.round(sr * 0.05), Math.max(0, x.length - N)), N), pk = NQ.peaks(sp, sr, N, 68, 2600, 45);
+    const hum = f => [50, 60].some(b => { const n = Math.round(f / b); return n >= 1 && n <= 6 && Math.abs(f - n * b) < 1.2; });
+    const L = pk.list.filter(p => !hum(p.f)).map(p => ({ f: p.f, d: p.d - pk.max }));
+    // how far the whole guitar is from A440, so a guitar a little flat or sharp is still read right
+    let s = 0, c = 0; L.forEach(p => { if (p.f < 700 && p.d > -25) { const m = 69 + 12 * Math.log2(p.f / 440), w = Math.pow(10, p.d / 20); s += w * Math.sin(2 * Math.PI * m); c += w * Math.cos(2 * Math.PI * m); } });
+    return { L: L.filter(p => p.f <= FMAX && p.d >= -RNG), g: Math.atan2(s, c) / 2 / Math.PI * 100 };
+  }
+  // u = loud sound these notes can't explain, m = their own notes that are missing (the lowest one counts most)
+  function fit(S, notes, may) {
+    const G = Math.pow(2, S.g / 1200), fs = [...new Set(notes)].sort((a, b) => a - b).map(m => NQ.mf(m) * G), all = fs.concat((may || []).map(m => NQ.mf(m) * G));
+    let u = 0, m = 0;
+    for (const p of S.L) if (!all.some(f => { const h = Math.round(p.f / f); return h >= 1 && h <= 8 && Math.abs(NQ.cents(p.f, f * h)) < TOL; })) u += (p.d + RNG) / RNG;
+    fs.forEach((f, i) => {
+      for (let j = 0; j < i; j++) { const h = f / fs[j], r = Math.round(h); if (r <= 6 && Math.abs(NQ.cents(h, r)) < 25) return; } // an overtone of a lower note: can't tell
+      let b = -99; for (const p of S.L) if (Math.abs(NQ.cents(p.f, f)) < TOL) b = Math.max(b, p.d);
+      m += Math.max(0, Math.min(1, (LO - b) / 8 + 0.5)) * (i ? 0.5 : 2.2);
+    });
+    return { u, m, s: u + m };
+  }
+  const midi = (fr, cap) => fr.map((f, s) => f >= 0 ? NQ.OPEN[s] + f + cap : null);
+  const key = a => [...new Set(a.filter(m => m != null))].sort((x, y) => x - y).join();
+  function match(x, sr, c, set, cap) {
+    const S = sound(x, sr), v = midi(c.frets, cap), notes = v.filter(m => m != null), may = (c.opt || []).map(o => NQ.OPEN[o[0]] + o[1] + cap);
+    const me = fit(S, notes, may), out = { wrong: null, note: null, name: null, ringing: 0, of: notes.length };
+    out.ringing = notes.filter(m => S.L.some(p => Math.abs(NQ.cents(p.f, NQ.mf(m)) - S.g) < TOL && p.d > -30)).length;
+    const beats = (f, t, tu) => me.s - f.s > t && me.u - f.u > tu;
+    // another chord of the set explains the sound better (only when something extra sounded: a missing string alone is not a wrong chord)
+    let o = null; const mk = key(v);
+    set.forEach(d => { const w = midi(d.frets, cap); if (key(w) === mk) return; const f = fit(S, w.filter(m => m != null), []); if (beats(f, 0.6, 0.35) && (!o || f.s < o.s)) o = { s: f.s, c: d }; });
+    if (o) { out.wrong = 'chord'; out.name = o.c.name; out.chord = o.c; return out; }
+    for (const k of [-1, 1, -2, 2]) { const f = fit(S, notes.map(m => m + k), []); if (beats(f, 2.5, 1.5) && (!o || f.s < o.s)) o = { s: f.s, k }; }
+    // one string on another fret, or a muted string ringing open; look again with that change to see if there is a second one
+    const pcs = new Set(notes.map(m => m % 12)), bass = Math.min(...notes), bad = []; let fr = c.frets.slice(), cur = me;
+    for (let round = 0; round < 3; round++) {
+      let a = null;
+      for (let s = 0; s < 6; s++) {
+        const f0 = c.frets[s], L = [];
+        if (fr[s] !== f0) continue;
+        if (f0 < 0) { if (!(c.opt || []).some(q => q[0] === s)) L.push(0); } else { for (let q = Math.max(0, f0 - 2); q <= f0 + 2; q++) if (q !== f0) L.push(q); if (f0 > 2) L.push(0); }
+        for (const q of L) { const w = fr.slice(); w[s] = q; const f = fit(S, midi(w, cap).filter(m => m != null), may); if (cur.s - f.s > 1.2 && cur.u - f.u > 0.8 && (!a || f.s < a.f.s)) a = { f, s, fret: q, fr: w }; }
+      }
+      if (!a) break;
+      const m = NQ.OPEN[a.s] + a.fret + cap;
+      if (!(pcs.has(m % 12) && m >= bass)) bad.push({ s: a.s, fret: a.fret, midi: m, open: c.frets[a.s] < 0 }); // a chord note above the bass is fine (CJ Dec 4)
+      fr = a.fr; cur = a.f;
+    }
+    if (o && o.s < cur.s) { out.wrong = 'tuning'; out.k = o.k; return out; }
+    if (bad.length > 1) out.wrong = 'notes'; else if (bad.length) out.note = bad[0];
+    return out;
+  }
+  return { match, sound, fit, midi, key };
+})();
+
 </script>
 <script>
 (() => {
@@ -1322,7 +1385,7 @@ async function openMic() {
     fillInputs();
   } catch (e) {
     stream = null;
-    status('Microphone is off', 'Allow the microphone for this page, then press Start');
+    status('Microphone is off', 'Allow the microphone for this page, then press Play');
     return false;
   }
   src = ac.createMediaStreamSource(stream);
@@ -1355,7 +1418,7 @@ $('input').onchange = async () => {
       const t = await navigator.mediaDevices.getUserMedia({ audio: true });
       t.getTracks().forEach(k => k.stop());
       await fillInputs();
-      if (!running) status('Ready', 'Pick your input, then press Start');
+      if (!running) status('Ready', 'Pick your input, then press Play');
     } catch (e) { status('Microphone is off', 'Allow the microphone for this page to see your inputs'); }
     return;
   }
@@ -1815,6 +1878,11 @@ try { const s = JSON.parse(localStorage.getItem('dgu-dia-pitch') || '{}');
   if (COURSE[s.key]) P.key = s.key; if (s.sec === 'triad') P.sec = 'triad'; if (s.i >= 0) P.i = s.i; if (s.tst === 'std') P.tst = 'std'; if (s.set >= 0 && s.set < (P.tst === 'std' ? 4 : 2)) P.set = s.set; if (s.inv >= 0 && s.inv < 3) P.inv = s.inv;
   if (s.best && typeof s.best === 'object') P.best = s.best; P.nomic = !!s.nomic; if (s.prac && typeof s.prac === 'object') P.prac = s.prac; } catch (e) {}
 let saveP = () => { try { localStorage.setItem('dgu-dia-pitch', JSON.stringify({ key: P.key, sec: P.sec, i: P.i, set: P.set, inv: P.inv, tst: P.tst, best: P.best, nomic: P.nomic, prac: P.prac })); } catch (e) {} };
+// ---------- Dec 22: the steps belong together: the key and chords you picked come along, and every step is one tap away ----------
+// The page addresses live in ONE place. When the pages move for launch, set window.DGU_STEPS on the page (or change these).
+const STEP_URL = n => { let u = null; try { u = window.parent.DGU_STEPS; } catch (e) {} return (u || { 1: '/diamonds-pitch-test', 2: '/diamonds-speed-test', 3: '/numbers-play-along-rhythm' })[n]; };
+function goStep(n) { shareSet(); try { halt(); } catch (e) {} try { window.top.location.href = STEP_URL(n); } catch (e) { try { window.parent.location.href = STEP_URL(n); } catch (e2) {} } }
+function shareSet() { try { localStorage.setItem('dgu-course', JSON.stringify({ key: P.key, sec: P.sec, tst: P.tst, set: P.set, inv: P.inv })); } catch (e) {} }
 // CJ Dec 21: Triads use no capo, so every key gets its own triads, named in that key (A♭, B♭m, C...).
 const TRI_REAL = {};
 function realTriads(k) { if (TRI_REAL[k]) return TRI_REAL[k]; const nm = SPELL(k).slice(); if (k === 6) nm[11] = 'Cb';
@@ -1943,7 +2011,7 @@ $('bigGo').onclick = () => { stopDemo(); startExercise(); };
 let connected = false;
 function connUI() {
   const ok = connected || P.nomic;
-  $('conn').classList.toggle('folded', ok);
+  $('conn').classList.add('folded'); // Dec 22: always the icon + pop-up, so nobody is left without a way to connect
   $('sets').classList.toggle('locked', !ok); $('bigGo').classList.toggle('locked', !ok);
   $('cLine').classList.toggle('nomic', !connected);
   $('wrap').classList.toggle('nomic', !connected);
@@ -1976,7 +2044,7 @@ function popOpen() {
   $('cH').textContent = connected ? 'Interface' : 'Connect your guitar';
   $('cBtn').textContent = connected ? 'Done' : 'Connect';
   $('cP').textContent = connected ? 'Pick the input your guitar comes in on.' : 'Pick the input your guitar or mic comes in on, then press Connect.';
-  $('noMic').hidden = !connected;
+  $('noMic').hidden = !connected && P.nomic;
   $('conn').classList.add('pop');
   if (connected && typeof openMic === 'function' && !stream) openMic().then(() => meterLoop());
 }
@@ -1987,11 +2055,11 @@ $('cLine').setAttribute('role', 'button'); $('cLine').tabIndex = 0;
 $('cLine').addEventListener('click', e => { if (!$('conn').classList.contains('folded')) return; popToggle(); });
 $('cLine').addEventListener('keydown', e => { if (e.key === 'Enter' && $('conn').classList.contains('folded')) popToggle(); });
 $('input').addEventListener('change', () => { if (connected && $('input').value !== '__ask' && $('conn').classList.contains('pop')) { setTimeout(() => { connUI(); popClose(); }, 150); } });
-document.addEventListener('mousedown', e => { if ($('conn').classList.contains('pop') && !e.target.closest('#conn')) popClose(); });
+document.addEventListener('mousedown', e => { if ((connected || P.nomic) && $('conn').classList.contains('pop') && !e.target.closest('#conn')) popClose(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('conn').classList.contains('pop')) popClose(); });
 // the input carries across tools: if the browser already allows the mic, start folded
 (async () => { try { const p = await navigator.permissions.query({ name: 'microphone' }); if (p.state === 'granted') { connected = true; await fillInputs(); } } catch (e) {}
-  connUI(); })();
+  connUI(); if (!connected && !P.nomic) { openTool(); popOpen(); } })(); // Dec 22: first visit = the pop-up, as Step 1
 
 // ---------- exercise ----------
 let paused = false, done = false, curStep = null, pending = null;
@@ -2101,7 +2169,7 @@ function freshRun() {
   prep($('stage'), () => { if (!running) return; begin(runSteps()); });
 }
 let idle = false;
-function openTool() { demoDone = true; renderHeader(); ssPlay(); modeUI(); halt(); freshRun(); if (P.mode === 'practice' && !connected) return; halt(); idle = true; status('Ready', 'Press Start or Space when your guitar is in hand'); buttons(); }
+function openTool() { demoDone = true; renderHeader(); ssPlay(); modeUI(); halt(); freshRun(); if (P.mode === 'practice' && !connected) return; halt(); idle = true; status('Ready', 'Press Play or Space when your guitar is in hand'); buttons(); }
 function startExercise() { idle = false;
   renderHeader(); ssPlay(); modeUI(); halt(); freshRun();
 }
@@ -2118,8 +2186,21 @@ function analyze(x, sr) {
      (a low E under C, or an open A or low E under D, must be muted) */
   const tp = new Set(played().map(shapePc)), bass = Math.min(...voicing().filter(m => m != null));
   r.wrong = r.wrong.filter(w => !(tp.has((w.midi - st.capo + 120) % 12) && w.midi >= bass));
+  try { r.m = CM.match(x, sr, CUR, listFor(P.sec), st.capo); } catch (e) { r.m = null; }
+  if (r.m && r.m.note && !r.m.note.open) { const q = r.strings[r.m.note.s]; if (q) { q.present = false; q.shared = false; q.off = true; } } // the wrong fret: that string isn't sounding its note
   return r;
 }
+// what the student reads when the chord was not right (r.m = CM.match)
+function matchSay(m) {
+  const me = nameHTML(CUR), cap = st.capo;
+  if (m.wrong === 'chord') return ['Sounds like ' + nameHTML(m.chord), `This chord is ${me}. Check the diagram, then strum again.`];
+  if (m.wrong === 'tuning') return [`Sounds ${Math.abs(m.k) === 1 ? 'a half step' : 'a whole step'} ${m.k < 0 ? 'low' : 'high'}`, `Check your tuning${cap ? ' and capo' : ''}, then strum again.`];
+  if (m.wrong === 'notes') return [`That isn't ${me}`, 'More than one note is off. Check the diagram, then strum again.'];
+  if (m.note) { const n = m.note, nt = plainNote((n.midi - cap + 120) % 12);
+    return n.open ? [`Mute the ${sLabelAny(n.s)} string`, `It isn't part of ${me}.`] : [`Wrong note on the ${sLabelAny(n.s)} string`, `You played ${nt}. It should be ${plainNote(shapePc(n.s))}.`]; }
+  return null;
+}
+
 
 // ---------- Hear it: acoustic guitar samples (tonejs-instruments, CC BY 3.0), strum then each string ----------
 const GS = { base: 'https://cdn.jsdelivr.net/gh/nbrosowsky/tonejs-instruments@622c2f1c32c8cfce4158ddc3eb26e518ddef37e5/samples/guitar-acoustic/', lo: 38, hi: 74, nm: ['C','Cs','D','Ds','E','F','Fs','G','Gs','A','As','B'], buf: {} };
@@ -2160,7 +2241,10 @@ function demoChord(c) {
 const SP = (() => { try { return JSON.parse(localStorage.getItem('dgu-dia-speed') || '{}'); } catch (e) { return {}; } })();
 SP.pool = SP.pool2 = SP.pool2 || {}; /* CJ Dec 7: fresh pools (old saved picks were often 1-2 chords) */ SP.best = SP.best || {}; SP.aud = SP.aud || {};
 if (COURSE[SP.key]) { P.key = SP.key; spellKey(P.key); } if (SP.sec === 'anchor' || SP.sec === 'triad') P.sec = SP.sec; if (SP.tst === 'std') P.tst = 'std'; if (SP.set >= 0 && SP.set < (P.tst === 'std' ? 4 : 2)) P.set = SP.set; if (SP.inv >= 0 && SP.inv < 3) P.inv = SP.inv;
-if (SP.mode === 'record' || SP.mode === 'practice') P.mode = SP.mode;
+try { const s = JSON.parse(localStorage.getItem('dgu-course') || 'null'); // Dec 22: the last choice made in any step
+  if (s && COURSE[s.key]) { if (s.key !== P.key || (s.sec === 'triad') !== (P.sec === 'triad')) P.i = 0; P.key = s.key; P.sec = s.sec === 'triad' ? 'triad' : 'anchor'; P.tst = s.tst === 'std' ? 'std' : 'worship';
+    P.set = s.set >= 0 && s.set < (P.tst === 'std' ? 4 : 2) ? s.set : 0; P.inv = s.inv >= 0 && s.inv < 3 ? s.inv : 0; } } catch (e) {}
+spellKey(P.key); P.mode = 'practice'; // CJ: every tool opens in Practice
 const saveSP = () => { SP.key = P.key; SP.sec = P.sec; SP.set = P.set; SP.inv = P.inv; SP.tst = P.tst; SP.mode = P.mode; try { localStorage.setItem('dgu-dia-speed', JSON.stringify(SP)); } catch (e) {} };
 saveP = saveSP; // Step 2 never writes Step 1's saved data
 // CJ Dec 22: Practice = a timed round ("How many chords can you play in..."): chords keep coming until the time is up. Audition (CJ Dec 7) = every chord in the set, once each.
@@ -2258,7 +2342,7 @@ function freshRun() {
   renderRound(); renderResults(null);
   idle = true; done = false; paused = false; running = false; $('tap').hidden = true; $('go').disabled = false;
   const n = poolNames().length;
-  status('Ready', timed() ? `${minTxt(SP.min)}. ${n === 1 ? 'One chord, over and over.' : 'Chords keep coming.'} Press Start.` : `All ${n} chords, once each. Press Start.`);
+  status('Ready', timed() ? `${minTxt(SP.min)}. ${n === 1 ? 'One chord, over and over.' : 'Chords keep coming.'} Press Play.` : `All ${n} chords, once each. Press Play.`);
   buttons();
 }
 function startRound() {
@@ -2268,7 +2352,7 @@ function startRound() {
   renderRound(); renderResults(null); progress();
   const go = () => { running = true; buttons(); status('Get ready', 'Fingers in the anchor position'); showBoard(false); $('cname').innerHTML = '&nbsp;';
     prep($('stage'), () => { if (!running) return; clkRun(); nextPop(); }); };
-  if (connected) openMic().then(ok => { if (ok) { L.calib = 0; go(); } else { status('Microphone is off', 'Allow the microphone, then press Start'); idle = true; buttons(); } });
+  if (connected) openMic().then(ok => { if (ok) { L.calib = 0; go(); } else { status('Microphone is off', 'Allow the microphone, then press Play'); idle = true; buttons(); } });
   else go();
 }
 // fingers stay anchored (CJ Dec 7): wait until the strings are quiet (max 3 s), then a random 1 to 2.5 s so nobody can guess the moment
@@ -2294,12 +2378,9 @@ function showChord() {
   R.t0 = performance.now(); runTick();
   if (connected) listen(); else $('tap').hidden = false;
 }
-function chordOK(r) {
-  if (!r.notes.length) return false;
-  const pl = played(), tones = [...new Set(pl.map(shapePc))], heard = new Set(r.notes.map(n => (n.midi - st.capo + 120) % 12));
-  r.strings.forEach((q, i) => { if (q && q.present) heard.add(shapePc(i)); });
-  const hit = tones.filter(pc => heard.has(pc)).length / tones.length;
-  return hit === 1 ? r.wrong.length <= 1 : hit >= .67 && !r.wrong.length;
+function chordOK(r) { // Dec 22: CM.match decides. One muted string ringing is named but still counts; a wrong fret has to be fixed
+  const m = r.m; if (!m || !r.notes.length) return false;
+  return !m.wrong && !(m.note && !m.note.open) && m.ringing * 2 >= m.of;
 }
 function listen() {
   L.onset = 0;
@@ -2311,7 +2392,7 @@ function listen() {
     strum = { r, j }; marks = {};
     played().forEach(s => { const q = r.strings[s]; if (q && !q.shared) marks[s] = q.present ? (q.cents != null && Math.abs(q.cents) > 15 ? 'warn' : 'good') : 'bad'; });
     drawBoard();
-    if (!chordOK(r)) { status('Not quite', 'Fix it and strum again. The clock is still running.'); pTips(j.tips); return again(); }
+    if (!chordOK(r)) { const say = r.m && matchSay(r.m); status(say ? say[0] : 'Not quite', say ? say[1].replace('Check the diagram, then strum again.', 'Strum again, the clock is running.') : 'Fix it and strum again. The clock is still running.'); if (say) $('sBig').innerHTML = say[0]; if (r.m && r.m.note) { marks[r.m.note.s] = 'bad'; drawBoard(); } pTips(j.tips); return again(); }
     // Pitch (CJ Dec 4 rule) and Clarity from this one strum
     const pl = played(), off = r.strings.filter(q => q && q.present && !q.shared && q.cents != null);
     const p = off.length ? clamp(off.reduce((a, q) => a + tuneScore(q.cents), 0) / off.length) : 10;
@@ -2331,7 +2412,7 @@ function finishPop(t, p, cl) {
   const s = SPEED(t); R.res.push({ c, t, s, p, cl });
   watch(t, P.mode === 'record' ? scol(s) : '#18CEFB');
   if (P.mode === 'record') { $('sBig').innerHTML = `Speed <span style="color:${scol(s)}">${s}</span>` + (p != null ? ` · Pitch <span style="color:${scol(p)}">${p}</span> · Clarity <span style="color:${scol(cl)}">${cl}</span>` : ''); $('sBig').classList.remove('blue'); $('sSmall').textContent = 'Next chord coming'; }
-  else status(nb && prev != null ? `New best for ${c.name.replace('#', '♯')}!` : 'Got it', prev != null && !nb ? `Your best: ${fmtS(prev)}` : 'Next chord coming', true);
+  else status(nb && prev != null ? `New best for ${plainNm(c.name)}!` : 'Got it', prev != null && !nb ? `Your best: ${fmtS(prev)}` : 'Next chord coming', true);
   R.i++; progress(); renderRound(); renderStrip();
   if (timed()) paintClock();
   timer = setTimeout(nextPop, timed() ? 650 : 1700);
@@ -2367,10 +2448,12 @@ function hideResults() { $('rScr').classList.remove('on'); }
 // CJ Dec 7: shared step marker (ui-icons/step-marker.md)
 function dguSteps(el) {
   const NAMES = ['Chords', 'Speed', 'Timing'], n = +el.dataset.step || 1;
-  el.setAttribute('role', 'img'); el.setAttribute('aria-label', 'Step ' + n + ' of 3: ' + NAMES[n - 1]);
-  el.innerHTML = NAMES.map((t, k) => '<i' + (k + 1 === n ? ' class="on"' : '') + ' title="Step ' + (k + 1) + ': ' + t + '">' + (k + 1) + '</i>').join('') + '<b>' + NAMES[n - 1] + '</b>';
+  el.setAttribute('role', 'group'); el.setAttribute('aria-label', 'Step ' + n + ' of 3: ' + NAMES[n - 1]);
+  el.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) goStep(+b.dataset.go); }); el.addEventListener('keydown', e => { const b = e.target.closest('[data-go]'); if (b && e.key === 'Enter') goStep(+b.dataset.go); });
+  el.innerHTML = NAMES.map((t, k) => '<i' + (k + 1 === n ? ' class="on"' : ' role="link" tabindex="0" data-go="' + (k + 1) + '"') + ' title="Step ' + (k + 1) + ': ' + t + '">' + (k + 1) + '</i>').join('') + '<b>' + NAMES[n - 1] + '</b>';
 }
 document.querySelectorAll('.dsteps').forEach(dguSteps);
+window.addEventListener('dgu-step', e => goStep(e.detail));
 window.__dguSpeed = { showResults: (...a) => showResults(...a), showPrac: (...a) => showPrac(...a), renderResults: (...a) => renderResults(...a), listFor: (...a) => listFor(...a), SPEED: t => SPEED(t), halt: () => halt() }; // for silent tests
 $('rClose').onclick = hideResults;
 $('rAgain').onclick = () => { hideResults(); $('go').click(); };
@@ -2471,9 +2554,9 @@ function renderResults(L2) {
     $('spAvg').textContent = 'avg ' + fmtS(avgT);
     $('passB').className = 'passb'; $('passB').innerHTML = ''; // CJ Dec 7: no pass/fail in the tools
     const slow = sp.L[sp.L.length - 1], lp = [...A].sort((a, b) => a.p - b.p)[0], lc = [...A].sort((a, b) => a.cl - b.cl)[0];
-    const why = { Speed: A.length > 1 ? `Slowest: ${slow.c.name.replace('#', '♯')} at ${fmtS(slow.t)}` : `Average ${fmtS(avgT)}`,
-      Pitch: Pp >= 90 ? 'Every chord close to in tune' : `Least in tune: ${lp.c.name.replace('#', '♯')}`,
-      Clarity: C >= 95 ? 'Every chord sounded clean' : `Least clean: ${lc.c.name.replace('#', '♯')}` };
+    const why = { Speed: A.length > 1 ? `Slowest: ${plainNm(slow.c.name)} at ${fmtS(slow.t)}` : `Average ${fmtS(avgT)}`,
+      Pitch: Pp >= 90 ? 'Every chord close to in tune' : `Least in tune: ${plainNm(lp.c.name)}`,
+      Clarity: C >= 95 ? 'Every chord sounded clean' : `Least clean: ${plainNm(lc.c.name)}` };
     if (!aud) { why.Speed = ''; if (Pp >= 90) why.Pitch = ''; if (C >= 95) why.Clarity = ''; } // CJ Dec 22: fewer words in Practice; only name a chord that needs work
     $('stgBox').innerHTML = strengthsHTML({ Speed: S, Pitch: Pp, Clarity: C }, why);
   } else {
@@ -2486,8 +2569,9 @@ function renderResults(L2) {
 // ---------- buttons ----------
 function openTool() { demoDone = true; renderHeader(); ssPlay(); modeUI(); halt(); freshRun(); }
 function startExercise() { renderHeader(); ssPlay(); modeUI(); halt(); freshRun(); }
-$('back').onclick = () => { halt(); try { window.top.location.href = '/diamonds-pitch-test'; } catch (e) {} };
+$('back').onclick = () => goStep(1);
 $('go').onclick = () => {
+  if (!connected && !P.nomic) return popOpen();
   if (idle) return startRound();
   if (done) { halt(); freshRun(); return startRound(); }
   if (paused) return resumePop();
@@ -2670,6 +2754,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') hidePrac(); 
     close(true);
   }
   function close(changed) {
+    shareSet();
     document.body.classList.remove('qs-on'); Q.dataset.seen = '1';
     try { halt(); pick(P.sec, P.i || 0); renderStrip(); if (typeof renderHeader === 'function') renderHeader(); if (typeof drawBoard === 'function') drawBoard(); startExercise(); } catch (e) {}
     paintSum();
@@ -2764,6 +2849,12 @@ html,body{background:#111111!important}.cardc{background:#1f1f1f!important}.ss-p
 </style>
 <style>/* small text in the body font, over the site font script */
 #tset .tup .tq2,#tset .tup .th,#tset .tall,#tset .tdn .tb,#tset .tdn .tb *,#tset .tdn .tl,#tset .tdn .tn span,#tset .tdn .tm4 span,#pBest,#pBest *,#pMeta,#pWork,#pWork *,#pAgain,#pClose,#pBody .rk .no,#pBody .rk .v,#pBody .stg .n,#pBody .stg .tg,#pBody .stg .wy{font-family:"DGU Digits",var(--body)!important}
+</style>
+<style>/* Dec 22: step dots are links; Next step on the results screens */
+.dsteps i[role=link]{cursor:pointer;transition:border-color .15s,color .15s}.dsteps i[role=link]:hover,.dsteps i[role=link]:focus-visible{border-color:#18CEFB;color:#18CEFB;outline:none}
+.rscr .rbar .nx,.pscr .rbar .nx{border-color:#18CEFB;color:#18CEFB}
+.wrap.mode-record #nextC{display:none!important}
+.rscr td .why{display:block;font-family:"DGU Digits",var(--body,var(--font))!important;font-size:15px;font-weight:500;color:#cfc7bb;line-height:1.3}
 </style>
 </body>
 </html>
