@@ -624,6 +624,7 @@ table.rd{width:100%;border-collapse:collapse;font-size:16px}
       <div class="opt" id="tSetW"><select id="tStyle" aria-label="Triad style"></select><select id="tSet" aria-label="String group"></select><select id="tInv" aria-label="Inversion"></select></div>
     </div>
     <div class="strip" id="cStrip" role="group" aria-label="Chords"></div>
+    <div id="sVol" title="Sample volume"><div class="vb"><input type="range" min="0" max="100" step="1" value="100" aria-label="Sample volume"></div><button type="button" aria-label="Sample sound on or off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.6v12.8l-4.8-3.9H4z" fill="currentColor"/><path class="w" d="M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.4a8 8 0 0 1 0 11.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path class="x" d="M15.6 9.4l5.2 5.2M20.8 9.4l-5.2 5.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button></div>
   </div>
 
   <div class="main">
@@ -2215,6 +2216,27 @@ function gsBuf(m) {
     .then(ab => new Promise((res, rej) => pctx.decodeAudioData(ab, res, rej))); GS.buf[m].catch(() => { delete GS.buf[m]; }); }
   return GS.buf[m];
 }
+// CJ Dec 22: one volume for every sample sound (card speaker icons, the big speaker button), kept in the browser and shared by the steps.
+// It never touches the student's guitar or the scoring.
+const SV = { v: 100, last: 100, out: null, au: null, el: null };
+try { const o = JSON.parse(localStorage.getItem('dgu-sample-vol') || 'null'); if (o && o.v >= 0 && o.v <= 100) { SV.v = o.v; SV.last = o.last > 0 && o.last <= 100 ? o.last : 100; } } catch (e) {}
+const svGain = () => Math.pow(SV.v / 100, 2); // squared: even steps to the ear
+function svOut() { if (!SV.out) { SV.out = pctx.createGain(); SV.out.gain.value = svGain(); SV.out.connect(pctx.destination); } return SV.out; }
+function svSet(v, save) {
+  SV.v = Math.max(0, Math.min(100, Math.round(v))); if (SV.v) SV.last = SV.v;
+  if (SV.out) SV.out.gain.setTargetAtTime(svGain(), pctx.currentTime, .015);
+  if (SV.au) SV.au.volume = svGain();
+  if (SV.el) { SV.el.classList.toggle('off', !SV.v); SV.el.style.setProperty('--v', SV.v + '%'); SV.el.querySelector('input').value = SV.v; }
+  if (save) try { localStorage.setItem('dgu-sample-vol', JSON.stringify({ v: SV.v, last: SV.last })); } catch (e) {}
+}
+// iPhone and iPad ignore the volume of an audio element: there the recording goes through the gain above instead
+const svFixed = (() => { try { const a = new Audio(); a.volume = .5; return a.volume !== .5; } catch (e) { return false; } })();
+(function () {
+  const el = SV.el = $('sVol'), r = el.querySelector('input'); svSet(SV.v);
+  r.addEventListener('input', () => svSet(+r.value, true));
+  r.addEventListener('change', () => r.blur()); // so Space still starts and pauses
+  el.querySelector('button').addEventListener('click', e => { svSet(SV.v ? 0 : SV.last, true); e.currentTarget.blur(); });
+})();
 let hearT = null;
 function hear() {
   try { pctx = pctx || new (window.AudioContext || window.webkitAudioContext)(); if (pctx.state === 'suspended') pctx.resume(); } catch (e) { return; }
@@ -2223,7 +2245,7 @@ function hear() {
   const wasArmed = running && (L.armed || !!L.rec); if (wasArmed) { L.armed = false; L.rec = null; clearTimeout(timer); $('hold').style.width = '0'; }
   Promise.all(ns.map(n => gsBuf(n.k))).then(bs => {
     const t0 = pctx.currentTime + .03;
-    const play = (i, at, gain) => { const src = pctx.createBufferSource(), g = pctx.createGain(); src.buffer = bs[i]; src.playbackRate.value = Math.pow(2, (ns[i].m - ns[i].k) / 12); g.gain.value = gain; src.connect(g); g.connect(pctx.destination); src.start(at); src.stop(at + 2.4); };
+    const play = (i, at, gain) => { const src = pctx.createBufferSource(), g = pctx.createGain(); src.buffer = bs[i]; src.playbackRate.value = Math.pow(2, (ns[i].m - ns[i].k) / 12); g.gain.value = gain; src.connect(g); g.connect(svOut()); src.start(at); src.stop(at + 2.4); };
     bs.forEach((b, i) => play(i, t0 + .035 * i, .45));            // the strum
     bs.forEach((b, i) => play(i, t0 + 2.4 + .7 * i, .6));          // then each string
     clearTimeout(hearT); hearT = setTimeout(() => { if (wasArmed && running) relisten(); }, (2.4 + .7 * bs.length + 1) * 1000);
@@ -2236,7 +2258,7 @@ function demoChord(c) {
   try { pctx = pctx || new (window.AudioContext || window.webkitAudioContext)(); if (pctx.state === 'suspended') pctx.resume(); } catch (e) { return; }
   const ns = c.frets.map((f, s) => f >= 0 ? NQ.OPEN[s] + f + st.capo : null).filter(m => m != null).map(m => ({ m, k: Math.max(GS.lo, Math.min(GS.hi, m)) }));
   Promise.all(ns.map(n => gsBuf(n.k))).then(bs => { const t0 = pctx.currentTime + .03;
-    bs.forEach((b, i) => { const src = pctx.createBufferSource(), g = pctx.createGain(); src.buffer = b; src.playbackRate.value = Math.pow(2, (ns[i].m - ns[i].k) / 12); g.gain.value = .16; src.connect(g); g.connect(pctx.destination); src.start(t0 + .035 * i); src.stop(t0 + .035 * i + 2.2); }); }).catch(() => {});
+    bs.forEach((b, i) => { const src = pctx.createBufferSource(), g = pctx.createGain(); src.buffer = b; src.playbackRate.value = Math.pow(2, (ns[i].m - ns[i].k) / 12); g.gain.value = .16; src.connect(g); g.connect(svOut()); src.start(t0 + .035 * i); src.stop(t0 + .035 * i + 2.2); }); }).catch(() => {});
 }
 
 // ===================== Step 2: Speed (CJ Dec 6-7 2026) =====================
@@ -2633,19 +2655,20 @@ renderSettings(); renderChecks(); renderHeader(); drawBoard(); modeUI(); renderR
   const recOf = (sec, i, c) => { if (sec === 'anchor') return i < DEG.length ? 'open-chords/' + KF[P.key] + '/' + DEG[i] : null;
     const on = c.frets.filter(f => f >= 0), g = { 2: 'DGB', 3: 'GBE' }[c.frets.findIndex(f => f >= 0)]; return P.tst !== 'std' && g ? 'triads/' + g + '_' + on.join('-') : null; };
   let au = null, onEl = null;
-  function stopAu() { if (au) { au.pause(); au = null; } if (onEl) { onEl.classList.remove('on'); onEl = null; } }
+  function stopAu() { if (au) { au.pause(); au = SV.au = null; } if (onEl) { onEl.classList.remove('on'); onEl = null; } }
   function synth(c) { // standard triads have no recordings: a plain sampled strum
     try { pctx = pctx || new (window.AudioContext || window.webkitAudioContext)(); if (pctx.state === 'suspended') pctx.resume(); } catch (e) { return; }
     const ns = c.frets.map((f, s) => f >= 0 ? NQ.OPEN[s] + f + st.capo : null).filter(m => m != null).map(m => ({ m, k: Math.max(GS.lo, Math.min(GS.hi, m)) }));
     Promise.all(ns.map(n => gsBuf(n.k))).then(bs => { const t0 = pctx.currentTime + .03;
-      bs.forEach((b, i) => { const src = pctx.createBufferSource(), g = pctx.createGain(); src.buffer = b; src.playbackRate.value = Math.pow(2, (ns[i].m - ns[i].k) / 12); g.gain.value = .45; src.connect(g); g.connect(pctx.destination); src.start(t0 + .035 * i); src.stop(t0 + .035 * i + 2.4); }); }).catch(() => {});
+      bs.forEach((b, i) => { const src = pctx.createBufferSource(), g = pctx.createGain(); src.buffer = b; src.playbackRate.value = Math.pow(2, (ns[i].m - ns[i].k) / 12); g.gain.value = .45; src.connect(g); g.connect(svOut()); src.start(t0 + .035 * i); src.stop(t0 + .035 * i + 2.4); }); }).catch(() => {});
   }
   function playCard(card, spk) {
     const i = +card.dataset.i, sec = card.dataset.sec || P.sec, c = listFor(sec)[i]; if (!c) return;
     if (typeof running !== 'undefined' && running && typeof halt === 'function') halt(); // never let the mic hear the speakers
     stopAu(); const rec = recOf(sec, i, c);
     if (rec) {
-      au = new Audio(SRC + rec + '.m4a'); onEl = spk; spk.classList.add('on');
+      au = new Audio(); if (svFixed) { au.crossOrigin = 'anonymous'; try { pctx = pctx || new (window.AudioContext || window.webkitAudioContext)(); if (pctx.state === 'suspended') pctx.resume(); pctx.createMediaElementSource(au).connect(svOut()); } catch (e) {} }
+      au.src = SRC + rec + '.m4a'; au.volume = svGain(); SV.au = au; onEl = spk; spk.classList.add('on');
       const me = au; au.onended = () => { if (au === me) stopAu(); };
       au.play().catch(() => { if (au === me) { stopAu(); synth(c); } });
     } else synth(c);
@@ -2728,7 +2751,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') hidePrac(); 
   const WS = { worship: 'Worship triads', std: 'Standard triads' };
   const descr = () => P.sec === 'anchor' ? ['Open chords', ''] : [WS[P.tst] || WS.worship, curSets()[P.set].label + ' · ' + curInvs()[P.inv]];
   const steps = [
-    { id: 'sec', q: 'Which chords?', cur: () => P.sec, opts: () => [['anchor', 'Open chords', 'Anchored shapes near the nut'], ['triad', 'Triads', '3-note chords higher up the neck']] },
+    { id: 'sec', q: 'Which chords?', cls: 'qsec', cur: () => P.sec, opts: () => [['anchor', 'Open chords', 'Anchored shapes near the nut'], ['triad', 'Triads', '3-note chords higher up the neck']] },
     { id: 'key', q: 'Choose your key', cls: 'qkeys', cur: () => P.key, html: true, opts: () => ORDER.filter(k => COURSE[k]).map(k => [k, keyHTML(KEYS[k]), A.sec === 'triad' ? '' : capoTxt(k)]) },
     { id: 'tst', q: 'Which triads?', when: () => A.sec === 'triad', cur: () => P.tst, opts: () => [['worship', 'Worship triads', 'One shape for each pair of chords'], ['std', 'Standard triads', 'Root position and inversions']] },
     { id: 'set', q: 'Which strings?', when: () => A.sec === 'triad', cur: () => A.tst === P.tst ? P.set : -1, opts: () => (A.tst === 'std' ? SETS_S : SETS_W).map((s, i) => [i, s.label, '', strPic(s.lo)]) },
@@ -2863,6 +2886,25 @@ html,body{background:#111111!important}.cardc{background:#1f1f1f!important}.ss-p
 .rscr .rbar .nx,.pscr .rbar .nx{border-color:#18CEFB;color:#18CEFB}
 .wrap.mode-record #nextC{display:none!important}
 .rscr td .why{display:block;font-family:"DGU Digits",var(--body,var(--font))!important;font-size:15px;font-weight:500;color:#cfc7bb;line-height:1.3}
+</style>
+<style>/* CJ Dec 22: chord type names on the start screen, larger and all caps */
+#qs .qsec .qo{padding:24px 32px}
+#qs .qsec .qo>span{font-size:32px;font-weight:700;line-height:1.15;letter-spacing:.03em;text-transform:uppercase}
+/* CJ Dec 22: volume of the sample sounds, up and down beside the chord cards. The range input is a normal one turned a quarter */
+#sVol{display:none}
+.ss-play #sVol{--v:100%;display:flex;flex-direction:column;align-items:center;gap:6px;flex:none;order:3;width:34px}
+#sVol .vb{position:relative;width:34px;height:84px}
+#sVol input{-webkit-appearance:none;appearance:none;position:absolute;left:50%;top:50%;width:84px;height:34px;margin:0;padding:0;border:0;background:transparent;transform:translate(-50%,-50%) rotate(-90deg);cursor:pointer;touch-action:none;outline:none}
+#sVol input::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:linear-gradient(to right,var(--brand,#18CEFB) var(--v),#3a3a3a var(--v))}
+#sVol input::-moz-range-track{height:5px;border-radius:3px;background:linear-gradient(to right,var(--brand,#18CEFB) var(--v),#3a3a3a var(--v))}
+#sVol input::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;margin-top:-6.5px;border:0;border-radius:50%;background:#f4efe8}
+#sVol input::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;background:#f4efe8}
+#sVol input:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px rgba(24,206,251,.5)}
+#sVol button{display:flex;align-items:center;justify-content:center;width:30px;height:24px;padding:0;border:0;border-radius:7px;background:none;color:#8a8a8a;cursor:pointer}
+#sVol button:hover{color:var(--brand,#18CEFB)}
+#sVol svg{width:20px;height:20px;display:block}#sVol .x{display:none}#sVol.off .x{display:block}#sVol.off .w{display:none}
+@media (min-width:1180px){.ss-play .crow2 #sVol{justify-self:start;align-self:end;margin-left:-28px}}
+@media (max-width:640px){.ss-play .crow2 #sVol{position:absolute;left:0;top:18px;width:auto;flex-direction:row-reverse}#sVol .vb{width:110px;height:34px}#sVol input{width:110px;transform:translate(-50%,-50%)}}
 </style>
 </body>
 </html>
