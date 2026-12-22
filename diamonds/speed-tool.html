@@ -646,6 +646,13 @@ table.rd{width:100%;border-collapse:collapse;font-size:16px}
       </div><div class="rr"><table id="rTab"></table></div></div>
       <div class="rbar"><div class="l"><button class="btn primary" id="rAgain" type="button">Go again</button><button class="btn" id="rClose" type="button">Back to chords</button></div><div class="r"><button class="btn" id="rDl" type="button">Download score</button></div></div>
     </div></div>
+    <div class="rscr pscr" id="pScr" role="dialog" aria-label="Practice results"><div class="rin">
+      <div class="rk"><div class="dsteps" data-step="2"></div></div>
+      <h1>Practice results</h1>
+      <div class="rm" id="pMeta"></div>
+      <div class="pbody" id="pBody"></div>
+      <div class="rbar"><div class="l"><button class="btn primary" id="pAgain" type="button">Go again</button><button class="btn" id="pClose" type="button">Back to chords</button></div></div>
+    </div></div>
     <div class="scback" id="scBack"></div>
     <section class="results" id="scPop" role="dialog" aria-label="Scores"><div class="schd"><h2 id="scTtl">Scores</h2><button type="button" class="scx" id="scX" aria-label="Close">&times;</button></div>
       <div class="card rec-only">
@@ -2330,7 +2337,7 @@ function dguSteps(el) {
   el.innerHTML = NAMES.map((t, k) => '<i' + (k + 1 === n ? ' class="on"' : '') + ' title="Step ' + (k + 1) + ': ' + t + '">' + (k + 1) + '</i>').join('') + '<b>' + NAMES[n - 1] + '</b>';
 }
 document.querySelectorAll('.dsteps').forEach(dguSteps);
-window.__dguSpeed = { showResults: (...a) => showResults(...a), listFor: (...a) => listFor(...a), SPEED: t => SPEED(t), halt: () => halt() }; // for silent tests
+window.__dguSpeed = { showResults: (...a) => showResults(...a), showPrac: (...a) => showPrac(...a), renderResults: (...a) => renderResults(...a), listFor: (...a) => listFor(...a), SPEED: t => SPEED(t), halt: () => halt() }; // for silent tests
 $('rClose').onclick = hideResults;
 $('rAgain').onclick = () => { hideResults(); $('go').click(); };
 document.addEventListener('keydown', e => { if (e.key === 'Escape') hideResults(); });
@@ -2375,6 +2382,7 @@ function endRound() {
     status('Round complete', 'Go again to beat your score', true); // CJ Dec 7: no pass/fail in the tools
     showResults(L2, O);
   } else status('Round complete', connected ? 'See your strengths and your chords, then go again' : 'See your times and your chords, then go again', true);
+  if (P.mode !== 'record') setTimeout(() => showPrac(L2, avg), 900); // CJ Dec 22: Practice ends on its own results screen too
   renderStrip(); buttons();
 }
 function pausePop() {
@@ -2533,6 +2541,20 @@ renderSettings(); renderChecks(); renderHeader(); drawBoard(); modeUI(); renderR
   new MutationObserver(hideZ).observe(strip, { childList: true });
 })();
 
+// CJ Dec 22: Practice results screen (strengths + your chords, no percentages), like the Audition results screen
+function showPrac(L2, avg) {
+  const d = new Date(), kind = P.sec === 'anchor' ? 'Open chords' : 'Triads · ' + (P.tst === 'std' ? 'Standard · ' : 'Worship · ') + curSets()[P.set].label + ' · ' + curInvs()[P.inv];
+  const when = d.toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }) + ', ' + d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+  $('pMeta').innerHTML = `Key of ${esc(KEYNAME(P.key))} · ${esc(kind)}<br>${esc(when)}<br>Average time <b>${avg.toFixed(2)} s</b>`;
+  const b = $('pBody'); b.innerHTML = '';
+  ['stgCard2', 'rkCard', 'nmCard'].forEach(id => { const e = $(id); if (!e || e.hidden) return; const c = e.cloneNode(true); c.removeAttribute('id'); c.querySelectorAll('[id]').forEach(x => x.removeAttribute('id')); c.classList.add('pcard'); b.appendChild(c); });
+  $('pScr').classList.add('on');
+}
+function hidePrac() { $('pScr').classList.remove('on'); }
+$('pClose').onclick = hidePrac;
+$('pAgain').onclick = () => { hidePrac(); $('go').click(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') hidePrac(); });
+
 // ---- CJ Dec 21: Scores button + pop-up (scores no longer sit in a column right of the diagram) ----
 (() => {
   const W = $('wrap'), btn = $('scBtn'), pop = $('scPop');
@@ -2654,6 +2676,7 @@ renderSettings(); renderChecks(); renderHeader(); drawBoard(); modeUI(); renderR
 .scx{border:0;background:transparent;color:var(--muted);font-size:30px;line-height:1;cursor:pointer;padding:0 4px}.scx:hover{color:var(--fg)}
 .wrap.scopen .results .card{border-color:#2c2722}
 .ss-play .howq{left:auto!important;right:0!important}.howq .ctip{left:auto!important;right:calc(100% + 10px)!important} /* CJ Dec 22: ? at the right of the screen */
+.pscr .rm b{color:#18CEFB}.pscr .pbody{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:18px;margin-top:26px;align-items:start}.pscr .pcard{display:block!important;padding:16px 20px!important}.pscr .pcard .rk{text-transform:none;letter-spacing:normal;font-size:inherit;font-weight:inherit;color:inherit}.pscr .pcard[hidden]{display:none!important}
 .rscr h1{margin-top:30px!important} /* CJ Dec 22: more room between the step dots and the Audition results title */
 .ss-play .rcol .status .big{font-size:32px!important} /* CJ Dec 22: instruction slightly bigger */
 </style>
