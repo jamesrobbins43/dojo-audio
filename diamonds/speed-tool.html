@@ -2473,7 +2473,7 @@ dguSpace({ host: $('wrap'), act: () => { if (!$('wrap').classList.contains('ss-p
 dguNoFooter($('wrap'), $('wrap'), () => $('wrap').classList.contains('ss-play') && (running || paused));
 
 renderSettings(); renderChecks(); renderHeader(); drawBoard(); modeUI(); renderRound();
-// CJ Dec 21: chord cards: hover 0.75 second = big diagram (CJ: was 1 s); speaker icon under each card plays CJ's recorded demo chord (Open), a sampled strum for Triads
+// CJ Dec 21: chord cards: hover 0.5 second = big diagram (CJ Dec 22; was 1 s, then 0.75 s); speaker icon under each card plays CJ's recorded demo chord (Open), a sampled strum for Triads
 (function () {
   const strip = document.getElementById('cStrip'); if (!strip) return;
   const SPK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.6v12.8l-4.8-3.9H4z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.4a8 8 0 0 1 0 11.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>';
@@ -2516,7 +2516,7 @@ renderSettings(); renderChecks(); renderHeader(); drawBoard(); modeUI(); renderR
     z.style.left = x + 'px'; z.style.top = y + 'px'; z.classList.add('on');
   }
   strip.addEventListener('pointerover', e => { if (e.pointerType && e.pointerType !== 'mouse') return; const c = e.target.closest('.cardc'); if (!c || c === zc) return;
-    hideZ(); zc = c; zt = setTimeout(() => { if (zc === c) showZ(c); }, 750); });
+    hideZ(); zc = c; zt = setTimeout(() => { if (zc === c) showZ(c); }, 500); });
   strip.addEventListener('pointerout', e => { const c = e.target.closest('.cardc'); if (c && !c.contains(e.relatedTarget)) hideZ(); });
   strip.addEventListener('pointerdown', hideZ); strip.addEventListener('scroll', hideZ);
   new MutationObserver(hideZ).observe(strip, { childList: true });
