@@ -2530,7 +2530,7 @@ if (!connected && !P.nomic) { openTool(); openPop(); } // CJ Dec 7: first visit 
   const WS = { worship: 'Worship triads', std: 'Standard triads' };
   const descr = () => P.sec === 'anchor' ? ['Open chords', ''] : [WS[P.tst] || WS.worship, curSets()[P.set].label + ' · ' + curInvs()[P.inv]];
   const steps = [
-    { id: 'key', q: 'Which key do you want to work on?', sub: 'Pick your band\u2019s most important key first.', cls: 'qkeys', cur: () => P.key, html: true, opts: () => ORDER.filter(k => COURSE[k]).map(k => [k, keyHTML(KEYS[k]), capoTxt(k)]) },
+    { id: 'key', q: 'Choose your key', cls: 'qkeys', cur: () => P.key, html: true, opts: () => ORDER.filter(k => COURSE[k]).map(k => [k, keyHTML(KEYS[k]), capoTxt(k)]) },
     { id: 'sec', q: 'Which chords?', cur: () => P.sec, opts: () => [['anchor', 'Open chords', 'Anchored shapes near the nut'], ['triad', 'Triads', '3-note chords higher up the neck']] },
     { id: 'tst', q: 'Which triads?', when: () => A.sec === 'triad', cur: () => P.tst, opts: () => [['worship', 'Worship triads', 'One shape for each pair of chords'], ['std', 'Standard triads', 'Root position and inversions']] },
     { id: 'set', q: 'Which strings?', when: () => A.sec === 'triad', cur: () => A.tst === P.tst ? P.set : -1, opts: () => (A.tst === 'std' ? SETS_S : SETS_W).map((s, i) => [i, s.label, '']) },
