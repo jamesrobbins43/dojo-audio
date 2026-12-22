@@ -780,7 +780,7 @@ css.textContent=`:host{--close:#e8c548;--bad:#e2604f}
 .rk-t i{position:absolute;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;border:2px solid #000;background:var(--good);box-sizing:border-box}
 .rk-t i.mx{background:none;border:0;border-radius:0;color:#ff5c5c;font-style:normal;font-weight:800;font-size:20px;line-height:18px;text-align:center;text-shadow:0 0 3px #000,0 0 3px #000} /* CJ Dec 3 2026: a missed change is a red X inside the bar */
 .rk-t i{transition:transform .15s ease}.rk-t i.mx.hot{box-shadow:none;transform:scale(1.3)}.rk-t i.hot{transform:scale(1.3);z-index:5;box-shadow:0 0 0 1.5px #fff}\n.lbp{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--brand);background:transparent;color:var(--brand);font-weight:700;font-size:14px;font-family:inherit;line-height:1.2;letter-spacing:0;text-transform:none;padding:7px 14px;border-radius:999px;cursor:pointer}\n.lbp svg{width:14px;height:14px;fill:currentColor}\n.lbp.on{background:var(--brand);color:#000}\n.rk-key .lbp b,.lbp b{color:inherit;font-weight:700;font-size:14px}\n.rk-key .lbp{margin-left:6px}\n.rk-t i.close,.rk-key i.close{background:#e8c548}.rk-t i.off,.rk-key i.off{background:#ff5c5c}
-.rk-n{margin-top:8px;font-size:17px;line-height:1.35;color:#d9d2c7}\n.rk-w{margin-top:4px;font-size:14px;font-weight:700;color:#ff5c5c}.rk-n .mu{color:var(--muted)}
+.rk-n{margin-top:8px;font-size:17px;line-height:1.35;color:#d9d2c7}\n.rk-w{margin-top:4px;font-size:14px;font-weight:700;color:#ff5c5c}\n.rk-lt{position:absolute;left:0;bottom:calc(100% - 14px);font-size:16px;font-weight:600;line-height:1;color:#d9d2c7;white-space:nowrap}\n.rk-lc .cw{position:relative}\n@container (min-width:561px){.slots.five{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:34px}.slots.five.narrow{grid-template-columns:repeat(5,minmax(0,1fr));max-width:960px;row-gap:0}}\n@container (min-width:800px){.slots.five{grid-template-columns:repeat(5,minmax(0,1fr));row-gap:0}.slots.five:not(.narrow) .slot{font-size:clamp(28px,3.4cqi,38px)}}.rk-n .mu{color:var(--muted)}
 .rk-key{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 26px;margin-top:28px;font-size:17px;color:var(--muted)}
 .rk-key span{white-space:nowrap}.rk-key i{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid #000;margin-right:6px;vertical-align:-1px;background:var(--good)}.rk-key b{color:#ff5c5c}
 .rk-key .rk-k2{flex-basis:100%;text-align:center;white-space:normal}
@@ -1555,6 +1555,11 @@ const NQ = (() => {
 //   wrong: null | 'chord' (another chord of the set: name) | 'tuning' (the whole shape a fret or two away) | 'notes' (2+ wrong notes)
 //   note:  one wrong note { s, fret, midi, open } : it gets named, it is not a wrong chord (CJ, Step 3 rule)
 //   ringing: how many of the chord's strings can be heard. A muted string is never a wrong note.
+/* CJ Dec 22 2026: on E the open low E may be left out, so it must not be the only string that is tuned: strings that only double the low E are measured too */
+const softTune = (r, soft) => { if (!soft) return; const q = r.strings;
+  q.forEach((a, s) => { if (!a || !a.shared || soft.includes(s)) return;
+    a.shared = q.some((b, t) => { if (!b || t === s || soft.includes(t) || b.midi > a.midi || (b.midi === a.midi && t > s)) return false; const h = Math.pow(2, (a.midi - b.midi) / 12), k = Math.round(h); return k <= 6 && Math.abs(1200 * Math.log2(h / k)) < 25; }); });
+  const c = q.filter(a => a && a.present && !a.shared && Math.abs(a.cents) < 50).map(a => a.cents).sort((x, y) => x - y); r.overall = c.length ? c[Math.floor(c.length / 2)] : null; };
 const CM = (() => {
   const RNG = 32, FMAX = 1400, TOL = 38, LO = -20;
   function sound(x, sr) {
@@ -1583,16 +1588,20 @@ const CM = (() => {
   // prev = the chord just before this one (Step 3): on the strings this chord doesn't use, its notes may still be ringing
   // soft = a string of the shape that may be left out: for the check it is a string that may ring
   const loose = c => c.soft ? { ...c, frets: c.frets.map((f, s) => c.soft.includes(s) ? -1 : f), opt: (c.opt || []).concat(c.soft.map(s => [s, c.frets[s]])) } : c;
+  // alt = a string of the shape that may be on another fret (CJ Dec 22 2026: A in the key of D may have the B string on fret 3)
+  const alts = c => (c.alt || []).map(([s, f]) => ({ ...c, alt: null, base: c.frets, frets: c.frets.map((q, i) => i === s ? f : q) }));
+  function pick(x, sr, c, cap) { if (!c.alt) return c; const S = sound(x, sr), may = d => (d.opt || []).map(o => NQ.OPEN[o[0]] + o[1] + cap), sc = d => fit(S, midi(d.frets, cap).filter(m => m != null), may(d)).s;
+    let b = c, bs = sc(c) - 0.3; alts(c).forEach(d => { const v = sc(d); if (v < bs) { bs = v; b = d; } }); return b; }
   function match(x, sr, c, set, cap, prev) {
-    c = loose(c); set = set.map(loose);
+    c = loose(c); set = set.flatMap(d => d.name === c.name ? [] : [d, ...alts(d)]).map(loose);
     const S = sound(x, sr), v = midi(c.frets, cap), notes = v.filter(m => m != null), may = (c.opt || []).map(o => NQ.OPEN[o[0]] + o[1] + cap);
-    const pv = prev ? midi(prev.frets, cap) : null, tail = pv ? pv.filter((m, s) => m != null && c.frets[s] < 0) : []; may.push(...tail);
+    const pv = prev ? midi(prev.frets, cap) : null, tail = pv ? pv.filter((m, s) => m != null && c.frets[s] < 0 && S.L.some(p => p.d > -26 && Math.abs(NQ.cents(p.f, NQ.mf(m)) - S.g) < TOL)) : []; may.push(...tail); // only a note that is really still ringing (its overtones alone hid a wrong note, CJ Dec 22)
     const me = fit(S, notes, may), out = { wrong: null, note: null, name: null, ringing: 0, of: notes.length };
     out.ringing = notes.filter(m => S.L.some(p => Math.abs(NQ.cents(p.f, NQ.mf(m)) - S.g) < TOL && p.d > -30)).length;
     const beats = (f, t, tu) => me.s - f.s > t && me.u - f.u > tu;
     // another chord of the set explains the sound better (only when something extra sounded: a missing string alone is not a wrong chord)
     let o = null; const mk = key(v);
-    set.forEach(d => { const w = midi(d.frets, cap); if (key(w) === mk) return; const old = pv && key(w) === key(pv), dm = (d.opt || []).map(o => NQ.OPEN[o[0]] + o[1] + cap), f = fit(S, w.filter(m => m != null), old ? dm : tail.concat(dm)); // its own optional strings may ring too
+    set.forEach(d => { const w = midi(d.frets, cap); if (key(w) === mk) return; const old = pv && key(d.base ? midi(d.base, cap) : w) === key(pv), dm = (d.opt || []).map(o => NQ.OPEN[o[0]] + o[1] + cap), f = fit(S, w.filter(m => m != null), old ? dm : tail.concat(dm)); // its own optional strings may ring too
       if ((beats(f, 0.6, 0.35) || (old && me.s - f.s > 1 && f.m < 0.3)) && (!o || f.s < o.s)) o = { s: f.s, c: d, old }; });
     // capo missing or on the wrong fret: every note of the asked shape is off by the same number of frets (Dec 22)
     if (cap) { let h = null; for (let k = -cap; k <= 3; k++) { if (!k) continue; const f = fit(S, notes.map(m => m + k), may.map(m => m + k)); if (beats(f, 2.5, 1.5) && (!h || f.s < h.s)) h = { s: f.s, k }; }
@@ -1602,13 +1611,15 @@ const CM = (() => {
     // one string on another fret, or a muted string ringing open; look again with that change to see if there is a second one
     const pcs = new Set(notes.map(m => m % 12)), bass = Math.min(...notes), bad = []; let fr = c.frets.slice(), cur = me;
     // a driven amp adds many extra tones, so there one wrong note has to stand out more (CJ's driven takes, Dec 22)
+    // the wrong note itself has to be heard, not only sounds around its overtones (a scratchy strum, CJ's take Dec 22)
+    const heardAt = m => [[1, -30], [2, -15]].some(([h, lv]) => S.L.some(p => p.d > lv && Math.abs(NQ.cents(p.f, NQ.mf(m) * h) - S.g) < TOL));
     for (let round = 0; round < 3; round++) {
       let a = null;
       for (let s = 0; s < 6; s++) {
         const f0 = c.frets[s], L = [];
         if (fr[s] !== f0) continue;
         if (f0 < 0) { if (!(c.opt || []).some(q => q[0] === s && q[1] === 0)) L.push(0); } else { for (let q = Math.max(0, f0 - 2); q <= f0 + 2; q++) if (q !== f0) L.push(q); if (f0 > 2) L.push(0); }
-        for (const q of L) { const w = fr.slice(); w[s] = q; const f = fit(S, midi(w, cap).filter(m => m != null), may); if (cur.s - f.s > Math.max(1.2, me.u * 0.12) && cur.u - f.u > Math.max(0.8, me.u * 0.084) && (!a || f.s < a.f.s)) a = { f, s, fret: q, fr: w }; }
+        for (const q of L) { if (!heardAt(NQ.OPEN[s] + q + cap)) continue; const w = fr.slice(); w[s] = q; const f = fit(S, midi(w, cap).filter(m => m != null), may); if (cur.s - f.s > Math.max(1.2, me.u * 0.12) && cur.u - f.u > Math.max(0.8, me.u * 0.084) && (!a || f.s < a.f.s)) a = { f, s, fret: q, fr: w }; }
       }
       if (!a) break;
       const m = NQ.OPEN[a.s] + a.fret + cap;
@@ -1619,7 +1630,7 @@ const CM = (() => {
     if (bad.length > 1) out.wrong = 'notes'; else if (bad.length) out.note = bad[0];
     return out;
   }
-  return { match, sound, fit, midi, key };
+  return { match, pick, sound, fit, midi, key };
 })();
 
 /* ===== Pitch score while you play (CJ, Dec 2 2026): in Record, each chord of the play-along is also checked like the
@@ -1634,7 +1645,8 @@ const PSHF={
   E:{'1':[0,7,9,9,0,0],'2m':[2,-1,2,2,0,0],'3m':[4,-1,4,4,0,0],'4':[-1,0,2,4,0,0],'5':[-1,2,4,4,0,0],'6m':[-1,4,6,6,0,0],'1/3':[4,-1,2,4,0,0],'5/7':[-1,6,4,4,0,-1]}}; // CJ Dec 22 2026: B/D\u266f without the open High E; key of D: G, Bm, D/F\u266f without it too, but it may ring (POPTF)
 // 1/3 and 5/7 in the C, D and E families are Claude's proposal (Dec 4 2026): the family's 1 and 5 shapes with the bass moved to the 3rd, like G/B and D/F\u266f in G.
 const POPTF={G:{'3m':[[2,0]],'4':[[2,2]],'5':[[1,0]],'1/3':[[2,0]]},C:{'5/7':[[2,0],[5,3]]},D:{'4':[[5,0]],'6m':[[2,0],[5,0]],'1/3':[[5,0]]},E:{}};
-const PSOFT=n=>RS.shape!=='triad'&&PFAM[settings.key]==='E'&&n==='1'?[0]:undefined; // CJ Dec 22: E = 079900; no penalty if the open low E is left out
+const PSOFT=n=>RS.shape!=='triad'&&n==='1'?({E:[0],D:[1]})[PFAM[settings.key]]:undefined; // CJ Dec 22: E = 079900, no penalty if the open low E is left out; D = x00230, same for its open A
+const PALT=n=>RS.shape!=='triad'&&PFAM[settings.key]==='D'&&n==='5'?[[4,3]]:undefined; // CJ Dec 22: A in the key of D, the B string on fret 3 is fine too
 const PCAPO={C:0,Db:1,D:0,Eb:1,E:0,F:1,Gb:2,G:0,Ab:1,A:2,Bb:3,B:4};
 const PFAM={C:'C',Db:'C',D:'D',Eb:'D',E:'E',F:'E',Gb:'E',G:'G',Ab:'G',A:'G',Bb:'G',B:'G'};
 const PSH=new Proxy({},{get:(o,n)=>(PSHF[PFAM[settings.key]]||{})[n]});
@@ -1739,22 +1751,25 @@ function wrongNote(w,r,fr,cap,on){ const sh=['G','D','A','E','B'].includes(RS.sh
   fr.forEach((f,s)=>{ if(f<0) return; const q=r.strings[s]; if(q&&q.present) return; const d=Math.abs(w.midi-(NQ.OPEN[s]+f+cap)); if(d>=1&&d<=3&&d<bd){ bd=d; best=s; } });
   return 'Wrong note: '+n+(best>=0?' on the '+SNM[best]+' string':''); }
 function pitchCheck(x,num,prev,tg){
-  const fr=pshape(num), cap=pcap(); if(!fr) return null;
+  let fr=pshape(num); const cap=pcap(); if(!fr) return null;
+  const op=n=>RS.shape==='triad'?undefined:POPT[n], cOf=n=>({name:n,frets:pshape(n),opt:op(n),soft:PSOFT(n),alt:PALT(n)}); let C0=cOf(num);
+  try{ C0=CM.pick(x,ctx.sampleRate,C0,cap); fr=C0.frets; }catch(e){}
   const voicing=fr.map((f,s)=>f>=0?NQ.OPEN[s]+f+cap:null);
   const pv=prev&&prev!==num?pshape(prev):null;
   const r=NQ.analyzeStrum(x,ctx.sampleRate,voicing,cap,pv?pv.map((f,s)=>f>=0?NQ.OPEN[s]+f+cap:null).filter(m=>m!=null):[]);
   if(r.ring.peakAbs<-50) return {pc:null,why:'Not heard'};
   const om=(RS.shape==='triad'?[]:(POPT[num]||[])).map(o=>NQ.OPEN[o[0]]+o[1]+cap);
   if(om.length) r.wrong=r.wrong.filter(w=>!om.some(m=>m%12===w.midi%12));
+  softTune(r,PSOFT(num));
   (PSOFT(num)||[]).forEach(i=>{ const q=r.strings[i]; if(q&&!q.present){ q.present=true; q.shared=true; } });
   /* Dec 4 2026 (CJ: 'Wrong chord' on chords clearly played): the chord before is still ringing at the change, so its notes are not
      extra notes of this chord. Playing the old chord again is still caught, because this chord's own strings are missing. */
   const pf=prev&&prev!==num?pshape(prev):null;
   if(pf){ const pp=new Set(pf.map((f,s)=>f>=0?(NQ.OPEN[s]+f+cap)%12:-1)); r.wrong=r.wrong.filter(w=>!pp.has(w.midi%12)); }
   /* Dec 22 2026 (CJ: wrong chords must not pass): CM.match, the same check as Steps 1 and 2, decides wrong chord / wrong note */
-  let M=null; try{ const SETN=RS.shape==='triad'?['1','2m','3m','4','5','6m']:['1','2m','3m','4','5','6m','1/3','5/7'], op=n=>RS.shape==='triad'?undefined:POPT[n];
-    const set=SETN.map(n=>({name:n,frets:pshape(n),opt:op(n),soft:PSOFT(n)})).filter(c=>c.frets), pr=prev&&prev!==num?pshape(prev):null;
-    M=CM.match(x,ctx.sampleRate,{name:num,frets:fr,opt:op(num),soft:PSOFT(num)},set,cap,pr?{frets:pr}:null); }catch(e){}
+  let M=null; try{ const SETN=RS.shape==='triad'?['1','2m','3m','4','5','6m']:['1','2m','3m','4','5','6m','1/3','5/7'];
+    const set=SETN.map(cOf).filter(c=>c.frets), pr=prev&&prev!==num?pshape(prev):null;
+    M=CM.match(x,ctx.sampleRate,C0,set,cap,pr?{frets:pr}:null); }catch(e){}
   if(M){ r.wrong=M.note?[{midi:M.note.midi}]:M.wrong?[{midi:0},{midi:0}]:[]; if(M.note&&!M.note.open){ const q=r.strings[M.note.s]; if(q){ q.present=false; q.shared=false; } } }
   const pl=fr.map((f,s)=>f>=0?s:-1).filter(s=>s>=0), spc=s=>(NQ.OPEN[s]+fr[s])%12;
   /* CJ Dec 4 2026: an extra note that is part of the chord is fine, unless it is lower than the chord's bass note
@@ -1765,13 +1780,18 @@ function pitchCheck(x,num,prev,tg){
   const missS=r.strings.map((q,i)=>q&&!q.shared&&!q.present?i:-1).filter(i=>i>=0);
   /* CJ Dec 3 2026: like the Pitch tool, check every string of the taught shape for its own note; a note from outside the shape costs more */
   const okS=pl.filter(i=>{ const q=r.strings[i]; return q&&(q.present||(q.shared&&heard.has(spc(i)))); }).length;
-  const N=pclamp(100*okS/pl.length-35*r.wrong.length); /* CJ Dec 3 2026: wrong notes cost more (was 25) */
+  const WC=r.wrong.length>=2||okS*2<pl.length; /* CJ Dec 22 2026: 'Wrong chord' only with 2+ wrong notes (or most of the chord missing); a muted or missing string is not a wrong note */
+  /* CJ Dec 22 2026: each mistake costs one part only. A string that doesn't ring costs Clarity, a wrong note costs Notes (35 + that string's share).
+     The chord's lowest note missing makes it a different chord (Em without the low E is G/B), so that one costs Notes, not Clarity */
+  const offS=M&&M.note&&!M.note.open?M.note.s:-1, loS=missS.includes(pl[0])&&pl[0]!==offS?pl[0]:-1, N=pclamp(100*(WC?okS:pl.length-(offS>=0?1:0)-(loS>=0?1:0))/pl.length-35*r.wrong.length);
   /* CJ Dec 4 2026 (Clarity = how clean the strings sound; extra notes only count in Notes): each string of the shape scores
      clean 100, not ringing 0; then a clear buzz on the strum costs one string's worth: light buzz 85, strong buzz 60.
      Normal string and pick noise costs nothing. (Half muted = 70 is only told apart on single picked strings, in Step 1:
      in a strum a quieter string is normal, so a muted string here shows up as not ringing.) */
-  const sv=pl.map(i=>{ const q=r.strings[i]; return q&&(q.present||(q.shared&&heard.has(spc(i))))?100:0; });
-  const bz=r.noise==null?0:r.noise>BZ.hard?2:r.noise>BZ.light?1:0;
+  /* CJ Dec 22 2026: a wrong chord only costs Notes: Clarity then checks the strings of the chord that was really played */
+  const lk=WC&&M&&M.wrong==='chord'&&M.chord?NQ.analyzeStrum(x,ctx.sampleRate,M.chord.frets.map((f,s)=>f>=0?NQ.OPEN[s]+f+cap:null),cap,pv?pv.map((f,s)=>f>=0?NQ.OPEN[s]+f+cap:null).filter(m=>m!=null):[]):null;
+  const sv=lk?lk.strings.filter(q=>q).map(q=>q.present||q.shared?100:0):WC?pl.map(()=>100):pl.map(i=>{ const q=r.strings[i]; return i===offS||i===loS||q&&(q.present||(q.shared&&heard.has(spc(i))))?100:0; });
+  const nz=lk?lk.noise:WC?null:r.noise, bz=nz==null?0:nz>BZ.hard?2:nz>BZ.light?1:0;
   if(bz){ let k=sv.indexOf(Math.max(...sv)); if(k>=0) sv[k]=Math.min(sv[k],bz===2?60:85); }
   let C=pclamp(sv.reduce((a,v)=>a+v,0)/Math.max(1,sv.length));
   const on=r.strings.filter(q=>q&&q.present&&!q.shared&&q.cents!=null);
@@ -1781,10 +1801,7 @@ function pitchCheck(x,num,prev,tg){
      Shorter: gentle drop that gets steeper, floor 10. 1 bar at 72 bpm: stops at 4 = 94, 3 = 78, 2 = 50. tg = seconds it must ring. */
   const sTg=tg!=null?Math.max(.25,tg):Math.max(.4,(x.length/ctx.sampleRate-.15)*.8), sq=r.ring.seconds/sTg;
   let Rg=r.ring.full||sq>=1?100:Math.max(10,Math.floor(100*(1-(Math.exp(2*(1-sq))-1)/(Math.exp(2)-1))));
-  /* CJ Dec 3 2026: a wrong chord (Notes under 50): Pitch, Clean and Sustain can't be higher than Notes, so every part shows it and the parts add up to the Chord score */
-  const WC=r.wrong.length>=2||okS*2<pl.length; /* CJ Dec 22 2026: 'Wrong chord' only with 2+ wrong notes (or most of the chord missing); a muted or missing string is not a wrong note */
-  if(WC){ T=Math.min(T,N); C=Math.min(C,N); Rg=Math.min(Rg,N); }
-  T=Math.max(10,T); /* CJ Dec 4 2026: Pitch floor 10, even on a wrong chord, so nobody sees 0 */
+  T=WC?null:Math.max(10,T); /* CJ Dec 4 2026: Pitch floor 10, so nobody sees 0. CJ Dec 22 2026: on a wrong chord, Pitch isn't scored */
   Rg=Math.max(10,Rg); /* CJ Dec 4 2026: Sustain floor 10 too */
   const ws=[[N,.4],[T,.25],[Rg,.1],[C,.25]].filter(w=>w[0]!=null);
   let pc=pclamp(ws.reduce((a,w)=>a+w[0]*w[1],0)/ws.reduce((a,w)=>a+w[1],0));
@@ -1838,9 +1855,12 @@ function pitchJudge(p){
     g.r=res; pitchLive(g);
   }
 }
-function psub(list,k){ const l=list.filter(g=>g.r&&g.r.pc!=null); return l.length?Math.round(l.reduce((a,g)=>a+(g.r[k]!=null?g.r[k]:g.r.N),0)/l.length):null; }
+const NOPT=(g,k)=>k==='T'&&g.r.why==='Wrong chord'; /* CJ Dec 22 2026: a wrong chord has no Pitch score, its weight goes to the other parts */
+function psub(list,k){ const l=list.filter(g=>g.r&&g.r.pc!=null&&!NOPT(g,k)); return l.length?Math.round(l.reduce((a,g)=>a+(g.r[k]!=null?g.r[k]:g.r.N),0)/l.length):null; }
 /* CJ Dec 3 2026: Chord = Notes 40% + Pitch 25% + Clean 25% + Sustain 10% of the averages shown, so the numbers always add up */
-function pitchScore(list){ const l=list.filter(g=>g.r&&g.r.pc!=null); if(!l.length) return null; const m=k=>l.reduce((a,g)=>a+(g.r[k]!=null?g.r[k]:g.r.N),0)/l.length; return Math.round((30*m('N')+20*m('T')+5*m('C')+10*m('Rg'))/65); }
+function pitchScore(list){ const p=[['N',30],['T',20],['C',5],['Rg',10]].map(([k,w])=>[psub(list,k),w]).filter(q=>q[0]!=null); return p.length?Math.round(p.reduce((a,q)=>a+q[0]*q[1],0)/p.reduce((a,q)=>a+q[1],0)):null; }
+/* one chord change's total: Timing 35, Notes 30, Pitch 20, Sustain 10, Clarity 5 */
+const chTot=(sc,r)=>{ const q=k=>r[k]!=null?r[k]:r.N; return r.why==='Wrong chord'?(.35*sc+.3*q('N')+.1*q('Rg')+.05*q('C'))/.8:.35*sc+.3*q('N')+.2*q('T')+.1*q('Rg')+.05*q('C'); };
 /* CJ Dec 22 2026: in a capo key, say where the capo goes when wrong notes keep coming: live in Practice (three wrong chords in a row,
    or two with every note off by the same number of frets), only on the results in Audition, so a take is never interrupted */
 const CAPR='display:block;color:#18CEFB;font-weight:600', capoTxt=()=>'Check your capo: fret '+pcap();
@@ -1887,9 +1907,9 @@ function chordsRank2(){
  const C={}, PN={Timing:'sc',Notes:'N',Pitch:'T',Sustain:'Rg',Clarity:'C'};
  R.exp.filter(e=>e.r).forEach(e=>{ const g=R.ps&&R.ps.find(g=>g.ii===e.ii&&Math.abs(g.a-e.t)<.06); if(!g) return;
   const o=C[g.n]||(C[g.n]={t:0,c:0,p:{Timing:0,Notes:0,Pitch:0,Sustain:0,Clarity:0},pc:0,g:0,ms:0,wc:0});
-  o.c++; if(e.r==='miss'){ o.ms++; return; } if(g.r&&g.r.why==='Wrong chord'){ o.wc++; o.t+=10; return; } o.g++;
+  o.c++; if(e.r==='miss'){ o.ms++; return; } if(g.r&&g.r.why==='Wrong chord'){ o.wc++; o.t+=chTot(e.sc,g.r); return; } o.g++;
   const r=g.r&&g.r.pc!=null?g.r:null, q=k=>r[k]!=null?r[k]:r.N;
-  o.t+=r?.35*e.sc+.3*q('N')+.2*q('T')+.1*q('Rg')+.05*q('C'):e.sc;
+  o.t+=r?chTot(e.sc,r):e.sc;
   o.p.Timing+=e.sc; if(r){ o.pc++; ['Notes','Pitch','Sustain','Clarity'].forEach(p=>o.p[p]+=q(PN[p])); } });
  const L=Object.entries(C).map(([n,o])=>({n,v:Math.round(o.t/o.c),o}));
  if(L.length<2) return '';
@@ -1928,11 +1948,10 @@ const list=R.exp.filter(e=>e.r), sc=score(list), pv=R.ps?pitchScore(R.ps):null;
 // results laid out like the Chord Trainer's (CJ Dec 2 2026): Overall / Pitch / Timing, then a card per chord
 const col=s=>s>=90?'#18CEFB':s>=70?'#4ade80':s>=50?'#e8c548':'#ff5c5c'; // CJ Dec 4 2026: scores: blue 90+, green 70-89, yellow 50-69, red 49 and below (old: red under 70)
 const bar=(l,s)=>`<div class="rs-mt"><span>${l}</span><i><b style="width:${s}%;background:${col(s)}"></b></i><span>${s}</span></div>`;
-/* CJ Dec 3 2026: Overall = average of every chord change, each Timing 35, Notes 30, Pitch 20, Sustain 10, Clarity 5; a missed change counts 0, a wrong chord 10 (CJ Dec 7),
-   and any miss or wrong chord keeps Overall under 90 */
+/* CJ Dec 3 2026: Overall = average of every chord change, each Timing 35, Notes 30, Pitch 20, Sustain 10, Clarity 5; a missed change counts 0. A wrong chord only lowers Notes and has no Pitch (CJ Dec 22, was 10) */
 /* CJ Dec 7 2026: a wrong chord shows as a red X in the rhythm bars, never a blue dot */
 const isWC=e=>{ const g=R.ps&&R.ps.find(g=>g.ii===e.ii&&Math.abs(g.a-e.t)<.06); return !!(g&&g.r&&g.r.why==='Wrong chord'); };
-const totOf=L=>{ if(!L.length) return 0; let bad=0; const v=L.reduce((a,e)=>{ if(e.r==='miss'){ bad++; return a; } const g=R.ps&&R.ps.find(g=>g.ii===e.ii&&Math.abs(g.a-e.t)<.06); if(g&&g.r&&g.r.why==='Wrong chord'){ bad++; return a+10; } /* CJ Dec 7 2026: a wrong chord counts 10, never 0 */ const r=g&&g.r&&g.r.pc!=null?g.r:null, q=k=>r[k]!=null?r[k]:r.N; return a+(r?.35*e.sc+.3*q('N')+.2*q('T')+.1*q('Rg')+.05*q('C'):e.sc); },0)/L.length; return Math.round(v); /* CJ Dec 4 2026: no 89 cap, the score is the score */ };
+const totOf=L=>{ if(!L.length) return 0; let bad=0; const v=L.reduce((a,e)=>{ if(e.r==='miss'){ bad++; return a; } const g=R.ps&&R.ps.find(g=>g.ii===e.ii&&Math.abs(g.a-e.t)<.06); return a+(g&&g.r&&g.r.pc!=null?chTot(e.sc,g.r):e.sc); },0)/L.length; return Math.round(v); /* CJ Dec 4 2026: no 89 cap, the score is the score */ };
 const ov=totOf(list), msA=v=>Math.round(Math.abs(v)*1000);
 let cards=''; [...new Set(list.map(e=>e.n))].forEach(n=>{ const l=list.filter(e=>e.n===n), s=score(l), gs=R.ps?R.ps.filter(g=>g.n===n):[], pp=R.ps?pitchScore(gs):null, nm=lab(settings.useNums?n:LETTER[n]);
 const why=[], er=l.filter(e=>(e.r==='close'||e.r==='off')&&e.d<0), la=l.filter(e=>(e.r==='close'||e.r==='off')&&e.d>0);
@@ -1954,17 +1973,20 @@ if(prr&&list.some(e=>e.si!=null)){
  const s16=(list.find(e=>e.s16)||{}).s16||.2, A=s16*3, Bm=s16*2, /* CJ Dec 4 2026: new rule, bar runs from 3 16ths early (4 e) to an 8th late (1 &), where the strum ends */ X=v=>(Math.max(-A,Math.min(Bm,v))+A)/(A+Bm)*100, f1=v=>v.toFixed(1);
  const g0=X(-s16*1.71), g1=X(s16*.74), y0=X(-s16*2.44), y1=X(s16*1.46), /* CJ Dec 4 2026: 90 and 60 points of tscEnd */ RD='rgba(255,120,120,.62)', BL='rgba(24,206,251,.6)';
  const avg=q=>Math.round(q.reduce((x,e)=>x+Math.abs(e.d)*1000,0)/q.length);
- const card=(si,ci,n)=>{ const l=list.filter(e=>e.si===si&&e.ci===ci); if(!l.length) return '<div class="rk-c"></div>'; const sc=score(l).pc, nm=l.filter(e=>e.r==='miss').length;
+ const lastWhy=gq=>{ const g=gq.find(g=>g.r); return !g?'':g.r.like?'Sounded like '+lab(settings.useNums?g.r.like:LETTER[g.r.like])+'':g.r.why==='Wrong chord'?'Wrong notes':g.r.why&&g.r.why!=='Clear'&&g.r.why!=='Not played'?g.r.why:''; };
+ const card=(si,ci,n)=>{ const L=si==='L', l=list.filter(e=>L?e.si==null:e.si===si&&e.ci===ci); if(!l.length) return '<div class="rk-c"></div>'; const sc=score(l).pc, nm=l.filter(e=>e.r==='miss').length;
   const dots=l.filter(e=>e.d!=null).map(e=>`<i data-x="${list.indexOf(e)}" class="${isWC(e)?'mx':e.r}" style="left:${f1(Math.max(4,Math.min(96,X(e.d))))}%">${isWC(e)?'✕':''}</i>`).join('');
   const la=l.filter(e=>(e.r==='close'||e.r==='off')&&e.d>0), er=l.filter(e=>(e.r==='close'||e.r==='off')&&e.d<0), q=la.length>=er.length?la:er;
   const tx=q.length?`${q===la?'Late':'Early'} ${q.length}\u00d7<br><span class="mu">avg</span> ${avg(q)} ms`:(l.length>nm?(()=>{ const q2=l.filter(e=>e.d!=null), m=q2.length?q2.reduce((x,e)=>x+e.d,0)/q2.length:0; return 'On time<br>&nbsp;'; })():'Not heard<br>&nbsp;');
-  const gq=R.ps?R.ps.filter(g=>g.si===si&&g.ci===ci):[], pp=R.ps?pitchScore(gq):null, wc=gq.filter(g=>g.r&&g.r.why==='Wrong chord').length;
+  const gq=R.ps?R.ps.filter(g=>L?g.dia:g.si===si&&g.ci===ci):[], pp=R.ps?pitchScore(gq):null, wc=gq.filter(g=>g.r&&g.r.why==='Wrong chord').length;
   const tt=totOf(l); /* CJ Dec 3 2026: the big number is this chord's total (same rule as Overall); Timing moves into the list */
-  return `<div class="rk-c"><div class="rk-l">Total</div><div class="rk-s" style="color:${col(tt)}">${tt}<small>%</small></div><div class="rk-x"></div><div class="rk-t" style="background:linear-gradient(90deg,${RD} 0%,${RD} ${f1(y0)}%,${BL} ${f1(g0)}%,${BL} ${f1(g1)}%,${RD} ${f1(y1)}%,${RD} 100%)"><b style="left:${f1(X(0))}%"></b>${dots}${l.filter(e=>e.r==='miss').map((e,k)=>`<i class="mx" data-x="${list.indexOf(e)}" style="left:${94-k*6}%">\u2715</i>`).join('')}</div><div class="rk-n"></div>${(()=>{ return `<div class="rk-p"><span><span class="mu">Timing</span> <b style="color:${col(sc)}">${sc}</b></span>`+(pp==null?'':[['Notes','N'],['Pitch','T'],['Clarity','C'],['Sustain','Rg']].map(([lb,k])=>{ const v=psub(gq,k); return v==null?'':`<span><span class="mu">${lb}</span> <b style="color:${col(v)}">${v}</b></span>`; }).join(''))+`</div>`; })()}${nm?`<div class="rk-w">Missed ${nm}\u00d7</div>`:''}${wc?`<div class="rk-w">Wrong chord ${wc}\u00d7</div>`:''}</div>`; };
+  return `<div class="rk-c"><div class="rk-l">Total</div><div class="rk-s" style="color:${col(tt)}">${tt}<small>%</small></div><div class="rk-x"></div><div class="rk-t" style="background:linear-gradient(90deg,${RD} 0%,${RD} ${f1(y0)}%,${BL} ${f1(g0)}%,${BL} ${f1(g1)}%,${RD} ${f1(y1)}%,${RD} 100%)"><b style="left:${f1(X(0))}%"></b>${dots}${l.filter(e=>e.r==='miss').map((e,k)=>`<i class="mx" data-x="${list.indexOf(e)}" style="left:${94-k*6}%">\u2715</i>`).join('')}</div><div class="rk-n"></div>${(()=>{ return `<div class="rk-p"><span><span class="mu">Timing</span> <b style="color:${col(sc)}">${sc}</b></span>`+(pp==null?'':[['Notes','N'],['Pitch','T'],['Clarity','C'],['Sustain','Rg']].map(([lb,k])=>{ const v=psub(gq,k); return v==null?'':`<span><span class="mu">${lb}</span> <b style="color:${col(v)}">${v}</b></span>`; }).join(''))+`</div>`; })()}${nm?`<div class="rk-w">Missed ${nm}\u00d7</div>`:''}${wc&&!L?`<div class="rk-w">Wrong chord ${wc}\u00d7</div>`:''}${L&&lastWhy(gq)?`<div class="rk-w">${lastWhy(gq)}</div>`:''}</div>`; };
  const slots=prr.bars.map((b,si)=>{ const split=b.length>1, uneven=split&&b.some(c=>c.b!==b[0].b);
   const cw=c=>`<span class="cw${split&&c.at+c.b===4&&c.b===1?' end':''}" style="${split?`grid-column:${c.at+1} / span ${c.b}`:''}"><span class="hm">${uneven?'|'.repeat(c.b):''}</span>${lab(settings.useNums?c.n:LETTER[c.n])}</span>`;
   return `<div class="slot${split?' split':''}"><div class="row${split?'':' one'}">${b.map(cw).join('')}</div><div class="rk-row">${b.map((c,ci)=>card(si,ci,c.n)).join('')}</div></div>`; }).join('');
- chart=`<div class="rk-wrap"><div class="slots${prr.bars.every(b=>b.length===1)?' narrow':''}">${slots}</div><div class="rk-key"><span><i></i>On time</span><span><i class="close"></i>A little off</span><span><i class="off"></i>Too far off</span><span><b>\u2715</b> Not heard</span>${(()=>{ const ln=list.filter(e=>e.si==null); if(!ln.length) return ''; const v=score(ln).pc; return `<span>Last Chord timing <b style="color:${col(v)}">${v}%</b></span>`; })()}</div></div>`;
+ /* CJ Dec 22 2026: the last chord counts in the top scores, so it shows here as its own card after the chart */
+ const lastN=list.find(e=>e.si==null), five=!!lastN;
+ chart=`<div class="rk-wrap"><div class="slots${prr.bars.every(b=>b.length===1)?' narrow':''}${five?' five':''}">${slots}${five?`<div class="slot rk-lc"><div class="row one"><span class="cw"><span class="hm"></span>${lab(settings.useNums?lastN.n:LETTER[lastN.n])}<span class="rk-lt">Last chord</span></span></div><div class="rk-row">${card('L',0,lastN.n)}</div></div>`:''}</div><div class="rk-key"><span><i></i>On time</span><span><i class="close"></i>A little off</span><span><i class="off"></i>Too far off</span><span><b>\u2715</b> Not heard</span>${(()=>{ const ln=list.filter(e=>e.si==null); if(!ln.length) return ''; const v=score(ln).pc; return `<span>Last Chord timing <b style="color:${col(v)}">${v}%</b></span>`; })()}</div></div>`;
 }
 const box=document.createElement('div'); box.className='rs-res'+(chart?' wide':'');
 box.innerHTML=list.length?`<div class="rs-sc"><div class="rs-ov"><span class="rs-tag">Overall</span><strong style="color:${col(ov)}">${ov}</strong></div>${pv!=null?``+[['Notes','N'],['Pitch','T'],['Clarity','C'],['Sustain','Rg']].map(([l,k])=>{ const v=psub(R.ps,k); return v==null?'':`<div class="rs-sub"><span class="rs-tag">${l}</span><strong style="color:${col(v)}">${v}</strong></div>`; }).join(''):''}<div class="rs-tm"><span class="rs-tag">Timing</span><strong style="color:${col(sc.pc)}">${sc.pc}</strong></div></div>${chart?'':`<p class="line">On time <b>${sc.g}</b> &nbsp;\xb7&nbsp; Close <b>${sc.c}</b> &nbsp;\xb7&nbsp; Off <b>${sc.o}</b> &nbsp;\xb7&nbsp; Missed <b>${sc.m}</b></p>`}${chart||`<div class="rs-rg">${cards}</div>`}${chart?``:`<p class="rs-tip">Timing is scored on each chord change, from where your strum or rake starts. Starting up to a 16th note before the change, or up to 50 ms after it, is on time. Further off scores less. In each chord’s picture, the blue zone is on time and the red ends are too far off. Each dot is one chord change: blue on time, yellow a little off, red too far off. A red ✕ above the bar is a change where no strum was heard.${pv!=null?' Pitch: chord tones, every string ringing, no extra notes, in tune.':''}</p>`}`
@@ -1981,7 +2003,8 @@ if(list.length){ try{
  const keyTxt=pn(settings.key), kind=RS.shape==='triad'?triTxt():'Open chords', sec=PARTS[settings.part]?PARTS[settings.part].label:'';
  const when=d.toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'})+', '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
  const ns=[...new Set(list.map(e=>e.n))];
- const rows=ns.map(n=>{ const l=list.filter(e=>e.n===n), gs=R.ps?R.ps.filter(g=>g.n===n):[]; const p=k=>pv!=null?psub(gs,k):null; return {name:pn(LETTER[n]||n), num:n, tot:totOf(l), tm:score(l).pc, N:p('N'), T:p('T'), C:p('C'), S:p('Rg')}; });
+ const mkRow=(n,l,gs,x)=>{ const p=k=>pv!=null?psub(gs,k):null; return {name:pn(LETTER[n]||n), num:x||n, tot:totOf(l), tm:score(l).pc, N:p('N'), T:p('T'), C:p('C'), S:p('Rg')}; }; const hasL=list.some(e=>e.si==null)&&list.some(e=>e.si!=null), rows=[...new Set(list.filter(e=>!hasL||e.si!=null).map(e=>e.n))].map(n=>mkRow(n,list.filter(e=>e.n===n&&(!hasL||e.si!=null)),R.ps?R.ps.filter(g=>g.n===n&&(!hasL||!g.dia)):[]));
+ if(hasL){ const l=list.filter(e=>e.si==null); rows.push(mkRow(l[0].n,l,R.ps?R.ps.filter(g=>g.dia):[],'last chord')); }
  const OV={tot:ov, tm:sc.pc, N:pv!=null?psub(R.ps,'N'):null, T:pv!=null?psub(R.ps,'T'):null, C:pv!=null?psub(R.ps,'C'):null, S:pv!=null?psub(R.ps,'Rg'):null};
  const ok=ov>=80;
  const hd=document.createElement('div'); hd.className='rf-hd';

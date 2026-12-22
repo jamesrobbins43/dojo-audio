@@ -1011,6 +1011,11 @@ const NQ = (() => {
 //   wrong: null | 'chord' (another chord of the set: name) | 'tuning' (the whole shape a fret or two away) | 'notes' (2+ wrong notes)
 //   note:  one wrong note { s, fret, midi, open } : it gets named, it is not a wrong chord (CJ, Step 3 rule)
 //   ringing: how many of the chord's strings can be heard. A muted string is never a wrong note.
+/* CJ Dec 22 2026: on E the open low E may be left out, so it must not be the only string that is tuned: strings that only double the low E are measured too */
+const softTune = (r, soft) => { if (!soft) return; const q = r.strings;
+  q.forEach((a, s) => { if (!a || !a.shared || soft.includes(s)) return;
+    a.shared = q.some((b, t) => { if (!b || t === s || soft.includes(t) || b.midi > a.midi || (b.midi === a.midi && t > s)) return false; const h = Math.pow(2, (a.midi - b.midi) / 12), k = Math.round(h); return k <= 6 && Math.abs(1200 * Math.log2(h / k)) < 25; }); });
+  const c = q.filter(a => a && a.present && !a.shared && Math.abs(a.cents) < 50).map(a => a.cents).sort((x, y) => x - y); r.overall = c.length ? c[Math.floor(c.length / 2)] : null; };
 const CM = (() => {
   const RNG = 32, FMAX = 1400, TOL = 38, LO = -20;
   function sound(x, sr) {
@@ -1039,16 +1044,20 @@ const CM = (() => {
   // prev = the chord just before this one (Step 3): on the strings this chord doesn't use, its notes may still be ringing
   // soft = a string of the shape that may be left out: for the check it is a string that may ring
   const loose = c => c.soft ? { ...c, frets: c.frets.map((f, s) => c.soft.includes(s) ? -1 : f), opt: (c.opt || []).concat(c.soft.map(s => [s, c.frets[s]])) } : c;
+  // alt = a string of the shape that may be on another fret (CJ Dec 22 2026: A in the key of D may have the B string on fret 3)
+  const alts = c => (c.alt || []).map(([s, f]) => ({ ...c, alt: null, base: c.frets, frets: c.frets.map((q, i) => i === s ? f : q) }));
+  function pick(x, sr, c, cap) { if (!c.alt) return c; const S = sound(x, sr), may = d => (d.opt || []).map(o => NQ.OPEN[o[0]] + o[1] + cap), sc = d => fit(S, midi(d.frets, cap).filter(m => m != null), may(d)).s;
+    let b = c, bs = sc(c) - 0.3; alts(c).forEach(d => { const v = sc(d); if (v < bs) { bs = v; b = d; } }); return b; }
   function match(x, sr, c, set, cap, prev) {
-    c = loose(c); set = set.map(loose);
+    c = loose(c); set = set.flatMap(d => d.name === c.name ? [] : [d, ...alts(d)]).map(loose);
     const S = sound(x, sr), v = midi(c.frets, cap), notes = v.filter(m => m != null), may = (c.opt || []).map(o => NQ.OPEN[o[0]] + o[1] + cap);
-    const pv = prev ? midi(prev.frets, cap) : null, tail = pv ? pv.filter((m, s) => m != null && c.frets[s] < 0) : []; may.push(...tail);
+    const pv = prev ? midi(prev.frets, cap) : null, tail = pv ? pv.filter((m, s) => m != null && c.frets[s] < 0 && S.L.some(p => p.d > -26 && Math.abs(NQ.cents(p.f, NQ.mf(m)) - S.g) < TOL)) : []; may.push(...tail); // only a note that is really still ringing (its overtones alone hid a wrong note, CJ Dec 22)
     const me = fit(S, notes, may), out = { wrong: null, note: null, name: null, ringing: 0, of: notes.length };
     out.ringing = notes.filter(m => S.L.some(p => Math.abs(NQ.cents(p.f, NQ.mf(m)) - S.g) < TOL && p.d > -30)).length;
     const beats = (f, t, tu) => me.s - f.s > t && me.u - f.u > tu;
     // another chord of the set explains the sound better (only when something extra sounded: a missing string alone is not a wrong chord)
     let o = null; const mk = key(v);
-    set.forEach(d => { const w = midi(d.frets, cap); if (key(w) === mk) return; const old = pv && key(w) === key(pv), dm = (d.opt || []).map(o => NQ.OPEN[o[0]] + o[1] + cap), f = fit(S, w.filter(m => m != null), old ? dm : tail.concat(dm)); // its own optional strings may ring too
+    set.forEach(d => { const w = midi(d.frets, cap); if (key(w) === mk) return; const old = pv && key(d.base ? midi(d.base, cap) : w) === key(pv), dm = (d.opt || []).map(o => NQ.OPEN[o[0]] + o[1] + cap), f = fit(S, w.filter(m => m != null), old ? dm : tail.concat(dm)); // its own optional strings may ring too
       if ((beats(f, 0.6, 0.35) || (old && me.s - f.s > 1 && f.m < 0.3)) && (!o || f.s < o.s)) o = { s: f.s, c: d, old }; });
     // capo missing or on the wrong fret: every note of the asked shape is off by the same number of frets (Dec 22)
     if (cap) { let h = null; for (let k = -cap; k <= 3; k++) { if (!k) continue; const f = fit(S, notes.map(m => m + k), may.map(m => m + k)); if (beats(f, 2.5, 1.5) && (!h || f.s < h.s)) h = { s: f.s, k }; }
@@ -1058,13 +1067,15 @@ const CM = (() => {
     // one string on another fret, or a muted string ringing open; look again with that change to see if there is a second one
     const pcs = new Set(notes.map(m => m % 12)), bass = Math.min(...notes), bad = []; let fr = c.frets.slice(), cur = me;
     // a driven amp adds many extra tones, so there one wrong note has to stand out more (CJ's driven takes, Dec 22)
+    // the wrong note itself has to be heard, not only sounds around its overtones (a scratchy strum, CJ's take Dec 22)
+    const heardAt = m => [[1, -30], [2, -15]].some(([h, lv]) => S.L.some(p => p.d > lv && Math.abs(NQ.cents(p.f, NQ.mf(m) * h) - S.g) < TOL));
     for (let round = 0; round < 3; round++) {
       let a = null;
       for (let s = 0; s < 6; s++) {
         const f0 = c.frets[s], L = [];
         if (fr[s] !== f0) continue;
         if (f0 < 0) { if (!(c.opt || []).some(q => q[0] === s && q[1] === 0)) L.push(0); } else { for (let q = Math.max(0, f0 - 2); q <= f0 + 2; q++) if (q !== f0) L.push(q); if (f0 > 2) L.push(0); }
-        for (const q of L) { const w = fr.slice(); w[s] = q; const f = fit(S, midi(w, cap).filter(m => m != null), may); if (cur.s - f.s > Math.max(1.2, me.u * 0.12) && cur.u - f.u > Math.max(0.8, me.u * 0.084) && (!a || f.s < a.f.s)) a = { f, s, fret: q, fr: w }; }
+        for (const q of L) { if (!heardAt(NQ.OPEN[s] + q + cap)) continue; const w = fr.slice(); w[s] = q; const f = fit(S, midi(w, cap).filter(m => m != null), may); if (cur.s - f.s > Math.max(1.2, me.u * 0.12) && cur.u - f.u > Math.max(0.8, me.u * 0.084) && (!a || f.s < a.f.s)) a = { f, s, fret: q, fr: w }; }
       }
       if (!a) break;
       const m = NQ.OPEN[a.s] + a.fret + cap;
@@ -1075,7 +1086,7 @@ const CM = (() => {
     if (bad.length > 1) out.wrong = 'notes'; else if (bad.length) out.note = bad[0];
     return out;
   }
-  return { match, sound, fit, midi, key };
+  return { match, pick, sound, fit, midi, key };
 })();
 
 </script>
@@ -1833,11 +1844,11 @@ COURSE[0] = {
 // CJ Dec 22: G, Bm and D/F# leave out the open high E; no penalty if it rings ([string, fret, 1] = may ring, drawn as muted)
 COURSE[2] = {
   anchor: [
-    { name: 'D/A', frets: [-1,0,0,2,3,0],  anchor: [4] },
+    { name: 'D/A', frets: [-1,0,0,2,3,0],  anchor: [4], soft: [1] },
     { name: 'Em',  frets: [0,2,-1,0,3,0],  anchor: [4] },
     { name: 'F#m', frets: [2,-1,2,2,-1,0], anchor: [] }, // CJ Dec 21: open B muted
     { name: 'G',   frets: [3,-1,0,2,3,-1], anchor: [4], opt: [[5,0,1]] },
-    { name: 'A',   frets: [-1,0,2,2,2,0],  anchor: [] }, // CJ Dec 21: normal A (x02220)
+    { name: 'A',   frets: [-1,0,2,2,2,0],  anchor: [], alt: [[4,3]] }, // CJ Dec 21: normal A (x02220); Dec 22: the B string on fret 3 is fine too, and D may leave out the open A
     { name: 'Bm',  frets: [-1,2,-1,2,3,-1], anchor: [4], opt: [[2,0],[5,0,1]] },
     { name: 'D/F#', frets: [2,-1,0,2,3,-1], anchor: [4], opt: [[5,0,1]] },
     { name: 'A/C#', frets: [-1,4,2,2,2,0], anchor: [] } // CJ Dec 21: normal A with C# bass (x42220)
@@ -2194,14 +2205,16 @@ $('toSet').onclick = toSettings;
 
 // analysis wrapper: notes that may ring (opt) are not "extra"
 function analyze(x, sr) {
-  const r = NQ.analyzeStrum(x, sr, voicing(), st.capo), om = optMidi();
+  let C0 = CUR; try { C0 = CM.pick(x, sr, CUR, st.capo); } catch (e) {}
+  const V0 = C0.base ? CM.midi(C0.frets, st.capo) : voicing(), r = NQ.analyzeStrum(x, sr, V0, st.capo), om = optMidi();
+  softTune(r, CUR.soft);
   (CUR.soft || []).forEach(s => { const q = r.strings[s]; if (q && !q.present) { q.present = true; q.shared = true; } }); // left out: fine
   if (om.length) r.wrong = r.wrong.filter(w => !om.some(m => m % 12 === w.midi % 12));
   /* CJ Dec 4 2026: an extra note that is part of the chord is fine, unless it is lower than the chord's bass note
      (a low E under C, or an open A or low E under D, must be muted) */
-  const tp = new Set(played().map(shapePc)), bass = Math.min(...voicing().filter(m => m != null));
+  const tp = new Set(played().map(shapePc)), bass = Math.min(...V0.filter(m => m != null));
   r.wrong = r.wrong.filter(w => !(tp.has((w.midi - st.capo + 120) % 12) && w.midi >= bass));
-  try { r.m = CM.match(x, sr, CUR, listFor(P.sec), st.capo); } catch (e) { r.m = null; }
+  try { r.m = CM.match(x, sr, C0, listFor(P.sec), st.capo); } catch (e) { r.m = null; }
   if (r.m && r.m.note && !r.m.note.open) { const q = r.strings[r.m.note.s]; if (q) { q.present = false; q.shared = false; q.off = true; } } // the wrong fret: that string isn't sounding its note
   return r;
 }
