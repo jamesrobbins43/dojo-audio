@@ -550,7 +550,9 @@ table.rd{width:100%;border-collapse:collapse;font-size:16px}
 .rscr .rparts span{font-size:19px;color:#cfc7bb}.rscr .rparts b{font-size:28px;font-weight:800;text-align:right}.rscr .rparts small{font-size:.55em;margin-left:2px}
 .rscr .rin{min-height:0!important}.rscr .rbar{margin-top:44px!important;padding-top:0!important}
 .rscr .rr,.rscr .rbar{padding-right:56px}
-#rAvg{margin-top:10px}
+.rduo{display:flex;flex-wrap:wrap;align-items:flex-end;gap:22px 44px}
+.avgt .rtl{font-size:15px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-weight:600;margin-bottom:6px;white-space:nowrap}
+.avgt .av{font-size:clamp(46px,5.4vw,62px);font-weight:800;line-height:1.1;color:var(--fg);font-variant-numeric:tabular-nums;white-space:nowrap}.avgt .av small{font-size:.5em;font-weight:700;margin-left:6px}
 /* CJ Dec 7: the key pop-up sits above everything (chord cards, chord name, diagram) */
 .ss-play .crow2{position:relative;z-index:60}.ss-play .conn.pop,.ss-play .conn.folded.pop{z-index:120!important}.ss-play .crow2 .cside{position:relative;z-index:61}.kp-pop{z-index:100}
 /* CJ Dec 7: the count-in never sits on top of the status line under it */
@@ -646,7 +648,7 @@ table.rd{width:100%;border-collapse:collapse;font-size:16px}
       <div class="rk" id="rKick"><div class="dsteps" data-step="2"></div></div>
       <h1>Audition results</h1>
       <div class="rm" id="rMeta"></div>
-      <div class="rtop"><div><div class="rtl">Total</div><div class="rtot" id="rTot"></div></div><div id="rPass"></div><div class="rm" id="rAvg"></div></div>
+      <div class="rtop"><div class="rduo"><div><div class="rtl">Total</div><div class="rtot" id="rTot"></div></div><div class="avgt" id="rAvg"></div></div><div id="rPass"></div></div>
       </div><div class="rr"><table id="rTab"></table></div></div>
       <div class="rbar"><div class="l"><button class="btn primary" id="rAgain" type="button">Go again</button><button class="btn" id="rClose" type="button">Back to chords</button></div><div class="r"><button class="btn nx" type="button" onclick="window.dispatchEvent(new CustomEvent('dgu-step',{detail:3}))">Next: Step 3 Timing ›</button><button class="btn" id="rDl" type="button">Download score</button></div></div>
     </div></div>
@@ -654,7 +656,7 @@ table.rd{width:100%;border-collapse:collapse;font-size:16px}
       <div class="rk"><div class="dsteps" data-step="2"></div></div>
       <div class="phead"><div><h1>Practice results</h1>
       <div class="rm" id="pMeta"></div></div>
-      <div><div class="pbig" id="pBig"></div><div class="pbest" id="pBest"></div></div></div>
+      <div><div class="pbig" id="pBig"></div><div class="pbest" id="pBest"></div></div><div class="avgt" id="pAvg"></div></div>
       <div class="pbody" id="pBody"></div>
       <div class="rbar"><div class="l"><button class="btn primary" id="pAgain" type="button">Do over</button><button class="btn" id="pWork" type="button" hidden></button><button class="btn" id="pClose" type="button">Back to chords</button></div><div class="r"><button class="btn nx" type="button" onclick="window.dispatchEvent(new CustomEvent('dgu-step',{detail:3}))">Next: Step 3 Timing ›</button></div></div>
     </div></div>
@@ -2474,6 +2476,7 @@ function finishPop(t, p, cl) {
 // ---------- CJ Dec 7: Audition results on their own full screen, with a dated "Download score" (as Step 1) ----------
 let resData = null;
 const plainNm = n => n.replace(/#/g, '♯').replace(/([A-G])b/g, '$1♭');
+const avgHTML = t => `<div class="rtl">Average time</div><div class="av">${t.toFixed(2)}<small>s</small></div>`; // CJ Dec 22: Average time is Speed's own big number
 function showResults(L2, O) {
   const d = new Date(), A = perChord(L2);
   const rows = poolList().map(c => { const r = A.find(x => x.c.name === c.name); if (!r) return { name: namePlain(c, plainNm), html: nameHTML(c), t: null, s: null, p: null, cl: null, T: null };
@@ -2488,7 +2491,7 @@ function showResults(L2, O) {
   const pav = k => { const v = rows.map(r => r[k]).filter(x => x != null); return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null; };
   resData.parts = [['Speed', pav('s')], ['Pitch', pav('p')], ['Clarity', pav('cl')]];
   $('rPass').innerHTML = '<div class="rparts">' + resData.parts.map(([k, v]) => `<span>${k}</span><b style="color:${v == null ? '#6d655c' : scol(v)}">${v == null ? '—' : v + '<small>%</small>'}</b>`).join('') + '</div>';
-  $('rAvg').textContent = `Average time ${avg.toFixed(2)} s`;
+  $('rAvg').innerHTML = avgHTML(avg);
   const n = v => v == null ? '<td>—</td>' : `<td style="color:${scol(v)}">${v}</td>`;
   $('rTab').innerHTML = '<tr><th>Chord</th><th>Time</th><th>Speed</th><th>Pitch</th><th>Clarity</th><th>Total</th></tr>' + rows.map(r => `<tr><td>${r.html}</td><td>${r.t == null ? '—' : r.t.toFixed(2) + ' s'}</td>${n(r.s)}${n(r.p)}${n(r.cl)}${n(r.T)}</tr>`).join('');
   $('rScr').classList.add('on'); dropTable();
@@ -2513,7 +2516,7 @@ $('rAgain').onclick = () => { hideResults(); $('go').click(); };
 document.addEventListener('keydown', e => { if (e.key === 'Escape') hideResults(); });
 $('rDl').onclick = () => {
   if (!resData) return;
-  const D = resData, W = 1000, rowH = 64, H = 490 + D.rows.length * rowH + 60, cv = document.createElement('canvas'), sc = 2;
+  const D = resData, W = 1000, rowH = 64, H = 460 + D.rows.length * rowH + 60, cv = document.createElement('canvas'), sc = 2;
   cv.width = W * sc; cv.height = H * sc; const g = cv.getContext('2d'); g.scale(sc, sc);
   const F = (w, z) => `${w} ${z}px Outfit, Figtree, Arial, sans-serif`;
   g.fillStyle = '#111111'; g.fillRect(0, 0, W, H);
@@ -2525,8 +2528,8 @@ $('rDl').onclick = () => {
   g.fillStyle = '#9a9186'; g.font = F(600, 15); g.fillText('TOTAL', 60, 245);
   g.fillStyle = scol(D.tot); g.font = F(800, 84); g.fillText(D.tot + '%', 60, 320);
   (D.parts || []).forEach(([k, v], i) => { const yy = 262 + i * 40; g.font = F(500, 20); g.fillStyle = '#cfc7bb'; g.fillText(k, 320, yy); g.font = F(700, 26); g.fillStyle = v == null ? '#6d655c' : scol(v); g.fillText(v == null ? '—' : v + '%', 430, yy); });
-  g.fillStyle = '#cfc7bb'; g.font = F(500, 18); g.fillText(`Average time ${D.avg.toFixed(2)} s`, 60, 372);
-  const cx = [60, 480, 600, 720, 830, 940]; let y = 440;
+  g.fillStyle = '#9a9186'; g.font = F(600, 15); g.fillText('AVERAGE TIME', 620, 245); g.fillStyle = '#f2ede4'; g.font = F(800, 60); g.fillText(`${D.avg.toFixed(2)} s`, 620, 316);
+  const cx = [60, 480, 600, 720, 830, 940]; let y = 410;
   g.fillStyle = '#9a9186'; g.font = F(600, 14); g.textAlign = 'left'; g.fillText('CHORD', cx[0], y);
   g.textAlign = 'right'; ['TIME', 'SPEED', 'PITCH', 'CLARITY', 'TOTAL'].forEach((t, i) => g.fillText(t, cx[i + 1], y));
   D.rows.forEach((r, i) => {
@@ -2726,7 +2729,7 @@ function showPrac(L2, avg) {
   const when = d.toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }) + ', ' + d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
   $('pMeta').innerHTML = `Key of ${esc(KEYNAME(P.key))} · ${esc(kind)}`;
   $('pBig').innerHTML = `<b>${L2.length}</b><span>${L2.length === 1 ? 'chord' : 'chords'} in ${minTxt(R.min)}</span>`;
-  $('pBest').innerHTML = (!R.was ? '' : L2.length > R.was ? `New best! You played ${R.was} before.` : L2.length === R.was ? 'You matched your best.' : `Your best is ${R.was}.`) + `<span>Average time ${avg.toFixed(2)} s</span>`;
+  $('pBest').innerHTML = (!R.was ? '' : L2.length > R.was ? `New best! You played ${R.was} before.` : L2.length === R.was ? 'You matched your best.' : `Your best is ${R.was}.`); $('pAvg').innerHTML = avgHTML(avg);
   { const w = $('pWork'); w.hidden = !workC.length || workC.length >= poolNames().length; w.innerHTML = workC.length ? `Practice only ${workC.map(nameHTML).join(' and ')}` : ''; }
   const b = $('pBody'); b.innerHTML = '';
   ['stgCard2', 'rkCard'].forEach(id => { const e = $(id); if (!e || e.hidden) return; const c = e.cloneNode(true); c.removeAttribute('id'); c.querySelectorAll('[id]').forEach(x => x.removeAttribute('id')); c.classList.add('pcard'); if (id === 'rkCard') c.querySelector('h2').textContent = 'Fastest to slowest'; b.appendChild(c); });
