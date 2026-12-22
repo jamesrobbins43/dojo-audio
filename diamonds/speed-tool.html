@@ -2440,8 +2440,8 @@ function rankList(A, key, asc, fmt) {
   return { L: L2, html: '<ol>' + L2.map((x, i) => `<li><span class="no">${i + 1}</span><span class="d" style="background:${n > 1 ? col(i) : '#18CEFB'}"></span><span class="c">${nameHTML(x.c)}</span>${fmt ? `<span class="v">${fmt(x[key])}</span>` : '<span></span>'}</li>`).join('') + '</ol>' };
 }
 let workC = [];
-// CJ Dec 22: the chords to work on = the lowest totals across every time they were played (Speed 50, Pitch 25, Clarity 25; speed only without an interface)
-function workOn(A) { const T = r => r.p == null ? SPEED(r.t) : SPEED(r.t) * W_S + r.p * W_P + r.cl * W_C;
+// CJ Dec 22: the chords to work on = the lowest totals across every time they were played (Audition: Speed 50, Pitch 25, Clarity 25; Practice: the slowest)
+function workOn(A, aud) { const T = r => !aud ? -r.t : SPEED(r.t) * W_S + r.p * W_P + r.cl * W_C;
   workC = A.length < 2 ? [] : [...A].sort((a, b) => T(a) - T(b) || b.t - a.t).slice(0, A.length > 2 ? 2 : 1).map(r => r.c);
   return workC.length ? `Work on next: <b>${workC.map(nameHTML).join('</b> and <b>')}</b>` : ''; }
 STG.Speed = { p: ['You find your chords fast.', 'You find most chords quickly.', 'Your changes are getting quicker.', 'Speed is your best part so far. Keep going.'], t: 'Look at the diagram, put all your fingers down together, then strum.' };
@@ -2462,9 +2462,9 @@ function renderResults(L2) {
   const avgT = L2.reduce((a, r) => a + r.t, 0) / L2.length;
   const sp = rankList(A, 't', true, fmtS);
   let html = `<div><h3>Speed</h3>${sp.html}</div>`, O = null;
-  if (mic) { const pi = rankList(A, 'p', false, aud ? v => Math.round(v) : null), cl = rankList(A, 'cl', false, aud ? v => Math.round(v) : null);
+  if (aud) { const pi = rankList(A, 'p', false, v => Math.round(v)), cl = rankList(A, 'cl', false, v => Math.round(v)); // CJ Dec 22: Practice ranks the chords by Speed only
     html += `<div><h3>Pitch</h3>${pi.html}</div><div><h3>Clarity</h3>${cl.html}</div>`; }
-  $('rkBox').innerHTML = html; $('rkBox').classList.toggle('one', !mic); $('rkWn').innerHTML = workOn(A);
+  $('rkBox').innerHTML = html; $('rkBox').classList.toggle('one', !aud); $('rkWn').innerHTML = workOn(A, aud);
   if (mic) {
     const S = av('s'), Pp = av('p'), C = av('cl'); O = clamp(S * W_S + Pp * W_P + C * W_C);
     [['spO', O, '<small>%</small>'], ['spS', S, ''], ['spP', Pp, ''], ['spC', C, '']].forEach(([id, v, u]) => { $(id).innerHTML = v + u; $(id).style.color = scol(v); });
