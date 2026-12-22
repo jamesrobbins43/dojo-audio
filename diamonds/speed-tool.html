@@ -2038,6 +2038,7 @@ function placeStatus() {
   const sr = stage.getBoundingClientRect(), sb = $('scBtn'), rl = sb && sb.offsetWidth ? sb.getBoundingClientRect().left : res.getBoundingClientRect().left, b = sv.getBoundingClientRect(); // CJ Dec 21: between the diagram and the Scores button
   const top = b.top + b.height * 50 / sv.viewBox.baseVal.height, bot = b.top + b.height * (sv.viewBox.baseVal.height - 14) / sv.viewBox.baseVal.height, l = b.left + b.width * 218 / 260 + 40;
   st.style.left = ((l + rl) / 2 - sr.left) + 'px'; st.style.top = ((top + bot) / 2 - sr.top) + 'px'; st.style.width = Math.max(120, Math.min(230, rl - l - 56)) + 'px';
+  { const vb = sv.viewBox.baseVal, y = b.top + b.height * (50 + 59 * 1.5) / vb.height, g = $('sBig').getBoundingClientRect(); st.style.top = (parseFloat(st.style.top) + y - (g.top + g.bottom) / 2) + 'px'; } // CJ Dec 22: instruction level with the diagram's 2nd fret
 }
 addEventListener('resize', () => requestAnimationFrame(placeStatus));
 function fitBoard() {
@@ -2647,6 +2648,7 @@ renderSettings(); renderChecks(); renderHeader(); drawBoard(); modeUI(); renderR
 .schd h2{margin:0;font-size:22px;font-weight:700}
 .scx{border:0;background:transparent;color:var(--muted);font-size:30px;line-height:1;cursor:pointer;padding:0 4px}.scx:hover{color:var(--fg)}
 .wrap.scopen .results .card{border-color:#2c2722}
+.ss-play .rcol .status .big{font-size:32px!important} /* CJ Dec 22: instruction slightly bigger */
 </style>
 </body>
 </html>

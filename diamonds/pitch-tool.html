@@ -300,6 +300,7 @@ button.btn:not(.ico),button.chg,button.link,button.tap,button[data-m],button[dat
 .schd h2{margin:0;font-size:22px;font-weight:700}
 .scx{border:0;background:transparent;color:var(--muted);font-size:30px;line-height:1;cursor:pointer;padding:0 4px}.scx:hover{color:var(--fg)}
 .wrap.scopen .results .card{border-color:#2c2722}
+.ss-play .rcol .status .big{font-size:32px!important} /* CJ Dec 22: instruction slightly bigger */
 .wrap.scopen .audt{font-size:26px;align-items:center;margin-top:14px;padding-top:12px}.wrap.scopen .audt b{font-size:64px;line-height:1}.wrap.scopen .audt b small{font-size:.45em} /* CJ Dec 22: bigger Total in the Scores pop-up */
 </style>
 <style>
@@ -2074,6 +2075,7 @@ function placeStatus() {
   else { const sv = $('board').querySelector('svg'); if (!sv) return; const b = sv.getBoundingClientRect(); top = b.top + b.height * 50 / sv.viewBox.baseVal.height; bot = b.top + b.height * (sv.viewBox.baseVal.height - 14) / sv.viewBox.baseVal.height; right = b.left + b.width * 218 / 260 + 40; }
   const l = right, w = Math.max(170, Math.min(240, rl - l - 24));
   st.style.left = ((l + rl) / 2 - sr.left) + 'px'; st.style.top = ((top + bot) / 2 - sr.top) + 'px'; st.style.width = w + 'px';
+  if (!showing) { const sv = $('board').querySelector('svg'), vb = sv.viewBox.baseVal, b = sv.getBoundingClientRect(), y = b.top + b.height * (50 + 59 * 1.5) / vb.height, g = $('sBig').getBoundingClientRect(); st.style.top = (parseFloat(st.style.top) + y - (g.top + g.bottom) / 2) + 'px'; } // CJ Dec 22: instruction level with the diagram's 2nd fret
 }
 addEventListener('resize', () => requestAnimationFrame(placeStatus));
 function fitBoard() {
