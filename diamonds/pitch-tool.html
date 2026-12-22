@@ -622,7 +622,7 @@ body:has(.ss-play){padding-block:4px 8px}
     <section class="stage" id="stage" data-cin-at=".status">
       <div class="cname" id="cname"></div>
       <div class="csub" id="capoLine" hidden></div>
-      <div class="brow modes" role="group" aria-label="Mode"><div class="mcol"><button type="button" data-m="practice" aria-pressed="true">Practice</button><button type="button" data-m="record" aria-pressed="false">Audition</button></div><div class="board" id="board"></div><div class="card prac-only stg" id="stgCard"><h2>Your strengths</h2><div id="stgBox"></div></div><div class="mcol rcol"><div class="fing" id="fingLine" aria-live="polite"></div><div class="status"><div class="big" id="sBig">Ready</div><div class="hold" aria-hidden="true"><i id="hold"></i></div><div class="small" id="sSmall"></div></div></div></div>
+      <div class="brow modes" role="group" aria-label="Mode"><div class="mcol"><button type="button" data-m="practice" aria-pressed="true">Practice</button><button type="button" data-m="record" aria-pressed="false">Audition</button></div><div class="tset prac-only" id="tset"></div><div class="board" id="board"></div><div class="card prac-only stg" id="stgCard"><h2>Your strengths</h2><div id="stgBox"></div></div><div class="mcol rcol"><div class="fing" id="fingLine" aria-live="polite"></div><div class="status"><div class="big" id="sBig">Ready</div><div class="hold" aria-hidden="true"><i id="hold"></i></div><div class="small" id="sSmall"></div></div></div></div>
       <button type="button" class="scbtn" id="scBtn" aria-haspopup="dialog" aria-controls="scPop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 20V12M10 20V6M15 20v-9M20 20V9"/></svg><span class="sl" id="scLab">Scores</span><span class="sv" id="scSub"></span><span class="sd" id="scDots"></span></button>
       <div class="bar">
         <div class="l"><button class="btn" id="back" type="button" hidden style="display:none">Back</button><!-- CJ Dec 7: no Back button --></div><!-- CJ Dec 7: play/pause sits with the hear + next icons -->
@@ -1845,11 +1845,11 @@ function triVoice(t, lo, inv) {
 }
 
 // ---------- state ----------
-let P = { key: 7, sec: 'anchor', i: 0, set: 0, inv: 0, tst: 'worship', mode: 'practice', nomic: false, best: {}, prac: {} };
+let P = { key: 7, sec: 'anchor', i: 0, set: 0, inv: 0, tst: 'worship', mode: 'practice', nomic: false, best: {}, prac: {}, pool: {} };
 try { const s = JSON.parse(localStorage.getItem('dgu-dia-pitch') || '{}');
   if (COURSE[s.key]) P.key = s.key; if (s.sec === 'triad') P.sec = 'triad'; if (s.i >= 0) P.i = s.i; if (s.tst === 'std') P.tst = 'std'; if (s.set >= 0 && s.set < (P.tst === 'std' ? 4 : 2)) P.set = s.set; if (s.inv >= 0 && s.inv < 3) P.inv = s.inv;
-  if (s.best && typeof s.best === 'object') P.best = s.best; P.nomic = !!s.nomic; if (s.prac && typeof s.prac === 'object') P.prac = s.prac; } catch (e) {}
-const saveP = () => { try { localStorage.setItem('dgu-dia-pitch', JSON.stringify({ key: P.key, sec: P.sec, i: P.i, set: P.set, inv: P.inv, tst: P.tst, best: P.best, nomic: P.nomic, prac: P.prac })); } catch (e) {} };
+  if (s.best && typeof s.best === 'object') P.best = s.best; P.nomic = !!s.nomic; if (s.prac && typeof s.prac === 'object') P.prac = s.prac; if (s.pool && typeof s.pool === 'object') P.pool = s.pool; } catch (e) {}
+const saveP = () => { try { localStorage.setItem('dgu-dia-pitch', JSON.stringify({ key: P.key, sec: P.sec, i: P.i, set: P.set, inv: P.inv, tst: P.tst, best: P.best, nomic: P.nomic, prac: P.prac, pool: P.pool })); } catch (e) {} };
 const listFor = sec => sec === 'anchor' ? COURSE[P.key].anchor.map(c => Object.assign({ group: 'anchor' }, c))
   : P.tst === 'std' ? COURSE[P.key].triads.map(t => ({ group: 'triad', name: t.name, frets: triVoice(t, SETS_S[P.set].lo, P.inv) }))
   // CJ Dec 21: Worship triads = 3 cards, one per ACE shape, titled with the two chords that share it (1/6m, 4/2m, 5/3m).
@@ -1949,16 +1949,25 @@ function dguKeyPicker(sel) {
 let KP = null;
 function renderKeySel() { $('keySel').innerHTML = Object.keys(COURSE).map(Number).sort((a, b) => (a + 3) % 12 - (b + 3) % 12).map(k => `<option value="${k}">${KEYNAME(k)}</option>`) /* CJ Dec 7: A first, then up */.join(''); $('keySel').value = P.key; if (!KP) KP = dguKeyPicker($('keySel')); else KP.sync(); }
 $('keySel').onchange = () => { P.key = +$('keySel').value; spellKey(P.key); halt(); pick(P.sec, 0); startExercise(); };
+// CJ Dec 22: Practice = choose which chords to work on (same as Step 2). No picks = every chord; first tap = only that chord, more taps add, taking the last one out = all again
+const poolKey = () => P.key + ':' + P.sec + (P.sec === 'triad' ? ':' + P.tst + ':' + P.set + ':' + P.inv : '');
+function picks2() { if (P.mode === 'record') return []; const l = listFor(P.sec), p = (P.pool[poolKey()] || []).filter(n => l.some(c => c.name === n)); return p.length === l.length ? [] : p; }
+function renderSet() { const el = $('tset'); if (!el) return; const p = picks2(), all = listFor(P.sec);
+  el.innerHTML = `<div class="tup"><div class="tq2">${p.length ? `Only <b>${all.filter(c => p.includes(c.name)).map(nameHTML).join('</b>, <b>')}</b>` : `All ${all.length} chords`}</div>${p.length ? '<button type="button" class="tall">Use all chords</button>' : '<div class="th">Tap the chords above to work on just those.</div>'}</div>`; }
+function tapPick(i) { const l = listFor(P.sec), n = l[i].name, p = picks2(), k = poolKey(), out = p.includes(n);
+  P.pool[k] = out ? p.filter(x => x !== n) : [...p, n]; const q = picks2();
+  halt(); pick(P.sec, out ? Math.max(0, l.findIndex(c => q.includes(c.name))) : i); aud = null; freshRun(true); }
+$('tset').addEventListener('click', e => { if (!e.target.closest('.tall')) return; P.pool[poolKey()] = []; saveP(); halt(); freshRun(true); });
 function renderStrip() {
-  renderKeySel();
+  renderKeySel(); renderSet(); const picked = picks2();
   document.querySelectorAll('.secs [data-s]').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.s === P.sec)); b.innerHTML = (b.dataset.s === 'anchor' ? 'Open' : 'Triads') + (connected && secDone(b.dataset.s) ? '' : ''); });
   $('tSetW').hidden = false; $('tSetW').style.visibility = P.sec === 'triad' ? '' : 'hidden'; // CJ Dec 7: same space in Open and Triads, nothing moves
   $('tStyle').innerHTML = TSTYLES.map(([v, l]) => `<option value="${v}">${l}</option>`).join(''); $('tStyle').value = P.tst;
   $('tSet').innerHTML = curSets().map((s, i) => `<option value="${i}">${s.label}</option>`).join('');
   $('tSet').value = P.set; $('tInv').innerHTML = curInvs().map((s, i) => `<option value="${i}">${s}</option>`).join(''); $('tInv').value = P.inv;
   const card = (c, sec, i) => { const b = !connected || P.mode !== 'record' ? null : (aud && sec === P.sec ? aud.res[i] : null); // CJ Dec 7: Audition shows only this audition's scores; Practice never shows a number
-    return `<button type="button" class="cardc${sec === P.sec && i === P.i ? ' sel' : ''}" data-sec="${sec}" data-i="${i}" aria-label="${esc(c.name.replace('b', ' flat').replace('#', ' sharp').replace('/', ' over '))}">
-      ${b != null ? `<span class="best" style="color:${scol(b)}">${b}</span>` : ''}<span class="cn">${nameHTML(c)}</span>${cardSVG(c)}</button>`; };
+    return `<button type="button" class="cardc${sec === P.sec && i === P.i ? ' sel' : ''}${picked.length && !picked.includes(c.name) ? ' out' : ''}" data-sec="${sec}" data-i="${i}"${P.mode === 'record' ? '' : ` title="${!picked.length ? 'Tap to practice only this chord' : picked.includes(c.name) ? 'Tap to take it out' : 'Tap to add it'}"`} aria-label="${esc(c.name.replace('b', ' flat').replace('#', ' sharp').replace('/', ' over '))}">
+      ${b != null ? `<span class="best" style="color:${scol(b)}">${b}</span>` : ''}<span class="cn">${nameHTML(c)}</span>${cardSVG(c)}${picked.includes(c.name) ? '<span class="pk" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2.5 6.4 5 8.8 9.6 3.6" fill="none" stroke="#001218" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' : ''}</button>`; };
   $('cStrip').innerHTML = listFor(P.sec).map((c, i) => card(c, P.sec, i)).join('');
   { const st0 = $('cStrip'), c0 = st0.querySelector('.cardc'), n = Math.max(listFor('anchor').length, listFor('triad').length); // CJ Dec 7: strip keeps the width of the bigger set
     if (c0) { const cs = getComputedStyle(st0), gap = parseFloat(cs.columnGap || cs.gap) || 0, pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight); st0.style.minWidth = ''; st0.style.width = Math.ceil(n * c0.offsetWidth + (n - 1) * gap + pad) + 'px'; st0.style.maxWidth = '100%'; st0.style.justifyContent = 'flex-start'; } }
@@ -1969,7 +1978,7 @@ $('keys').addEventListener('click', e => { const b = e.target.closest('[data-k]'
 $('tSet').onchange = () => { P.set = +$('tSet').value; saveP(); if (P.sec === 'triad') { halt(); CUR = listFor('triad')[P.i] || listFor('triad')[0]; startExercise(); } };
 $('tStyle').onchange = () => { P.tst = $('tStyle').value === 'std' ? 'std' : 'worship'; P.set = 0; P.inv = 0; saveP(); renderStrip(); if (P.sec === 'triad') { halt(); CUR = listFor('triad')[P.i] || listFor('triad')[0]; startExercise(); } };
 $('tInv').onchange = () => { P.inv = +$('tInv').value; saveP(); if (P.sec === 'triad') { halt(); CUR = listFor('triad')[P.i] || listFor('triad')[0]; startExercise(); } };
-$('cStrip').addEventListener('click', e => { const b = e.target.closest('[data-sec]'); if (!b) return; halt(); pick(b.dataset.sec, +b.dataset.i); startExercise(); });
+$('cStrip').addEventListener('click', e => { const b = e.target.closest('[data-sec]'); if (!b) return; if (P.mode !== 'record') return tapPick(+b.dataset.i); halt(); pick(b.dataset.sec, +b.dataset.i); startExercise(); });
 document.querySelector('.secs').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (!b || b.dataset.s === P.sec) return; halt(); pick(b.dataset.s, 0); startExercise(); });
 $('bigGo').onclick = () => { stopDemo(); startExercise(); };
 
@@ -2196,8 +2205,9 @@ function showRes() {
   c.style.height = Math.round(h / (parseFloat(c.style.zoom) || 1)) + 'px';
   requestAnimationFrame(placeStatus);
 }
-function freshRun() {
-  hideResults();
+function freshRun(wait) { // wait = show the chord and wait for Start
+  hideResults(); idle = false;
+  { const q = picks2(), l = listFor(P.sec); if (q.length && !q.includes(CUR.name)) pick(P.sec, l.findIndex(c => q.includes(c.name))); } // Practice stays inside the picked chords
   $('wrap').classList.remove('showres'); requestAnimationFrame(placeStatus);
   if (aud && listFor(P.sec).every((c, i) => aud.res[i] != null)) aud = null; // finished: Go again / Redo start a new audition
   if (P.mode === 'record' && !aud) { aud = { res: [] }; if (P.i !== 0) pick(P.sec, 0); }
@@ -2209,6 +2219,7 @@ function freshRun() {
   $('passB').className = 'passb'; $('passB').innerHTML = '';
   if (P.mode === 'practice' && !connected) { status('Practice', 'Hear it, play it, then check yourself'); paused = false; done = false; buttons(); $('go').disabled = true; return; }
   $('go').disabled = false;
+  if (wait) { idle = true; running = false; paused = false; done = false; status('Ready', 'Press Start or Space when your guitar is in hand'); return buttons(); }
   status('Get ready', P.mode === 'record' ? 'Strum the chord once' : 'Pick each string, then strum the chord');
   running = true; paused = false; done = false; buttons();
   begin(runSteps()); // CJ Dec 7: no Ready count-in in Step 1 (not timed): straight to the prompt
@@ -2223,7 +2234,7 @@ $('toSet').onclick = toSettings;
 // Back (CJ Dec 3, no Settings screen): the previous chord of this section
 $('back').onclick = () => { const l = listFor(P.sec); halt(); pick(P.sec, (P.i - 1 + l.length) % l.length); startExercise(); };
 // Next chord (CJ Dec 2): the next chord of this section, round to the first after the last
-$('nextC').onclick = () => { const l = listFor(P.sec); halt(); pick(P.sec, (P.i + 1) % l.length); startExercise(); };
+$('nextC').onclick = () => { const l = listFor(P.sec); halt(); const q = picks2(); let i = P.i; do i = (i + 1) % l.length; while (q.length && !q.includes(l[i].name)); pick(P.sec, i); startExercise(); }; // CJ Dec 22: only the picked chords; one pick = the same chord again
 $('go').onclick = () => {
   if (idle) { idle = false; return freshRun(); }
   if (done) { halt(); return freshRun(); }
@@ -2354,7 +2365,7 @@ const finish0 = finish;
 finish = function () {
   if (P.mode === 'practice') { // no score in Practice: go round again
     { const O = scores(); if (O != null) { P.prac[bestKey(CUR)] = O; saveP(); } } $('stgBox').innerHTML = strengthsHTML(lastSc, stgWhy()); $('chdBox').innerHTML = chordsRank(); // CJ Dec 5: strengths vs focus next, no percentages
-    cur = -1; drawBoard(); status('Round done', 'Press Go again (or Space) to play it again', true);
+    cur = -1; drawBoard(); status('Round done', 'Press Play to repeat it' + (picks2().length === 1 ? '' : ', or the arrow for the next chord'), true);
     done = true; running = false; prepCancel($('stage')); showRes(); buttons(); // CJ Dec 7: results replace the diagram until Go again
     return;
   }
@@ -2425,7 +2436,7 @@ function howStart() {
   const W = $('wrap'), q = s => W.querySelector(s), steps = [
     [() => q('.cside .kp') || $('keyW'), 'Pick your band\'s key', false],
     [() => q('.cside .secs'), 'Start with Open chords', true],
-    [() => $('cStrip'), 'Tap a chord to learn it', true],
+    [() => $('cStrip'), 'Practice them all, or tap the ones you want to work on', true],
     [() => q('.modes .mcol'), 'Practice: one string at a time, then strum. Audition: one strum, get a score.', false],
     [() => $('go'), 'Press Play or Space to start', false]
   ].filter(st => shown(st[0]()));
@@ -2602,5 +2613,16 @@ if (!connected && !P.nomic) { openTool(); openPop(); } // CJ Dec 7: first visit 
 
 
 </script>
+<style>/* CJ Dec 22: choose which chords to practice (as Step 2) */
+.tset{text-align:left;color:var(--fg)}
+.tset .tq2{font-size:17px;font-weight:600;line-height:1.5}.tset .tq2 b{color:var(--brand);white-space:nowrap}
+.tset .th{font-size:15px;color:var(--muted);line-height:1.5;margin-top:4px}
+.tset .tall{margin-top:8px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--fg);padding:6px 14px;font:600 14px/1.2 var(--body,var(--font))}.tset .tall:hover{border-color:var(--brand)}
+.tset .th,.tset .tq2{font-family:var(--body,var(--font))}
+@media (min-width:901px){.tset{position:absolute;inset:0;pointer-events:none}.tset .tup{pointer-events:auto;position:absolute;left:0;bottom:calc(50% + 40px);width:min(270px,26vw);z-index:3}.wrap.showres .tset{visibility:hidden}}
+@media (max-width:900px){.ss-play .brow.modes{flex-wrap:wrap;justify-content:center}.tset{flex:1 1 100%;order:1;text-align:center}.brow.modes .board{order:2}.brow.modes .mcol.rcol{order:3;flex:1 1 100%!important;align-items:center;text-align:center}}
+.strip .cardc.out{opacity:.4}.strip .cardc.out:hover{opacity:.75}
+.strip .cardc .pk{position:absolute;top:-8px;right:-4px;width:20px;height:20px;border-radius:50%;background:var(--brand);display:grid;place-items:center}.strip .cardc .pk svg{width:12px!important;height:12px!important}
+</style>
 </body>
 </html>
