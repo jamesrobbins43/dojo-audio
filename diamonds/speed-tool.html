@@ -1045,6 +1045,9 @@ const CM = (() => {
     let o = null; const mk = key(v);
     set.forEach(d => { const w = midi(d.frets, cap); if (key(w) === mk) return; const old = pv && key(w) === key(pv), dm = (d.opt || []).map(o => NQ.OPEN[o[0]] + o[1] + cap), f = fit(S, w.filter(m => m != null), old ? dm : tail.concat(dm)); // its own optional strings may ring too
       if ((beats(f, 0.6, 0.35) || (old && me.s - f.s > 1 && f.m < 0.3)) && (!o || f.s < o.s)) o = { s: f.s, c: d, old }; });
+    // capo missing or on the wrong fret: every note of the asked shape is off by the same number of frets (Dec 22)
+    if (cap) { let h = null; for (let k = -cap; k <= 3; k++) { if (!k) continue; const f = fit(S, notes.map(m => m + k), may.map(m => m + k)); if (beats(f, 2.5, 1.5) && (!h || f.s < h.s)) h = { s: f.s, k }; }
+      if (h && (!o || h.s < o.s)) { out.wrong = 'tuning'; out.k = h.k; return out; } }
     if (o) { out.wrong = 'chord'; out.name = o.c.name; out.chord = o.c; out.old = !!o.old; return out; }
     for (const k of [-1, 1, -2, 2]) { const f = fit(S, notes.map(m => m + k), []); if (beats(f, 2.5, 1.5) && (!o || f.s < o.s)) o = { s: f.s, k }; }
     // one string on another fret, or a muted string ringing open; look again with that change to see if there is a second one
@@ -1838,12 +1841,12 @@ COURSE[2] = {
 };
 COURSE[4] = {
   anchor: [
-    { name: 'E',     frets: [0,2,2,4,0,0],  anchor: [3] },
+    { name: 'E',     frets: [-1,7,9,9,0,0], anchor: [], opt: [[0,0]] }, // CJ Dec 22: the B shape moved up; the open low E may ring
     { name: 'F#m',   frets: [2,-1,2,2,0,0], anchor: [] },
     { name: 'G#m',   frets: [4,-1,4,4,0,0], anchor: [3] },
     { name: 'A',     frets: [-1,0,2,4,0,0], anchor: [3] },
     { name: 'B',     frets: [-1,2,4,4,0,0], anchor: [3] },
-    { name: 'C#m',   frets: [-1,4,2,4,0,0], anchor: [3] },
+    { name: 'C#m',   frets: [-1,4,6,6,0,0], anchor: [] }, // CJ Dec 22: the B shape moved up
     { name: 'E/G#',  frets: [4,-1,2,4,0,0], anchor: [3] },
     { name: 'B/D#',  frets: [-1,6,4,4,0,-1], anchor: [3] } // CJ Dec 22: no open high E
   ],
@@ -2196,11 +2199,21 @@ function analyze(x, sr) {
   if (r.m && r.m.note && !r.m.note.open) { const q = r.strings[r.m.note.s]; if (q) { q.present = false; q.shared = false; q.off = true; } } // the wrong fret: that string isn't sounding its note
   return r;
 }
+// CJ Dec 22: wrong notes twice in a row in a capo key: one more line with the capo's fret, until a strum is right
+let capN = 0, capK = '';
+function capoHint(bad) {
+  const k = P.sec + P.key; if (k !== capK) { capK = k; capN = 0; }
+  capN = bad ? capN + 1 : 0; if (!st.capo || capN < 2 || /capo/.test($('sBig').textContent)) return;
+  $('sSmall').insertAdjacentHTML('beforeend', `<span class="capr">Check your capo: fret ${st.capo}</span>`);
+}
+// a muted string is not a wrong note
+const badStrum = r => !!(r.m && (r.m.wrong || (r.m.note && !r.m.note.open)));
 // what the student reads when the chord was not right (r.m = CM.match)
 function matchSay(m) {
   const me = nameHTML(CUR), cap = st.capo;
   if (m.wrong === 'chord') return ['Sounds like ' + nameHTML(m.chord), `This chord is ${me}. Check the diagram, then strum again.`];
-  if (m.wrong === 'tuning') return [`Sounds ${Math.abs(m.k) === 1 ? 'a half step' : 'a whole step'} ${m.k < 0 ? 'low' : 'high'}`, `Check your tuning${cap ? ' and capo' : ''}, then strum again.`];
+  if (m.wrong === 'tuning' && cap) return [`Check your capo: fret ${cap}`, "If it's already there, check your tuning, then strum again."]; // CJ Dec 22: every note is off by the same number of frets
+  if (m.wrong === 'tuning') return [`Sounds ${Math.abs(m.k) === 1 ? 'a half step' : 'a whole step'} ${m.k < 0 ? 'low' : 'high'}`, `Check your tuning, then strum again.`];
   if (m.wrong === 'notes') return [`That isn't ${me}`, 'More than one note is off. Check the diagram, then strum again.'];
   if (m.note) { const n = m.note, nt = plainNote((n.midi - cap + 120) % 12);
     return n.open ? [`Mute the ${sLabelAny(n.s)} string`, `It isn't part of ${me}.`] : [`Wrong note on the ${sLabelAny(n.s)} string`, `You played ${nt}. It should be ${plainNote(shapePc(n.s))}.`]; }
@@ -2419,7 +2432,8 @@ function listen() {
     strum = { r, j }; marks = {};
     played().forEach(s => { const q = r.strings[s]; if (q && !q.shared) marks[s] = q.present ? (q.cents != null && Math.abs(q.cents) > 15 ? 'warn' : 'good') : 'bad'; });
     drawBoard();
-    if (!chordOK(r)) { const say = r.m && matchSay(r.m); status(say ? say[0] : 'Not quite', say ? say[1].replace('Check the diagram, then strum again.', 'Strum again, the clock is running.') : 'Fix it and strum again. The clock is still running.'); if (say) $('sBig').innerHTML = say[0]; if (r.m && r.m.note) { marks[r.m.note.s] = 'bad'; drawBoard(); } pTips(j.tips); return again(); }
+    if (!chordOK(r)) { const say = r.m && matchSay(r.m); status(say ? say[0] : 'Not quite', say ? say[1].replace('Check the diagram, then strum again.', 'Strum again, the clock is running.') : 'Fix it and strum again. The clock is still running.'); if (say) $('sBig').innerHTML = say[0]; capoHint(badStrum(r)); if (r.m && r.m.note) { marks[r.m.note.s] = 'bad'; drawBoard(); } pTips(j.tips); return again(); }
+    capN = 0;
     // Pitch (CJ Dec 4 rule) and Clarity from this one strum
     const pl = played(), off = r.strings.filter(q => q && q.present && !q.shared && q.cents != null);
     const p = off.length ? clamp(off.reduce((a, q) => a + tuneScore(q.cents), 0) / off.length) : 10;
@@ -2650,7 +2664,7 @@ renderSettings(); renderChecks(); renderHeader(); drawBoard(); modeUI(); renderR
   new MutationObserver(addSpk).observe(strip, { childList: true }); addSpk();
   // CJ's recorded chords, new guitar (Dec 22): suhr/open-chords/<Key>/<degree>.m4a (cards are in the order 1 2m 3m 4 5 6m 1/3 5/7) and suhr/triads/<strings>_<frets>.m4a (worship triads).
   // The sounds before that: dojo-audio 2d1ef10, diamonds/open-chords/ (open chords only)
-  const SRC = 'https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/8f2d387b1d0a741e907c901a81bde09c0a5f5304/diamonds/suhr/';
+  const SRC = 'https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/9c582e1144f011524d22ab37d9fecb2a2f6e1bdb/diamonds/suhr/';
   const KF = ['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'], DEG = ['1','2m','3m','4','5','6m','1-3','5-7'];
   const recOf = (sec, i, c) => { if (sec === 'anchor') return i < DEG.length ? 'open-chords/' + KF[P.key] + '/' + DEG[i] : null;
     const on = c.frets.filter(f => f >= 0), g = { 2: 'DGB', 3: 'GBE' }[c.frets.findIndex(f => f >= 0)]; return P.tst !== 'std' && g ? 'triads/' + g + '_' + on.join('-') : null; };
@@ -2905,6 +2919,9 @@ html,body{background:#111111!important}.cardc{background:#1f1f1f!important}.ss-p
 #sVol svg{width:20px;height:20px;display:block}#sVol .x{display:none}#sVol.off .x{display:block}#sVol.off .w{display:none}
 @media (min-width:1180px){.ss-play .crow2 #sVol{justify-self:start;align-self:end;margin-left:-28px}}
 @media (max-width:640px){.ss-play .crow2 #sVol{position:absolute;left:0;top:18px;width:auto;flex-direction:row-reverse}#sVol .vb{width:110px;height:34px}#sVol input{width:110px;transform:translate(-50%,-50%)}}
+</style>
+<style>/* CJ Dec 22: capo reminder under the message */
+.capr{display:block;margin-top:8px;color:var(--brand,#18CEFB);font-weight:600}
 </style>
 </body>
 </html>
