@@ -1037,25 +1037,29 @@ const CM = (() => {
   }
   const midi = (fr, cap) => fr.map((f, s) => f >= 0 ? NQ.OPEN[s] + f + cap : null);
   const key = a => [...new Set(a.filter(m => m != null))].sort((x, y) => x - y).join();
-  function match(x, sr, c, set, cap) {
+  // prev = the chord just before this one (Step 3): on the strings this chord doesn't use, its notes may still be ringing
+  function match(x, sr, c, set, cap, prev) {
     const S = sound(x, sr), v = midi(c.frets, cap), notes = v.filter(m => m != null), may = (c.opt || []).map(o => NQ.OPEN[o[0]] + o[1] + cap);
+    const pv = prev ? midi(prev.frets, cap) : null, tail = pv ? pv.filter((m, s) => m != null && c.frets[s] < 0) : []; may.push(...tail);
     const me = fit(S, notes, may), out = { wrong: null, note: null, name: null, ringing: 0, of: notes.length };
     out.ringing = notes.filter(m => S.L.some(p => Math.abs(NQ.cents(p.f, NQ.mf(m)) - S.g) < TOL && p.d > -30)).length;
     const beats = (f, t, tu) => me.s - f.s > t && me.u - f.u > tu;
     // another chord of the set explains the sound better (only when something extra sounded: a missing string alone is not a wrong chord)
     let o = null; const mk = key(v);
-    set.forEach(d => { const w = midi(d.frets, cap); if (key(w) === mk) return; const f = fit(S, w.filter(m => m != null), []); if (beats(f, 0.6, 0.35) && (!o || f.s < o.s)) o = { s: f.s, c: d }; });
-    if (o) { out.wrong = 'chord'; out.name = o.c.name; out.chord = o.c; return out; }
+    set.forEach(d => { const w = midi(d.frets, cap); if (key(w) === mk) return; const old = pv && key(w) === key(pv), f = fit(S, w.filter(m => m != null), old ? [] : tail);
+      if ((beats(f, 0.6, 0.35) || (old && me.s - f.s > 1 && f.m < 0.3)) && (!o || f.s < o.s)) o = { s: f.s, c: d, old }; });
+    if (o) { out.wrong = 'chord'; out.name = o.c.name; out.chord = o.c; out.old = !!o.old; return out; }
     for (const k of [-1, 1, -2, 2]) { const f = fit(S, notes.map(m => m + k), []); if (beats(f, 2.5, 1.5) && (!o || f.s < o.s)) o = { s: f.s, k }; }
     // one string on another fret, or a muted string ringing open; look again with that change to see if there is a second one
     const pcs = new Set(notes.map(m => m % 12)), bass = Math.min(...notes), bad = []; let fr = c.frets.slice(), cur = me;
+    // a driven amp adds many extra tones, so there one wrong note has to stand out more (CJ's driven takes, Dec 22)
     for (let round = 0; round < 3; round++) {
       let a = null;
       for (let s = 0; s < 6; s++) {
         const f0 = c.frets[s], L = [];
         if (fr[s] !== f0) continue;
         if (f0 < 0) { if (!(c.opt || []).some(q => q[0] === s)) L.push(0); } else { for (let q = Math.max(0, f0 - 2); q <= f0 + 2; q++) if (q !== f0) L.push(q); if (f0 > 2) L.push(0); }
-        for (const q of L) { const w = fr.slice(); w[s] = q; const f = fit(S, midi(w, cap).filter(m => m != null), may); if (cur.s - f.s > 1.2 && cur.u - f.u > 0.8 && (!a || f.s < a.f.s)) a = { f, s, fret: q, fr: w }; }
+        for (const q of L) { const w = fr.slice(); w[s] = q; const f = fit(S, midi(w, cap).filter(m => m != null), may); if (cur.s - f.s > Math.max(1.2, me.u * 0.12) && cur.u - f.u > Math.max(0.8, me.u * 0.084) && (!a || f.s < a.f.s)) a = { f, s, fret: q, fr: w }; }
       }
       if (!a) break;
       const m = NQ.OPEN[a.s] + a.fret + cap;
