@@ -1873,6 +1873,7 @@ function triVoice(t, lo, inv) {
 }
 
 // ---------- state ----------
+const SPELL = k => [7, 2, 9, 4, 11].includes(k) ? ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'] : ['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
 let P = { key: 7, sec: 'anchor', i: 0, set: 0, inv: 0, tst: 'worship', mode: 'practice', nomic: false, best: {}, prac: {} };
 try { const s = JSON.parse(localStorage.getItem('dgu-dia-pitch') || '{}');
   if (COURSE[s.key]) P.key = s.key; if (s.sec === 'triad') P.sec = 'triad'; if (s.i >= 0) P.i = s.i; if (s.tst === 'std') P.tst = 'std'; if (s.set >= 0 && s.set < (P.tst === 'std' ? 4 : 2)) P.set = s.set; if (s.inv >= 0 && s.inv < 3) P.inv = s.inv;
@@ -1938,7 +1939,6 @@ function cardSVG(c) {
 
 // ---------- settings screen ----------
 // spell notes the way the key does (CJ Dec 2): sharp keys use sharps (F♯ in G), flat keys use flats
-const SPELL = k => [7, 2, 9, 4, 11].includes(k) ? ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'] : ['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
 let SND = SPELL(7);
 // shapes (and their note names) are spelled in the shape key (G = sharps); sounding names in the real key
 function spellKey(k) { st.capo = P.sec === 'triad' ? 0 : capoOf(k); /* CJ Dec 21: no capo for Triads, they play in the real key */ SPELL((k - st.capo + 12) % 12).forEach((n, i) => NOTE[i] = n); if (k === 6 && !st.capo) NOTE[11] = 'Cb'; SND = SPELL(k); if (k === 6) { SND = SND.slice(); SND[11] = 'Cb'; } }
