@@ -1810,7 +1810,7 @@ const listFor = sec => sec === 'anchor' ? COURSE[P.key].anchor.map(c => Object.a
   // The card is one shape, so it is one chord check and one score; name = the major chord (key chart, sounds), pair = both names for display.
   : [[0, 5], [3, 1], [4, 2]].map(([a, b]) => { const T = COURSE[P.key].triads; return { group: 'triad', name: T[a].name, pair: [T[a].name, T[b].name], frets: T[a].v[P.set][P.inv] }; });
 // a chord's name as shown: both names for a Worship triad card ("E / C♯m"), otherwise the chord name
-const nameHTML = c => c && c.pair ? c.pair.map(chordHTML).join('<span class="pr"> / </span>') : nameHTML(c);
+const nameHTML = c => c && c.pair ? c.pair.map(chordHTML).join('<span class="pr"> / </span>') : chordHTML(c.name);
 const namePlain = (c, f) => c && c.pair ? c.pair.map(f).join(' / ') : f(c.name);
 let CUR = listFor(P.sec)[P.i] || listFor('anchor')[0];
 const bestKey = c => P.key + ':' + c.group + ':' + c.name + ':' + c.frets.join(',');
