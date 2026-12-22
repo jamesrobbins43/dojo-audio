@@ -1042,7 +1042,7 @@ const CM = (() => {
     const beats = (f, t, tu) => me.s - f.s > t && me.u - f.u > tu;
     // another chord of the set explains the sound better (only when something extra sounded: a missing string alone is not a wrong chord)
     let o = null; const mk = key(v);
-    set.forEach(d => { const w = midi(d.frets, cap); if (key(w) === mk) return; const old = pv && key(w) === key(pv), f = fit(S, w.filter(m => m != null), old ? [] : tail);
+    set.forEach(d => { const w = midi(d.frets, cap); if (key(w) === mk) return; const old = pv && key(w) === key(pv), dm = (d.opt || []).map(o => NQ.OPEN[o[0]] + o[1] + cap), f = fit(S, w.filter(m => m != null), old ? dm : tail.concat(dm)); // its own optional strings may ring too
       if ((beats(f, 0.6, 0.35) || (old && me.s - f.s > 1 && f.m < 0.3)) && (!o || f.s < o.s)) o = { s: f.s, c: d, old }; });
     if (o) { out.wrong = 'chord'; out.name = o.c.name; out.chord = o.c; out.old = !!o.old; return out; }
     for (const k of [-1, 1, -2, 2]) { const f = fit(S, notes.map(m => m + k), []); if (beats(f, 2.5, 1.5) && (!o || f.s < o.s)) o = { s: f.s, k }; }
@@ -1168,7 +1168,7 @@ function drawBoard() {
       g += `</g>`;
     }
   }
-  (c.opt || []).forEach(([s, f]) => { if (fr[s] >= 0) return; const x = sx(s); if (f === 0) g += `<circle cx="${x}" cy="${y0 - 22}" r="13" fill="none" stroke="#6d655c" stroke-width="2" stroke-dasharray="3 3"/>`; else g += `<circle cx="${x}" cy="${y0 + (f - first + 0.5) * fh}" r="13" fill="none" stroke="#6d655c" stroke-width="2" stroke-dasharray="3 3"/>`; });
+  (c.opt || []).forEach(([s, f, quiet]) => { if (quiet || fr[s] >= 0) return; const x = sx(s); if (f === 0) g += `<circle cx="${x}" cy="${y0 - 22}" r="13" fill="none" stroke="#6d655c" stroke-width="2" stroke-dasharray="3 3"/>`; else g += `<circle cx="${x}" cy="${y0 + (f - first + 0.5) * fh}" r="13" fill="none" stroke="#6d655c" stroke-width="2" stroke-dasharray="3 3"/>`; });
   g += '</svg>';
   $('board').innerHTML = g; requestAnimationFrame(placeStatus);
 }
@@ -1821,15 +1821,16 @@ COURSE[0] = {
   ],
   triads: ace(0, ['C','Dm','Em','F','G','Am'])
 };
+// CJ Dec 22: G, Bm and D/F# leave out the open high E; no penalty if it rings ([string, fret, 1] = may ring, drawn as muted)
 COURSE[2] = {
   anchor: [
     { name: 'D/A', frets: [-1,0,0,2,3,0],  anchor: [4] },
     { name: 'Em',  frets: [0,2,-1,0,3,0],  anchor: [4] },
     { name: 'F#m', frets: [2,-1,2,2,-1,0], anchor: [] }, // CJ Dec 21: open B muted
-    { name: 'G',   frets: [3,-1,0,2,3,0],  anchor: [4] },
+    { name: 'G',   frets: [3,-1,0,2,3,-1], anchor: [4], opt: [[5,0,1]] },
     { name: 'A',   frets: [-1,0,2,2,2,0],  anchor: [] }, // CJ Dec 21: normal A (x02220)
-    { name: 'Bm',  frets: [-1,2,-1,2,3,0], anchor: [4], opt: [[2,0]] },
-    { name: 'D/F#', frets: [2,-1,0,2,3,0], anchor: [4] },
+    { name: 'Bm',  frets: [-1,2,-1,2,3,-1], anchor: [4], opt: [[2,0],[5,0,1]] },
+    { name: 'D/F#', frets: [2,-1,0,2,3,-1], anchor: [4], opt: [[5,0,1]] },
     { name: 'A/C#', frets: [-1,4,2,2,2,0], anchor: [] } // CJ Dec 21: normal A with C# bass (x42220)
   ],
   triads: ace(2, ['D','Em','F#m','G','A','Bm'])
@@ -1843,7 +1844,7 @@ COURSE[4] = {
     { name: 'B',     frets: [-1,2,4,4,0,0], anchor: [3] },
     { name: 'C#m',   frets: [-1,4,2,4,0,0], anchor: [3] },
     { name: 'E/G#',  frets: [4,-1,2,4,0,0], anchor: [3] },
-    { name: 'B/D#',  frets: [-1,6,4,4,0,0], anchor: [3] }
+    { name: 'B/D#',  frets: [-1,6,4,4,0,-1], anchor: [3] } // CJ Dec 22: no open high E
   ],
   triads: ace(4, ['E','F#m','G#m','A','B','C#m'])
 };
@@ -1926,7 +1927,7 @@ $('celX').onclick = () => $('celeb').classList.remove('on');
 function cardSVG(c) {
   const fr = c.frets, on = fr.filter(f => f > 0), hi = on.length ? Math.max(...on) : 0, base = hi <= 4 ? 1 : Math.min(...on);
   const X0 = 22, DX = 15, Y0 = 22, DY = 19, W = X0 * 2 + DX * 5, /* CJ Dec 3: grid centered under the name */ NF = setFrets(c), H = Y0 + DY * NF + 4;
-  const opt = {}; (c.opt || []).forEach(o => opt[o[0]] = o[1]);
+  const opt = {}; (c.opt || []).forEach(o => { if (!o[2]) opt[o[0]] = o[1]; });
   let g = `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true" overflow="visible" style="overflow:visible">`; // room for "12fr" left of the grid
   for (let f = 0; f <= NF; f++) g += `<line x1="${X0}" x2="${X0 + 5 * DX}" y1="${Y0 + f * DY}" y2="${Y0 + f * DY}" stroke="${f === 0 && base === 1 ? '#d9d9d9' : '#4a4a4a'}" stroke-width="${f === 0 && base === 1 ? 4 : 1.5}"/>`;
   for (let s = 0; s < 6; s++) g += `<line x1="${X0 + s * DX}" x2="${X0 + s * DX}" y1="${Y0}" y2="${Y0 + NF * DY}" stroke="${fr[s] < 0 && opt[s] == null ? '#222' : '#a8a8a8'}" stroke-width="1.3"/>`;

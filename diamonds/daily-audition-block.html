@@ -1582,7 +1582,7 @@ const CM = (() => {
     const beats = (f, t, tu) => me.s - f.s > t && me.u - f.u > tu;
     // another chord of the set explains the sound better (only when something extra sounded: a missing string alone is not a wrong chord)
     let o = null; const mk = key(v);
-    set.forEach(d => { const w = midi(d.frets, cap); if (key(w) === mk) return; const old = pv && key(w) === key(pv), f = fit(S, w.filter(m => m != null), old ? [] : tail);
+    set.forEach(d => { const w = midi(d.frets, cap); if (key(w) === mk) return; const old = pv && key(w) === key(pv), dm = (d.opt || []).map(o => NQ.OPEN[o[0]] + o[1] + cap), f = fit(S, w.filter(m => m != null), old ? dm : tail.concat(dm)); // its own optional strings may ring too
       if ((beats(f, 0.6, 0.35) || (old && me.s - f.s > 1 && f.m < 0.3)) && (!o || f.s < o.s)) o = { s: f.s, c: d, old }; });
     if (o) { out.wrong = 'chord'; out.name = o.c.name; out.chord = o.c; out.old = !!o.old; return out; }
     for (const k of [-1, 1, -2, 2]) { const f = fit(S, notes.map(m => m + k), []); if (beats(f, 2.5, 1.5) && (!o || f.s < o.s)) o = { s: f.s, k }; }
@@ -1617,10 +1617,10 @@ const CM = (() => {
 const PSHF={
   G:{'1':[3,-1,0,0,3,3],'2m':[-1,0,2,0,1,3],'3m':[-1,2,-1,2,3,-1],'4':[-1,3,-1,0,3,3],'5':[-1,-1,0,2,3,3],'6m':[0,2,-1,0,3,3],'1/3':[-1,2,-1,0,3,3],'5/7':[2,-1,0,2,3,2]},
   C:{'1':[3,3,2,0,1,0],'2m':[-1,-1,0,2,1,1],'3m':[0,2,2,0,0,0],'4':[-1,3,3,0,1,0],'5':[3,-1,0,0,1,-1],'6m':[-1,0,2,0,1,0],'1/3':[0,3,2,0,1,0],'5/7':[-1,2,0,0,0,-1]},
-  D:{'1':[-1,0,0,2,3,0],'2m':[0,2,-1,0,3,0],'3m':[2,-1,2,2,-1,0],'4':[3,-1,0,2,3,0],'5':[-1,0,2,2,2,0],'6m':[-1,2,-1,2,3,0],'1/3':[2,-1,0,2,3,0],'5/7':[-1,4,2,2,2,0]},
-  E:{'1':[0,2,2,4,0,0],'2m':[-1,4,4,2,0,0],'3m':[4,-1,4,4,0,0],'4':[-1,0,2,4,0,0],'5':[-1,2,4,4,0,0],'6m':[-1,4,2,4,0,0],'1/3':[4,-1,2,4,0,0],'5/7':[-1,6,4,4,0,0]}};
+  D:{'1':[-1,0,0,2,3,0],'2m':[0,2,-1,0,3,0],'3m':[2,-1,2,2,-1,0],'4':[3,-1,0,2,3,-1],'5':[-1,0,2,2,2,0],'6m':[-1,2,-1,2,3,-1],'1/3':[2,-1,0,2,3,-1],'5/7':[-1,4,2,2,2,0]},
+  E:{'1':[0,2,2,4,0,0],'2m':[-1,4,4,2,0,0],'3m':[4,-1,4,4,0,0],'4':[-1,0,2,4,0,0],'5':[-1,2,4,4,0,0],'6m':[-1,4,2,4,0,0],'1/3':[4,-1,2,4,0,0],'5/7':[-1,6,4,4,0,-1]}}; // CJ Dec 22 2026: B/D\u266f without the open High E; key of D: G, Bm, D/F\u266f without it too, but it may ring (POPTF)
 // 1/3 and 5/7 in the C, D and E families are Claude's proposal (Dec 4 2026): the family's 1 and 5 shapes with the bass moved to the 3rd, like G/B and D/F\u266f in G.
-const POPTF={G:{'3m':[[2,0]],'4':[[2,2]],'5':[[1,0]]},C:{},D:{'6m':[[2,0]]},E:{}};
+const POPTF={G:{'3m':[[2,0]],'4':[[2,2]],'5':[[1,0]]},C:{},D:{'4':[[5,0]],'6m':[[2,0],[5,0]],'1/3':[[5,0]]},E:{}};
 const PCAPO={C:0,Db:1,D:0,Eb:1,E:0,F:1,Gb:2,G:0,Ab:1,A:2,Bb:3,B:4};
 const PFAM={C:'C',Db:'C',D:'D',Eb:'D',E:'E',F:'E',Gb:'E',G:'G',Ab:'G',A:'G',Bb:'G',B:'G'};
 const PSH=new Proxy({},{get:(o,n)=>(PSHF[PFAM[settings.key]]||{})[n]});
