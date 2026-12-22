@@ -2474,6 +2474,7 @@ function renderResults(L2) {
     const why = { Speed: A.length > 1 ? `Slowest: ${slow.c.name.replace('#', '♯')} at ${fmtS(slow.t)}` : `Average ${fmtS(avgT)}`,
       Pitch: Pp >= 90 ? 'Every chord close to in tune' : `Least in tune: ${lp.c.name.replace('#', '♯')}`,
       Clarity: C >= 95 ? 'Every chord sounded clean' : `Least clean: ${lc.c.name.replace('#', '♯')}` };
+    if (!aud) { why.Speed = ''; if (Pp >= 90) why.Pitch = ''; if (C >= 95) why.Clarity = ''; } // CJ Dec 22: fewer words in Practice; only name a chord that needs work
     $('stgBox').innerHTML = strengthsHTML({ Speed: S, Pitch: Pp, Clarity: C }, why);
   } else {
     const ts = L2.map(r => r.t);
@@ -2582,12 +2583,12 @@ renderSettings(); renderChecks(); renderHeader(); drawBoard(); modeUI(); renderR
 function showPrac(L2, avg) {
   const d = new Date(), kind = P.sec === 'anchor' ? 'Open chords' : 'Triads · ' + (P.tst === 'std' ? 'Standard · ' : 'Worship · ') + curSets()[P.set].label + ' · ' + curInvs()[P.inv];
   const when = d.toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }) + ', ' + d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
-  $('pMeta').innerHTML = `Key of ${esc(KEYNAME(P.key))} · ${esc(kind)}<br>${esc(when)}`;
+  $('pMeta').innerHTML = `Key of ${esc(KEYNAME(P.key))} · ${esc(kind)}`;
   $('pBig').innerHTML = `<b>${L2.length}</b><span>${L2.length === 1 ? 'chord' : 'chords'} in ${minTxt(R.min)}</span>`;
   $('pBest').innerHTML = (!R.was ? '' : L2.length > R.was ? `New best! You played ${R.was} before.` : L2.length === R.was ? 'You matched your best.' : `Your best is ${R.was}.`) + `<span>Average time ${avg.toFixed(2)} s</span>`;
   { const w = $('pWork'); w.hidden = !workC.length || workC.length >= poolNames().length; w.innerHTML = workC.length ? `Practice only ${workC.map(nameHTML).join(' and ')}` : ''; }
   const b = $('pBody'); b.innerHTML = '';
-  ['stgCard2', 'rkCard', 'nmCard'].forEach(id => { const e = $(id); if (!e || e.hidden) return; const c = e.cloneNode(true); c.removeAttribute('id'); c.querySelectorAll('[id]').forEach(x => x.removeAttribute('id')); c.classList.add('pcard'); b.appendChild(c); });
+  ['stgCard2', 'rkCard'].forEach(id => { const e = $(id); if (!e || e.hidden) return; const c = e.cloneNode(true); c.removeAttribute('id'); c.querySelectorAll('[id]').forEach(x => x.removeAttribute('id')); c.classList.add('pcard'); if (id === 'rkCard') c.querySelector('h2').textContent = 'Fastest to slowest'; b.appendChild(c); });
   $('pScr').classList.add('on');
 }
 function hidePrac() { $('pScr').classList.remove('on'); }
@@ -2744,6 +2745,22 @@ html,body{background:#111111!important}.cardc{background:#1f1f1f!important}.ss-p
 @media (min-width:901px){.ss-play .stage .bar{justify-content:center!important;gap:10px}} /* CJ Dec 22: Back and Play back under the diagram */
 .rscr h1{margin-top:30px!important} /* CJ Dec 22: more room between the step dots and the Audition results title */
 .ss-play .rcol .status .big{font-size:32px!important} /* CJ Dec 22: instruction slightly bigger */
+</style>
+<style>/* CJ Dec 22: Practice results: chord list as big as the strengths beside it, few words, big body-font text */
+.pscr .rm{font-size:20px}.pscr .pbest{font-size:20px}
+.pscr .pbody{align-items:stretch}.pscr .pcard:only-child{width:100%;max-width:640px}
+.pscr .pcard{display:flex!important;flex-direction:column;padding:22px 26px 24px!important}
+.pscr .pcard>h2{text-align:left;font-size:24px!important;margin:0 0 14px!important;color:var(--fg)}
+.pscr .pcard .sh,.pscr .pcard .rk h3,.pscr .pcard .wn,.pscr .pcard .how{display:none!important}
+.pscr .pcard .rk,.pscr .pcard .rk.one{display:block;width:100%}
+.pscr .rk li{grid-template-columns:26px 16px minmax(0,1fr) auto;gap:14px;padding:7px 18px;border-radius:10px}
+.pscr .rk .no{font-size:20px}.pscr .rk .d{width:14px;height:14px}.pscr .rk .c{font-size:30px;line-height:1.2}
+.pscr .rk .v{font-size:24px;font-weight:600;color:var(--fg)}
+.pscr .stg>div{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;gap:14px}
+.pscr .stg .sr{grid-template-columns:92px minmax(0,1fr) 128px!important;gap:6px 16px}
+.pscr .stg .sr .n{font-size:24px!important}.pscr .stg .tg{font-size:20px!important}.pscr .stg .wy{font-size:20px!important;margin-top:0}
+.pscr .rm,.pscr .rm *,.pscr .pbest,.pscr .pbest *,.pscr .rk .no,.pscr .rk .v,.pscr .stg .n,.pscr .stg .tg,.pscr .stg .wy,.tset .tb,.tset .tb *,.tset .th,.tset .tl,.tset .tq2,.tset .tn span,.tset .tm4 span{font-family:"DGU Digits",var(--body)!important}
+@media (max-width:600px){.pscr .pcard{padding:18px 14px!important}.pscr .stg .sr{grid-template-columns:78px minmax(0,1fr) auto!important}.pscr .stg .tg{font-size:17px!important}}
 </style>
 </body>
 </html>
