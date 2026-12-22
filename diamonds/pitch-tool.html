@@ -313,6 +313,7 @@ body.qs-on #qs{display:flex}
 #qs .qopts{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
 #qs .qo{background:#14110e;border:2px solid #2c2722;color:#f4efe8;border-radius:16px;padding:20px 28px;font:600 22px Outfit,sans-serif;cursor:pointer;min-width:190px;display:flex;flex-direction:column;align-items:center;gap:6px}
 #qs .qneck{margin-top:8px}
+.pr{font-weight:400;opacity:.6;margin:0 .12em} .cardc .cn{white-space:nowrap}
 #qs .qo small{font:400 15px/1.35 var(--body);color:#a69b8d}
 #qs .qo.was{border-color:rgba(24,206,251,.55)}
 #qs .qo:hover,#qs .qo:focus-visible{border-color:#18CEFB;outline:none}
@@ -1571,7 +1572,7 @@ function chordsRank() {
   const vs = L.map(x => x.v), mx = Math.max(...vs), mn = Math.min(...vs), n = L.length; L.sort((a, b) => b.v - a.v);
   const lab = (i, v) => i === 0 ? 'Strongest' : i === n - 1 ? 'Practice next' : i < n / 2 - .5 ? 'Strong' : i > n / 2 - .5 && v < 90 ? 'Growing' : 'Steady';
   return L.map((x, i) => { const pos = 8 + Math.max(0, Math.min(100, x.v)) * .84, k = mx - mn < 3 ? '#18CEFB' : stgCol(i, n, x.v, mx, mn);
-    return `<div class="sr"><div class="n">${chordHTML(x.c.name)}</div><div class="tk"><div class="br" style="width:${pos}%;background:linear-gradient(90deg,${k}22,${k})"></div><div class="dm" style="left:${pos}%;background:${k}"></div></div><div class="tg" style="color:${k}">${mx - mn < 3 ? 'Even' : lab(i, x.v)}</div></div>`; }).join('');
+    return `<div class="sr"><div class="n">${nameHTML(x.c)}</div><div class="tk"><div class="br" style="width:${pos}%;background:linear-gradient(90deg,${k}22,${k})"></div><div class="dm" style="left:${pos}%;background:${k}"></div></div><div class="tg" style="color:${k}">${mx - mn < 3 ? 'Even' : lab(i, x.v)}</div></div>`; }).join('');
 }
 function stgWhy() {
   const W = {}, pl = played(), done = pl.filter(s => picks[s]);
@@ -1846,7 +1847,13 @@ try { const s = JSON.parse(localStorage.getItem('dgu-dia-pitch') || '{}');
   if (s.best && typeof s.best === 'object') P.best = s.best; P.nomic = !!s.nomic; if (s.prac && typeof s.prac === 'object') P.prac = s.prac; } catch (e) {}
 const saveP = () => { try { localStorage.setItem('dgu-dia-pitch', JSON.stringify({ key: P.key, sec: P.sec, i: P.i, set: P.set, inv: P.inv, tst: P.tst, best: P.best, nomic: P.nomic, prac: P.prac })); } catch (e) {} };
 const listFor = sec => sec === 'anchor' ? COURSE[P.key].anchor.map(c => Object.assign({ group: 'anchor' }, c))
-  : COURSE[P.key].triads.map(t => ({ group: 'triad', name: t.name, frets: P.tst === 'std' ? triVoice(t, SETS_S[P.set].lo, P.inv) : t.v[P.set][P.inv] }));
+  : P.tst === 'std' ? COURSE[P.key].triads.map(t => ({ group: 'triad', name: t.name, frets: triVoice(t, SETS_S[P.set].lo, P.inv) }))
+  // CJ Dec 21: Worship triads = 3 cards, one per ACE shape, titled with the two chords that share it (1/6m, 4/2m, 5/3m).
+  // The card is one shape, so it is one chord check and one score; name = the major chord (key chart, sounds), pair = both names for display.
+  : [[0, 5], [3, 1], [4, 2]].map(([a, b]) => { const T = COURSE[P.key].triads; return { group: 'triad', name: T[a].name, pair: [T[a].name, T[b].name], frets: T[a].v[P.set][P.inv] }; });
+// a chord's name as shown: both names for a Worship triad card ("E / C♯m"), otherwise the chord name
+const nameHTML = c => c && c.pair ? c.pair.map(chordHTML).join('<span class="pr"> / </span>') : nameHTML(c);
+const namePlain = (c, f) => c && c.pair ? c.pair.map(f).join(' / ') : f(c.name);
 let CUR = listFor(P.sec)[P.i] || listFor('anchor')[0];
 const bestKey = c => P.key + ':' + c.group + ':' + c.name + ':' + c.frets.join(',');
 const optMidi = () => (CUR.opt || []).map(o => NQ.OPEN[o[0]] + o[1] + st.capo);
@@ -1947,7 +1954,7 @@ function renderStrip() {
   $('tSet').value = P.set; $('tInv').innerHTML = curInvs().map((s, i) => `<option value="${i}">${s}</option>`).join(''); $('tInv').value = P.inv;
   const card = (c, sec, i) => { const b = !connected || P.mode !== 'record' ? null : (aud && sec === P.sec ? aud.res[i] : null); // CJ Dec 7: Audition shows only this audition's scores; Practice never shows a number
     return `<button type="button" class="cardc${sec === P.sec && i === P.i ? ' sel' : ''}" data-sec="${sec}" data-i="${i}" aria-label="${esc(c.name.replace('b', ' flat').replace('#', ' sharp').replace('/', ' over '))}">
-      ${b != null ? `<span class="best" style="color:${scol(b)}">${b}</span>` : ''}<span class="cn">${chordHTML(c.name)}</span>${cardSVG(c)}</button>`; };
+      ${b != null ? `<span class="best" style="color:${scol(b)}">${b}</span>` : ''}<span class="cn">${nameHTML(c)}</span>${cardSVG(c)}</button>`; };
   $('cStrip').innerHTML = listFor(P.sec).map((c, i) => card(c, P.sec, i)).join('');
   { const st0 = $('cStrip'), c0 = st0.querySelector('.cardc'), n = Math.max(listFor('anchor').length, listFor('triad').length); // CJ Dec 7: strip keeps the width of the bigger set
     if (c0) { const cs = getComputedStyle(st0), gap = parseFloat(cs.columnGap || cs.gap) || 0, pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight); st0.style.minWidth = ''; st0.style.width = Math.ceil(n * c0.offsetWidth + (n - 1) * gap + pad) + 'px'; st0.style.maxWidth = '100%'; st0.style.justifyContent = 'flex-start'; } }
@@ -2030,10 +2037,10 @@ $('chk').addEventListener('click', e => { const b = e.target.closest('[data-c]')
 const KNUM = ['1','2m','3m','4','5','6m','7°'];
 function degreeOf(name) { const sc = [0,2,4,5,7,9,11].map(x => (P.key + x) % 12); return sc.indexOf((rootPc(name) + st.capo) % 12); }
 function kchartHTML() {
-  const sc = [0,2,4,5,7,9,11].map(x => (P.key + x) % 12), q = ['', 'm', 'm', '', '', 'm', '°'], d = degreeOf(CUR.name), sl = /\/([A-G][#b]?)$/.exec(CUR.name), bd = sl ? degreeOf(sl[1]) : -1; // CJ Dec 3: inversions also mark the bass note's degree
+  const sc = [0,2,4,5,7,9,11].map(x => (P.key + x) % 12), q = ['', 'm', 'm', '', '', 'm', '°'], d = degreeOf(CUR.name), d2 = CUR.pair ? degreeOf(CUR.pair[1]) : -1, sl = /\/([A-G][#b]?)$/.exec(CUR.name), bd = sl ? degreeOf(sl[1]) : -1; // CJ Dec 3: inversions also mark the bass note's degree
   const nm = (pc, qq) => { const n = SND[pc]; return `<span class="lt">${n[0]}</span>` + (n[1] ? `<span class="acc">${n[1] === 'b' ? '♭' : '♯'}</span>` : '') + (qq === 'm' ? '<span class="m">m</span>' : qq === '°' ? '<span class="dg"></span>' : ''); };
   const num = (n) => n.replace(/m$/, '<span class="m">m</span>').replace('°', '<span class="dg"></span>');
-  return KNUM.map((n, i) => `<div class="n${i === d ? ' on' : i === bd ? ' bass' : ''}">${num(n)}</div>`).join('') + sc.map((pc, i) => `<div class="c${i === d ? ' on' : i === bd ? ' bass' : ''}"><span class="nw">${nm(pc, q[i])}</span></div>`).join('');
+  return KNUM.map((n, i) => `<div class="n${i === d || i === d2 ? ' on' : i === bd ? ' bass' : ''}">${num(n)}</div>`).join('') + sc.map((pc, i) => `<div class="c${i === d || i === d2 ? ' on' : i === bd ? ' bass' : ''}"><span class="nw">${nm(pc, q[i])}</span></div>`).join('');
 }
 // shrink the big diagram until the tool fits the screen (CJ Dec 3: nothing cut off at the bottom)
 // CJ Dec 7: the Ready/status block sits centered on the diagram's grid height, midway between the diagram (plus its finger-label room) and the Your chords column
@@ -2084,7 +2091,7 @@ new MutationObserver(() => { const v = document.documentElement.style.getPropert
 function renderHeader() {
   requestAnimationFrame(fitBoard);
   $('kChart').innerHTML = kchartHTML(); renderStrip(); requestAnimationFrame(placeStatus);
-  $('cname').innerHTML = chordHTML(CUR.name);
+  $('cname').innerHTML = nameHTML(CUR);
   $('capoLine').hidden = !st.capo;
   $('capoLine').innerHTML = st.capo ? `Capo ${st.capo} · sounds like ${chordHTML(soundName(CUR.name))}` : '';
 }
@@ -2112,7 +2119,7 @@ let resData = null;
 const plainName = n => n.replace(/^([A-G])b/, '$1♭').replace(/^([A-G])#/, '$1♯').replace(/\/([A-G])b/, '/$1♭').replace(/\/([A-G])#/, '/$1♯');
 function showResults() {
   const l = listFor(P.sec), d = new Date();
-  const rows = l.map((c, i) => ({ name: plainName(c.name), html: chordHTML(c.name), p: aud.det[i] ? aud.det[i].Pitch : null, c: aud.det[i] ? aud.det[i].Clarity : null, t: aud.res[i] || 0 }));
+  const rows = l.map((c, i) => ({ name: namePlain(c, plainName), html: nameHTML(c), p: aud.det[i] ? aud.det[i].Pitch : null, c: aud.det[i] ? aud.det[i].Clarity : null, t: aud.res[i] || 0 }));
   const tot = Math.round(rows.reduce((a, r) => a + r.t, 0) / rows.length);
   const kind = P.sec === 'anchor' ? 'Open chords' : 'Triads · ' + (P.tst === 'std' ? 'Standard · ' : 'Worship · ') + curSets()[P.set].label + ' · ' + curInvs()[P.inv];
   resData = { d, key: KEYNAME(P.key), kind, rows, tot };
@@ -2172,7 +2179,7 @@ function audSum() {
   const got = l.map((c, i) => aud.res[i]), fin = got.every(v => v != null), vals = got.filter(v => v != null);
   const tot = vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : null;
   el.hidden = false;
-  el.innerHTML = `<h2>Audition${fin ? '' : ` <small>${vals.length} of ${l.length}</small>`}</h2><div class="audl">` + l.map((c, i) => `<div class="audr${i === P.i && !fin ? ' cur' : ''}"><span>${chordHTML(c.name)}</span><b style="color:${got[i] != null ? scol(got[i]) : ''}">${got[i] != null ? got[i] : '—'}</b></div>`).join('') +
+  el.innerHTML = `<h2>Audition${fin ? '' : ` <small>${vals.length} of ${l.length}</small>`}</h2><div class="audl">` + l.map((c, i) => `<div class="audr${i === P.i && !fin ? ' cur' : ''}"><span>${nameHTML(c)}</span><b style="color:${got[i] != null ? scol(got[i]) : ''}">${got[i] != null ? got[i] : '—'}</b></div>`).join('') +
     `</div><div class="audt"><span>Total</span><b style="color:${tot != null ? scol(tot) : ''}">${tot != null ? tot + '<small>%</small>' : '—'}</b></div>`;
 }
 // CJ Dec 7: the strengths card sits where the diagram (and its name) were, same height, so nothing below moves
