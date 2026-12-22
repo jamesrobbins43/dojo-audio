@@ -2596,8 +2596,10 @@ if (!connected && !P.nomic) { openTool(); openPop(); } // CJ Dec 7: first visit 
     if (window.__howLater && typeof howStart === 'function') { window.__howLater = 0; setTimeout(() => { if (!running) howStart(); }, 500); }
   }
   function paintSum() {
-    const [d1, d2] = descr();
-    sum.innerHTML = `<div class="qk">${keyHTML(KEYS[P.key])}</div><div class="ql">${esc2(d1)}</div>${d2 ? `<div class="ql2">${esc2(d2)}</div>` : ''}<button type="button" id="qChange">Change</button>`;
+    // CJ Dec 22: no "Open chords" label here; Open chords in a capo key show the capo fret + shape family instead
+    const c = P.sec === 'anchor' ? capoOf(P.key) : 0;
+    const [d1, d2] = P.sec === 'anchor' ? (c ? ['Capo ' + c, KEYS[COURSE[P.key].shapeKey] + ' shapes'] : ['', '']) : descr();
+    sum.innerHTML = `<div class="qk">${keyHTML(KEYS[P.key])}</div>${d1 ? `<div class="ql">${esc2(d1)}</div>` : ''}${d2 ? `<div class="ql2">${esc2(d2)}</div>` : ''}<button type="button" id="qChange">Change</button>`;
     sum.querySelector('#qChange').addEventListener('click', e => { e.stopPropagation(); open(); });
   }
   function open() { try { if (typeof howStop === 'function') howStop(); halt(); } catch (e) {} for (const k in A) delete A[k]; at = 0; document.body.classList.add('qs-on'); draw(); }
