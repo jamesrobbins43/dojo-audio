@@ -632,7 +632,7 @@ table.rd{width:100%;border-collapse:collapse;font-size:16px}
       <button class="tap" id="tap" type="button" hidden>I played it <span>Space</span></button>
       <div class="bar">
         <div class="l"><button class="btn" id="back" type="button">Back</button></div><!-- CJ Dec 7: play/pause sits with the hear icon -->
-        <div class="r"><button class="btn" id="go" type="button">Start</button><button class="btn ico" id="hear" type="button" title="Hear the chord" aria-label="Hear the chord"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.6v12.8l-4.8-3.9H4z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.4a8 8 0 0 1 0 11.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button><button class="btn rec-only" id="redo" type="button">Redo</button></div>
+        <div class="r"><button class="btn" id="go" type="button">Start</button><button class="btn ico" id="hear" type="button" title="Hear the chord" aria-label="Hear the chord"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.6v12.8l-4.8-3.9H4z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.4a8 8 0 0 1 0 11.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button><button class="btn prac-only" id="redo" type="button" title="Start this round over">Do over</button></div>
       </div>
     </section>
 
@@ -651,7 +651,7 @@ table.rd{width:100%;border-collapse:collapse;font-size:16px}
       <h1>Practice results</h1>
       <div class="rm" id="pMeta"></div>
       <div class="pbody" id="pBody"></div>
-      <div class="rbar"><div class="l"><button class="btn primary" id="pAgain" type="button">Go again</button><button class="btn" id="pClose" type="button">Back to chords</button></div></div>
+      <div class="rbar"><div class="l"><button class="btn primary" id="pAgain" type="button">Do over</button><button class="btn" id="pClose" type="button">Back to chords</button></div></div>
     </div></div>
     <div class="scback" id="scBack"></div>
     <section class="results" id="scPop" role="dialog" aria-label="Scores"><div class="schd"><h2 id="scTtl">Scores</h2><button type="button" class="scx" id="scX" aria-label="Close">&times;</button></div>
@@ -2071,7 +2071,7 @@ function renderHeader() {
 function buttons() {
   const g = $('go');
   g.textContent = idle ? 'Start' : done ? 'Go again' : paused ? 'Resume' : 'Pause';
-  $('redo').disabled = !(done || running || paused) || P.mode !== 'record';
+  $('redo').disabled = !(done || running || paused) || P.mode === 'record';
 }
 function halt() {
   idle = false;
@@ -2219,7 +2219,7 @@ buttons = function () {
   const lab = idle ? 'Start' : done ? 'Go again' : paused ? 'Resume' : 'Pause', playing = lab === 'Pause';
   g.classList.toggle('pz', playing); g.title = lab + ' (Space)'; g.setAttribute('aria-label', lab);
   g.innerHTML = playing ? '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z"/></svg>';
-  $('redo').disabled = !(done || running || paused) || P.mode !== 'record';
+  $('redo').disabled = !(done || running || paused) || P.mode === 'record';
   $('hear').disabled = running && !paused;
 };
 function freshRun() {
@@ -2455,7 +2455,7 @@ $('go').onclick = () => {
   if (paused) return resumePop();
   if (running) pausePop();
 };
-$('redo').onclick = () => { if (P.mode !== 'record') return; halt(); freshRun(); startRound(); };
+$('redo').onclick = () => { if (P.mode === 'record') return; hidePrac(); halt(); freshRun(); startRound(); }; // CJ Dec 22: Do over is for Practice (Audition = one chance)
 function relisten() {}
 
 // keep the mic open while connected (the input meter keeps moving); only stop listening
@@ -2552,7 +2552,7 @@ function showPrac(L2, avg) {
 }
 function hidePrac() { $('pScr').classList.remove('on'); }
 $('pClose').onclick = hidePrac;
-$('pAgain').onclick = () => { hidePrac(); $('go').click(); };
+$('pAgain').onclick = () => { hidePrac(); $('redo').disabled = false; $('redo').click(); };
 document.addEventListener('keydown', e => { if (e.key === 'Escape') hidePrac(); });
 
 // ---- CJ Dec 21: Scores button + pop-up (scores no longer sit in a column right of the diagram) ----
