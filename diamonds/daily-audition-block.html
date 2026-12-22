@@ -965,7 +965,7 @@ function audDraw(){ if(!AUD_ONLY||(S&&!S.over)) return; const host=$('card').clo
 drawExample.aud=audDraw;
 if(AUD_ONLY){ const h1=root.querySelector('header h1'); if(h1) h1.textContent='Daily Audition';
  RS.rec=true; [$('key'),$('parts'),$('names'),$('prog')].forEach(e=>{ const r=e&&e.closest('.prow'); if(r) r.hidden=true; }); rowMode.hidden=true; $('rsInv').addEventListener('change',()=>drawExample());
- const cs=document.createElement('style'); cs.textContent='#rsTst,#rsSetW .sp,#rsSet{display:none!important} .wrap:not(.ss-play) #progress{display:flex!important;justify-content:center;margin:6px 0 14px} .au-cap{padding-bottom:70px} .au-ch{display:flex;flex-wrap:wrap;justify-content:center;gap:18px 26px;margin-top:34px} .au-c{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:22px;font-weight:700} .au-c svg{width:68px;height:84px} .au-cap{text-align:center;color:var(--muted);font-size:14px;margin:10px 0 0}'; root.appendChild(cs);
+ const cs=document.createElement('style'); cs.textContent='#rsTst,#rsSetW .sp,#rsSet{display:none!important} .wrap:has(.conn.pop:not(.folded)) .coach{visibility:hidden} .wrap:not(.ss-play) #progress{display:flex!important;justify-content:center;margin:6px 0 14px} .au-cap{padding-bottom:70px} .au-ch{display:flex;flex-wrap:wrap;justify-content:center;gap:18px 26px;margin-top:34px} .au-c{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:22px;font-weight:700} .au-c svg{width:68px;height:84px} .au-cap{text-align:center;color:var(--muted);font-size:14px;margin:10px 0 0}'; root.appendChild(cs);
  $('rsShape').addEventListener('click',()=>{ if(RS.shape==='triad') audTri(); RS.rec=true; rsSave(); drawExample(); });
  $('rsMode').addEventListener('click',()=>{ RS.rec=true; rsSave(); rsSync(); }); rsSync(); drawExample(); }
 function audId(){ if(!AUD_ONLY||!AUD||!build.aud||settings.key!==AUD.key||settings.part!==AUD.part||build.last!==AUD.prog) return '';
@@ -2305,6 +2305,7 @@ if(navigator.mediaDevices&&navigator.mediaDevices.addEventListener) navigator.me
 function connUI(){ /* CJ Dec 7 2026: Practice is just for practice: no input, no sync, no listening, no Listen back. The input panel only shows in Audition. */
   const ok=AUD_ONLY?(connected||!!RS.nomic):(RS.rec?connected:true);
   conn.hidden=false; /* CJ Dec 7 2026: the interface icon is always there, in both modes */ if(!AUD_ONLY) $('rsNoMic').hidden=true;
+  if(AUD_ONLY) conn.classList.toggle('pop',!ok); /* Dec 22 2026: the pop-up stays until an input is picked */
   conn.classList.toggle('folded',AUD_ONLY?ok:(connected||!conn.classList.contains('pop')));
   setup.classList.toggle('locked',AUD_ONLY&&!ok); if(ssInit.o&&ssInit.o.go) ssInit.o.go.classList.toggle('locked',!ok);
   $('rsCLine').classList.toggle('nomic',!connected);
