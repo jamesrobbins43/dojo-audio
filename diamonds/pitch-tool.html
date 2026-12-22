@@ -329,6 +329,9 @@ body.qs-on #qs{display:flex}
 #qSum{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;min-width:150px}
 #qSum .qk{font:700 44px/1 Outfit,sans-serif}#qSum .ql{font:600 15px/1.35 var(--body);color:#f4efe8}#qSum .ql2{font:14px/1.35 var(--body);color:#a69b8d}
 #qSum button{background:none;border:0;color:#18CEFB;font:600 15px var(--body);text-decoration:underline;cursor:pointer;padding:6px}
+/* CJ Dec 22: all small start-screen text in the body font. The site's font script forces brandon-grotesque on everything but <p> with !important, so these need ids + !important, children included */
+#qs .qo small,#qs .qo small *,#qs .qsub,#qs .qsub *,#qs .qback,#qs .qsame,#qs .qsame *,#qSum .ql,#qSum .ql *,#qSum .ql2,#qSum .ql2 *,#qSum button,#qSum button *{font-family:"DGU Digits",var(--body)!important}
+#qs .qkeys .qo small{font-size:15px}
 </style>
 </head>
 <body>
@@ -1850,11 +1853,15 @@ try { const s = JSON.parse(localStorage.getItem('dgu-dia-pitch') || '{}');
   if (COURSE[s.key]) P.key = s.key; if (s.sec === 'triad') P.sec = 'triad'; if (s.i >= 0) P.i = s.i; if (s.tst === 'std') P.tst = 'std'; if (s.set >= 0 && s.set < (P.tst === 'std' ? 4 : 2)) P.set = s.set; if (s.inv >= 0 && s.inv < 3) P.inv = s.inv;
   if (s.best && typeof s.best === 'object') P.best = s.best; P.nomic = !!s.nomic; if (s.prac && typeof s.prac === 'object') P.prac = s.prac; if (s.pool && typeof s.pool === 'object') P.pool = s.pool; } catch (e) {}
 const saveP = () => { try { localStorage.setItem('dgu-dia-pitch', JSON.stringify({ key: P.key, sec: P.sec, i: P.i, set: P.set, inv: P.inv, tst: P.tst, best: P.best, nomic: P.nomic, prac: P.prac, pool: P.pool })); } catch (e) {} };
+// CJ Dec 21: Triads use no capo, so every key gets its own triads, named in that key (A♭, B♭m, C...).
+const TRI_REAL = {};
+function realTriads(k) { if (TRI_REAL[k]) return TRI_REAL[k]; const nm = SPELL(k).slice(); if (k === 6) nm[11] = 'Cb';
+  return (TRI_REAL[k] = ace(k, [0, 2, 4, 5, 7, 9].map((x, i) => nm[(k + x) % 12] + ['', 'm', 'm', '', '', 'm'][i]))); }
 const listFor = sec => sec === 'anchor' ? COURSE[P.key].anchor.map(c => Object.assign({ group: 'anchor' }, c))
-  : P.tst === 'std' ? COURSE[P.key].triads.map(t => ({ group: 'triad', name: t.name, frets: triVoice(t, SETS_S[P.set].lo, P.inv) }))
+  : P.tst === 'std' ? realTriads(P.key).map(t => ({ group: 'triad', name: t.name, frets: triVoice(t, SETS_S[P.set].lo, P.inv) }))
   // CJ Dec 21: Worship triads = 3 cards, one per ACE shape, titled with the two chords that share it (1/6m, 4/2m, 5/3m).
   // The card is one shape, so it is one chord check and one score; name = the major chord (key chart, sounds), pair = both names for display.
-  : [[0, 5], [3, 1], [4, 2]].map(([a, b]) => { const T = COURSE[P.key].triads; return { group: 'triad', name: T[a].name, pair: [T[a].name, T[b].name], frets: T[a].v[P.set][P.inv] }; });
+  : [[0, 5], [3, 1], [4, 2]].map(([a, b]) => { const T = realTriads(P.key); return { group: 'triad', name: T[a].name, pair: [T[a].name, T[b].name], frets: T[a].v[P.set][P.inv] }; });
 // a chord's name as shown: both names for a Worship triad card ("E / C♯m"), otherwise the chord name
 const nameHTML = c => c && c.pair ? c.pair.map(chordHTML).join('<span class="pr"> / </span>') : chordHTML(c.name);
 const namePlain = (c, f) => c && c.pair ? c.pair.map(f).join(' / ') : f(c.name);
@@ -1904,7 +1911,7 @@ function cardSVG(c) {
 const SPELL = k => [7, 2, 9, 4, 11].includes(k) ? ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'] : ['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
 let SND = SPELL(7);
 // shapes (and their note names) are spelled in the shape key (G = sharps); sounding names in the real key
-function spellKey(k) { st.capo = capoOf(k); SPELL((k - st.capo + 12) % 12).forEach((n, i) => NOTE[i] = n); SND = SPELL(k); if (k === 6) { SND = SND.slice(); SND[11] = 'Cb'; } }
+function spellKey(k) { st.capo = P.sec === 'triad' ? 0 : capoOf(k); /* CJ Dec 21: no capo for Triads, they play in the real key */ SPELL((k - st.capo + 12) % 12).forEach((n, i) => NOTE[i] = n); if (k === 6 && !st.capo) NOTE[11] = 'Cb'; SND = SPELL(k); if (k === 6) { SND = SND.slice(); SND[11] = 'Cb'; } }
 const accHTML = n => n[0] + (n[1] ? `<span class="acc">${n[1] === 'b' ? '♭' : '♯'}</span>` : '');
 const soundName = name => { const m = /^([A-G][#b]?)([^/]*)(?:\/([A-G][#b]?))?$/.exec(name); if (!m) return name;
   const t = x => SND[(rootPc(x) + st.capo) % 12]; return t(m[1]) + m[2] + (m[3] ? '/' + t(m[3]) : ''); };
@@ -2559,8 +2566,8 @@ if (!connected && !P.nomic) { openTool(); openPop(); } // CJ Dec 7: first visit 
   const WS = { worship: 'Worship triads', std: 'Standard triads' };
   const descr = () => P.sec === 'anchor' ? ['Open chords', ''] : [WS[P.tst] || WS.worship, curSets()[P.set].label + ' · ' + curInvs()[P.inv]];
   const steps = [
-    { id: 'key', q: 'Choose your key', cls: 'qkeys', cur: () => P.key, html: true, opts: () => ORDER.filter(k => COURSE[k]).map(k => [k, keyHTML(KEYS[k]), capoTxt(k)]) },
     { id: 'sec', q: 'Which chords?', cur: () => P.sec, opts: () => [['anchor', 'Open chords', 'Anchored shapes near the nut'], ['triad', 'Triads', '3-note chords higher up the neck']] },
+    { id: 'key', q: 'Choose your key', cls: 'qkeys', cur: () => P.key, html: true, opts: () => ORDER.filter(k => COURSE[k]).map(k => [k, keyHTML(KEYS[k]), A.sec === 'triad' ? '' : capoTxt(k)]) },
     { id: 'tst', q: 'Which triads?', when: () => A.sec === 'triad', cur: () => P.tst, opts: () => [['worship', 'Worship triads', 'One shape for each pair of chords'], ['std', 'Standard triads', 'Root position and inversions']] },
     { id: 'set', q: 'Which strings?', when: () => A.sec === 'triad', cur: () => A.tst === P.tst ? P.set : -1, opts: () => (A.tst === 'std' ? SETS_S : SETS_W).map((s, i) => [i, s.label, '', strPic(s.lo)]) },
     { id: 'inv', q: () => A.tst === 'std' ? 'Which inversion?' : 'Which shape?', when: () => A.sec === 'triad', cur: () => A.tst === P.tst ? P.inv : -1,
@@ -2586,11 +2593,10 @@ if (!connected && !P.nomic) { openTool(); openPop(); } // CJ Dec 7: first visit 
     const sm = Q.querySelector('.qsame'); if (sm) sm.addEventListener('click', () => close(false));
   }
   function finish() {
-    const keyChanged = A.key !== P.key;
-    P.key = A.key; P.sec = A.sec;
+        P.key = A.key; P.sec = A.sec;
     if (A.sec === 'triad') { P.tst = A.tst; P.set = A.set; P.inv = A.inv; }
     P.i = 0; saveP();
-    if (keyChanged) spellKey(P.key);
+    spellKey(P.key); // capo depends on Open / Triads too
     close(true);
   }
   function close(changed) {
