@@ -631,7 +631,7 @@ table.rd{width:100%;border-collapse:collapse;font-size:16px}
     <section class="stage" id="stage" data-cin-at=".status">
       <div class="cname" id="cname"></div>
       <div class="csub" id="capoLine" hidden></div>
-      <div class="brow modes" role="group" aria-label="Mode"><div class="mcol"><button type="button" data-m="practice" aria-pressed="true">Practice</button><button type="button" data-m="record" aria-pressed="false">Audition</button></div><div class="tset prac-only" id="tset"></div><div class="bwrap"><div class="board" id="board"></div><div class="hands" id="hands" hidden><b>Get ready</b><span>Fingers stay in the anchor position. The next chord pops up any second.</span></div></div><div class="mcol rcol"><div class="watch"><div class="t" id="tm">0.00<small>sec</small></div></div><div class="status"><div class="big" id="sBig">Ready</div><div class="hold" aria-hidden="true"><i id="hold"></i></div><div class="small" id="sSmall"></div></div></div></div>
+      <div class="brow modes" role="group" aria-label="Mode"><div class="mcol"><button type="button" data-m="practice" aria-pressed="true">Practice</button><button type="button" data-m="record" aria-pressed="false">Audition</button></div><div class="tset prac-only" id="tset"></div><div class="bwrap"><div class="board" id="board"></div><div class="ask" id="ask" hidden></div><div class="hands" id="hands" hidden><b>Get ready</b><span>Fingers stay in the anchor position. The next chord pops up any second.</span></div></div><div class="mcol rcol"><div class="watch"><div class="t" id="tm">0.00<small>sec</small></div></div><div class="status"><div class="big" id="sBig">Ready</div><div class="hold" aria-hidden="true"><i id="hold"></i></div><div class="small" id="sSmall"></div></div></div></div>
       <button type="button" class="scbtn" id="scBtn" aria-haspopup="dialog" aria-controls="scPop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 20V12M10 20V6M15 20v-9M20 20V9"/></svg><span class="sl" id="scLab">Scores</span><span class="sv" id="scSub"></span><span class="sd" id="scDots"></span></button>
       <button class="tap" id="tap" type="button" hidden>I played it <span>Space</span></button>
       <div class="bar">
@@ -2355,10 +2355,18 @@ function renderSet() { const el = $('tset'), on = running || paused; el.classLis
   const p = picks2(), all = listFor(P.sec), b = SP.most[mostKey()];
   const who = `<div class="tup"><div class="tq2">${p.length ? `Only <b>${all.filter(c => p.includes(c.name)).map(nameHTML).join('</b>, <b>')}</b>` : `All ${all.length} chords`}</div>${on ? '' : p.length ? '<button type="button" class="tall" data-all="1">Use all chords</button>' : '<div class="th">Tap the chords above to work on just those.</div>'}</div>`;
   if (on && R && R.left != null) { el.innerHTML = who + '<div class="tdn"><div class="tl">Time left</div><div class="tc" id="tClk"></div><div class="tn"><b id="tCnt"></b> <span id="tCntL"></span></div></div>'; return paintClock(); }
-  el.innerHTML = who + `<div class="tdn"><div class="tq">How many chords can you play in\u2026</div><div class="tm4" role="group" aria-label="Minutes">${MINS.map(m => `<button type="button" data-min="${m}" aria-pressed="${m === SP.min}" aria-label="${minTxt(m)}">${m}</button>`).join('')}<span>min</span></div>
-    <div class="tb">${b ? `Your best: <b>${chTxt(b)}</b>` : ''}</div></div>`; }
-$('tset').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || running || paused) return;
-  if (b.dataset.min) SP.min = +b.dataset.min; else if (b.dataset.all) SP.pool[poolKey()] = []; saveSP(); halt(); freshRun(); b.blur(); });
+  el.innerHTML = who; }
+$('tset').addEventListener('click', e => { const b = e.target.closest('[data-all]'); if (!b || running || paused) return;
+  SP.pool[poolKey()] = []; saveSP(); halt(); freshRun(); });
+// CJ Dec 22: before a Practice round the time choice takes the diagram's place; nothing is chosen in advance and Play waits for the choice
+let minSel = false, askMsg = '';
+const asking = () => timed() && !running && !paused && (idle || done);
+function renderAsk() { const on = asking(), el = $('ask'); el.hidden = !on; $('wrap').classList.toggle('asking', on); if (!on) return;
+  const b = minSel ? SP.most[mostKey()] : 0;
+  el.innerHTML = `<div class="aq" id="askQ">How many chords can you play in\u2026</div><div class="am" role="group" aria-labelledby="askQ">${MINS.map(m => `<button type="button" data-min="${m}" aria-pressed="${minSel && m === SP.min}" aria-label="${minTxt(m)}"><b>${m}</b><small>min</small></button>`).join('')}</div>
+    <div class="ah" role="status">${askMsg || (minSel ? 'Press Play' + (b ? `. Your best: <b>${chTxt(b)}</b>` : '') : 'Pick a time to start')}</div>`; }
+$('ask').addEventListener('click', e => { const b = e.target.closest('[data-min]'); if (!b || !asking()) return;
+  SP.min = +b.dataset.min; minSel = true; askMsg = ''; saveSP(); buttons(); const n = $('ask').querySelector(`[data-min="${SP.min}"]`); if (n) n.focus({ preventScroll: true }); });
 function showBoard(on) { $('board').style.visibility = on ? 'visible' : 'hidden'; $('hands').hidden = on; }
 function watch(t, col, unit) { $('tm').innerHTML = (t == null ? '0.00' : t.toFixed(2)) + `<small>${unit || 'sec'}</small>`; $('tm').style.color = col || ''; }
 function stopTick() { cancelAnimationFrame(tick); tick = 0; }
@@ -2377,7 +2385,7 @@ buttons = function () {
   g.classList.toggle('pz', playing); g.title = lab + ' (Space)'; g.setAttribute('aria-label', lab);
   g.innerHTML = playing ? '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z"/></svg>';
   $('redo').disabled = !(done || running || paused) || P.mode === 'record';
-  $('hear').disabled = running && !paused; renderSet();
+  $('hear').disabled = (running && !paused) || asking(); renderSet(); renderAsk(); g.disabled = asking() && !minSel; if (g.disabled) g.title = 'Pick a time first';
 };
 function freshRun() {
   R = null; strum = null; marks = {}; reveal = false; checks = []; cur = -1;
@@ -2394,9 +2402,9 @@ function startRound() {
   idle = false; done = false; paused = false;
   R = { order: timed() ? [] : shuffled(poolList()), i: 0, res: [], t0: null, phase: null, left: timed() ? SP.min * 60000 : null, min: SP.min };
   renderRound(); renderResults(null); progress();
-  const go = () => { running = true; buttons(); status('Get ready', 'Fingers in the anchor position'); showBoard(false); $('cname').innerHTML = '&nbsp;';
+  const go = () => { running = true; minSel = false; askMsg = ''; /* the next round asks again */ buttons(); status('Get ready', 'Fingers in the anchor position'); showBoard(false); $('cname').innerHTML = '&nbsp;';
     prep($('stage'), () => { if (!running) return; clkRun(); nextPop(); }); };
-  if (connected) openMic().then(ok => { if (ok) { L.calib = 0; go(); } else { status('Microphone is off', 'Allow the microphone, then press Play'); idle = true; buttons(); } });
+  if (connected) openMic().then(ok => { if (ok) { L.calib = 0; go(); } else { status('Microphone is off', 'Allow the microphone, then press Play'); askMsg = 'Microphone is off. Allow it, then press Play.'; minSel = true; idle = true; buttons(); } });
   else go();
 }
 // fingers stay anchored (CJ Dec 7): wait until the strings are quiet (max 3 s), then a random 1 to 2.5 s so nobody can guess the moment
@@ -2856,13 +2864,6 @@ html,body{background:#111111!important}.cardc{background:#1f1f1f!important}.ss-p
 .ss-play .howq{left:auto!important;right:0!important}.howq .ctip{left:auto!important;right:calc(100% + 10px)!important} /* CJ Dec 22: ? at the right of the screen */
 /* CJ Dec 22: timed practice round: setup and round clock on the left, under Practice | Audition */
 .tset{text-align:left;color:var(--fg);z-index:3}
-.tset .tq{font-size:20px;font-weight:700;line-height:1.35}
-.tset .tm4{display:flex;align-items:center;gap:8px;margin:14px 0 10px}
-.tset .tm4 button{width:46px;height:42px;border:1px solid var(--line);border-radius:12px;background:#0b0b0b;color:var(--fg);font:700 20px/1 var(--font);padding:0;display:grid;place-items:center;min-width:0}
-.tset .tm4 button:hover{border-color:var(--brand)}
-.tset .tm4 button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#001218}
-.tset .tm4 span{font-size:16px;color:var(--muted);margin-left:2px}
-.tset .tb{font-size:15px;color:var(--muted);line-height:1.5}.tset .tb b{color:var(--brand)}
 .tset .tq2{font-size:17px;font-weight:600;line-height:1.5}.tset .tq2 b{color:var(--brand);white-space:nowrap}
 .tset .th{font-size:15px;color:var(--muted);line-height:1.5;margin-top:4px}
 .tset .tall{margin-top:8px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--fg);padding:6px 14px;font:600 14px/1.2 var(--body,var(--font))}.tset .tall:hover{border-color:var(--brand)}
@@ -2895,6 +2896,24 @@ html,body{background:#111111!important}.cardc{background:#1f1f1f!important}.ss-p
 .pscr .stg .sr .n{font-size:24px!important}.pscr .stg .tg{font-size:20px!important}.pscr .stg .wy{font-size:20px!important;margin-top:0}
 .pscr .rm,.pscr .rm *,.pscr .pbest,.pscr .pbest *,.pscr .rk .no,.pscr .rk .v,.pscr .stg .n,.pscr .stg .tg,.pscr .stg .wy,.tset .tb,.tset .tb *,.tset .th,.tset .tl,.tset .tq2,.tset .tn span,.tset .tm4 span{font-family:"DGU Digits",var(--body)!important}
 @media (max-width:600px){.pscr .pcard{padding:18px 14px!important}.pscr .stg .sr{grid-template-columns:78px minmax(0,1fr) auto!important}.pscr .stg .tg{font-size:17px!important}}
+</style>
+<style>/* CJ Dec 22: Step 2 Practice asks for the time where the diagram goes */
+.bwrap{position:relative}
+.ask{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max-content;max-width:calc(100vw - 48px);text-align:center;z-index:5}.ask[hidden]{display:none}
+.ask .aq{font-size:clamp(28px,3vw,40px);font-weight:700;line-height:1.25;text-wrap:balance}
+.ask .am{display:flex;justify-content:center;gap:16px;margin:26px 0 20px}
+.ask .am button{width:92px;height:92px;border:1px solid var(--line);border-radius:20px;background:#1f1f1f;color:var(--fg);padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;cursor:pointer;transition:border-color .15s}
+.ask .am b{font:700 40px/1 var(--font)}.ask .am small{font-size:16px;line-height:1.2;color:var(--muted)}
+.ask .am button:hover,.ask .am button:focus-visible{border-color:var(--brand);outline:none}
+.ask .am button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#001218}.ask .am button[aria-pressed="true"] small{color:#001218}
+.ask .ah{font-size:18px;line-height:1.5;min-height:27px;color:var(--muted)}.ask .ah b{color:var(--brand)}
+.wrap.asking #board{visibility:hidden!important}.wrap.asking #hands,.wrap.asking .rcol,.wrap.asking #cname,.wrap.asking #capoLine{visibility:hidden}
+#go:disabled,.wrap.asking #hear{opacity:.35;cursor:not-allowed}
+@media (min-width:901px){.wrap.asking .tset .tup{width:200px}.ask{max-width:calc(100vw - 2*min(270px,26vw) - 96px)}}
+.wrap.short .ask .am{margin:18px 0 12px}.wrap.short .ask .am button{width:80px;height:78px}.wrap.short .ask .am b{font-size:34px}
+@media (max-width:600px){.wrap.asking .ask{position:static;transform:none;width:auto;margin:14px auto 0}.wrap.asking #board{height:0;overflow:hidden}.wrap.asking .rcol{display:none!important}}
+@media (max-width:480px){.ask .am{gap:10px}.ask .am button{width:70px;height:76px;border-radius:16px}.ask .am b{font-size:32px}}
+.ask .am small,.ask .ah,.ask .ah b{font-family:"DGU Digits",var(--body)!important}
 </style>
 <style>/* small text in the body font, over the site font script */
 #tset .tup .tq2,#tset .tup .th,#tset .tall,#tset .tdn .tb,#tset .tdn .tb *,#tset .tdn .tl,#tset .tdn .tn span,#tset .tdn .tm4 span,#pBest,#pBest *,#pMeta,#pWork,#pWork *,#pAgain,#pClose,#pBody .rk .no,#pBody .rk .v,#pBody .stg .n,#pBody .stg .tg,#pBody .stg .wy{font-family:"DGU Digits",var(--body)!important}
