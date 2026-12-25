@@ -16,6 +16,7 @@ function frame(f){var d;try{d=f.contentDocument}catch(x){return}if(!d||!d.head)r
 var GAP=.08,EDGE=.09,RSB={A:.07,B:.053,C:.037,D:.047,E:.055,F:.03,G:.06};
 function tidy(n){if(!n||!n.ownerDocument&&n.nodeType!==9)return;var d=n.ownerDocument||n,w=d.defaultView;if(!w)return;
  if(n.nodeType===3){one(n,w);return}
+ if(n.nodeType===1&&n.matches(".acc"))drawn(n,w);n.querySelectorAll&&n.querySelectorAll(".acc").forEach(function(e){drawn(e,w)});
  if(!/[\u266d\u266f]/.test(n.nodeType===9?(n.body||n).textContent:n.textContent))return;
  var k=d.createTreeWalker(n.nodeType===9?n.body:n,4),t;while(t=k.nextNode())one(t,w)}
 function one(t,w){try{var v=t.data.trim();if(v!=="\u266d"&&v!=="\u266f")return;var e=t.parentElement;if(!e||e.childNodes.length>1)return;
@@ -27,6 +28,11 @@ function one(t,w){try{var v=t.data.trim();if(v!=="\u266d"&&v!=="\u266f")return;v
   e.setAttribute("x",(parseFloat(p.getAttribute("x"))+p.getComputedTextLength()/2+Math.max(GAP*L,1.6)-r*L-EDGE*S).toFixed(2));return}
  var g=Math.max(GAP*L,1.6)-r*L-(parseFloat(pc.letterSpacing)||0);
  e.style.setProperty("margin-left",(g/S-EDGE).toFixed(3)+"em","important")}catch(x){}}
+/* signs drawn as a small picture (Triad Trainer chord title) */
+function drawn(e,w){try{var v=e.firstElementChild,p=e.previousSibling;if(!v||v.tagName!=="svg"||!p)return;var m=/([A-G])$/.exec(p.textContent),q=v.querySelector("path");if(!m||!q)return;
+ var L=parseFloat(w.getComputedStyle(p.nodeType===1?p:e.parentElement).fontSize),S=parseFloat(w.getComputedStyle(e).fontSize),k=v.getBoundingClientRect().height/v.viewBox.baseVal.height;if(!L||!S||!k)return;
+ var ink=(q.getBBox().x-(parseFloat(w.getComputedStyle(q).strokeWidth)||0)/2)*k;
+ e.style.setProperty("margin-left",((Math.max(GAP*L,1.6)-RSB[m[1]]*L-ink)/S).toFixed(3)+"em","important")}catch(x){}}
 function scan(root){tidy(root);root.querySelectorAll("*").forEach(function(e){if(e.shadowRoot){put(e.shadowRoot,e.ownerDocument);watch(e.shadowRoot);scan(e.shadowRoot)}if(e.tagName==="IFRAME")frame(e)})}
 function go(){if(!document.querySelector("style[data-dgua]")){var s=document.createElement("style");s.setAttribute("data-dgua","1");s.textContent=FF;document.head.appendChild(s)}
 canvas(window);scan(document)}
