@@ -1,0 +1,36 @@
+<!-- DGU tool fonts (CJ 2026-12-17): Brandon + Avenir inside too. Dec 18 (CJ "update all the tools to have the new fonts"): also frames inside frames, shadow roots inside frames, canvas text, paragraphs in Avenir. Dec 25 (CJ "flat and sharp symbols close to the letter"): the flat/sharp signs come from our own tiny font (DGU Accidentals), because the computer's own signs carry a wide blank edge; tidy() sets the same small gap after every letter. Undo: paste back fonts/header-tool-fonts-before-dec25.html -->
+<script>
+(function(){
+var FF='@font-face{font-family:"DGU Accidentals";src:url(data:font/woff2;base64,d09GMk9UVE8AAAHIAAkAAAAAAxgAAAGCAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAADYFWBmAAPAE2AiQDDAQGBXgHIBt1AiCOxDgmchW7eAmiGit7dh+ZJDAGXCSCjnubWAQNxCqpAwqAyVu656OB70Yzm+nPcVwY0EACDjChKMuiQAIK8BfObkb4XyG0mufarOAkiEhoU2vPK6V2Ynkr+wujjYhIoDFa3c837pheO//0PWxYDPjrjxZx9ojfgLBhrr8fZywOcLz9ghZxqlgxHvAx7r3fGGwOfmLNdz1/9da5W5Hvb3XkWqosNRYvS1xy7FlDRLBBfTK4P/gWcXHiwujowOj8aIyP8bkhNz/YZH5iM7sawu4H01ZPw0Twd1fjosHVOSdhLRrKT++DVu5yAmecgKyDtZ9BykrKmv5ufwz6u2QJjoOq1EAQGnFNJ9IAl1pQQxqHA97txZkXpxEAQAABT1PpvjHfqv9uWn8H+Na9J4vWVTl2VIBuA40CQOBQlWoqEBQMIKDU8g/5TFWRoh2tnShBOsEXwmWFK75oxMkdIYYQGlP4UHShWX9+U2tPHPVTUwvTM6vbE8tbnTNzu5YnNjUAAAAA) format("woff2");font-weight:100 599;unicode-range:U+266D,U+266F}@font-face{font-family:"DGU Accidentals";src:url(data:font/woff2;base64,d09GMk9UVE8AAAHEAAkAAAAAAwwAAAGBAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAADYFSBmAAPAE2AiQDDAQGBW8HIBtoAoCOxDgmckPM4iX/aVy9P3O0ooRQ2Byvbb1MZEANWohCvfumjBWDCW3qpv7YDfAuCgC7B4nDLg0okAINMNE1LAokoAC3cHpqCX8vwpYldmolKoEik5T0vBWlqKq1x3fXaiMoMhbZsv1AkUB8rfqsPyGsN3o3BI9Utexmr/+WfzLr4NgB4GgjBB6pRHaIRvVEk/vJphLTD1mg+sLq1vyW9f1Wlr80Rhon1ZE6uNrPCK1Mhezp7eDNanF4rry8aKCx3E5PdC70DzQVSz7kEvWr/aBHpi2sMhUaqouaheqqUgOyXGR+ej3wMWIrUKWCdgIY/w3g1ubWwd8Vx8Af+QDKAdUMwAEm4Ei9KjwAqIWE3RArlSC7XUxfTIEAAEAAAsuPxuwK/Zg/Dc7fAXjLHfDBuhilgBnxDADHAADBiwJ2VYGgAhCmeb8AfcR0OMgE7qoIAyVEH+JlRoU+jlYTxA7GKGM0BA5T229PkS6PAxLVqNGkVp12vaq06pGkQ6taHAE=) format("woff2");font-weight:600 900;unicode-range:U+266D,U+266F}';
+var F=FF+'*:not(svg):not(svg *){font-family:"DGU Digits","DGU Accidentals",brandon-grotesque,sans-serif !important}:is(p,p *):not(svg):not(svg *){font-family:"DGU Digits","DGU Accidentals",avenir-next-lt-pro,sans-serif !important}svg text,svg tspan{font-family:"DGU Digits","DGU Accidentals",brandon-grotesque,sans-serif !important}';
+var OLD=/(["']?)\b(Outfit|Figtree|Poppins|Inter|Public Sans|Barlow Condensed|Bebas Neue|JetBrains Mono)\b\1/g;
+var t=0;function soon(){if(t)return;t=setTimeout(function(){t=0;go()},300)}
+function put(root,doc){if(root.querySelector("style[data-dguf]"))return;var s=doc.createElement("style");s.setAttribute("data-dguf","1");s.textContent=F;(root.head||root).appendChild(s)}
+function watch(node){if(node.__dguw)return;node.__dguw=1;try{new MutationObserver(function(m){m.forEach(function(r){r.addedNodes.forEach(tidy)});soon()}).observe(node,{childList:true,subtree:true})}catch(x){}}
+function canvas(w){try{var P=w.CanvasRenderingContext2D&&w.CanvasRenderingContext2D.prototype;if(!P||P.__dguf)return;var d=Object.getOwnPropertyDescriptor(P,"font");if(!d||!d.set)return;Object.defineProperty(P,"font",{configurable:true,enumerable:d.enumerable,get:d.get,set:function(v){d.set.call(this,String(v).replace(OLD,"\"DGU Accidentals\",brandon-grotesque"))}});P.__dguf=1}catch(x){}}
+function frame(f){var d;try{d=f.contentDocument}catch(x){return}if(!d||!d.head)return;
+ if(!d.querySelector("link[data-dguf]")){var l=d.createElement("link");l.rel="stylesheet";l.href="https://use.typekit.net/jtg0qjy.css";l.setAttribute("data-dguf","1");d.head.appendChild(l)}
+ put(d,d);canvas(f.contentWindow);if(d.body)watch(d.body);scan(d);
+ if(!f.__dguf){f.__dguf=1;f.addEventListener("load",function(){setTimeout(go,50)})}}
+/* gap after the letter: GAP of the letter's size (never under 1.2px). RSB = blank edge each letter carries; A leans away from a raised sign. EDGE = blank left of our signs */
+var GAP=.075,EDGE=.06,RSB={A:.09,B:.053,C:.037,D:.047,E:.055,F:.03,G:.06};
+function tidy(n){if(!n||!n.ownerDocument&&n.nodeType!==9)return;var d=n.ownerDocument||n,w=d.defaultView;if(!w)return;
+ if(n.nodeType===3){one(n,w);return}
+ if(!/[\u266d\u266f]/.test(n.nodeType===9?(n.body||n).textContent:n.textContent))return;
+ var k=d.createTreeWalker(n.nodeType===9?n.body:n,4),t;while(t=k.nextNode())one(t,w)}
+function one(t,w){try{var v=t.data.trim();if(v!=="\u266d"&&v!=="\u266f")return;var e=t.parentElement;if(!e||e.childNodes.length>1)return;
+ var p=e.previousSibling;if(!p)return;var m=/([A-G])$/.exec(p.textContent);if(!m)return;
+ var c=w.getComputedStyle(e);if(c.fontFamily.indexOf("DGU Accidentals")<0)return;
+ var S=parseFloat(c.fontSize),svg=e.namespaceURI.indexOf("svg")>0,pe=p.nodeType===1?p:e.parentElement,pc=w.getComputedStyle(pe),L=parseFloat(pc.fontSize);if(!S||!L)return;
+ var r=RSB[m[1]];if(m[1]==="A"&&S>L*.95)r=0;
+ if(svg){if(e.tagName!=="text"||p.tagName!=="text"||c.textAnchor==="end"||pc.textAnchor!=="middle")return;
+  e.setAttribute("x",(parseFloat(p.getAttribute("x"))+p.getComputedTextLength()/2+(GAP-r)*L-EDGE*S).toFixed(2));return}
+ var g=Math.max(GAP*L,1.2)-r*L-(parseFloat(pc.letterSpacing)||0);
+ e.style.setProperty("margin-left",(g/S-EDGE).toFixed(3)+"em","important")}catch(x){}}
+function scan(root){tidy(root);root.querySelectorAll("*").forEach(function(e){if(e.shadowRoot){put(e.shadowRoot,e.ownerDocument);watch(e.shadowRoot);scan(e.shadowRoot)}if(e.tagName==="IFRAME")frame(e)})}
+function go(){if(!document.querySelector("style[data-dgua]")){var s=document.createElement("style");s.setAttribute("data-dgua","1");s.textContent=FF;document.head.appendChild(s)}
+canvas(window);scan(document)}
+document.addEventListener("DOMContentLoaded",function(){go();watch(document.body)});
+[500,1500,3000,6000,10000].forEach(function(d){setTimeout(go,d)});
+})();
+</script>
