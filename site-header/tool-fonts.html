@@ -31,7 +31,7 @@ function one(t,w){try{var v=t.data.trim();if(!/[\u266d\u266f]/.test(v))return;if
  var r=RSB[m[1]];if(m[1]==="A"&&S>L*.95)r=0;
  if(svg){if(e.tagName!=="text"||p.tagName!=="text"||c.textAnchor==="end"||pc.textAnchor!=="middle")return;
   e.setAttribute("x",(parseFloat(p.getAttribute("x"))+p.getComputedTextLength()/2+Math.max(GAP*L,1.6)-r*L-EDGE*S+(c.stroke!=="none"?parseFloat(c.strokeWidth)/2||0:0)).toFixed(2));return}
- var g=Math.max(GAP*L,1.6)-r*L-(parseFloat(pc.letterSpacing)||0),ec=w.getComputedStyle(e.parentElement);if(/flex|grid/.test(ec.display)&&c.position!=="absolute")g-=parseFloat(ec.columnGap)||0;
+ var g=Math.max(GAP*L,1.6)-r*L-(parseFloat(pc.letterSpacing)||0)-(parseFloat(c.paddingLeft)||0),ec=w.getComputedStyle(e.parentElement);if(/flex|grid/.test(ec.display)&&c.position!=="absolute")g-=parseFloat(ec.columnGap)||0;
  e.style.setProperty("margin-left",(g/S-EDGE).toFixed(3)+"em","important")}catch(x){}}
 /* signs drawn as a small picture (Triad Trainer chord title) */
 function drawn(e,w){try{var v=e.firstElementChild,p=e.previousSibling;if(!v||v.tagName!=="svg"||!p)return;var m=/([A-G])$/.exec(p.textContent);if(!m)return;
