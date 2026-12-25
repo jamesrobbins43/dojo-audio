@@ -18,14 +18,19 @@ function tidy(n){if(!n||!n.ownerDocument&&n.nodeType!==9)return;var d=n.ownerDoc
  if(n.nodeType===3){one(n,w);return}
  if(n.nodeType===1&&n.matches(".acc"))drawn(n,w);n.querySelectorAll&&n.querySelectorAll(".acc").forEach(function(e){drawn(e,w)});
  if(!/[\u266d\u266f]/.test(n.nodeType===9?(n.body||n).textContent:n.textContent))return;
- var k=d.createTreeWalker(n.nodeType===9?n.body:n,4),t;while(t=k.nextNode())one(t,w)}
-function one(t,w){try{var v=t.data.trim();if(v!=="\u266d"&&v!=="\u266f")return;var e=t.parentElement;if(!e||e.childNodes.length>1)return;
+ var k=d.createTreeWalker(n.nodeType===9?n.body:n,4),t;var l=[];while(t=k.nextNode())l.push(t);l.forEach(function(x){one(x,w)})}
+/* names inside running text ("Key of A\u266d"): the sign only needs help after an A or where letters are squeezed together */
+function plain(t,w){var e=t.parentElement;if(!e||e.namespaceURI.indexOf("svg")>0||/^(SCRIPT|STYLE|OPTION|TITLE|TEXTAREA|NOSCRIPT)$/.test(e.tagName))return;
+ var c=w.getComputedStyle(e);if(c.fontFamily.indexOf("DGU Accidentals")<0||/flex|grid/.test(c.display))return;
+ var q=(parseFloat(c.letterSpacing)||0)<-.2?/[A-G][\u266d\u266f]/:/A[\u266d\u266f]/,i=t.data.search(q);if(i<0)return;
+ var x=t.splitText(i+1),y=x.splitText(1),b=e.ownerDocument.createElement("dgu-a");e.insertBefore(b,x);b.appendChild(x);one(x,w);if(y.data)one(y,w);else y.remove()}
+function one(t,w){try{var v=t.data.trim();if(!/[\u266d\u266f]/.test(v))return;if(v.length>1){plain(t,w);return}var e=t.parentElement;if(!e||e.childNodes.length>1)return;
  var p=e.previousSibling;if(!p)return;var m=/([A-G])$/.exec(p.textContent);if(!m)return;
  var c=w.getComputedStyle(e);if(c.fontFamily.indexOf("DGU Accidentals")<0)return;
  var S=parseFloat(c.fontSize),svg=e.namespaceURI.indexOf("svg")>0,pe=p.nodeType===1?p:e.parentElement,pc=w.getComputedStyle(pe),L=parseFloat(pc.fontSize);if(!S||!L)return;
  var r=RSB[m[1]];if(m[1]==="A"&&S>L*.95)r=0;
  if(svg){if(e.tagName!=="text"||p.tagName!=="text"||c.textAnchor==="end"||pc.textAnchor!=="middle")return;
-  e.setAttribute("x",(parseFloat(p.getAttribute("x"))+p.getComputedTextLength()/2+Math.max(GAP*L,1.6)-r*L-EDGE*S).toFixed(2));return}
+  e.setAttribute("x",(parseFloat(p.getAttribute("x"))+p.getComputedTextLength()/2+Math.max(GAP*L,1.6)-r*L-EDGE*S+(c.stroke!=="none"?parseFloat(c.strokeWidth)/2||0:0)).toFixed(2));return}
  var g=Math.max(GAP*L,1.6)-r*L-(parseFloat(pc.letterSpacing)||0);
  e.style.setProperty("margin-left",(g/S-EDGE).toFixed(3)+"em","important")}catch(x){}}
 /* signs drawn as a small picture (Triad Trainer chord title) */
