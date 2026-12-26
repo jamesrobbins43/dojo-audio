@@ -1,0 +1,29 @@
+<!-- DIAMONDS course: Step 3: Timing (simple version, CJ Dec 26 2026). Loads diamonds/simple/step3.html from jamesrobbins43/dojo-audio, branch claude/diamonds-play-along: pushing there updates this page within about 5 minutes. Paste this whole block into the page's Code Block. -->
+<div id="dgu-simple-step3"></div>
+<style>
+html[data-dgu-tool] footer,html[data-dgu-tool] #footer-sections,html[data-dgu-tool] #dgu-vol{display:none!important}
+html[data-dgu-full] header,html[data-dgu-full] #header,html[data-dgu-full] .header-announcement-bar-wrapper{display:none!important}
+html[data-dgu-tool],html[data-dgu-tool] body,html[data-dgu-tool] #siteWrapper,html[data-dgu-tool] main,html[data-dgu-tool] #page,html[data-dgu-tool] #page section,html[data-dgu-tool] #page .section-background{background:#111!important}
+html[data-dgu-tool],html[data-dgu-tool] body{overflow:hidden!important}
+</style>
+<script>
+(function(){
+  var host=document.getElementById('dgu-simple-step3'); if(!host||window.__dguSimple) return; window.__dguSimple=1;
+  var root=document.documentElement; root.setAttribute('data-dgu-tool','');
+  var f=document.createElement('iframe'); f.title='Step 3: Timing'; f.setAttribute('allow','microphone; autoplay');
+  f.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;border:0;background:#111;z-index:9';
+  // the tool fills the window under the site header; while playing, the header steps aside
+  function fit(){ var h=document.querySelector('header,#header'), b=h&&getComputedStyle(h).display!=='none'?Math.max(0,Math.round(h.getBoundingClientRect().bottom)):0; f.style.top=b+'px'; f.style.height='calc(100% - '+b+'px)'; }
+  var U='https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/claude/diamonds-play-along/diamonds/simple/step3.html';
+  fetch(U).then(function(r){ if(!r.ok) throw r.status; return r.text(); }).then(function(t){ f.srcdoc=t; })
+    .catch(function(){ f.srcdoc='<body style="background:#111;color:#b3a99c;font:16px system-ui;text-align:center;padding:60px 20px">The tool could not load. Check your connection and reload.</body>'; });
+  f.addEventListener('load',function(){ try{ var t=f.contentDocument.getElementById('tool'); if(!t) return;
+      var full=function(){ root.toggleAttribute('data-dgu-full',!t.hidden); fit(); }; full();
+      new MutationObserver(full).observe(t,{attributes:true,attributeFilter:['hidden']}); }catch(e){} });
+  document.body.appendChild(f); window.scrollTo(0,0); fit(); setTimeout(fit,300); setTimeout(fit,1500); window.addEventListener('resize',fit);
+  // while the page is being edited in Squarespace, the tool steps out of the way
+  new MutationObserver(function(m,o){ if(document.body.classList.contains('sqs-edit-mode-active')){ o.disconnect(); f.remove(); root.removeAttribute('data-dgu-tool'); root.removeAttribute('data-dgu-full'); window.__dguSimple=0; } }).observe(document.body,{attributes:true,attributeFilter:['class']});
+  // Space never scrolls the page behind the tool
+  window.addEventListener('keydown',function(e){ if(e.code==='Space'&&e.target===document.body) e.preventDefault(); },true);
+})();
+</script>
