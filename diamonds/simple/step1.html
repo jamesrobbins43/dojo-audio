@@ -18,7 +18,7 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:3p
 svg{display:block;max-width:100%}
 html body{font-family:var(--font)!important}html body *{font-family:inherit!important} /* the site adds its own font to every tool; keep these */
 /* flats and sharps tight against the letter (CJ Dec 22, 25); A slopes away at the top, so a little closer there */
-.acc{margin-left:-.05em}.acc.a{margin-left:-.14em}
+.bass{font-size:.87em}.acc{margin-left:-.05em}.acc.a{margin-left:-.14em}
 /* questions: small and quiet (CJ Dec 25: "small and not take up a lot of space on the screen, minimalist") */
 #qs{min-height:calc(100dvh/var(--zq,1));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:68px 20px 40px;text-align:center}
 #qs h2{font-size:24px;font-weight:600;line-height:1.2;margin:0 0 22px} /* CJ Dec 25: more space under the question */
@@ -600,7 +600,7 @@ function chordHTML(name) {
   if (m[3]) {
     const sl = m[3].split('/');
     h += '<span class="suf">' + esc(sl[0]) + '</span>';
-    if (sl[1]) h += '/' + chordHTML(sl[1]);
+    if (sl[1]) h += '/<span class="bass">' + chordHTML(sl[1]) + '</span>';
   }
   return h;
 }
