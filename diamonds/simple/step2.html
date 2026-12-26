@@ -47,19 +47,19 @@ html body{font-family:var(--font)!important}html body *{font-family:inherit!impo
 #ico .tip{position:absolute;left:0;top:calc(100% + 8px);white-space:nowrap;background:#1f1f1f;border:1px solid var(--line);border-radius:8px;padding:7px 12px;font:15px var(--body)!important;color:var(--fg);opacity:0;pointer-events:none;z-index:5}
 #ico:hover .tip{opacity:1}#ico.on .tip{opacity:0}
 .tog{display:flex;border:1px solid var(--line);border-radius:999px;padding:3px}
-.tog button{border:0;background:none;border-radius:999px;padding:6px 18px;font:600 14px var(--body)!important;color:var(--muted)}
+.tog button{border:0;background:none;border-radius:999px;padding:4px 15px;font:600 13px var(--body)!important;color:var(--muted)}
 .tog [aria-pressed=true]{background:var(--brand);color:#001218}.tog [data-m=record][aria-pressed=true]{background:#ff4d4d;color:#fff}
 #stage{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:44px;min-height:0}
 .mid{grid-column:2;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:center;gap:14px;min-height:0}
-#name{background:none;border:0;border-radius:12px;padding:2px 18px;font-size:34px;font-weight:700;line-height:1.1}
+#name{background:none;border:0;border-radius:12px;padding:2px 18px;font-size:44px;font-weight:700;line-height:1.05}#name:has(+#capo[hidden]){margin-bottom:-14px}
 #name:not(:disabled):hover{color:var(--brand)}#name:disabled{cursor:default}
-#name .pr{color:var(--muted);font-weight:400}
-#capo{font:14px var(--body)!important;color:var(--muted);margin-top:-8px}
+.pr{display:inline-block;width:.8em}#name .two{display:inline-block;text-align:center;margin:0 .42em}#name .two i{display:block;font-style:normal;font-size:15px;font-weight:600;line-height:1.1;color:var(--brand);margin-bottom:2px}
+#capo{font:14px var(--body)!important;color:var(--muted);margin:-10px 0 -12px}
 #board{height:210px;flex:0 1 auto;min-height:120px}#board svg{height:100%;width:auto}#board .fgl{display:none}
 #dots{display:flex;gap:12px;margin-top:4px;min-height:14px}#dots i{width:14px;height:14px;border-radius:50%;border:2px solid #6d655c;transition:.15s}
 #dots i.on{background:var(--brand);border-color:var(--brand)}#dots i.now{border-color:var(--brand);box-shadow:0 0 0 4px rgba(24,206,251,.22)}
 /* CJ Dec 25: instructional messages larger. The column keeps one width, so nothing shifts when the words change */
-#say{font:24px/1.3 var(--body)!important;color:var(--fg);min-height:32px;width:240px;display:flex;justify-content:center;text-align:center;white-space:nowrap}
+#say{font:24px/1.3 var(--body)!important;color:var(--fg);min-height:32px;width:240px;display:flex;justify-content:center;text-align:center;white-space:nowrap}#say>span{min-width:min-content}
 #res{grid-column:3;max-width:320px;opacity:0;transition:opacity .25s}#res.on{opacity:1}
 #score{font-size:52px;font-weight:700;line-height:1}#score small{font-size:.42em;font-weight:500;margin-left:.06em}
 #head{font-size:23px;font-weight:600;line-height:1.3;margin-top:12px;text-wrap:balance}
@@ -111,8 +111,8 @@ html body{font-family:var(--font)!important}html body *{font-family:inherit!impo
 #hear{grid-column:1;grid-row:1;justify-self:end;align-self:center;position:relative;background:none;border:0;border-radius:14px;padding:9px 11px;color:var(--brand);transition:background .15s}#hear:hover,#hear.on{background:rgba(24,206,251,.14)}#hear.on{box-shadow:0 0 0 2px var(--brand)}
 .mid,#res{grid-row:1}
 #hear .tip{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100% + 8px);white-space:nowrap;background:#1f1f1f;border:1px solid var(--line);border-radius:8px;padding:7px 12px;font:15px var(--body)!important;color:var(--fg);opacity:0;pointer-events:none}#hear:hover .tip,#hear:focus-visible .tip{opacity:1}
-#next,#sets{position:absolute;bottom:22px;display:flex;align-items:center;gap:10px;background:none;border:0;border-radius:12px;padding:11px 12px;font:600 14.5px var(--body)!important;color:#978e82;transition:background .15s,color .15s}#next svg,#sets svg{width:16px;height:11px}#next:hover,#sets:hover{background:#1c1c1c}
-#next{right:18px}#sets{left:18px}#next:hover,#sets:hover{color:var(--fg)}
+#low{position:absolute;bottom:22px;left:18px;display:flex;gap:4px}#next{position:absolute;bottom:22px}#next,#low button,#over{display:flex;align-items:center;gap:10px;background:none;border:0;border-radius:12px;padding:11px 12px;font:600 14.5px var(--body)!important;color:#978e82;transition:background .15s,color .15s}#next svg,#sets svg{width:16px;height:11px}#next:hover,#low button:hover,#over:hover{background:#1c1c1c}
+#next{right:18px}#over{justify-self:end;margin-right:-10px}#next:hover,#low button:hover,#over:hover{color:var(--fg)}#tool:has(#fin:not([hidden])) #over,#tool:has(#row:not([hidden])) #over{display:none}
 /* CJ Dec 26: far too small on a desktop screen. Everything grows with the window, keeping the proportions of the small window; phones stay as they are (sizes set by the script) */
 #qs{zoom:var(--zq,1)}#tool,#pop{zoom:var(--zt,1)}#step{zoom:var(--zq,1)}body:has(#tool:not([hidden])) #step{zoom:var(--zt,1)}
 @media (min-width:721px){.keys{grid-template-columns:repeat(6,96px)}} /* two rows of keys, so they can be bigger */
@@ -129,7 +129,7 @@ html body{font-family:var(--font)!important}html body *{font-family:inherit!impo
 .opts.fx .qo{padding:20px 30px 16px}.opts.fx .qo .pic{margin-bottom:8px}
 @media (max-width:600px){#fin .three .pts{grid-template-columns:repeat(3,1fr);gap:8px}#fin .pt,#pitch .pt{grid-template-columns:1fr;gap:5px;line-height:1.3!important;justify-items:center;text-align:center}.pb{width:70px}#pitch .pts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}#fin .pt u{display:none}}
 /* Step 2: the stopwatch under the chord, the time left bottom right */
-#board{width:240px;display:flex;justify-content:center}#clock{font-size:54px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;color:#5d554b}#clock small{font-size:.34em;font-weight:500;margin-left:.3em;color:var(--muted)}
+#board{width:240px;display:flex;justify-content:center}#clock{font-size:46px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;color:#5d554b}#clock small{font-size:.34em;font-weight:500;margin-left:.3em;color:var(--muted)}
 #clock.pop1{animation:pop1 .35s ease-out}@keyframes pop1{40%{transform:scale(1.12)}}
 #say:empty{visibility:hidden}#tap{background:var(--brand);color:#001218;border:0;border-radius:999px;padding:12px 34px;font:600 18px var(--body)!important;margin-top:-46px;position:relative;touch-action:manipulation}
 #left{position:absolute;right:30px;bottom:28px;font-size:24px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums;color:#c9c0b4}
@@ -148,11 +148,11 @@ main{position:relative;z-index:1}#pop{z-index:20}.opts:not(.keys,.chords) .qo,.s
  #qs{gap:20px;padding:64px 12px 24px}#step{top:8px}#step a{padding:6px 10px 5px}.keys{grid-template-columns:repeat(3,96px)}.chords{grid-template-columns:repeat(4,minmax(0,84px))}.chords.three{grid-template-columns:repeat(3,minmax(0,110px))}.chords .qo{padding:10px 6px 8px}}
 /* short or narrow window: the chord row is only numbers and names, so nothing runs into the chord name (CJ Dec 25) */
 @media (max-width:600px),(max-height:600px){#row .pic{display:none}#row .qo{padding:7px 4px}}
-@media (max-width:720px){#sets{left:4px;bottom:12px}#next{right:4px;bottom:12px}}
+@media (max-width:720px){#low{left:4px;bottom:12px;gap:0}#next{right:4px;bottom:12px}}
 @media (max-width:600px){#tool{padding-bottom:92px!important}}
 @media (max-width:600px){ /* phone: the score goes under the chord, and the page grows instead of overlapping */
  #tool{height:auto;min-height:100dvh}#stage{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;gap:18px;align-content:center}.mid,#res{grid-column:1}#res{grid-row:2}#hear{position:absolute;right:16px;top:130px}#hear .tip{left:auto;right:0;transform:none}#tool:has(#row:not([hidden])) #hear{top:222px}.mid{height:auto}#say{width:auto;white-space:normal}
- #res{max-width:300px;text-align:center;justify-self:center;min-height:130px}#tool:has(#row:not([hidden])) #res{display:none}.top{grid-template-columns:auto 1fr 48px}.tog{justify-self:center}
+ #res{max-width:300px;text-align:center;justify-self:center;min-height:130px}#tool:has(#row:not([hidden])) #res{display:none}.top{grid-template-columns:auto 1fr 48px}.tog{justify-self:center}#over{margin-right:0}#over span{display:none}
  #row{grid-column:1/-1;grid-row:2;margin-top:8px;gap:0}#row .qo{width:84px;padding:7px 1px}#row .qo b{font-size:14px;white-space:nowrap}#row .num{font-size:12px}}
 @media (max-width:540px){.opts.big{display:flex;gap:10px}.opts.big .qo{flex:1 1 auto}}
 @media (max-width:600px){#fin .sum{flex-direction:column;gap:14px}#fin ul{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-auto-flow:row;width:100%}}
@@ -170,11 +170,11 @@ main{position:relative;z-index:1}#pop{z-index:20}.opts:not(.keys,.chords) .qo,.s
 <main id="qs"></main>
 <main id="tool" hidden><div id="glow" aria-hidden="true"></div>
  <div class="top"><button type="button" id="ico" aria-label="Interface"></button>
-  <div class="tog" id="tog" role="group" aria-label="Mode"><button type="button" data-m="practice">Practice</button><button type="button" data-m="record">Audition</button></div><div id="row" role="group" aria-label="Chords" hidden></div></div>
+  <div class="tog" id="tog" role="group" aria-label="Mode"><button type="button" data-m="practice">Practice</button><button type="button" data-m="record">Audition</button></div><button type="button" id="over" aria-label="Start Over"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 1 0 1.8-4.1M2.2 1.6v3.2h3.2"/></svg><span>Start Over</span></button><div id="row" role="group" aria-label="Chords" hidden></div></div>
  <div id="stage">
   <div class="mid"><button type="button" id="name"></button><div id="capo"></div><div id="board"></div><div id="clock" role="timer" aria-live="off"></div><div id="say" aria-live="polite"></div><button type="button" id="tap">I played it</button></div>
  </div>
- <button type="button" id="sets"><svg viewBox="0 0 20 14" width="20" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7H2M7.5 1.5 2 7l5.5 5.5"/></svg> Settings</button>
+ <div id="low"><button type="button" id="sets"><svg viewBox="0 0 20 14" width="20" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7H2M7.5 1.5 2 7l5.5 5.5"/></svg> Settings</button></div>
  <div id="left" role="timer" aria-label="Time left" hidden></div>
  <div id="intro" role="status" hidden></div>
  <div id="fin" hidden></div>
@@ -813,7 +813,7 @@ const listFor = sec => sec === 'anchor' ? COURSE[P.key].anchor.map(c => Object.a
   // The card is one shape, so it is one chord check and one score; name = the major chord (key chart, sounds), pair = both names for display.
   : [[0, 5], [3, 1], [4, 2]].map(([a, b]) => { const T = realTriads(P.key); return { group: 'triad', name: T[a].name, pair: [T[a].name, T[b].name], frets: T[a].v[P.set][P.inv] }; });
 // a chord's name as shown: both names for a Worship triad card ("E / C♯m"), otherwise the chord name
-const nameHTML = c => c && c.pair ? c.pair.map(chordHTML).join('<span class="pr"> / </span>') : chordHTML(c.name);
+const nameHTML = c => c && c.pair ? c.pair.map(chordHTML).join('<span class="pr"> </span>') : chordHTML(c.name);
 const namePlain = (c, f) => c && c.pair ? c.pair.map(f).join(' / ') : f(c.name);
 let CUR = listFor(P.sec)[P.i] || listFor('anchor')[0];
 const optMidi = () => (CUR.opt || []).map(o => NQ.OPEN[o[0]] + o[1] + st.capo);
@@ -889,6 +889,8 @@ const STEP = 2, PAGES = [['PITCH', '/diamonds-pitch-test'], ['SPEED', '/diamonds
 { let u = null; try { u = window.parent.DGU_STEPS; } catch (e) {} // the page may name other addresses
   $('step').innerHTML = PAGES.map(([n, p], i) => i + 1 === STEP ? `<a aria-current="page">Step ${i + 1} <b>${n}</b></a>` : `<a href="${SITE ? '' : 'https://www.dontgiveup.pro'}${(u && u[i + 1]) || p}" target="${SITE ? '_top' : '_blank'}" rel="noopener">Step ${i + 1}</a>`).join('');
   $('step').addEventListener('click', () => remember()); }
+// CJ Dec 26: no site header anywhere in the tool, the questions included (it comes back while the page is edited)
+if (SITE) try { const d = window.parent.document, c = d.createElement('style'); c.textContent = 'html[data-dgu-tool] header,html[data-dgu-tool] #header,html[data-dgu-tool] .header-announcement-bar-wrapper{display:none!important}'; d.head.appendChild(c); window.parent.dispatchEvent(new Event('resize')); } catch (e) {}
 const remember = () => { try { localStorage.setItem(LS, JSON.stringify({ seen: true, key: P.key, sec: P.sec, inv: P.inv, i: P.i, picks: P.picks, mode: P.mode, mic, kind, nomic })); ; if (SITE) localStorage.setItem('dgu-course', JSON.stringify({ key: P.key, sec: P.sec, tst: 'worship', set: 1, inv: P.inv })); } catch (e) {} }; // the other steps open with the same key and chords
 
 // ---------- pictures: every option of every question has one ----------
@@ -940,6 +942,9 @@ const micWas = () => which ? 'd:' + mic : nomic ? 'none' : kind;
 const A = {}, ORDER = [9, 10, 11, 0, 1, 2, 3, 4, 5, 6, 7, 8]; // keys start at A
 const tri = () => A.sec === 'triad', pick0 = o => ({ sec: A.sec, key: A.key, inv: A.inv || 0, ...o });
 // CJ Dec 25: one row in key order, each with its number; 1/3 sits by the 3 and 5/7 comes last, where their bass notes fall
+// CJ Dec 26: the two names of a triad have no slash (it looks like a bass note): a wide space, and their numbers small above the big name
+const said = c => c.pair ? c.pair.map(chordHTML).join(' or ') : nameHTML(c), PAIRN = [['1', '6m'], ['4', '2m'], ['5', '3m']];
+const bigName = (c, i) => tight(c.pair ? c.pair.map((n, k) => `<span class="two"><i>${PAIRN[i][k]}</i>${chordHTML(n)}</span>`).join('') : nameHTML(c));
 const basic = (c, i) => c.pair || i > 5 ? nameHTML(c) : nameHTML({ ...c, name: c.name.split('/')[0] }); // CJ Dec 25: options screen only: C/G just says C; the 1/3 and 5/7 (places 6 and 7) stay slash chords
 const chordOpts = w => { const l = listFor(P.sec), num = l.length === 3 ? ['1&ensp;6m', '4&ensp;2m', '5&ensp;3m'] : ['1', '2m', '3m', '4', '5', '6m', '1/3', '5/7'], row = l.length === 8 ? [0, 1, 2, 6, 3, 4, 5, 7] : l.map((c, i) => i);
   return row.map(i => [i, w ? nameHTML(l[i]) : basic(l[i], i), '', icon(l[i], w || 86), num[i]]); };
@@ -1069,7 +1074,7 @@ function grade(x, sr) {
   return { r, off, sure, bz, bad, half, extra, wrong, O, parts: [clamp(100 * nf), clamp(T), clamp(100 - bz)] };
 }
 const mid = a => { const b = a.slice().sort((p, q) => p - q), n = b.length; return n % 2 ? b[(n - 1) / 2] : (b[n / 2 - 1] + b[n / 2]) / 2; };
-const wrongSay = m => m.wrong === 'chord' ? ['That sounded like ' + nameHTML(m.chord), 'Match your fingers to the diagram.']
+const wrongSay = m => m.wrong === 'chord' ? ['That sounded like ' + said(m.chord), 'Match your fingers to the diagram.']
   : m.wrong === 'tuning' && st.capo ? ['Check your capo', `It goes on fret ${st.capo}. If it's already there, check your tuning.`]
   : m.wrong === 'tuning' ? ['Check your tuning', `Your guitar is ${Math.abs(m.k) === 1 ? 'a half step' : 'a whole step'} ${m.k < 0 ? 'low' : 'high'}.`]
   : ['Check your fingers', 'More than one note is off. Match the diagram.'];
@@ -1078,7 +1083,7 @@ function advise(G) {
   const W = G.filter(g => g.wrong), good = G.filter(g => !g.wrong), fr = chord().frets, pl = played(), k = good.length, score = clamp(G.reduce((a, g) => a + g.O, 0) / G.length);
   if (W.length >= 2) { const [head, how] = wrongSay(W[W.length - 1].wrong); return { score, head, how, marks: {} }; } // not this chord
   const C = [], add = (cost, head, how, marks, why) => { if (cost > 0) C.push({ cost, head, how, marks: marks || {}, why }); }, FIRST = 1000;
-  if (W.length) { const m = W[0].wrong, [head, how] = wrongSay(m); add(FIRST + 30 / 3, m.wrong === 'chord' ? 'One strum sounded like ' + nameHTML(m.chord) : head, how); }
+  if (W.length) { const m = W[0].wrong, [head, how] = wrongSay(m); add(FIRST + 30 / 3, m.wrong === 'chord' ? 'One strum sounded like ' + said(m.chord) : head, how); }
   const str = s => `${sLabel(s)} string`, press = s => fr[s] > 0 ? `Press right behind fret ${fr[s]}, on your fingertip.` : 'Arch your fingers so nothing touches it.', times = f => good.filter(f).length;
   pl.forEach(s => {
     const fretOf = g => g.notes ? g.notes[s] : g.r.m && g.r.m.note && !g.r.m.note.open && g.r.m.note.s === s ? g.r.m.note.fret : undefined, note = g => fretOf(g) !== undefined, w = times(note), miss = times(g => g.bad.includes(s) && !note(g)), half = times(g => g.half.includes(s));
@@ -1134,7 +1139,7 @@ const minTxt = m => m + (m === 1 ? ' minute' : ' minutes'), secs = t => t.toFixe
 const SPEED = t => { if (t <= 1) return 100; const x = (t - 1) / 4; return x >= 1 ? 10 : Math.max(10, Math.floor(100 * (1 - (Math.exp(2 * x) - 1) / (Math.exp(2) - 1)))); };
 const HEARD = 1.6; // seconds of each strum that are listened to
 let introT = 0, timer = 0, tick = 0, R = null, only = null; // only = the chords picked from the last results ("Practice only these")
-const say = t => { $('say').innerHTML = t; };
+const say = t => { $('say').innerHTML = t && `<span>${t}</span>`; };
 const face = t => tight(nameHTML(t));
 function stop() { loud = 0; H.on = false; H.rec = null; H.cb = null; H.max = HEARD; clearTimeout(timer); clearTimeout(introT); cancelAnimationFrame(tick); R = null; $('intro').hidden = true; $('tool').classList.remove('wait'); }
 function watch(t, c) { $('clock').innerHTML = secs(t) + '<small>sec</small>'; $('clock').style.color = c || ''; }
@@ -1147,7 +1152,7 @@ function deal() { // every chord once in a random order, then again; never the s
   const l = listFor(P.sec), a = shuffled(only ? only.filter(i => i < l.length) : l.map((c, i) => i)), last = R.order[R.order.length - 1]; if (a.length > 1 && a[0] === last) a.push(a.shift()); R.order.push(...a);
 }
 function start() {
-  stop(); chrome(); $('fin').hidden = true; $('stage').hidden = false; $('board').innerHTML = ''; $('name').innerHTML = '&nbsp;'; $('capo').hidden = true; $('left').hidden = true; $('tap').hidden = true; watch(0, '#5d554b'); glow('var(--brand)'); say('');
+  stop(); chrome(); $('fin').hidden = true; $('stage').hidden = false; $('board').innerHTML = ''; $('name').innerHTML = P.sec === 'triad' ? '<span class="two"><i>&nbsp;</i>&nbsp;</span>' : '&nbsp;'; $('capo').hidden = true; $('left').hidden = true; $('tap').hidden = true; watch(0, '#5d554b'); glow('var(--brand)'); say('');
   const rec = P.mode === 'record', how = nomicNow ? 'Tap or press Space as you strum.' : 'Strum it as fast as you can.';
   $('intro').innerHTML = rec ? '<b>Audition</b><span>Every chord comes up once.<br>Strum it as fast as you can.</span>' : `<b>Practice</b><span>A chord comes up. ${how}<br>How many can you play in ${minTxt(mins)}?</span>`;
   $('intro').className = rec ? 'rec' : ''; $('tool').classList.add('wait'); $('intro').hidden = false;
@@ -1161,7 +1166,7 @@ function run() { // the stopwatch, and the time left in a Practice round
 }
 function nextChord() {
   if (!R) return; if (R.i >= R.order.length) { if (R.rec) return finished(); deal(); }
-  const me = R; R.t0 = null; H.on = !nomicNow; H.cb = null; H.rec = null; $('board').innerHTML = ''; $('name').innerHTML = '&nbsp;'; $('capo').hidden = true; $('tap').hidden = true; watch(0, '#5d554b'); glow('var(--brand)');
+  const me = R; R.t0 = null; H.on = !nomicNow; H.cb = null; H.rec = null; $('board').innerHTML = ''; $('name').innerHTML = P.sec === 'triad' ? '<span class="two"><i>&nbsp;</i>&nbsp;</span>' : '&nbsp;'; $('capo').hidden = true; $('tap').hidden = true; watch(0, '#5d554b'); glow('var(--brand)');
   say(R.rec ? `Chord ${R.i + 1} of ${R.order.length}` : R.i ? '' : 'Get ready'); let quiet = 0, waited = 0;
   // the strings go quiet first (never longer than 3 s); Audition then waits 1 to 2.5 s so nobody can guess the moment
   const go = () => { if (R !== me) return; waited += 50; quiet = nomicNow || H.rms < .012 ? quiet + 50 : 0;
@@ -1169,7 +1174,7 @@ function nextChord() {
     timer = setTimeout(go, 50); }; go();
 }
 function up() { // the chord shows and the clock starts
-  P.i = R.order[R.i]; CUR = listFor(P.sec)[P.i]; spellKey(P.key); $('name').innerHTML = face(CUR); $('capo').textContent = st.capo ? `Capo ${st.capo}` : ''; $('capo').hidden = !st.capo; setMarks({}); $('board').classList.remove('hit');
+  P.i = R.order[R.i]; CUR = listFor(P.sec)[P.i]; spellKey(P.key); $('name').innerHTML = bigName(CUR, P.i); $('capo').textContent = st.capo ? `Capo ${st.capo}` : ''; $('capo').hidden = !st.capo; setMarks({}); $('board').classList.remove('hit');
   say(nomicNow ? '' : 'Strum it'); $('tap').hidden = !nomicNow; H.rec = null; H.cb = nomicNow ? null : strummed; H.on = !nomicNow; R.t0 = performance.now();
 }
 function strummed(x, sr) {
@@ -1209,6 +1214,7 @@ function finished() {
 }
 $('fin').addEventListener('click', e => { const o = e.target.closest('[data-only]'); if (o) { only = o.dataset.only ? o.dataset.only.split(',').map(Number) : null; return start(); }
   if (e.target.closest('.go')) return start(); });
+$('over').onclick = () => { $('over').blur(); start(); }; // the same round again, from the beginning
 $('sets').onclick = () => { only = null; ask('sec'); };
 $('tog').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b || b.dataset.m === P.mode) return; P.mode = b.dataset.m; if (P.mode === 'record') only = null; b.blur(); start(); });
 let home = 0;
