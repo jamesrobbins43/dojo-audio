@@ -152,8 +152,6 @@ html body{font-family:var(--font)!important}html body *{font-family:inherit!impo
 #fin .col{width:12px;height:36px;align-items:flex-end;margin:7px 0 5px}#fin .col i{width:100%;height:var(--v)}
 #fin .line .pts{display:flex;flex-direction:column;gap:3px;margin-top:10px}#fin .tag{position:absolute;top:calc(100% + 7px);left:0;right:0;text-align:center}#fin .line:has(.tag){margin-bottom:36px!important}}
 @media (min-width:601px){#fin .line{gap:11px}#fin .line.tri{gap:22px}}@media (max-width:600px){#fin .line.tri{gap:13px}}
-/* the second half: no diagram, the chord name stands alone */
-#tool.mem #board,#tool.mem #three{visibility:hidden}#tool.mem #board{display:none}#tool.mem .mid{align-content:center;justify-content:center}#tool.mem #name{font-size:84px}@media (min-width:601px){#tool.mem #name{font-size:120px}}#tool.mem #say{margin-top:24px}
 #fin .dash{font:15px var(--body)!important;color:#b3a99c;text-decoration:underline;text-underline-offset:4px;margin-top:6px}#fin .dash:hover{color:var(--fg)}@media (min-width:601px){#fin .dash{position:absolute;right:30px;bottom:26px;margin:0}}
 #fin .line .mk{position:relative;box-shadow:0 0 0 2px var(--c)}#fin .tag{font:600 17px/1.2 var(--body)!important;color:var(--c)}@media (max-width:600px){#fin .tag{flex:1 0 100%;font-size:15px!important}}
 @media (min-width:601px) and (max-height:600px){#fin .col{height:34px;margin:6px 0 5px}#fin .line{margin-bottom:6px}#fin .line li{padding:10px 5px}}
@@ -965,14 +963,14 @@ let seen = false, lastKind = '', mic = '', nomic = false;
 try { const s = JSON.parse(localStorage.getItem(LS) || 'null') || JSON.parse(localStorage.getItem('dgu-course') || 'null');
   if (s && COURSE[s.key]) { seen = !!s.seen; mic = s.mic || ''; lastKind = s.kind || ''; nomic = !!s.nomic; P.key = s.key; P.sec = s.sec === 'triad' ? 'triad' : 'anchor'; P.inv = s.tst !== 'std' && s.inv >= 0 && s.inv < 3 ? s.inv : 0; P.i = s.i >= 0 && s.i < listFor(P.sec).length ? s.i : 0; if (Array.isArray(s.picks)) P.picks = s.picks.filter(i => i >= 0 && i < listFor(P.sec).length); if (s.mode === 'record') P.mode = 'record'; } } catch (e) {}
 // the four steps, across the top
-const STEP = 1, PAGES = [['PITCH', '/diamonds-pitch-test'], ['SPEED', '/diamonds-speed-test'], ['TIMING', '/numbers-play-along-rhythm'], ['TONE', '/tone-map-test']];
+const STEP = 1, PAGES = [['PITCH', '/diamonds-pitch-test'], ['SPEED', '/diamonds-speed-test'], ['TIMING', '/numbers-play-along-rhythm'], ['MEMORY', '/tone-map-test']]; // CJ Dec 26: Step 4 is Memory now; its page (/diamonds-memory-test) is being built, so the tab still opens the Tone tool;
 { let u = null; try { u = window.parent.DGU_STEPS; } catch (e) {} // the page may name other addresses
   $('step').innerHTML = PAGES.map(([n, p], i) => i + 1 === STEP ? `<a aria-current="page">Step ${i + 1} <b>${n}</b></a>` : `<a href="${SITE ? '' : 'https://www.dontgiveup.pro'}${(u && u[i + 1]) || p}" target="${SITE ? '_top' : '_blank'}" rel="noopener">Step ${i + 1} <small>${n}</small></a>`).join('');
   $('step').addEventListener('click', () => remember()); }
 // CJ Dec 26: no site header anywhere in the tool, the questions included (it comes back while the page is edited)
 if (SITE) try { const d = window.parent.document, c = d.createElement('style'); c.textContent = 'html[data-dgu-tool] header,html[data-dgu-tool] #header,html[data-dgu-tool] .header-announcement-bar-wrapper{display:none!important}'; d.head.appendChild(c); window.parent.dispatchEvent(new Event('resize')); } catch (e) {}
 // CJ Dec 26: a question mark by the scores, with a quick breakdown of each one
-const HELP = [...(STEP === 2 ? [['Speed', 'How fast you strum after the chord shows.']] : []), ['Pitch', 'How in tune each string is.'], ['Right notes', 'The right frets, with no missed or extra strings.'], ['Clean sound', 'Every string rings clearly, without buzz.'], ...(STEP === 2 ? [] : [['Memory', 'The right notes once the diagrams are gone.']]), ['Total', STEP === 2 ? 'Half is Speed, half is the other three.' : 'Three quarters is the average of your chords. The last quarter is Memory.']];
+const HELP = [...(STEP === 2 ? [['Speed', 'How fast you strum after the chord shows.']] : []), ['Pitch', 'How in tune each string is. The string that is furthest off counts the most.'], ['Right notes', 'The right frets, with no missed or extra strings.'], ['Clean sound', 'Every string rings clearly, without buzz.'], ['Total', STEP === 2 ? 'Half is Speed, half is the other three.' : 'The average of your chords. Pitch counts the most.']];
 const helpQ = () => `<span class="hq"><button type="button" class="q" aria-label="What the scores mean" aria-expanded="false">?</button><span class="qx" role="note">${HELP.map(([n, t]) => `<span><b>${n}</b>${t}</span>`).join('')}</span></span>`;
 document.addEventListener('click', e => { const q = e.target.closest && e.target.closest('.q'), on = q && q.getAttribute('aria-expanded') !== 'true'; document.querySelectorAll('.q').forEach(b => b.setAttribute('aria-expanded', String(b === q && on))); });
 const remember = () => { try { localStorage.setItem(LS, JSON.stringify({ seen: true, key: P.key, sec: P.sec, inv: P.inv, i: P.i, picks: P.picks, mode: P.mode, mic, kind, nomic })); ; if (SITE) localStorage.setItem('dgu-course', JSON.stringify({ key: P.key, sec: P.sec, tst: 'worship', set: 1, inv: P.inv })); } catch (e) {} }; // the other steps open with the same key and chords
@@ -1057,7 +1055,7 @@ const TURN = 'dgu-praise'; let turn = 0; try { turn = +localStorage.getItem(TURN
 function praise(v, small) { const l = PRAISE.find(p => v >= p[0])[small ? 2 : 1]; turn = (turn + 1) % 9240; try { localStorage.setItem(TURN, turn); } catch (e) {} return l[turn % l.length]; }
 // what went best, from [score, sentence]
 const best = l => { const b = [...l].sort((a, c) => c[0] - a[0])[0]; return b && b[0] >= 70 ? ' ' + b[1] : ''; };
-const PARTS = { Speed: 'You found the chords fast.', Pitch: 'Your pitch was right on.', 'Right notes': 'You hit the right notes.', 'Clean sound': 'Your strings rang clean.', Memory: 'You know these chords by heart.' };
+const PARTS = { Speed: 'You found the chords fast.', Pitch: 'Your pitch was right on.', 'Right notes': 'You hit the right notes.', 'Clean sound': 'Your strings rang clean.' };
 function celebrate(words) { // the results wait behind it for a moment
   const C = ['#18CEFB', '#f1ebe2', '#e8c548'], n = 30;
   $('intro').innerHTML = `<div class="sparks" aria-hidden="true">${Array.from({ length: n }, (_, i) => { const a = (i + Math.random() * .7) / n * 2 * Math.PI, d = 120 + Math.random() * 130; return `<i style="--x:${Math.round(Math.cos(a) * d * 1.35)}px;--y:${Math.round(Math.sin(a) * d * .8)}px;--r:${Math.round(Math.random() * 360)}deg;--c:${C[i % 3]};--d:${Math.round(Math.random() * 120)}ms"></i>`; }).join('')}</div><b>${words}!</b>`;
@@ -1066,9 +1064,8 @@ function celebrate(words) { // the results wait behind it for a moment
 }
 // CJ Dec 26: for triads the instruction stands to the right of the diagram; phones have no room there, so it stays under it
 const spot = document.createComment('say');
-let mem = false; // CJ Dec 26: Step 1, the second half: no diagrams, each chord strummed once from memory
 function seat() {
-  const y = $('say'), right = P.sec === 'triad' && !mem && innerWidth > 600; if (!spot.parentNode) y.before(spot);
+  const y = $('say'), right = P.sec === 'triad' && innerWidth > 600; if (!spot.parentNode) y.before(spot);
   if (right !== (y.parentNode === $('side'))) right ? $('side').append(y) : spot.after(y);
 }
 addEventListener('resize', seat);
@@ -1431,7 +1428,7 @@ const say = t => { seat(); $('say').innerHTML = t && `<span>${t}</span>`; $('say
 function show(a) { const top = a.head === 'Great sounding chord'; countUp(a.score); glow(scol(a.score)); $('good').textContent = praise(a.score, true); $('head').innerHTML = tight(top ? '' : a.head || ''); $('how').textContent = a.how || ''; $('pitch').innerHTML = pitches(part); $('res').classList.add('on'); again($('res'), 'new'); $('board').classList.remove('hit'); setMarks(a.marks || {}); }
 function chordUp() {
   hush();  CUR = listFor(P.sec)[P.i]; spellKey(P.key); $('name').innerHTML = bigName(CUR, P.i); $('name').title = P.mode === 'practice' ? (nomicNow ? 'Choose another key' : P.sec === 'triad' ? 'Choose another shape' : 'Choose another chord') : ''; $('name').disabled = P.mode === 'record';
-  $('capo').textContent = st.capo ? `Capo ${st.capo}` : ''; $('capo').hidden = !st.capo || P.sec === 'triad'; got = []; part = []; nope = peek = false; bad = 0; $('tool').classList.toggle('mem', mem); $('res').classList.remove('on'); glow('var(--brand)'); setMarks({}); $('board').classList.remove('hit'); again($('name'), 'in-name'); paintDots();
+  $('capo').textContent = st.capo ? `Capo ${st.capo}` : ''; $('capo').hidden = !st.capo || P.sec === 'triad'; got = []; part = []; nope = false; bad = 0; $('res').classList.remove('on'); glow('var(--brand)'); setMarks({}); $('board').classList.remove('hit'); again($('name'), 'in-name'); paintDots();
   $('three').hidden = P.sec !== 'triad' || nomicNow || P.mode === 'record';
   if (!$('three').hidden) $('three').innerHTML = `<span class="shp">${INVS_W[P.inv]}</span>` + listFor('triad') // CJ Dec 26: the shape's name sits with the three diagrams
     .map((c, i) => `<button type="button" data-v="${i}" aria-pressed="${i === P.i}">${icon(c, 72, true)}<b>${tight(nameHTML(c))}</b></button>`).join('');
@@ -1443,8 +1440,7 @@ function chrome() {
   $('ico').innerHTML = PIC.box(28) + `<span class="tip">${esc(nomicNow ? 'No interface' : devName())}</span>`; $('ico').classList.toggle('off', nomicNow);
 }
 // what one round is made of: a string number = pick it, 'strum' = strum the chord. Audition: open chords stay one strum
-let peek = false; // the diagram came back, because the chord was wrong from memory
-const plan = () => mem || (P.mode === 'record' && P.sec !== 'triad') ? ['strum'] : [...played(), 'strum']; // CJ Dec 26: triads end with a strum too
+const plan = () => P.mode === 'record' && P.sec !== 'triad' ? ['strum'] : [...played(), 'strum']; // CJ Dec 26: triads end with a strum too
 let part = [], miss = 0; // the picks of this round
 // CJ Dec 26: never name the string to pick (many students don't know which is the G string); the diagram lights it up
 function next(extra) { // ask for the next pick or strum
@@ -1456,8 +1452,7 @@ function unsure() { if (++miss > 1) nope = true, say('No clear note. Press a lit
 function heard(x, sr, old) {
   const pl = plan(); if (got.length >= pl.length) { got = []; part = []; nope = false; }
   const s = pl[got.length]; let g;
-  if (s === 'strum') { g = grade(x, sr); if (!g) { askStrum('No clear notes. Strum again'); return paintDots(); } if (!g.wrong) learn(); if (P.mode === 'record') return auditioned(g);
-    if (mem && !peek && g.wrong) { peek = true; $('tool').classList.remove('mem'); setMarks({}); return askStrum(wrongSay(g.wrong)[0] + '. Here it is, strum again'); } } // Practice: they always get to play it right
+  if (s === 'strum') { g = grade(x, sr); if (!g) { askStrum('No clear notes. Strum again'); return paintDots(); } if (!g.wrong) learn(); if (P.mode === 'record') return auditioned(g); }
   else { const q = gradePick(x, sr, old, s);
     if (q && !q.all && (q.semis || q.other >= 0) && !H.gave && added(H.top) < (usual(s) || .06) * .42) return tooSoft(); // a wrong note, but only brushed
     if (q && !q.all && !q.semis && q.other < 0) learn();
@@ -1468,55 +1463,45 @@ function heard(x, sr, old) {
   got.push(g); clearTimeout(timer); paintDots();
   if (got.length < pl.length) return next();
   const G = part.length ? [gradePicks(part)] : []; if (s === 'strum') G.push(g);
-  { const a = advise(G); show(a); if (mem && Object.keys(a.marks || {}).length) $('tool').classList.remove('mem'); } // a string to work on: show where it is
-  if (round) { const a = advise(G); round.res.push({ i: P.i, score: peek ? Math.round(a.score * .6) : a.score, why: G.some(g => g.wrong) || (!(a.why || []).length && a.head !== 'Great sounding chord') ? [a.head] : a.why, p: G.filter(g => !g.wrong && g.parts).map(g => g.parts), m: !mem ? null : peek ? 0 : g.wrong ? 0 : g.parts ? g.parts[0] : 100 }); round.hold = performance.now() + 4000; }
+  show(advise(G));
+  if (round) { const a = advise(G); round.res.push({ i: P.i, score: a.score, why: G.some(g => g.wrong) || (!(a.why || []).length && a.head !== 'Great sounding chord') ? [a.head] : a.why, p: G.filter(g => !g.wrong && g.parts).map(g => g.parts) }); round.hold = performance.now() + 4000; }
   if (chosen().length > 1) { // CJ Dec 26: Practice loops through the picked chords (triads: the three of the section): time to read the score and tip, then the next chord comes up
     H.on = false; say('Next: ' + tight(said(listFor(P.sec)[after()])));
     const go = () => { if (demo) timer = setTimeout(go, 500); else if (over()) practiced(); else { P.i = after(); jump(); } }; timer = setTimeout(go, 4000); return;
   }
-  if (mem) { H.on = false; say(''); timer = setTimeout(() => { if (over()) practiced(); else jump(); }, 4000); return; } // one chord only: from memory again
   H.one = true; $('board').classList.add('one'); say('Pick string to go again'); // the score and suggestion stay up until they start again
   timer = setTimeout(() => { if (got.length === pl.length) { got = []; part = []; paintDots(); } }, 1000);
 }
-// CJ Dec 26: halfway the diagrams go away, with a message; from then on each chord is strummed from memory
-const half = () => round && !mem && performance.now() >= round.half;
-function noDiagrams(then) {
-  hush(); clearTimeout(timer); H.on = false; H.rec = null; H.cb = null; mem = true; say('');
-  $('intro').innerHTML = '<b>Removing diagrams</b><span>Now play from memory.<br>Strum each chord as it comes up.</span>'; $('intro').className = P.mode === 'record' ? 'rec' : ''; $('tool').classList.add('wait'); $('intro').hidden = false;
-  introT = setTimeout(() => { $('intro').hidden = true; $('tool').classList.remove('wait'); then(); }, 3000);
-}
 function start() {
-  stop(); mem = false; chrome(); $('fin').hidden = true; $('stage').hidden = false;
+  stop(); chrome(); $('fin').hidden = true; $('stage').hidden = false;
   const rec = P.mode === 'record'; if (rec) { aud = []; why = []; P.i = 0; } else aud = null;
   chordUp();
   if (nomicNow) return say('Pick each string once, then strum once');
   // CJ Dec 25: a three second intro says what to do; nothing is heard or scored until it is over
-  say(''); $('intro').innerHTML = rec ? `<b>Audition</b><span>${P.sec === 'triad' ? 'Pick each string, then strum once.' : 'Strum each chord as it comes up.'}<br>1 minute with diagrams, 1 minute without.</span>` : `<b>Practice</b><span>Pick each string, then strum once.<br>Halfway, the diagrams go away.</span>`;
+  say(''); $('intro').innerHTML = rec ? `<b>Audition</b><span>${P.sec === 'triad' ? 'Pick each string, then strum once.' : 'Strum each chord as it comes up.'}</span>` : `<b>Practice</b><span>Pick each string, then strum once.</span>`;
   $('intro').className = rec ? 'rec' : ''; $('tool').classList.add('wait'); $('intro').hidden = false;
-  introT = setTimeout(() => { $('intro').hidden = true; $('tool').classList.remove('wait'); if (rec) { minute(120); return audition(); } chordUp(); listen();
-    round = { end: performance.now() + mins * 60000, half: performance.now() + mins * 30000, res: [], hold: 0 }; $('left').hidden = false; tick(); roundT = setInterval(tick, 200); }, 3000);
+  introT = setTimeout(() => { $('intro').hidden = true; $('tool').classList.remove('wait'); if (rec) { twoMin(); return audition(); } chordUp(); listen();
+    round = { end: performance.now() + mins * 60000, res: [], hold: 0 }; $('left').hidden = false; tick(); roundT = setInterval(tick, 200); }, 3000);
 }
 const over = () => round && performance.now() >= round.end;
 function tick() { // the time left; a chord already begun may be finished (for 15 seconds at most), and its score stays up long enough to read
   if (!round) return; const now = performance.now(), t = clock(Math.max(0, Math.ceil((round.end - now) / 1000))); if ($('left').textContent !== t) $('left').textContent = t;
   if (over() && !demo && now > round.hold && !((H.rec || got.length) && now < round.end + 15000)) return practiced();
-  if (half() && !demo && now > round.hold && !H.rec && !got.length) jump();
 }
-const withMem = (t, m) => m == null ? t : clamp(.75 * t + .25 * m); // Memory is a quarter of the total
 function practiced() { // the end of the round: how many, how good, chord by chord in key order, and what to work on
   const r = round.res, l = listFor(P.sec); stop(); $('stage').hidden = true; $('fin').hidden = false;
   const ends = b => `<div class="ends"><button type="button" class="go">Go again</button>${b || ''}</div>`, by = {}, mean = a => clamp(a.reduce((x, y) => x + y, 0) / a.length);
   if (!r.length) { $('fin').innerHTML = `<div class="work">No chords this time. Pick each string, then strum once.</div>${ends()}`; return; }
   r.forEach(q => (by[q.i] = by[q.i] || []).push(q));
-  const C = inOrder().filter(i => by[i]).map(i => ({ i, s: mean(by[i].map(q => q.score)), w: [...by[i]].sort((a, b) => a.score - b.score)[0] })), nm = c => tight(nameHTML(l[c.i])), M = r.filter(q => q.m != null), m = M.length ? mean(M.map(q => q.m)) : null, t = withMem(mean(C.map(c => c.s)), m); // every chord counts the same, so the total can be checked from the boxes (CJ Dec 26)
+  const C = inOrder().filter(i => by[i]).map(i => ({ i, s: mean(by[i].map(q => q.score)), w: [...by[i]].sort((a, b) => a.score - b.score)[0] })), nm = c => tight(nameHTML(l[c.i])), t = mean(C.map(c => c.s)); // every chord counts the same, so the total can be checked from the boxes (CJ Dec 26)
  
   const low = C.length > 1 ? [...C].sort((a, b) => a.s - b.s).slice(0, C.length > 3 ? 2 : 1).filter(c => c.s < 95).sort((a, b) => C.indexOf(a) - C.indexOf(b)) : [], two = low.map(c => tight(l[c.i].pair ? l[c.i].pair.map(chordHTML).join(' and ') : nameHTML(l[c.i]))).join(' and ');
   const yay = praise(t), hl = hilo(C.map(c => c.s));
-  $('fin').innerHTML = `<div class="sum"><div class="tot big">${r.length}<small>${r.length === 1 ? 'chord' : 'chords'} in ${minTxt(mins)}</small></div><div class="tot avg" style="color:${scol(t)}">${t}<small>%</small><small>${m == null ? 'average' : 'overall'}</small></div>${m == null ? '' : `<div class="tot avg" style="color:${scol(m)}">${m}<small>%</small><small>memory</small></div>`}</div>
-    ${lineUp(C.map((c, k) => [c.i, `${pctOf(c.s)}<span class="why">${by[c.i].some(q => q.m === 0) ? 'Not from memory yet' : c.w.why && c.w.why.length ? tight(c.w.why[0]) : c.s >= 90 ? 'Clean and in tune' : 'Small tuning and buzz losses'}</span>`, hl(k), scol(c.s)]))}
+  $('fin').innerHTML = `<div class="sum"><div class="tot big">${r.length}<small>${r.length === 1 ? 'chord' : 'chords'} in ${minTxt(mins)}</small></div><div class="tot avg" style="color:${scol(t)}">${t}<small>%</small><small>average</small></div></div>
+    ${lineUp(C.map((c, k) => [c.i, `${pctOf(c.s)}<span class="why">${c.w.why && c.w.why.length ? tight(c.w.why[0]) : c.s >= 90 ? 'Clean and in tune' : 'Small tuning and buzz losses'}</span>`, hl(k), scol(c.s)]))}
     ${ends(low.length ? `<button type="button" class="nxs" data-only="${low.map(c => c.i).join()}">Practice only ${two}</button>` : only ? '<button type="button" class="nxs" data-only="">Practice all chords</button>' : P.sec === 'triad' ? '<button type="button" class="nxs sec">Next Section</button>' : '')}`;
-  { const p = q => q.flatMap(x => x.p), av = (q, k) => { const a = p(q); return a.length ? mean(a.map(x => x[k])) : null; }, P3 = { notes: av(r, 0), pitch: av(r, 1), clean: av(r, 2) }; if (m != null) P3.memory = m; Object.keys(P3).forEach(k => P3[k] == null && delete P3[k]);
-    keep({ total: t, parts: P3, chords: C.map(c => [plainName(c.i), c.s, null, av(by[c.i], 1), by[c.i].some(q => q.m === 0) ? 'Not from memory yet' : plain((c.w.why || [])[0])]) }); }
+  { const p = q => q.flatMap(x => x.p), av = (q, k) => { const a = p(q); return a.length ? mean(a.map(x => x[k])) : null; }, P3 = { notes: av(r, 0), pitch: av(r, 1), clean: av(r, 2) }; Object.keys(P3).forEach(k => P3[k] == null && delete P3[k]);
+    keep({ total: t, parts: P3, chords: C.map(c => [plainName(c.i), c.s, null, av(by[c.i], 1), plain((c.w.why || [])[0])]) }); }
   celebrate(yay);
 }
 // CJ Dec 26: on to the next chord, in the order of the first question; after the last one it starts over
@@ -1524,37 +1509,36 @@ const inOrder = () => listFor(P.sec).length === 8 ? [0, 1, 2, 3, 4, 5, 6, 7] : l
 // CJ Dec 26: triads: the three chords are on screen, so this goes to the next section (A, C, then E shape)
 const chosen = () => only || (P.picks.length && P.sec !== 'triad' ? P.picks : inOrder()); // Practice stays on the chords picked at the start
 const after = () => { const o = chosen(); return o[(o.indexOf(P.i) + 1) % o.length]; };
-const jump = () => { hush(); clearTimeout(timer); H.rec = null; H.live = false; home = P.i; remember(); if (half()) return noDiagrams(jump); chordUp(); if (!nomicNow) listen(); };
+const jump = () => { hush(); clearTimeout(timer); H.rec = null; H.live = false; home = P.i; remember(); chordUp(); if (!nomicNow) listen(); };
 $('next').onclick = () => { if (P.sec === 'triad') { P.inv = (P.inv + 1) % 3; P.i = 0; only = null; if (nomicNow) chrome(); else { home = 0; remember(); $('next').blur(); return start(); } } else P.i = after(); jump(); $('next').blur(); };
 $('three').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; P.i = +b.dataset.v; jump(); });
 $('over').onclick = () => { $('over').blur(); start(); }; // the same round again, from the beginning
 $('sets').onclick = () => ask('sec');
 $('hear').onclick = () => { hear(); $('hear').blur(); };
 function audition() { chordUp(); listen(); }
-// CJ Dec 26: an Audition takes 2 minutes: the chords go round for a minute with diagrams, then for a minute from memory. Each half also goes on until every chord came up once
-let audEnd = 0; // when this half is over
-const seen1 = () => listFor(P.sec).every((c, i) => why.some(w => w.i === i && (w.m != null) === mem)), late = () => performance.now() >= audEnd;
-function minute(left) { // left = the seconds of the whole Audition still to go
-  audEnd = performance.now() + 60000; const rest = left - 60; clearInterval(roundT); $('left').hidden = false;
-  const f = () => { const t = clock(Math.max(0, Math.ceil((audEnd - performance.now()) / 1000)) + rest); if ($('left').textContent !== t) $('left').textContent = t; if (H.on && late() && seen1() && !H.rec && (!got.length || performance.now() > audEnd + 15000)) halfDone(); };
+// CJ Dec 26: an Audition takes 2 minutes: the chords go round, and it also goes on until every chord came up once
+let audEnd = 0;
+const seen1 = () => listFor(P.sec).every((c, i) => why.some(w => w.i === i)), late = () => performance.now() >= audEnd;
+function twoMin() {
+  audEnd = performance.now() + 120000; clearInterval(roundT); $('left').hidden = false;
+  const f = () => { const t = clock(Math.max(0, Math.ceil((audEnd - performance.now()) / 1000))); if ($('left').textContent !== t) $('left').textContent = t; if (H.on && late() && seen1() && !H.rec && (!got.length || performance.now() > audEnd + 15000)) { clearTimeout(timer); total(); } };
   f(); roundT = setInterval(f, 200);
 }
-function halfDone() { clearTimeout(timer); H.on = false; if (mem) return total(); clearInterval(roundT); noDiagrams(() => { P.i = 0; minute(60); audition(); }); }
 function auditioned(g) {
-  if (g.wrong && bad < 3 && !mem) { bad++; paintDots(); const [h] = wrongSay(g.wrong); return askStrum(h + '. Try again'); } // scored only once it is the right chord
+  if (g.wrong && bad < 3) { bad++; paintDots(); const [h] = wrongSay(g.wrong); return askStrum(h + '. Try again'); } // scored only once it is the right chord
   H.on = false; got.push(g); paintDots(); const G = part.length ? [gradePicks(part), g] : [g], avg = f => clamp(G.reduce((a, q) => a + f(q), 0) / G.length); // triads: the picks and the strum count the same
-  const v = g.wrong ? 10 : avg(q => q.O); aud.push(v); why.push(g.wrong ? { parts: null, say: [wrongSay(g.wrong)[0]] } : { parts: [0, 1, 2].map(i => avg(q => q.parts[i])), say: advise(G).why }); { const w = why[why.length - 1]; w.i = P.i; w.v = v; w.pitch = pitches(part); if (mem) { w.m = w.parts ? w.parts[0] : 0; if (!w.parts) w.say = ['Not from memory yet']; } } show({ score: v }); say('');
-  timer = setTimeout(() => { if (late() && seen1()) return halfDone(); P.i = (P.i + 1) % listFor(P.sec).length; audition(); }, 1700);
+  const v = g.wrong ? 10 : avg(q => q.O); aud.push(v); why.push(g.wrong ? { parts: null, say: [wrongSay(g.wrong)[0]] } : { parts: [0, 1, 2].map(i => avg(q => q.parts[i])), say: advise(G).why }); { const w = why[why.length - 1]; w.i = P.i; w.v = v; w.pitch = pitches(part); } show({ score: v }); say('');
+  timer = setTimeout(() => { if (late() && seen1()) return total(); P.i = (P.i + 1) % listFor(P.sec).length; audition(); }, 1700);
 }
 function total() {
   clearInterval(roundT); $('left').hidden = true; H.on = false; H.cb = null;
   // CJ Dec 26: the final score says why: the three parts it is made of, then each chord with what took points off
-  const l = listFor(P.sec), mean = a => clamp(a.reduce((x, y) => x + y, 0) / a.length), of = i => why.filter(w => w.i === i), M = mean(why.filter(w => w.m != null).map(w => w.m)), each = l.map((c, i) => mean(of(i).map(q => q.v))), t = withMem(mean(each), M), hl = hilo(each), ok = why.filter(w => w.parts), part = i => clamp(ok.reduce((a, w) => a + w.parts[i], 0) / ok.length), yay = praise(t), names = ['Right notes', 'Pitch', 'Clean sound'], S = ok.length ? names.map((n, i) => [part(i), n]).concat([[M, 'Memory']]) : []; $('stage').hidden = true;
+  const l = listFor(P.sec), mean = a => clamp(a.reduce((x, y) => x + y, 0) / a.length), of = i => why.filter(w => w.i === i), each = l.map((c, i) => mean(of(i).map(q => q.v))), t = mean(each), hl = hilo(each), ok = why.filter(w => w.parts), part = i => clamp(ok.reduce((a, w) => a + w.parts[i], 0) / ok.length), yay = praise(t), names = ['Right notes', 'Pitch', 'Clean sound'], S = ok.length ? names.map((n, i) => [part(i), n]) : []; $('stage').hidden = true;
   $('fin').innerHTML = `<div class="sum"><div class="tot" style="color:${scol(t)}">${t}<small>%</small></div>${ok.length ? '<div class="parts">' + S.map(([v, n]) => `<div><b style="color:${scol(v)}">${v}</b><span>${n}</span></div>`).join('') + helpQ() + '</div>' : ''}</div>
-    ${lineUp(l.map((c, i) => { const w = of(i), v = mean(w.map(q => q.v)), low = [...w].sort((a, b) => a.v - b.v)[0]; // both times: with the diagram and from memory
+    ${lineUp(l.map((c, i) => { const w = of(i), v = mean(w.map(q => q.v)), low = [...w].sort((a, b) => a.v - b.v)[0]; // every time it came up
       return [i, `${pctOf(v)}<span class="why">${low.say.length ? tight(low.say.join('<br>')) : v >= 90 ? 'Clean and in tune' : 'Small tuning and buzz losses'}</span>${w[0].pitch || ''}`, hl(i), scol(v)]; }))}
     <div class="ends"><button type="button" class="go">Go again</button>${P.sec === 'triad' ? '<button type="button" class="nxs sec">Next Section</button>' : ''}</div>`;
-  keep({ total: t, parts: Object.fromEntries(S.map(([v, n]) => [{ 'Right notes': 'notes', Pitch: 'pitch', 'Clean sound': 'clean', Memory: 'memory' }[n], v])), chords: inOrder().map(i => { const w = of(i), low = [...w].sort((a, b) => a.v - b.v)[0], ps = w.filter(q => q.parts); return [plainName(i), mean(w.map(q => q.v)), null, ps.length ? mean(ps.map(q => q.parts[1])) : null, plain(low.say[0])]; }) });
+  keep({ total: t, parts: Object.fromEntries(S.map(([v, n]) => [{ 'Right notes': 'notes', Pitch: 'pitch', 'Clean sound': 'clean' }[n], v])), chords: inOrder().map(i => { const w = of(i), low = [...w].sort((a, b) => a.v - b.v)[0], ps = w.filter(q => q.parts); return [plainName(i), mean(w.map(q => q.v)), null, ps.length ? mean(ps.map(q => q.parts[1])) : null, plain(low.say[0])]; }) });
   celebrate(yay);
 }
 $('fin').addEventListener('click', e => { const o = e.target.closest('[data-only]'); if (o) { only = o.dataset.only ? o.dataset.only.split(',').map(Number) : null; P.i = home = chosen()[0]; return start(); }

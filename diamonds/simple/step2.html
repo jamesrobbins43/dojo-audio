@@ -152,8 +152,6 @@ html body{font-family:var(--font)!important}html body *{font-family:inherit!impo
 #fin .col{width:12px;height:36px;align-items:flex-end;margin:7px 0 5px}#fin .col i{width:100%;height:var(--v)}
 #fin .line .pts{display:flex;flex-direction:column;gap:3px;margin-top:10px}#fin .tag{position:absolute;top:calc(100% + 7px);left:0;right:0;text-align:center}#fin .line:has(.tag){margin-bottom:36px!important}}
 @media (min-width:601px){#fin .line{gap:11px}#fin .line.tri{gap:22px}}@media (max-width:600px){#fin .line.tri{gap:13px}}
-/* the second half: no diagram, the chord name stands alone */
-#tool.mem #board,#tool.mem #three{visibility:hidden}#tool.mem #board{display:none}#tool.mem .mid{align-content:center;justify-content:center}#tool.mem #name{font-size:84px}@media (min-width:601px){#tool.mem #name{font-size:120px}}#tool.mem #say{margin-top:24px}
 #fin .dash{font:15px var(--body)!important;color:#b3a99c;text-decoration:underline;text-underline-offset:4px;margin-top:6px}#fin .dash:hover{color:var(--fg)}@media (min-width:601px){#fin .dash{position:absolute;right:30px;bottom:26px;margin:0}}
 #fin .line .mk{position:relative;box-shadow:0 0 0 2px var(--c)}#fin .tag{font:600 17px/1.2 var(--body)!important;color:var(--c)}@media (max-width:600px){#fin .tag{flex:1 0 100%;font-size:15px!important}}
 @media (min-width:601px) and (max-height:600px){#fin .col{height:34px;margin:6px 0 5px}#fin .line{margin-bottom:6px}#fin .line li{padding:10px 5px}}
@@ -973,14 +971,14 @@ let seen = false, lastKind = '', mic = '', nomic = false;
 try { const s = JSON.parse(localStorage.getItem(LS) || 'null') || JSON.parse(localStorage.getItem('dgu-course') || 'null');
   if (s && COURSE[s.key]) { seen = !!s.seen; mic = s.mic || ''; lastKind = s.kind || ''; nomic = !!s.nomic; P.key = s.key; P.sec = s.sec === 'triad' ? 'triad' : 'anchor'; P.inv = s.tst !== 'std' && s.inv >= 0 && s.inv < 3 ? s.inv : 0; P.i = s.i >= 0 && s.i < listFor(P.sec).length ? s.i : 0; if (Array.isArray(s.picks)) P.picks = s.picks.filter(i => i >= 0 && i < listFor(P.sec).length); if (s.mode === 'record') P.mode = 'record'; } } catch (e) {}
 // the four steps, across the top
-const STEP = 2, PAGES = [['PITCH', '/diamonds-pitch-test'], ['SPEED', '/diamonds-speed-test'], ['TIMING', '/numbers-play-along-rhythm'], ['TONE', '/tone-map-test']];
+const STEP = 2, PAGES = [['PITCH', '/diamonds-pitch-test'], ['SPEED', '/diamonds-speed-test'], ['TIMING', '/numbers-play-along-rhythm'], ['MEMORY', '/tone-map-test']]; // CJ Dec 26: Step 4 is Memory now; its page (/diamonds-memory-test) is being built, so the tab still opens the Tone tool;
 { let u = null; try { u = window.parent.DGU_STEPS; } catch (e) {} // the page may name other addresses
   $('step').innerHTML = PAGES.map(([n, p], i) => i + 1 === STEP ? `<a aria-current="page">Step ${i + 1} <b>${n}</b></a>` : `<a href="${SITE ? '' : 'https://www.dontgiveup.pro'}${(u && u[i + 1]) || p}" target="${SITE ? '_top' : '_blank'}" rel="noopener">Step ${i + 1} <small>${n}</small></a>`).join('');
   $('step').addEventListener('click', () => remember()); }
 // CJ Dec 26: no site header anywhere in the tool, the questions included (it comes back while the page is edited)
 if (SITE) try { const d = window.parent.document, c = d.createElement('style'); c.textContent = 'html[data-dgu-tool] header,html[data-dgu-tool] #header,html[data-dgu-tool] .header-announcement-bar-wrapper{display:none!important}'; d.head.appendChild(c); window.parent.dispatchEvent(new Event('resize')); } catch (e) {}
 // CJ Dec 26: a question mark by the scores, with a quick breakdown of each one
-const HELP = [...(STEP === 2 ? [['Speed', 'How fast you strum after the chord shows.']] : []), ['Pitch', 'How in tune each string is.'], ['Right notes', 'The right frets, with no missed or extra strings.'], ['Clean sound', 'Every string rings clearly, without buzz.'], ...(STEP === 2 ? [] : [['Memory', 'The right notes once the diagrams are gone.']]), ['Total', STEP === 2 ? 'Half is Speed, half is the other three.' : 'Three quarters is the average of your chords. The last quarter is Memory.']];
+const HELP = [...(STEP === 2 ? [['Speed', 'How fast you strum after the chord shows.']] : []), ['Pitch', 'How in tune each string is. The string that is furthest off counts the most.'], ['Right notes', 'The right frets, with no missed or extra strings.'], ['Clean sound', 'Every string rings clearly, without buzz.'], ['Total', STEP === 2 ? 'Half is Speed, half is the other three.' : 'The average of your chords. Pitch counts the most.']];
 const helpQ = () => `<span class="hq"><button type="button" class="q" aria-label="What the scores mean" aria-expanded="false">?</button><span class="qx" role="note">${HELP.map(([n, t]) => `<span><b>${n}</b>${t}</span>`).join('')}</span></span>`;
 document.addEventListener('click', e => { const q = e.target.closest && e.target.closest('.q'), on = q && q.getAttribute('aria-expanded') !== 'true'; document.querySelectorAll('.q').forEach(b => b.setAttribute('aria-expanded', String(b === q && on))); });
 const remember = () => { try { localStorage.setItem(LS, JSON.stringify({ seen: true, key: P.key, sec: P.sec, inv: P.inv, i: P.i, picks: P.picks, mode: P.mode, mic, kind, nomic })); ; if (SITE) localStorage.setItem('dgu-course', JSON.stringify({ key: P.key, sec: P.sec, tst: 'worship', set: 1, inv: P.inv })); } catch (e) {} }; // the other steps open with the same key and chords
@@ -1065,7 +1063,7 @@ const TURN = 'dgu-praise'; let turn = 0; try { turn = +localStorage.getItem(TURN
 function praise(v, small) { const l = PRAISE.find(p => v >= p[0])[small ? 2 : 1]; turn = (turn + 1) % 9240; try { localStorage.setItem(TURN, turn); } catch (e) {} return l[turn % l.length]; }
 // what went best, from [score, sentence]
 const best = l => { const b = [...l].sort((a, c) => c[0] - a[0])[0]; return b && b[0] >= 70 ? ' ' + b[1] : ''; };
-const PARTS = { Speed: 'You found the chords fast.', Pitch: 'Your pitch was right on.', 'Right notes': 'You hit the right notes.', 'Clean sound': 'Your strings rang clean.', Memory: 'You know these chords by heart.' };
+const PARTS = { Speed: 'You found the chords fast.', Pitch: 'Your pitch was right on.', 'Right notes': 'You hit the right notes.', 'Clean sound': 'Your strings rang clean.' };
 function celebrate(words) { // the results wait behind it for a moment
   const C = ['#18CEFB', '#f1ebe2', '#e8c548'], n = 30;
   $('intro').innerHTML = `<div class="sparks" aria-hidden="true">${Array.from({ length: n }, (_, i) => { const a = (i + Math.random() * .7) / n * 2 * Math.PI, d = 120 + Math.random() * 130; return `<i style="--x:${Math.round(Math.cos(a) * d * 1.35)}px;--y:${Math.round(Math.sin(a) * d * .8)}px;--r:${Math.round(Math.random() * 360)}deg;--c:${C[i % 3]};--d:${Math.round(Math.random() * 120)}ms"></i>`; }).join('')}</div><b>${words}!</b>`;
@@ -1074,9 +1072,8 @@ function celebrate(words) { // the results wait behind it for a moment
 }
 // CJ Dec 26: for triads the instruction stands to the right of the diagram; phones have no room there, so it stays under it
 const spot = document.createComment('say');
-let mem = false; // CJ Dec 26: Step 1, the second half: no diagrams, each chord strummed once from memory
 function seat() {
-  const y = $('say'), right = P.sec === 'triad' && !mem && innerWidth > 600; if (!spot.parentNode) y.before(spot);
+  const y = $('say'), right = P.sec === 'triad' && innerWidth > 600; if (!spot.parentNode) y.before(spot);
   if (right !== (y.parentNode === $('side'))) right ? $('side').append(y) : spot.after(y);
 }
 addEventListener('resize', seat);
