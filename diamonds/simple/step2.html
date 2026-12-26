@@ -134,7 +134,7 @@ html body{font-family:var(--font)!important}html body *{font-family:inherit!impo
 #say:empty{visibility:hidden}#tap{background:var(--brand);color:#001218;border:0;border-radius:999px;padding:12px 34px;font:600 18px var(--body)!important;margin-top:-46px;position:relative;touch-action:manipulation}
 #left{position:absolute;right:30px;bottom:28px;font-size:24px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums;color:#c9c0b4}
 .opts.mins{gap:14px}.opts.mins .qo{min-width:112px}
-#tool:has(#fin:not([hidden])){padding-bottom:62px}#fin .sum{align-items:baseline}#fin .tot small{font:500 19px var(--body)!important;margin-left:.5em;color:#d8d0c4}#fin .tot small:only-child{margin-left:.5em}#fin .tot:not(.sec):has(+.sec+.parts) small{font-size:27px!important;margin-left:.06em;color:inherit}#fin .tot.sec{font-size:40px;color:var(--fg)}#fin .sum:has(.parts){align-items:center}
+#tool:has(#fin:not([hidden])){padding-bottom:62px}#fin .sum{align-items:baseline}#fin .tot small{font:500 19px var(--body)!important;margin-left:.5em;color:#d8d0c4}#fin .tot small:only-child{margin-left:.5em}#fin .tot:not(.sec):has(+.sec+.parts) small{font-size:27px!important;margin-left:.06em;color:inherit}#fin .tot.sec{font-size:40px;color:var(--fg)}#fin .sum:has(.parts){align-items:center;gap:26px}#fin .sum:has(.parts) .parts{gap:18px}#fin .sum:has(.parts) .tot.sec small{font-size:16px!important}
 #fin .tm{font-size:17px;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}#fin li{grid-template-columns:64px 58px 36px 1fr}#fin .bars li{grid-template-columns:64px 58px 1fr;min-height:40px}#fin .three li{grid-template-columns:110px 60px 36px 1fr}#fin .bars.three li{grid-template-columns:110px 60px 1fr}
 #fin .bar{height:8px;border-radius:4px;background:#2b2b2b;overflow:hidden}#fin .bar i{display:block;height:100%;border-radius:4px;background:var(--brand)}#fin .bar .slow{background:var(--warn)}
 #fin .work{font:23px/1.35 var(--body)!important;color:var(--fg);text-wrap:balance}
@@ -1199,7 +1199,7 @@ function finished() {
   if (rec) {
     C.forEach(c => { c.s = SPEED(c.t); c.o = c.q.g.O; c.T = clamp((c.s + c.o) / 2); }); // half Speed, half how it sounded (Step 1's score)
     const T = Math.round(mean(C.map(c => c.T))), part = (n, v) => `<div><b style="color:${scol(v)}">${v}</b><span>${n}</span></div>`;
-    $('fin').innerHTML = `<div class="sum"><div class="tot" style="color:${scol(T)}">${T}<small>%</small></div><div class="tot sec">${secs(avg)}<small>sec average</small></div><div class="parts">${part('Speed', Math.round(mean(C.map(c => c.s))))}${part('Sound', Math.round(mean(C.map(c => c.o))))}</div></div>
+    $('fin').innerHTML = `<div class="sum"><div class="tot" style="color:${scol(T)}">${T}<small>%</small></div><div class="tot sec">${secs(avg)}<small>sec average</small></div><div class="parts">${part('Speed', Math.round(mean(C.map(c => c.s))))}${[['Pitch', 1], ['Right notes', 0], ['Clean sound', 2]].map(([n, k]) => part(n, Math.round(mean(C.map(c => c.q.g.parts[k]))))).join('')}</div></div>
       <ul${three ? ' class="three"' : ''}>${C.map(c => `<li><span class="nm">${nm(c)}</span><span class="tm">${secs(c.t)} s</span><b style="color:${scol(c.T)}">${c.T}</b><span class="why">${c.s < 90 && 100 - c.s >= 100 - c.o ? 'Find it faster' : c.q.why ? tight(c.q.why) : c.o < 90 ? 'Small tuning and buzz losses' : 'Fast and clean'}</span></li>`).join('')}</ul>${ends()}`; return;
   }
   const slow = C.length > 3 ? C.slice(-2) : [], mx = C[C.length - 1].t, two = slow.map(nm).join(' and ');

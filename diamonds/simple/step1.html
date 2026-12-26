@@ -1255,7 +1255,7 @@ function auditioned(g) {
 function total() {
   // CJ Dec 26: the final score says why: the three parts it is made of, then each chord with what took points off
   const l = listFor(P.sec), t = Math.round(aud.reduce((a, b) => a + b, 0) / aud.length), ok = why.filter(w => w.parts), part = i => Math.round(ok.reduce((a, w) => a + w.parts[i], 0) / ok.length); $('stage').hidden = true; $('fin').hidden = false;
-  $('fin').innerHTML = `<div class="sum"><div class="tot" style="color:${scol(t)}">${t}<small>%</small></div>${ok.length ? '<div class="parts">' + ['Right notes', 'In tune', 'Clean sound'].map((n, i) => `<div><b style="color:${scol(part(i))}">${part(i)}</b><span>${n}</span></div>`).join('') + '</div>' : ''}</div>
+  $('fin').innerHTML = `<div class="sum"><div class="tot" style="color:${scol(t)}">${t}<small>%</small></div>${ok.length ? '<div class="parts">' + ['Right notes', 'Pitch', 'Clean sound'].map((n, i) => `<div><b style="color:${scol(part(i))}">${part(i)}</b><span>${n}</span></div>`).join('') + '</div>' : ''}</div>
     <ul${l.length === 3 ? ' class="three"' : ''}>${l.map((c, i) => `<li><span class="nm">${tight(nameHTML(c))}</span><b style="color:${scol(aud[i])}">${aud[i]}</b><span class="why">${why[i].say.length ? tight(why[i].say.join('<br>')) : aud[i] >= 90 ? 'Clean and in tune' : 'Small tuning and buzz losses'}</span>${why[i].pitch || ''}</li>`).join('')}</ul>
     <div class="ends"><button type="button" class="go">Go again</button>${P.sec === 'triad' ? '<button type="button" class="nxs sec">Next Section</button>' : ''}</div>`;
 }
