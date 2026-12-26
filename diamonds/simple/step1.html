@@ -115,7 +115,8 @@ html body{font-family:var(--font)!important}html body *{font-family:inherit!impo
 #low{position:absolute;bottom:22px;left:18px;display:flex;gap:4px}#next{position:absolute;bottom:22px}#next,#low button,#over{display:flex;align-items:center;gap:10px;background:none;border:0;border-radius:12px;padding:11px 12px;font:600 14.5px var(--body)!important;color:#978e82;transition:background .15s,color .15s}#next svg,#sets svg{width:16px;height:11px}#next:hover,#low button:hover,#over:hover{background:#1c1c1c}
 #next{right:18px}#over{grid-column:3;justify-self:end;margin-right:-10px}#next:hover,#low button:hover,#over:hover{color:var(--fg)}#tool:has(#fin:not([hidden])) #over,#tool:has(#row:not([hidden])) #over{display:none}
 /* CJ Dec 26: far too small on a desktop screen. Everything grows with the window, keeping the proportions of the small window; phones stay as they are (sizes set by the script) */
-#qs{zoom:var(--zq,1)}#tool,#pop{zoom:var(--zt,1)}#step{zoom:var(--zq,1)}body:has(#tool:not([hidden])) #step{zoom:var(--zt,1)}
+#qs{zoom:var(--zq,1)}#tool,#pop{zoom:var(--zt,1)}#step{zoom:var(--zt,1)} /* CJ Dec 26: the tabs keep one size on every screen */
+
 @media (min-width:721px){.keys{grid-template-columns:repeat(6,96px)}} /* two rows of keys, so they can be bigger */
 @media (min-width:901px){.top:has(#row:not([hidden])){grid-template-columns:74px minmax(0,1fr) 74px}}
 /* triads: the three chords of the section, very small, above the chord (CJ Dec 26) */
@@ -127,6 +128,12 @@ html body{font-family:var(--font)!important}html body *{font-family:inherit!impo
 #pitch .pts{margin-top:20px}.pt u{text-decoration:none}#pitch .pt u{display:none}.pt{display:grid;grid-template-columns:48px 56px auto;justify-content:start;align-items:center;gap:9px;font:16px/1.7 var(--body)!important;white-space:nowrap;color:var(--fg)}
 .pb{position:relative;height:6px;border-radius:3px;background:#333}.pb::before{content:"";position:absolute;left:calc(50% - 1px);top:-4px;width:2px;height:14px;background:#8a8178}.pb i{position:absolute;top:-3px;width:12px;height:12px;margin-left:-6px;border-radius:50%}
 #fin .three:has(.pts){grid-template-columns:minmax(0,650px)}#fin .three li:has(.pts){grid-template-columns:100px 44px 1fr;row-gap:2px}#fin .three .pts{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:14px}#fin .pt{grid-template-columns:auto 44px auto;gap:8px;font-size:14px!important;justify-content:start}
+#good{font-size:21px;font-weight:600;line-height:1.25;color:var(--brand);margin:2px 0 0}#good:not(:empty)+#head{margin-top:8px}#good:empty,#head:empty{display:none}#fin .work b{font-weight:600}
+#intro.yay{animation:yay 1.7s ease-out both;position:relative}#intro.yay b{font-size:54px;color:var(--fg);position:relative;animation:pop2 .55s cubic-bezier(.2,1.6,.4,1) both}@keyframes yay{0%,85%{opacity:1}100%{opacity:0}}@keyframes pop2{0%{transform:scale(.5);opacity:0}100%{transform:none;opacity:1}}
+.sparks{position:absolute;left:50%;top:32px}.sparks i{position:absolute;width:9px;height:16px;margin:-8px -4px;border-radius:3px;background:var(--c);opacity:0;animation:spark 1.25s var(--d) cubic-bezier(.12,.7,.3,1) both}@keyframes spark{0%{opacity:0;transform:scale(.3)}12%{opacity:1}65%{opacity:1}100%{opacity:0;transform:translate(var(--x),calc(var(--y) + 26px)) rotate(var(--r))}}
+#tool:has(.yay:not([hidden])) #next,#tool:has(.yay:not([hidden])) #over{display:none}@media (max-width:600px){#intro.yay b{font-size:36px}.sparks{scale:.62}}@media (prefers-reduced-motion:reduce){.sparks{display:none}#intro.yay b{animation:none}}
+.hand{display:flex;align-items:center;justify-content:center;gap:64px;margin:0 0 6px}#qs h2:has(+.hand){text-wrap:balance}#qs:has(.hand){gap:16px;padding-bottom:24px}#qs .okh{background:var(--brand);color:#001218;border:0;border-radius:999px;padding:11px 32px;font:600 16px var(--body)!important}#qs .okh:hover{filter:brightness(1.1)}
+@media (max-width:600px){.hand{gap:26px}.hand svg:first-child{width:168px}.hand svg+svg{width:122px}}
 #qs .qo[aria-pressed=true]{background:rgba(24,206,251,.2)}#qs .go:disabled{opacity:.35;cursor:default}#qs:has(.chords){gap:18px}#qs .ends{gap:8px}
 /* CJ Dec 26: more air between the big scores, the chords and the buttons */
 @media (min-width:601px){#tool:has(#fin:not([hidden])){padding-top:46px;padding-bottom:50px;gap:8px}#fin{gap:10px}#fin li{min-height:46px;padding:6px 14px}}
@@ -139,15 +146,16 @@ html body{font-family:var(--font)!important}html body *{font-family:inherit!impo
 #fin .sc{font-size:22px;font-weight:700;line-height:1.2}#fin .tm{font-size:17px;font-weight:500;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}#fin .pp{font:13px/1.25 var(--body)!important;color:#b3a99c}#fin .pp b{font-size:18px;font-weight:600;line-height:1.2}
 #fin .col{background:#2b2b2b;border-radius:6px;overflow:hidden;display:flex}#fin .col i{border-radius:6px;background:var(--brand)}#fin .col .slow{background:var(--warn)}
 @media (min-width:601px){#fin .line{display:grid;grid-template-columns:repeat(var(--n),minmax(0,var(--w)));gap:8px;justify-content:center;width:100%}
-#fin .line li{display:flex;flex-direction:column;align-items:center;gap:0;padding:12px 5px;min-height:0;text-align:center}#fin .line .nm{font-size:23px;font-weight:700;line-height:1.25}
+#fin .line li{display:flex;flex-direction:column;align-items:center;gap:0;padding:10px 5px;min-height:0;text-align:center}#fin .work{font-size:20px!important;line-height:1.3!important}#fin .line .nm{font-size:23px;font-weight:700;line-height:1.25}
 #fin .line .sc{margin-top:9px}#fin .line .tm{margin-top:9px}#fin .line .col+.tm{margin-top:0}#fin .line .pp{margin-top:9px;text-align:center}#fin .line .pp b{display:block;margin:0}#fin .line .why{font:13px/1.3 var(--body)!important;margin-top:9px;text-wrap:balance}
-#fin .col{width:12px;height:48px;align-items:flex-end;margin:8px 0 7px}#fin .col i{width:100%;height:var(--v)}
+#fin .col{width:12px;height:36px;align-items:flex-end;margin:7px 0 5px}#fin .col i{width:100%;height:var(--v)}
 #fin .line .pts{display:flex;flex-direction:column;gap:3px;margin-top:10px}}
 @media (min-width:601px) and (max-height:600px){#fin .col{height:34px;margin:6px 0 5px}#fin .line{margin-bottom:6px}#fin .line li{padding:10px 5px}}
 @media (max-width:600px){#fin .line{display:flex;flex-direction:column;gap:7px;width:100%}#fin .line li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-height:44px;padding:7px 14px;text-align:left}#fin .line li>.no{width:26px}#fin .line .nm{width:54px}#fin .line.tri .nm{width:auto;min-width:92px}#fin .line .tw{margin:0 .8em 0 0}#fin .line .sc{width:52px}#fin .line .why{flex:1;font-size:14px!important}
 #fin .col{flex:1;height:8px}#fin .col i{height:100%;width:var(--v)}#fin .line .pp{margin-left:auto;white-space:nowrap}#fin .line .pp:has(+.why){margin-left:0}#fin .line .pts{flex:1 0 100%;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}}
 /* CJ Dec 26: the big scores and the buttons stand clear of the chord rows */
 #fin .sum{margin-bottom:10px}#fin .ends{margin-top:16px}@media (min-width:601px){#tool:has(#fin:not([hidden])){padding-bottom:24px}#fin .sum{margin-bottom:16px}#fin .ends{margin-top:20px}}
+@media (min-width:601px) and (max-height:600px){#tool:has(#fin:not([hidden])){padding-bottom:16px}#fin .sum{margin-bottom:8px}#fin .ends{margin-top:10px}#fin{gap:8px}#fin .cnt{margin:0}}
 .opts.fx .qo{padding:20px 30px 16px}.opts.fx .qo .pic{margin-bottom:8px}
 @media (max-width:600px){#fin .three .pts{grid-template-columns:repeat(3,1fr);gap:8px}#fin .pt,#pitch .pt{grid-template-columns:1fr;gap:5px;line-height:1.3!important;justify-items:center;text-align:center}.pb{width:70px}#pitch .pts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}#fin .pt u{display:none}}
 /* the question mark by the scores */
@@ -166,7 +174,7 @@ main{position:relative;z-index:1}#pop{z-index:20}.opts:not(.keys,.chords) .qo,.s
 @media (max-width:600px),(max-height:600px){#row .pic{display:none}#row .qo{padding:7px 4px}}
 @media (min-width:601px){#side:has(#say){display:flex;flex-direction:column;gap:18px;padding-left:14px}#side:has(#say) #res:not(.on){display:none}#side:not(:has(#res.on)):has(#say){padding-top:84px}
 #side #say{width:auto;min-height:0;justify-content:flex-start;text-align:left;white-space:normal;text-wrap:balance}#side #say>span{min-width:0}#side #res.on~#say{font-size:22px!important}}
-@media (min-width:601px) and (max-width:800px){#side:has(#say){padding-left:6px}}
+@media (min-width:601px) and (max-width:800px){#side:has(#say){padding-left:6px;gap:10px}#side #pitch .pts{margin-top:10px}#side #good{font-size:19px}}
 @media (max-width:600px){#side{display:contents}}
 @media (max-width:720px){#low{left:4px;bottom:12px;gap:0}#next{right:4px;bottom:12px}}
 @media (max-width:600px){#tool{padding-bottom:92px!important}}
@@ -193,7 +201,7 @@ main{position:relative;z-index:1}#pop{z-index:20}.opts:not(.keys,.chords) .qo,.s
  <div id="stage">
   <div id="three" role="group" aria-label="Chords in this section" hidden></div>
   <div class="mid"><button type="button" id="name"></button><div id="capo"></div><div id="board"></div><div id="dots" aria-hidden="true"></div><div id="say" aria-live="polite"></div></div>
-  <div id="side"><div id="res" aria-live="polite"><div id="score"></div><div id="head"></div><div id="how"></div><div id="pitch"></div></div></div>
+  <div id="side"><div id="res" aria-live="polite"><div id="score"></div><div id="good"></div><div id="head"></div><div id="how"></div><div id="pitch"></div></div></div>
   <button type="button" id="hear" aria-label="Hear the chord"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m11.9 12.1 4.514-4.514M20.1 2.3a1 1 0 0 0-1.4 0l-1.114 1.114A2 2 0 0 0 17 4.828v1.344a2 2 0 0 1-.586 1.414A2 2 0 0 1 17.828 7h1.344a2 2 0 0 0 1.414-.586L21.7 5.3a1 1 0 0 0 0-1.4zM6 16l2 2M8.23 9.85A3 3 0 0 1 11 8a5 5 0 0 1 5 5 3 3 0 0 1-1.85 2.77l-.92.38A2 2 0 0 0 12 18a4 4 0 0 1-4 4 6 6 0 0 1-6-6 4 4 0 0 1 4-4 2 2 0 0 0 1.85-1.23z"/></svg><span class="tip">Hear the chord</span></button><button type="button" id="next"><span id="nextT">Next Chord</span> <svg viewBox="0 0 20 14" width="20" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h17M12.5 1.5 18 7l-5.5 5.5"/></svg></button>
  </div>
  <div id="low"><button type="button" id="sets"><svg viewBox="0 0 20 14" width="20" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7H2M7.5 1.5 2 7l5.5 5.5"/></svg> Settings</button></div>
@@ -986,6 +994,23 @@ const chordOpts = w => { const l = listFor(P.sec), num = l.length === 3 ? ['1&en
   return row.map(i => [i, w ? nameHTML(l[i]) : basic(l[i], i), '', icon(l[i], w || 86), num[i]]); };
 // CJ Dec 26: Practice is a timed round in Step 1 and Step 2: 1, 3 or 5 minutes
 const MINS = [1, 3, 5]; let mins = 1; try { const m = +localStorage.getItem(LS + '-min'); if (MINS.includes(m)) mins = m; } catch (e) {}
+/* CJ Dec 26: every score comes with an encouraging word, and the end of a round or an Audition starts with a very quick celebration. The compliments take turns.
+   They fit the score (nothing is called perfect that wasn't) and never sound like "play that one again". */
+const PRAISE = [
+  [90, ['Beautiful playing', 'You nailed it', 'Outstanding', 'That was excellent', 'Wonderful work', 'So good'], ['Beautiful', 'So clean', 'Excellent', 'Love that sound', 'Wonderful', 'Great sound']],
+  [70, ['Nice work', 'Well played', 'Strong round', 'Way to go', 'Great job', 'Sounding good'], ['Nice work', 'Sounding good', 'Well played', 'Good one', 'Nice sound']],
+  [0, ['Good effort', 'Way to stick with it', 'You put in the work', 'Good practice', 'Every round helps'], ['Good effort', 'You are getting there', 'Coming along', 'Stay with it']]];
+const TURN = 'dgu-praise'; let turn = 0; try { turn = +localStorage.getItem(TURN) || 0; } catch (e) {}
+function praise(v, small) { const l = PRAISE.find(p => v >= p[0])[small ? 2 : 1]; turn = (turn + 1) % 9240; try { localStorage.setItem(TURN, turn); } catch (e) {} return l[turn % l.length]; }
+// what went best, from [score, sentence]
+const best = l => { const b = [...l].sort((a, c) => c[0] - a[0])[0]; return b && b[0] >= 70 ? ' ' + b[1] : ''; };
+const PARTS = { Speed: 'You found the chords fast.', Pitch: 'Your pitch was right on.', 'Right notes': 'You hit the right notes.', 'Clean sound': 'Your strings rang clean.' };
+function celebrate(words) { // the results wait behind it for a moment
+  const C = ['#18CEFB', '#f1ebe2', '#e8c548'], n = 30;
+  $('intro').innerHTML = `<div class="sparks" aria-hidden="true">${Array.from({ length: n }, (_, i) => { const a = (i + Math.random() * .7) / n * 2 * Math.PI, d = 120 + Math.random() * 130; return `<i style="--x:${Math.round(Math.cos(a) * d * 1.35)}px;--y:${Math.round(Math.sin(a) * d * .8)}px;--r:${Math.round(Math.random() * 360)}deg;--c:${C[i % 3]};--d:${Math.round(Math.random() * 120)}ms"></i>`; }).join('')}</div><b>${words}!</b>`;
+  $('intro').className = 'yay'; $('fin').hidden = true; $('tool').classList.add('wait'); $('intro').hidden = false;
+  introT = setTimeout(() => { $('intro').hidden = true; $('intro').className = ''; $('tool').classList.remove('wait'); $('fin').hidden = false; }, 1700);
+}
 // CJ Dec 26: for triads the instruction stands to the right of the diagram; phones have no room there, so it stays under it
 const spot = document.createComment('say');
 function seat() {
@@ -1017,24 +1042,40 @@ function ask(id) {
   at = Math.max(0, live().findIndex(s => s.id === id)); $('tool').hidden = true; $('qs').hidden = false; draw();
 }
 const lastLine = () => tight(`Key of ${keyHTML(KEYS[P.key])} · ${P.sec === 'anchor' ? 'Open Chords' : 'Triads'} · ${P.sec === 'triad' ? INVS_W[P.inv] + ' · ' : ''}${P.mode === 'record' ? 'Audition' : P.sec === 'triad' ? 'Practice' : !(P.picks.length % 8) ? 'All chords' : P.picks.length > 3 ? P.picks.length + ' chords' : P.picks.map(i => basic(listFor(P.sec)[i], i)).join(', ')}${P.mode === 'record' ? '' : ' · ' + minTxt(mins)}`);
+// CJ Dec 26: before anything else: the numbers in the dots are fingers. The hand and a chord with the same numbers. Shown the first time on a device; "Finger numbers" under the first question brings it back
+const HANDKEY = 'dgu-fingers'; let hand = true; try { hand = !localStorage.getItem(HANDKEY); } catch (e) {}
+const HAND = (() => {
+  const F = [[80, 150, 64, 62, 25], [105, 146, 101, 40, 26], [130, 149, 139, 54, 25], [153, 160, 174, 90, 22], [80, 206, 27, 150, 28]], P = 'M80 150Q104 138 130 146Q148 150 154 166L148 214Q144 236 122 238L100 238Q84 236 78 210Z';
+  const all = (c, w) => F.map(f => `<path d="M${f[0]} ${f[1]}L${f[2]} ${f[3]}" stroke="${c}" stroke-width="${f[4] + w}"/>`).join('') + `<path d="${P}" fill="${c}" stroke="${c}" stroke-width="${14 + w}"/><path d="M112 226V262" stroke="${c}" stroke-width="${54 + w}" stroke-linecap="butt"/>`;
+  const dot = (x, y, n) => `<circle cx="${x}" cy="${y}" r="11.5" fill="var(--brand)"/><text x="${x}" y="${y + 5}" text-anchor="middle" font-size="14.5" font-weight="700" fill="#06222c">${n}</text>`;
+  return `<svg viewBox="4 18 192 236" width="146" role="img" aria-label="Left hand: 1 is the pointer finger, 2 the middle finger, 3 the ring finger, 4 the little finger, T the thumb" stroke-linecap="round" stroke-linejoin="round" fill="none">${all('#cfc6ba', 4)}${all('#24211e', 0)}<g stroke="none">${[1, 2, 3, 4, 'T'].map((n, i) => dot(F[i][2], F[i][3], n)).join('')}</g></svg>`;
+})();
+const HANDCHORD = (() => { // G, the way the tool shows it
+  const x = s => 16 + 24 * s, y = f => 30 + 36 * f, dot = (s, f, n) => `<circle cx="${x(s)}" cy="${y(f) - 18}" r="11.5" fill="var(--brand)"/><text x="${x(s)}" y="${y(f) - 13}" text-anchor="middle" font-size="14.5" font-weight="700" fill="#06222c">${n}</text>`;
+  return `<svg viewBox="0 0 152 156" width="124" aria-hidden="true" fill="none" stroke="#8a8178" stroke-width="1.6" stroke-linecap="round">${[0, 1, 2, 3].map(f => `<path d="M16 ${y(f)}H136" ${f ? '' : 'stroke-width="3.4"'}/>`).join('')}${[0, 1, 2, 3, 4, 5].map(s => `<path d="M${x(s)} 30V138"/>`).join('')}<path d="m${x(1) - 5} 11 10 10m0-10-10 10"/><circle cx="${x(2)}" cy="16" r="5.5"/><circle cx="${x(3)}" cy="16" r="5.5"/><g stroke="none">${dot(0, 3, 2)}${dot(4, 3, 3)}${dot(5, 3, 4)}</g></svg>`;
+})();
+function drawHand() {
+  $('qs').innerHTML = `<h2>The numbers in the dots are your fingers</h2><div class="hand">${HAND}${HANDCHORD}</div><button type="button" class="okh">Got it</button>`; scrollTo(0, 0);
+}
 function draw() {
+  if (hand) return drawHand();
   const s = live()[at], was = s.id === 'mic' ? micWas() : String(A[s.id]);
   $('qs').innerHTML = `<h2>${s.id === 'mic' && which ? 'Which interface?' : val(s.q)}</h2>
     <div class="opts ${val(s.cls) || ''}">${s.opts().map(([v, l, d, pic, n]) => `<button type="button" class="qo${seen && String(v) === was ? ' was' : ''}" data-v="${esc(v)}">${pic ? `<span class="pic">${pic}</span>` : ''}<span class="t">${n ? `<i class="num">${n}</i>` : ''}<b>${s.id === 'key' || s.id === 'i' ? tight(l) : esc(l)}</b>${d ? `<small>${esc(d)}</small>` : ''}</span></button>`).join('')}</div>
     ${at === 0 && seen ? `<button type="button" class="same">${diagram({}, P.i, 40)}<span><b>Same as last time</b><small>${lastLine()}</small></span></button>` : ''}
     ${s.id === 'i' ? `<div class="ends"><button type="button" class="back">‹ Back</button><button type="button" class="go">Next</button><button type="button" class="nxs all">All chords</button></div>` : ''}
     ${s.id === 'mic' && micMsg ? `<p class="msg" role="alert">${micMsg}</p>` : ''}
-    ${at && s.id !== 'i' ? '<button type="button" class="back">‹ Back</button>' : ''}`;
+    ${at && s.id !== 'i' ? '<button type="button" class="back">‹ Back</button>' : ''}${at ? '' : '<button type="button" class="back fing">Finger numbers</button>'}`;
   if (s.id === 'i') picked(); scrollTo(0, 0);
 }
 const picked = () => { $('qs').querySelectorAll('.qo').forEach(b => b.setAttribute('aria-pressed', String(A.picks.includes(+b.dataset.v)))); $('qs').querySelector('.go').disabled = !A.picks.length; };
 let busy = false;
 // CJ Dec 26: a very soft tap on every click in the opening questions. It has its own player, apart from the listening, and rests once the tool opens.
 let tapAc = null;
-function tapTone(c, t) { // CJ Dec 26: no pitch in it, only a soft click: a few thousandths of a second of softened noise
-  const n = Math.round(c.sampleRate * .014), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.min(1, i / (n * .06)) * Math.exp(-i / (n * .17));
-  const o = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); o.buffer = b; f.type = 'lowpass'; f.frequency.value = 2200; f.Q.value = .3; g.gain.value = .28;
-  o.connect(f).connect(g).connect(c.destination); o.start(t);
+function tapTone(c, t) { // CJ Dec 26: no pitch in it, and not high: a low, muffled tap, like a fingertip on wood (softened noise, a few hundredths of a second)
+  const n = Math.round(c.sampleRate * .045), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.min(1, i / (n * .05)) * Math.exp(-i / (n * .16));
+  const o = c.createBufferSource(), g = c.createGain(), f = [0, 1].map(() => { const q = c.createBiquadFilter(); q.type = 'lowpass'; q.frequency.value = 480; q.Q.value = -3; return q; }); o.buffer = b; g.gain.value = .6;
+  o.connect(f[0]).connect(f[1]).connect(g).connect(c.destination); o.start(t);
 }
 async function tap() {
   try { tapAc = tapAc || new (window.AudioContext || window.webkitAudioContext)(); if (tapAc.state !== 'running') await tapAc.resume(); tapTone(tapAc, tapAc.currentTime + .005); } catch (e) {} // no sound is fine
@@ -1042,6 +1083,8 @@ async function tap() {
 $('qs').addEventListener('click', async e => {
   if (busy) return;
   if (e.target.closest('button')) tap();
+  if (e.target.closest('.okh')) { hand = false; try { localStorage.setItem(HANDKEY, 1); } catch (e) {} return draw(); }
+  if (e.target.closest('.fing')) { hand = true; return draw(); }
   if (e.target.closest('.back')) { if (which) which = false; else at--; A.done = false; micMsg = ''; return draw(); }
   if (e.target.closest('.same')) { A.done = true; A.picks = P.picks; if (nomic) nomicNow = true; else if (!stream && await granted()) { busy = true; await openMic(mic); busy = false; } return finish(); }
   if (e.target.closest('.all')) { A.picks = [0, 1, 2, 3, 4, 5, 6, 7]; A.i = 0; at++; return at < live().length ? draw() : finish(); } // CJ Dec 26: one click, straight on
@@ -1285,7 +1328,7 @@ let only = null; // the chords picked from the last results ("Practice only thes
 function stop() { hush(); clearInterval(roundT); round = null; $('left').hidden = true; loud = 0; H.on = false; H.rec = null; H.cb = null; clearTimeout(timer); clearTimeout(introT); $('intro').hidden = true; $('tool').classList.remove('wait'); }
 function paintDots(now) { const n = plan().length; $('dots').innerHTML = nomicNow ? '' : Array.from({ length: n }, (_, i) => `<i class="${i < got.length ? 'on' + (i === got.length - 1 && !now ? ' pop' : '') : now && i === got.length ? 'now' : ''}"></i>`).join(''); }
 const say = t => { seat(); $('say').innerHTML = t && `<span>${t}</span>`; $('say').classList.toggle('long', $('say').textContent.length > 24); }; // one piece, so a chord name inside the sentence keeps its spaces
-function show(a) { countUp(a.score); glow(scol(a.score)); $('head').innerHTML = tight(a.head || ''); $('how').textContent = a.how || ''; $('pitch').innerHTML = pitches(part); $('res').classList.add('on'); again($('res'), 'new'); $('board').classList.remove('hit'); setMarks(a.marks || {}); }
+function show(a) { const top = a.head === 'Great sounding chord'; countUp(a.score); glow(scol(a.score)); $('good').textContent = praise(a.score, true); $('head').innerHTML = tight(top ? '' : a.head || ''); $('how').textContent = a.how || ''; $('pitch').innerHTML = pitches(part); $('res').classList.add('on'); again($('res'), 'new'); $('board').classList.remove('hit'); setMarks(a.marks || {}); }
 function chordUp() {
   hush();  CUR = listFor(P.sec)[P.i]; spellKey(P.key); $('name').innerHTML = bigName(CUR, P.i); $('name').title = P.mode === 'practice' ? (nomicNow ? 'Choose another key' : P.sec === 'triad' ? 'Choose another shape' : 'Choose another chord') : ''; $('name').disabled = P.mode === 'record';
   $('capo').textContent = st.capo ? `Capo ${st.capo}` : ''; $('capo').hidden = !st.capo || P.sec === 'triad'; got = []; bad = 0; $('res').classList.remove('on'); glow('var(--brand)'); setMarks({}); $('board').classList.remove('hit'); again($('name'), 'in-name'); paintDots();
@@ -1352,9 +1395,10 @@ function practiced() { // the end of the round: how many, how good, chord by cho
   r.forEach(q => (by[q.i] = by[q.i] || []).push(q));
   const C = inOrder().filter(i => by[i]).map(i => ({ i, s: mean(by[i].map(q => q.score)), w: [...by[i]].sort((a, b) => a.score - b.score)[0] })), nm = c => tight(nameHTML(l[c.i])), t = mean(r.map(q => q.score));
   const low = C.length > 1 ? [...C].sort((a, b) => a.s - b.s).slice(0, C.length > 3 ? 2 : 1).filter(c => c.s < 95).sort((a, b) => C.indexOf(a) - C.indexOf(b)) : [], two = low.map(c => tight(l[c.i].pair ? l[c.i].pair.map(chordHTML).join(' and ') : nameHTML(l[c.i]))).join(' and ');
+  const yay = praise(t), fact = C.length > 1 ? best(C.map(c => [c.s, tight(l[c.i].pair ? l[c.i].pair.map(chordHTML).join(' and ') : nameHTML(l[c.i])) + ' sounded best.'])) : '';
   $('fin').innerHTML = `<div class="sum"><div class="tot big">${r.length}<small>${r.length === 1 ? 'chord' : 'chords'} in ${minTxt(mins)}</small></div><div class="tot avg" style="color:${scol(t)}">${t}<small>%</small><small>average</small></div></div>
     ${lineUp(C.map(c => [c.i, `${pctOf(c.s)}<span class="why">${c.w.why && c.w.why.length ? tight(c.w.why[0]) : c.s >= 90 ? 'Clean and in tune' : 'Small tuning and buzz losses'}</span>`]))}
-    ${two ? `<div class="work">Work on ${two}.</div>` : ''}${ends(low.length ? `<button type="button" class="nxs" data-only="${low.map(c => c.i).join()}">Practice only ${two}</button>` : only ? '<button type="button" class="nxs" data-only="">Practice all chords</button>' : P.sec === 'triad' ? '<button type="button" class="nxs sec">Next Section</button>' : '')}`;
+    <div class="work"><b>${yay}.${fact}</b>${two ? `<br>Now work on ${two}.` : ''}</div>${ends(low.length ? `<button type="button" class="nxs" data-only="${low.map(c => c.i).join()}">Practice only ${two}</button>` : only ? '<button type="button" class="nxs" data-only="">Practice all chords</button>' : P.sec === 'triad' ? '<button type="button" class="nxs sec">Next Section</button>' : '')}`; celebrate(yay);
 }
 // CJ Dec 26: on to the next chord, in the order of the first question; after the last one it starts over
 const inOrder = () => listFor(P.sec).length === 8 ? [0, 1, 2, 3, 4, 5, 6, 7] : listFor(P.sec).map((c, i) => i);
@@ -1376,10 +1420,11 @@ function auditioned(g) {
 }
 function total() {
   // CJ Dec 26: the final score says why: the three parts it is made of, then each chord with what took points off
-  const l = listFor(P.sec), t = Math.round(aud.reduce((a, b) => a + b, 0) / aud.length), ok = why.filter(w => w.parts), part = i => Math.round(ok.reduce((a, w) => a + w.parts[i], 0) / ok.length); $('stage').hidden = true; $('fin').hidden = false;
+  const l = listFor(P.sec), t = Math.round(aud.reduce((a, b) => a + b, 0) / aud.length), ok = why.filter(w => w.parts), part = i => Math.round(ok.reduce((a, w) => a + w.parts[i], 0) / ok.length), yay = praise(t); $('stage').hidden = true;
   $('fin').innerHTML = `<div class="sum"><div class="tot" style="color:${scol(t)}">${t}<small>%</small></div>${ok.length ? '<div class="parts">' + ['Right notes', 'Pitch', 'Clean sound'].map((n, i) => `<div><b style="color:${scol(part(i))}">${part(i)}</b><span>${n}</span></div>`).join('') + helpQ() + '</div>' : ''}</div>
     ${lineUp(l.map((c, i) => [i, `${pctOf(aud[i])}<span class="why">${why[i].say.length ? tight(why[i].say.join('<br>')) : aud[i] >= 90 ? 'Clean and in tune' : 'Small tuning and buzz losses'}</span>${why[i].pitch || ''}`]))}
-    <div class="ends"><button type="button" class="go">Go again</button>${P.sec === 'triad' ? '<button type="button" class="nxs sec">Next Section</button>' : ''}</div>`;
+    <div class="work"><b>${yay}.${ok.length ? best(['Right notes', 'Pitch', 'Clean sound'].map((n, i) => [part(i), PARTS[n]])) : ''}</b></div>
+    <div class="ends"><button type="button" class="go">Go again</button>${P.sec === 'triad' ? '<button type="button" class="nxs sec">Next Section</button>' : ''}</div>`; celebrate(yay);
 }
 $('fin').addEventListener('click', e => { const o = e.target.closest('[data-only]'); if (o) { only = o.dataset.only ? o.dataset.only.split(',').map(Number) : null; P.i = home = chosen()[0]; return start(); }
   if (e.target.closest('.go')) { if (P.mode === 'practice') P.i = home = chosen()[0]; return start(); } if (e.target.closest('.sec')) { P.inv = (P.inv + 1) % 3; P.i = home = 0; only = null; remember(); return start(); } });
