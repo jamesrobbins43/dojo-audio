@@ -239,6 +239,10 @@ select option,select optgroup{background:var(--bg);color:var(--fg)}
 .brow.modes .mcol:not(.rcol)>button:hover:not(:disabled):not([aria-pressed="true"]){color:var(--fg)!important}
 .brow.modes .mcol:not(.rcol)>button[aria-pressed="true"]{background:var(--brand)!important;color:#001218!important}
 .brow.modes .mcol:not(.rcol)>button[data-m="record"][aria-pressed="true"]{background:#ff4d4d!important;color:#fff!important}
+/* CJ Dec 25: Practice | Audition toggle = same design as the simple Step 1: thin outline, 3px inset, rounded pill buttons */
+.brow.modes .mcol:not(.rcol){border:1px solid #3a3a3a!important;padding:3px!important;overflow:visible!important}
+.brow.modes .mcol:not(.rcol)>button{border-radius:999px!important;padding:6px 18px!important;font:600 14px var(--body)!important;color:#b3a99c!important}
+.brow.modes .mcol:not(.rcol)>button[aria-pressed="true"]{color:#001218!important}.brow.modes .mcol:not(.rcol)>button[data-m="record"][aria-pressed="true"]{color:#fff!important}
 .brow.modes .mcol:not(.rcol)>button:disabled{opacity:.35!important}
 .wrap.nomic .brow.modes .mcol:not(.rcol){border:0}
 /* CJ Dec 7: shared step marker (ui-icons/step-marker.md) - which step you're on, every screen */
@@ -2248,7 +2252,7 @@ function showResults() {
   const l = listFor(P.sec), d = new Date();
   const rows = l.map((c, i) => ({ name: namePlain(c, plainName), html: nameHTML(c), p: aud.det[i] ? aud.det[i].Pitch : null, c: aud.det[i] ? aud.det[i].Clarity : null, t: aud.res[i] || 0, why: aud.det[i] && aud.det[i].why || '' }));
   const tot = Math.round(rows.reduce((a, r) => a + r.t, 0) / rows.length);
-  const kind = P.sec === 'anchor' ? 'Worship Style Open Chords' : 'Worship Style Triads · ' + curSets()[P.set].label + ' · ' + curInvs()[P.inv];
+  const kind = P.sec === 'anchor' ? 'Open Chords' : 'Triads · ' + curSets()[P.set].label + ' · ' + curInvs()[P.inv];
   resData = { d, key: KEYNAME(P.key), kind, rows, tot };
   const when = d.toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }) + ', ' + d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
   $('rMeta').innerHTML = `Key of ${esc(resData.key)} · ${esc(kind)}<br>${esc(when)}`;
@@ -2730,10 +2734,10 @@ if (!connected && !P.nomic) { openTool(); openPop(); } // CJ Dec 7: first visit 
   const side = document.querySelector('.cside'); const sum = document.createElement('div'); sum.id = 'qSum'; if (side) side.appendChild(sum);
   const A = {}, ORDER = [9, 10, 11, 0, 1, 2, 3, 4, 5, 6, 7, 8]; // CJ Dec 7: keys start at A
   const capoTxt = k => capoOf(k) ? `${KEYS[COURSE[k].shapeKey]} capo ${capoOf(k)}` : '';
-  const WS = { worship: 'Worship Style Triads', std: 'Standard triads' };
-  const descr = () => P.sec === 'anchor' ? ['Worship Style Open Chords', ''] : [WS[P.tst] || WS.worship, curSets()[P.set].label + ' · ' + curInvs()[P.inv]];
+  const WS = { worship: 'Triads', std: 'Standard triads' };
+  const descr = () => P.sec === 'anchor' ? ['Open Chords', ''] : [WS[P.tst] || WS.worship, curSets()[P.set].label + ' · ' + curInvs()[P.inv]];
   const steps = [
-    { id: 'sec', q: 'Which chords?', cls: 'qsec', cur: () => P.sec, opts: () => [['anchor', 'Worship Style Open Chords', 'Anchored shapes near the nut'], ['triad', 'Worship Style Triads', '3-note chords on G · B · High E']] },
+    { id: 'sec', q: 'Which chords?', cls: 'qsec', cur: () => P.sec, opts: () => [['anchor', 'Open Chords', 'Anchored shapes near the nut'], ['triad', 'Triads', '3-note chords on G · B · High E']] },
     { id: 'key', q: 'Choose your key', cls: 'qkeys', cur: () => P.key, html: true, opts: () => ORDER.filter(k => COURSE[k]).map(k => [k, keyHTML(KEYS[k]), A.sec === 'triad' ? '' : capoTxt(k)]) },
     { id: 'tst', q: 'Which triads?', when: () => false, cur: () => P.tst, opts: () => [['worship', 'Worship triads', 'One shape for each pair of chords'], ['std', 'Standard triads', 'Root position and inversions']] },
     { id: 'set', q: 'Which strings?', when: () => false, cur: () => A.tst === P.tst ? P.set : -1, opts: () => (A.tst === 'std' ? SETS_S : SETS_W).map((s, i) => [i, s.label, '', strPic(s.lo)]) },

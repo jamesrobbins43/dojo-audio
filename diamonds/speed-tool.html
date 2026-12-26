@@ -572,6 +572,10 @@ table.rd{width:100%;border-collapse:collapse;font-size:16px}
 .brow.modes .mcol:not(.rcol)>button:hover:not(:disabled):not([aria-pressed="true"]){color:var(--fg)!important}
 .brow.modes .mcol:not(.rcol)>button[aria-pressed="true"]{background:var(--brand)!important;color:#001218!important}
 .brow.modes .mcol:not(.rcol)>button[data-m="record"][aria-pressed="true"]{background:#ff4d4d!important;color:#fff!important}
+/* CJ Dec 25: Practice | Audition toggle = same design as the simple Step 1: thin outline, 3px inset, rounded pill buttons */
+.brow.modes .mcol:not(.rcol){border:1px solid #3a3a3a!important;padding:3px!important;overflow:visible!important}
+.brow.modes .mcol:not(.rcol)>button{border-radius:999px!important;padding:6px 18px!important;font:600 14px var(--body)!important;color:#b3a99c!important}
+.brow.modes .mcol:not(.rcol)>button[aria-pressed="true"]{color:#001218!important}.brow.modes .mcol:not(.rcol)>button[data-m="record"][aria-pressed="true"]{color:#fff!important}
 .brow.modes .mcol:not(.rcol)>button:disabled{opacity:.35!important}
 .wrap.nomic .brow.modes .mcol:not(.rcol){border:0}
 @media (min-width:901px){.ss-play .board{margin-left:28px!important}.ss-play .main{grid-template-columns:minmax(0,2fr) minmax(0,1fr)!important}}
@@ -2500,7 +2504,7 @@ function showResults(L2, O) {
   const rows = poolList().map(c => { const r = A.find(x => x.c.name === c.name); if (!r) return { name: namePlain(c, plainNm), html: nameHTML(c), t: null, s: null, p: null, cl: null, T: null };
     const s2 = SPEED(r.t), p = r.p != null ? Math.round(r.p) : null, cl = r.cl != null ? Math.round(r.cl) : null;
     return { name: namePlain(c, plainNm), html: nameHTML(c), t: r.t, s: s2, p, cl, T: p != null ? clamp(s2 * W_S + p * W_P + cl * W_C) : null }; });
-  const kind = P.sec === 'anchor' ? 'Worship Style Open Chords' : 'Worship Style Triads · ' + curSets()[P.set].label + ' · ' + curInvs()[P.inv], avg = L2.reduce((a, r) => a + r.t, 0) / L2.length;
+  const kind = P.sec === 'anchor' ? 'Open Chords' : 'Triads · ' + curSets()[P.set].label + ' · ' + curInvs()[P.inv], avg = L2.reduce((a, r) => a + r.t, 0) / L2.length;
   resData = { d, key: KEYNAME(P.key), kind, rows, tot: O, avg };
   const when = d.toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }) + ', ' + d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
   $('rMeta').innerHTML = `Key of ${esc(resData.key)} · ${esc(kind)}<br>${esc(when)}`;
@@ -2743,7 +2747,7 @@ renderSettings(); renderChecks(); renderHeader(); drawBoard(); modeUI(); renderR
 
 // CJ Dec 22: Practice results screen (strengths + your chords, no percentages), like the Audition results screen
 function showPrac(L2, avg) {
-  const d = new Date(), kind = P.sec === 'anchor' ? 'Worship Style Open Chords' : 'Worship Style Triads · ' + curSets()[P.set].label + ' · ' + curInvs()[P.inv];
+  const d = new Date(), kind = P.sec === 'anchor' ? 'Open Chords' : 'Triads · ' + curSets()[P.set].label + ' · ' + curInvs()[P.inv];
   const when = d.toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }) + ', ' + d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
   $('pMeta').innerHTML = `Key of ${esc(KEYNAME(P.key))} · ${esc(kind)}`;
   $('pBig').innerHTML = `<b>${L2.length}</b><span>${L2.length === 1 ? 'chord' : 'chords'} in ${minTxt(R.min)}</span>`;
@@ -2795,10 +2799,10 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') hidePrac(); 
   const side = document.querySelector('.cside'); const sum = document.createElement('div'); sum.id = 'qSum'; if (side) side.appendChild(sum);
   const A = {}, ORDER = [9, 10, 11, 0, 1, 2, 3, 4, 5, 6, 7, 8]; // CJ Dec 7: keys start at A
   const capoTxt = k => capoOf(k) ? `${KEYS[COURSE[k].shapeKey]} capo ${capoOf(k)}` : '';
-  const WS = { worship: 'Worship Style Triads', std: 'Standard triads' };
-  const descr = () => P.sec === 'anchor' ? ['Worship Style Open Chords', ''] : [WS[P.tst] || WS.worship, curSets()[P.set].label + ' · ' + curInvs()[P.inv]];
+  const WS = { worship: 'Triads', std: 'Standard triads' };
+  const descr = () => P.sec === 'anchor' ? ['Open Chords', ''] : [WS[P.tst] || WS.worship, curSets()[P.set].label + ' · ' + curInvs()[P.inv]];
   const steps = [
-    { id: 'sec', q: 'Which chords?', cls: 'qsec', cur: () => P.sec, opts: () => [['anchor', 'Worship Style Open Chords', 'Anchored shapes near the nut'], ['triad', 'Worship Style Triads', '3-note chords on G · B · High E']] },
+    { id: 'sec', q: 'Which chords?', cls: 'qsec', cur: () => P.sec, opts: () => [['anchor', 'Open Chords', 'Anchored shapes near the nut'], ['triad', 'Triads', '3-note chords on G · B · High E']] },
     { id: 'key', q: 'Choose your key', cls: 'qkeys', cur: () => P.key, html: true, opts: () => ORDER.filter(k => COURSE[k]).map(k => [k, keyHTML(KEYS[k]), A.sec === 'triad' ? '' : capoTxt(k)]) },
     { id: 'tst', q: 'Which triads?', when: () => false, cur: () => P.tst, opts: () => [['worship', 'Worship triads', 'One shape for each pair of chords'], ['std', 'Standard triads', 'Root position and inversions']] },
     { id: 'set', q: 'Which strings?', when: () => false, cur: () => A.tst === P.tst ? P.set : -1, opts: () => (A.tst === 'std' ? SETS_S : SETS_W).map((s, i) => [i, s.label, '', strPic(s.lo)]) },

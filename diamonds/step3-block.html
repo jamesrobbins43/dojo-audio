@@ -870,7 +870,7 @@ function triStd(t, lo, inv) {
 }
 const TSETS={worship:[{lo:2,label:'D \u00b7 G \u00b7 B'},{lo:3,label:'G \u00b7 B \u00b7 High E'}],std:[{lo:3,label:'High E \u00b7 B \u00b7 G'},{lo:2,label:'B \u00b7 G \u00b7 D'},{lo:1,label:'G \u00b7 D \u00b7 A'},{lo:0,label:'D \u00b7 A \u00b7 Low E'}]};
 const TINVS={worship:['A shape','C shape','E shape'],std:['Root position','1st inversion','2nd inversion']};
-const tkind=()=>'worship', triTxt=()=>'Worship Style Triads \u00b7 '+(TSETS[tkind()][RS.set||0]||TSETS[tkind()][0]).label+' \u00b7 '+TINVS[tkind()][RS.inv||0];
+const tkind=()=>'worship', triTxt=()=>'Triads \u00b7 '+(TSETS[tkind()][RS.set||0]||TSETS[tkind()][0]).label+' \u00b7 '+TINVS[tkind()][RS.inv||0];
 const DEG7={'1':0,'2m':1,'3m':2,'4':3,'5':4,'6m':5,'1/3':0,'5/7':4}, TRC={};
 function pcap(){ return RS.shape==='triad'?0:(PCAPO[settings.key]||0); } // CJ Dec 21: triads play in the real key, no capo
 function pshape(num){ if(RS.shape!=='triad') return PSH[num]; const d=DEG7[num]; if(d==null) return null;
@@ -942,7 +942,7 @@ const rowShape=document.createElement('div'); rowShape.className='prow'; rowShap
 rowShape.innerHTML='<div class="lab">Shapes</div><div class="opts" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><div class="seg rs2" id="rsShape" role="group" aria-label="Chord kind"><button type="button" data-v="anchor">Open</button><button type="button" data-v="triad">Triads</button></div><label class="opt" id="rsSetW"><select id="rsSet" aria-label="String group"></select></label></div>';
 setup.appendChild(rowShape);
 { const w=$('rsSetW'), mk=(id,l)=>{ const s=document.createElement('select'); s.id=id; s.className='tsel'; s.setAttribute('aria-label',l); return s; }; w.classList.add('tri3'); w.insertBefore(mk('rsTst','Which triads'),w.firstChild); w.appendChild(mk('rsInv','Shape or inversion'));
-  $('rsTst').innerHTML='<option value="worship">Worship Style Triads</option>';
+  $('rsTst').innerHTML='<option value="worship">Triads</option>';
   const cs=document.createElement('style'); cs.textContent='#rsTst,#rsSetW .sp,#rsSet{display:none!important}#rsSetW.tri3{display:inline-flex;align-items:center;gap:8px}#rsSetW .tsel{height:42px;padding:0 10px;border:1px solid var(--line,#333);border-radius:10px;background:#1f1f1f;color:var(--fg);font-size:15px;cursor:pointer}#rsSetW .tsel:hover{border-color:#18CEFB}@media(max-width:700px){#rsSetW.tri3{gap:6px;margin-left:0!important}#rsSetW .tsel{font-size:14px;padding:0 6px;max-width:128px}}'; root.appendChild(cs);
   $('rsTst').addEventListener('change',e=>{ RS.tst=e.target.value; RS.set=0; RS.inv=0; rsSave(); triSync(); demoUI(); share3(); }); $('rsInv').addEventListener('change',e=>{ RS.inv=+e.target.value||0; rsSave(); share3(); }); }
 function demoUI(){ const o=RS.shape==='triad'&&tkind()==='std'; $('rsDemo').disabled=o; $('rsDemoW').style.opacity=o?'.45':''; $('rsDemoW').dataset.tip=o?'Demo chords: Open and Worship triads only':'Play demo chords'; }
@@ -2029,7 +2029,7 @@ dn.insertBefore(box,dn.querySelector('.dn-btns'));
 /* CJ Dec 7 2026: Audition results on their own full screen (same as Step 1, ui-icons/results-screen.md) + dated Download score */
 if(list.length){ try{
  const d=new Date(), pn=x=>String(x).replace(/([A-G])b/g,'$1\u266d').replace(/#/g,'\u266f');
- const keyTxt=pn(settings.key), kind=RS.shape==='triad'?triTxt():'Worship Style Open Chords', sec=PARTS[settings.part]?PARTS[settings.part].label:'';
+ const keyTxt=pn(settings.key), kind=RS.shape==='triad'?triTxt():'Open Chords', sec=PARTS[settings.part]?PARTS[settings.part].label:'';
  const when=d.toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'})+', '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
  const ns=[...new Set(list.map(e=>e.n))];
  const mkRow=(n,l,gs,x)=>{ const p=k=>pv!=null?psub(gs,k):null; return {name:pn(LN(n)||n), num:x||n, tot:totOf(l), tm:score(l).pc, N:p('N'), T:p('T'), C:p('C'), S:p('Rg')}; }; const hasL=list.some(e=>e.si==null)&&list.some(e=>e.si!=null), rows=[...new Set(list.filter(e=>!hasL||e.si!=null).map(e=>e.n))].map(n=>mkRow(n,list.filter(e=>e.n===n&&(!hasL||e.si!=null)),R.ps?R.ps.filter(g=>g.n===n&&(!hasL||!g.dia)):[]));
@@ -2241,6 +2241,8 @@ ccss.textContent=`.conn{background:var(--surface);border:1px solid var(--line);b
 #setup #rsMode button:focus-visible{outline:2px solid #18CEFB!important;outline-offset:1px}
 #setup #rsMode button[data-v=practice][aria-pressed=true]{background:#18CEFB!important;color:#001218!important}
 #setup #rsMode button[data-v=record][aria-pressed=true]{background:#ff4d4d!important;color:#fff!important}
+/* CJ Dec 25: Practice | Audition toggle = same design as the simple Step 1 */
+#setup #rsMode{border-color:#3a3a3a!important}#setup #rsMode button{color:#b3a99c!important;padding:6px 18px!important;font:600 14px "DGU Acc","avenir-next-lt-pro","Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif!important}
 #setup input[type=checkbox]{accent-color:#18CEFB}
 /* CJ Dec 7 2026: the interface icon stays visible while its pop-up is open; the pop-up opens under it, Step 2 style, easy to read */
 .wrap>header>.conn.pop:not(.folded){top:50%!important;transform:translateY(-50%)!important;width:auto!important;background:none!important;border:0!important;padding:0!important;box-shadow:none!important;overflow:visible}
