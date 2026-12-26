@@ -40,7 +40,7 @@ html body{font-family:var(--font)!important}html body *{font-family:inherit!impo
 .back{background:none;border:0;color:var(--muted);font:15px var(--body)!important;padding:10px 18px;min-height:44px}.back:hover{color:var(--fg)}
 .msg{font:19px/1.45 var(--body)!important;color:var(--warn);max-width:440px;margin:0}
 /* tool: only the interface icon, the toggle and the chord */
-#tool{height:calc(100dvh/var(--zt,1));min-height:440px;display:grid;grid-template-rows:auto 1fr;padding:52px 28px 30px;gap:12px}
+#tool{height:calc(100dvh/var(--zt,1));min-height:440px;display:grid;grid-template-rows:auto 1fr;padding:66px 28px 30px;gap:6px}
 .top{display:grid;grid-template-columns:minmax(50px,1fr) auto minmax(50px,1fr);align-items:center}
 #ico{justify-self:start;background:none;border:1px solid transparent;border-radius:10px;color:var(--brand);padding:9px 10px;position:relative}
 #ico:hover,#ico.on{background:rgba(24,206,251,.12);border-color:rgba(24,206,251,.35)}#ico.off{color:#8a8178}#ico svg{width:28px;height:22px}
@@ -100,7 +100,7 @@ html body{font-family:var(--font)!important}html body *{font-family:inherit!impo
 #row .qo:hover{background:rgba(255,255,255,.05)}#row .qo[aria-pressed=true]{background:rgba(255,255,255,.1)}
 .top:has(#row:not([hidden])){align-items:start}
 /* CJ Dec 26: Step 1 to 4 across the top, like small quiet tabs; the open one is named (PITCH) and has a line around its top and sides */
-#step{position:absolute;z-index:3;top:12px;left:0;right:0;display:flex;justify-content:center;pointer-events:none}
+#step{position:absolute;z-index:3;top:8px;left:0;right:0;display:flex;justify-content:center;pointer-events:none}
 #step a{pointer-events:auto;display:block;padding:6px 15px 6px;font-size:14px;line-height:1.2;font-weight:400;color:#8a8178;text-decoration:none;white-space:nowrap;border:1px solid transparent;border-bottom-color:#6b6359;transition:color .15s}
 #step a:hover{color:var(--fg)}#step a:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 #step [aria-current]{color:var(--brand);font-weight:600;border-color:#6b6359 #6b6359 transparent;border-radius:9px 9px 0 0}#step b{color:var(--fg);font-weight:700;letter-spacing:.08em;margin-left:4px}#step small{font-size:10.5px;font-weight:700;letter-spacing:.08em;margin-left:5px;color:#ddd5ca;transition:color .15s}#step a:hover small{color:#fff}#step a:not([aria-current]){border-left-width:0;border-right-width:0} /* CJ Dec 26: every tab names its step, small when it isn't open; there the name is bold and bright, "Step 2" thin and dim */
@@ -120,7 +120,7 @@ html body{font-family:var(--font)!important}html body *{font-family:inherit!impo
 /* triads: the three chords of the section, very small, above the chord (CJ Dec 26) */
 /* CJ Dec 26: the three triads of a section stand on the left, big enough to read; on a phone they sit in one row above the chord */
 #three{grid-column:1;grid-row:1;justify-self:start;align-self:center;display:flex;flex-direction:column;gap:8px}#three button{display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:0;border-radius:14px;padding:10px 12px 9px;min-width:102px;color:var(--muted)}#three .shp{font:16px/1.2 var(--body)!important;color:var(--muted);text-align:center;margin-bottom:2px}#three b{font-size:20px;font-weight:600;white-space:nowrap;line-height:1.1}#three svg{width:72px;height:auto}#three button:hover{background:#1c1c1c}#three [aria-pressed=true]{background:#292929;color:var(--fg)}
-#left{position:absolute;right:28px;top:98px;font-size:24px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums;color:#c9c0b4}.slide{width:min(330px,82vw);background:#1c1c1c;border-radius:14px;padding:20px 26px 16px}.slide .now{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:12px}.slide .now svg{width:46px}.slide .now b{font-size:21px;font-weight:600}
+#left{position:absolute;right:28px;top:110px;font-size:24px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums;color:#c9c0b4}.slide{width:min(330px,82vw);background:#1c1c1c;border-radius:14px;padding:20px 26px 16px}.slide .now{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:12px}.slide .now svg{width:46px}.slide .now b{font-size:21px;font-weight:600}
 .slide input{-webkit-appearance:none;appearance:none;display:block;width:100%;height:30px;margin:0;background:none;cursor:pointer}.slide input::-webkit-slider-runnable-track{height:6px;border-radius:9px;background:linear-gradient(var(--brand),var(--brand)) 0/calc(13px + (100% - 26px)*var(--p)) 100% no-repeat #3a352f}.slide input::-moz-range-track{height:6px;border-radius:9px;background:#3a352f}.slide input::-moz-range-progress{height:6px;border-radius:9px;background:var(--brand)}
 .slide input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;background:#f1ebe2;border:0}.slide input::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#f1ebe2;border:0}.slide input:focus{outline:none}.slide input:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px #1c1c1c,0 0 0 5px var(--brand)}
 .slide .ticks{display:flex;justify-content:space-between;margin-top:4px}.slide .ticks span{width:26px;text-align:center;font:15px var(--body)!important;color:#c9c0b4}
@@ -137,11 +137,11 @@ html body{font-family:var(--font)!important}html body *{font-family:inherit!impo
 @media (max-width:600px){.hand{gap:26px}.hand svg:first-child{width:158px}.hand svg+svg{width:122px}}
 #qs .qo[aria-pressed=true]{background:rgba(24,206,251,.2)}#qs .go:disabled{opacity:.35;cursor:default}#qs:has(.chords){gap:18px}#qs .ends{gap:8px}
 /* CJ Dec 26: more air between the big scores, the chords and the buttons */
-@media (min-width:601px){#tool:has(#fin:not([hidden])){padding-top:46px;padding-bottom:50px;gap:8px}#fin{gap:10px}#fin li{min-height:46px;padding:6px 14px}}
+@media (min-width:601px){#tool:has(#fin:not([hidden])){padding-top:62px;padding-bottom:48px;gap:4px}#fin{gap:10px}#fin li{min-height:46px;padding:6px 14px}}
 #fin ul{margin:8px 0}#fin ul.three{margin:14px 0}#fin ul.three:has(.pts){margin:10px 0}
 /* CJ Dec 26: chord name and diagram bigger on a computer or tablet; phones keep their size. The diagram gives way when the window is low */
-@media (min-width:601px){#name{font-size:58px}#board{height:268px}#tool{padding-top:48px;padding-bottom:26px;gap:12px}.mid{gap:12px}.mid{min-width:264px}}
-@media (min-width:601px) and (max-height:600px){#fin ul{margin:3px 0}#fin ul.three:has(.pts){margin:3px 0}#tool:has(#fin:not([hidden])){padding-top:46px;padding-bottom:50px;gap:8px}#fin{gap:10px}#fin li{min-height:46px;padding:6px 14px}}
+@media (min-width:601px){#name{font-size:58px}#board{height:268px}#tool{padding-top:64px;padding-bottom:24px;gap:4px}.mid{gap:12px}.mid{min-width:264px}}
+@media (min-width:601px) and (max-height:600px){#fin ul{margin:3px 0}#fin ul.three:has(.pts){margin:3px 0}#tool:has(#fin:not([hidden])){padding-top:62px;padding-bottom:48px;gap:4px}#fin{gap:10px}#fin li{min-height:46px;padding:6px 14px}}
 /* one line of chords */
 #fin .line{list-style:none;margin:0 0 12px;padding:0}#fin .no{font-style:normal;font-size:14px;font-weight:600;color:var(--brand);line-height:1.2}#fin .tw{display:inline-block;text-align:center;margin:0 .4em}#fin .tw .no{display:block}
 #fin .sc{font-size:22px;font-weight:700;line-height:1.2}#fin .tm{font-size:17px;font-weight:500;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}#fin .pp{font:13px/1.25 var(--body)!important;color:#b3a99c}#fin .pp b{font-size:18px;font-weight:600;line-height:1.2}
@@ -183,7 +183,7 @@ html body{font-family:var(--font)!important}html body *{font-family:inherit!impo
 main{position:relative;z-index:1}#pop{z-index:20}.opts:not(.keys,.chords) .qo,.same{background:#1c1c1c}.opts .qo:hover,.opts:not(.keys,.chords) .qo:hover,.same:hover{background:#2e2e2e}#row .qo:hover{background:#1c1c1c}#row .qo[aria-pressed=true]{background:#292929}
 @media (max-width:720px){
 .opts:not(.keys,.chords) .qo{padding:16px 14px 13px}
- #tool{padding:54px 14px 24px}#stage{gap:14px}#pop{left:14px}
+ #tool{padding:70px 14px 24px}#stage{gap:14px}#pop{left:14px}
  #qs{gap:20px;padding:64px 12px 24px}#step{top:8px}#step a{padding:6px 10px 5px}.keys{grid-template-columns:repeat(3,96px)}.chords{grid-template-columns:repeat(4,minmax(0,84px))}.chords.three{grid-template-columns:repeat(3,minmax(0,110px))}.chords .qo{padding:10px 6px 8px}}
 /* short or narrow window: the chord row is only numbers and names, so nothing runs into the chord name (CJ Dec 25) */
 @media (max-width:600px),(max-height:600px){#row .pic{display:none}#row .qo{padding:7px 4px}}
@@ -194,7 +194,7 @@ main{position:relative;z-index:1}#pop{z-index:20}.opts:not(.keys,.chords) .qo,.s
 @media (max-width:720px){#low{left:4px;bottom:12px;gap:0}#next{right:4px;bottom:12px}}
 @media (max-width:600px){#tool{padding-bottom:92px!important}}
 @media (max-width:600px){ /* phone: the score goes under the chord, and the page grows instead of overlapping */
- #tool{height:auto;min-height:100dvh}#stage{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;gap:18px;align-content:center}.mid,#res{grid-column:1}#res{grid-row:2}#hear{position:absolute;right:16px;top:130px}#hear .tip{left:auto;right:0;transform:none}#tool:has(#row:not([hidden])) #hear{top:222px}.mid{height:auto}#three{flex-flow:row wrap;justify-content:center;grid-row:1;justify-self:center;gap:6px}#three button{min-width:0;padding:8px 13px}#three svg{width:52px}#three .shp{flex:0 0 100%;margin:0}#three b{font-size:17px}#stage:has(#three:not([hidden])) .mid{grid-row:2}#stage:has(#three:not([hidden])) #res{grid-row:3}#tool:has(#three:not([hidden])) #hear{top:246px}#left{top:auto;right:auto;left:50%;transform:translateX(-50%);bottom:23px;font-size:20px}#say{width:auto;white-space:normal}
+ #tool{height:auto;min-height:100dvh}#stage{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;gap:18px;align-content:center}.mid,#res{grid-column:1}#res{grid-row:2}#hear{position:absolute;right:16px;top:144px}#hear .tip{left:auto;right:0;transform:none}#tool:has(#row:not([hidden])) #hear{top:236px}.mid{height:auto}#three{flex-flow:row wrap;justify-content:center;grid-row:1;justify-self:center;gap:6px}#three button{min-width:0;padding:8px 13px}#three svg{width:52px}#three .shp{flex:0 0 100%;margin:0}#three b{font-size:17px}#stage:has(#three:not([hidden])) .mid{grid-row:2}#stage:has(#three:not([hidden])) #res{grid-row:3}#tool:has(#three:not([hidden])) #hear{top:246px}#left{top:auto;right:auto;left:50%;transform:translateX(-50%);bottom:23px;font-size:20px}#say{width:auto;white-space:normal}
  #res{max-width:300px;text-align:center;justify-self:center;min-height:130px}#tool:has(#row:not([hidden])) #res{display:none}.top{grid-template-columns:auto 1fr 48px}.tog{justify-self:center}#over{margin-right:0}#over span{display:none}
  #row{grid-column:1/-1;grid-row:2;margin-top:8px;gap:0}#row .qo{width:84px;padding:7px 1px}#row .qo b{font-size:14px;white-space:nowrap}#row .num{font-size:12px}}
 @media (max-width:540px){.opts.big{display:flex;gap:10px}.opts.big .qo{flex:1 1 auto}}
@@ -717,7 +717,7 @@ const FINGERS = {
   '-1,-1,0,2,3,3': [0,0,0,1,3,4], '0,2,-1,0,3,3': [0,1,0,0,3,4], '-1,2,0,0,3,3': [0,1,0,0,3,4], '-1,2,-1,0,3,3': [0,1,0,0,3,4], '2,-1,0,2,3,2': ['T',0,0,1,3,2],
   '2,-1,0,2,3,-1': ['T',0,0,1,3,0], '3,-1,0,0,1,-1': [3,0,0,0,1,0], '3,-1,0,2,3,-1': [2,0,0,1,3,0], '-1,2,-1,0,0,-1': [0,2,0,0,0,0],
   '-1,0,2,2,3,0': [0,0,1,2,3,0], '-1,0,2,2,2,0': [0,0,1,2,3,0], '-1,4,2,2,2,0': [0,3,1,1,1,0], '-1,4,2,2,3,0': [0,4,1,2,3,0], '-1,0,2,0,1,0': [0,0,2,0,1,0], '0,3,2,0,1,0': [0,3,2,0,1,0],
-  '3,3,2,0,1,0': [4,3,2,0,1,0], '-1,0,0,2,3,0': [0,0,0,1,3,0], '-1,-1,0,2,1,1': [0,0,0,2,1,1], '0,2,-1,0,3,0': [0,1,0,0,3,0],
+  '3,3,2,0,1,0': [4,3,2,0,1,0], '-1,0,0,2,3,0': [0,0,0,1,3,0], '-1,0,0,2,3,-1': [0,0,0,1,3,0], '-1,-1,0,2,1,1': [0,0,0,2,1,1], '0,2,-1,0,3,0': [0,1,0,0,3,0],
   '0,2,2,0,0,0': [0,2,3,0,0,0], '-1,3,3,0,1,-1': [0,3,4,0,1,0], '2,-1,2,2,0,0': [1,0,2,3,0,0], '2,-1,2,2,-1,0': [1,0,2,3,0,0], '-1,4,4,2,0,0': [0,3,4,1,0,0],
   '-1,0,2,4,0,0': [0,0,1,3,0,0], '-1,2,4,4,0,0': [0,1,3,4,0,0], '0,7,9,9,0,0': [0,1,3,4,0,0], '-1,4,6,6,0,0': [0,1,3,4,0,0], '-1,6,4,4,0,-1': [0,4,1,2,0,0], '-1,4,2,4,0,0': [0,3,1,4,0,0],
   '4,-1,2,4,0,0': [3,0,1,4,0,0], '4,-1,4,4,0,0': [1,0,2,3,0,0]
@@ -831,7 +831,7 @@ COURSE[0] = {
 // CJ Dec 22: G, Bm and D/F# leave out the open high E; no penalty if it rings ([string, fret, 1] = may ring, drawn as muted)
 COURSE[2] = {
   anchor: [
-    { name: 'D/A', frets: [-1,0,0,2,3,0],  anchor: [4], soft: [1] },
+    { name: 'D/A', frets: [-1,0,0,2,3,-1],  anchor: [4], soft: [1], opt: [[5,0,1],[5,2,1]] },
     { name: 'Em',  frets: [0,2,-1,0,3,0],  anchor: [4] },
     { name: 'F#m', frets: [2,-1,2,2,-1,0], anchor: [] }, // CJ Dec 21: open B muted
     { name: 'G',   frets: [3,-1,0,2,3,-1], anchor: [4], opt: [[5,0,1]] },
