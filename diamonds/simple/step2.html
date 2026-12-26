@@ -1141,7 +1141,7 @@ const calm = matchMedia('(prefers-reduced-motion:reduce)'), glow = c => $('tool'
 // the glow follows how loud the guitar is: up quickly with the strum, down slowly as it rings out; still when nobody plays
 let loud = 0, level = 0, beating = 0;
 function pulse(rms) { loud = !H.live || H.cal < 6 || rms < Math.max(H.floor * 4, .002) ? 0 : Math.min(1, Math.max(0, (20 * Math.log10(rms) + 50) / 36)); if (loud && !beating && !calm.matches) beating = requestAnimationFrame(beat); }
-function beat() { level += (loud - level) * (loud > level ? .35 : .07); const g = $('glow').style; g.opacity = .3 + .7 * level; g.transform = `scale(${1 + .1 * level})`; beating = level > .005 || loud ? requestAnimationFrame(beat) : 0; }
+function beat() { level += (loud - level) * (loud > level ? .35 : .07); const g = $('glow').style; g.opacity = .3 + .36 * level; g.transform = `scale(${1 + .1 * level})`; beating = level > .005 || loud ? requestAnimationFrame(beat) : 0; }
 // ================= Step 2: Speed =================
 /* A chord pops up and the stopwatch runs until it is strummed right. The rules are the live Step 2's: Practice = a timed round, chords keep coming in a random order;
    Audition = every chord once, after a pause nobody can guess; a wrong chord keeps the clock running. Everything around it is the simple Step 1's. */
