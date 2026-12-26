@@ -180,5 +180,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!busy&&!ask)load()});
 window.addEventListener('pageshow',e=>{if(e.persisted)load()});
 load();
+// CJ Dec 26: no site header on the dashboard. The site page's loader hides it for data-dgu-full and refits the frame on resize.
+try{if(parent!==window&&parent.document.documentElement.hasAttribute('data-dgu-tool')){parent.document.documentElement.setAttribute('data-dgu-full','');parent.dispatchEvent(new Event('resize'))}}catch(e){}
 })();
 </script></body></html>
