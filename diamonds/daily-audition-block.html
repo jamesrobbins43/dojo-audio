@@ -786,12 +786,21 @@ css.textContent=`:host{--close:#e8c548;--bad:#e2604f}
 .rk-p b{text-align:right}
 .rs-sc .rs-ov strong{font-size:60px}
 .rs-tag{font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+/* CJ Dec 25: part titles (Timing, Notes, Pitch...) centered over their numbers and a bit bigger; Listen back bigger; its focus ring thin blue, not the thick orange one */
+.rs-sc>div{align-items:center!important}
+.rs-tag{font-size:14px!important}
+button.lbp{font-size:17px!important;padding:11px 20px!important;gap:10px!important}button.lbp b{font-size:17px!important}button.lbp svg{width:16px!important;height:16px!important}
+button.lbp:focus-visible{outline:2px solid #18CEFB!important;outline-offset:2px!important}button.lbp:focus:not(:focus-visible){outline:none!important}
 .rs-res:has(.rs-rg){max-width:none;width:100%}
 .rs-res.wide{max-width:1140px}
 .rs-how{margin:10px 0 0;font-size:14px;line-height:1.4;color:var(--muted);text-align:center}
 #dgDone:has(.rs-res){padding-top:4px} #dgDone:has(.rs-res)>div:empty{display:none} /* CJ Dec 3 2026: results start near the top */
 .rk-wrap{container-type:inline-size;width:100%;margin-top:40px}
 .rk-wrap .cw{white-space:nowrap}
+/* CJ Dec 25: on the results screen each chord name sits centered over its own score card */
+.rk-wrap .slot .row{display:flex!important;justify-content:flex-start!important;gap:14px!important;padding-left:0!important;padding-right:0!important}
+.rk-wrap .slot .row .cw{flex:1 1 0!important;min-width:0;align-items:center!important;justify-self:auto!important;left:auto!important;transform:none!important;text-align:center}
+.rk-wrap .slot .row .cw .hm{display:none}
 .rk-row{display:flex;gap:14px;margin-top:14px;text-align:center}
 .rk-c{flex:1;min-width:0;display:flex;flex-direction:column}
 .rk-s{font-size:40px;font-weight:700;line-height:1}.rk-s small{font-size:.5em;margin-left:1px}
