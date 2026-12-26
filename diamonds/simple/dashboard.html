@@ -91,7 +91,7 @@ table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}th
 (function(){
 'use strict';
 const D=window.dguStudent,$=s=>document.querySelector(s),DAY=864e5;
-const STEPS=['Pitch','Speed','Timing','Tone'],LINK=['/diamonds-pitch-test','/diamonds-speed-test','/numbers-play-along-rhythm','/tone-map-test'];
+const STEPS=['Pitch','Speed','Timing','Memory'],LINK=['/diamonds-pitch-test','/diamonds-speed-test','/numbers-play-along-rhythm',''];// Step 4 (Memory, CJ Dec 26) gets its address when that page is live; no START button until then
 const NOTES={C:'C Dm Em F G Am C/E G/B',Db:'Db Ebm Fm Gb Ab Bbm Db/F Ab/C',D:'D Em F#m G A Bm D/F# A/C#',Eb:'Eb Fm Gm Ab Bb Cm Eb/G Bb/D',E:'E F#m G#m A B C#m E/G# B/D#',F:'F Gm Am Bb C Dm F/A C/E',Gb:'Gb Abm Bbm Cb Db Ebm Gb/Bb Db/F',G:'G Am Bm C D Em G/B D/F#',Ab:'Ab Bbm Cm Db Eb Fm Ab/C Eb/G',A:'A Bm C#m D E F#m A/C# E/G#',Bb:'Bb Cm Dm Eb F Gm Bb/D F/A',B:'B C#m D#m E F# G#m B/D# F#/A#'};
 const NUM=['1','2m','3m','4','5','6m','1/3','5/7'],TNUM=['1   6m','4   2m','5   3m'],PART={pitch:'Pitch',notes:'Right notes',clean:'Clean sound',memory:'Memory',speed:'Speed',timing:'Timing',sustain:'Sustain'};
 const col=s=>s>=90?'#18CEFB':s>=70?'#4ade80':s>=50?'#e8c548':'#ff5c5c',R=Math.round,mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
@@ -103,7 +103,7 @@ const chord=t=>{t=String(t).slice(0,14);const p=t.split(' ');if(p[1])return one(
 const pct=v=>`<span class="v" style="color:${col(v)}">${v}<small>%</small></span>`;
 const V={view:'growth',cmp:'month',step:0,kind:'open',key:''};
 let S=null,H=null,ALL=[],A=[],err='';
-const clean=x=>x&&x.step>=1&&x.step<=4&&NOTES[x.key]&&isFinite(x.total)&&!isNaN(Date.parse(x.at))?{...x,t:Date.parse(x.at),total:Math.max(0,Math.min(100,R(+x.total))),kind:x.kind==='triad'?'triad':'open',chords:(Array.isArray(x.chords)?x.chords:[]).filter(c=>Array.isArray(c)&&isFinite(c[1])),parts:x.parts||{}}:null;
+const clean=x=>x&&x.step>=1&&x.step<=4&&NOTES[x.key]&&isFinite(x.total)&&!isNaN(Date.parse(x.at))?{...x,t:Date.parse(x.at),total:Math.max(0,Math.min(100,R(+x.total))),kind:x.kind==='triad'?'triad':'open',chords:(Array.isArray(x.chords)?x.chords:[]).filter(c=>Array.isArray(c)&&isFinite(c[1])),parts:x.step===1?{...x.parts,memory:undefined}:x.parts||{}}:null; // Memory was briefly part of Step 1; it is Step 4 now
 const cid=x=>[x.step,x.kind,x.key,x.shape||''].join('|');
 // Growth compares like with like: each key counts from its own first score, so starting a new key never looks like a step back.
 function combos(l){const m={};l.forEach(x=>(m[cid(x)]=m[cid(x)]||[]).push(x));return Object.values(m)}
@@ -134,11 +134,11 @@ function growth(){
   <section class="row5" aria-label="Your steps">${cards}</section>${nextUp()}`}
 function nextUp(){const h=[1,2,3,4].filter(s=>of(s).length),miss=[1,2].find(s=>!of(s).length);let s,why;
   if(miss){s=miss;why='You have no score here yet.'}else{s=h.sort((a,b)=>level(of(a),Infinity)-level(of(b),Infinity))[0];why='It is your lowest step right now.'}
-  return `<section class="next"><div><h2>Work on ${STEPS[s-1]} next</h2><p>${why}</p></div><a class="go" target="_top" href="${LINK[s-1]}">START</a></section>`}
+  return `<section class="next"><div><h2>Work on ${STEPS[s-1]} next</h2><p>${why}</p></div>${LINK[s-1]?`<a class="go" target="_top" href="${LINK[s-1]}">START</a>`:''}</section>`}
 function keyCells(k){const l=A.filter(x=>x.key===k&&x.kind===V.kind),cell=q=>{if(!q.length)return '<td><b class="no">\u2013</b></td>';const v=level(q,Infinity),m=Math.max(Date.now()-30*DAY,q[0].t);return `<td><b style="color:${col(v)}">${v}</b><span>${q.length<2?'New':sign(v-level(q,m))}</span></td>`};
   return [1,2,3,4].map(s=>cell(l.filter(x=>x.step===s))).join('')+cell(l)}
 // each chord: the newest score from every step that scored it, averaged
-function chordsFor(k,kind){const m={};A.filter(x=>x.key===k&&x.kind===kind&&x.step<3).forEach(x=>x.chords.forEach(c=>{const n=String(c[0]);(m[n]=m[n]||{});(m[n][x.step]=m[n][x.step]||[]).push({v:+c[1],w:c[4]||''})}));
+function chordsFor(k,kind){const m={};A.filter(x=>x.key===k&&x.kind===kind).forEach(x=>x.chords.forEach(c=>{const n=String(c[0]);(m[n]=m[n]||{});(m[n][x.step]=m[n][x.step]||[]).push({v:+c[1],w:c[4]||''})}));
   return Object.entries(m).map(([n,s])=>{const a=Object.values(s),L=a.map(q=>q[q.length-1]),F=a.map(q=>q[0]),v=R(mean(L.map(q=>q.v))),f=R(mean(F.map(q=>q.v))),w=[...L].sort((p,q)=>p.v-q.v)[0].w;return {n,v,f,many:a.some(q=>q.length>1),w}})}
 function keys(){
   const has=[...new Set(A.map(x=>x.key))],show=[...['G','C','D','E','A'],...has.filter(k=>!'GCDEA'.includes(k)||k.length>1)];if(!show.includes(V.key))V.key=has.length?A[A.length-1].key:'G';
@@ -169,8 +169,8 @@ async function load(){S=D.who();if(!S){draw();return}
   A=ALL.map(clean).filter(x=>x&&x.mode==='audition').sort((a,b)=>a.t-b.t);draw()}
 // a new set of scores; the old set stays stored, so nothing is destroyed
 async function fresh(list){busy=true;ask='';draw();D.put('dgu-save-queue',(D.get('dgu-save-queue')||[]).filter(x=>x.who!==S.id));try{await D.lock(async()=>{const h=await D.head(S);h.g++;h.n=0;if(list.length)await D.append(S,h,list);else{await D.store(D.addr(S.id,h.g,0),{r:[]});await D.store(D.addr(S.id),h)}});V.step=0;V.key='';V.view='growth';busy=false;await load()}catch(e){busy=false;err='That did not save. Check your connection and try again.';draw()}}
-function demo(){const out=[],W=[[64,70,73,79,82,85,90,93],[41,48,55,58,66,70,71,78],[58,61,60,68,72,79,81,84],[52,55,63,62,66,64,70,69]],K=['G','C','D','E'],OFF=[6,2,-7,4,1,3,-3,-6],WHY=['B string a little sharp','Find it faster','Mute the A string','G string a little flat'];const lim=v=>Math.max(5,Math.min(100,R(v)));
-  for(let w=0;w<8;w++)K.forEach((k,ki)=>{if(w<ki)return;W.forEach((s,si)=>{const v=lim(s[w]+4-ki*3),n=NOTES[k].split(' ');out.push({id:'ex'+w+k+si,at:new Date(Date.now()-(7-w)*7*DAY-(4-ki)*36e5+si*6e5).toISOString(),step:si+1,mode:'audition',kind:'open',key:k,shape:null,total:v,sec:si===1?+(4.6-v*.041).toFixed(2):null,parts:si===0?{pitch:lim(v+2),notes:lim(v+3),clean:lim(v-5)}:si===1?{speed:lim(v-4),pitch:lim(v+6),notes:lim(v+5),clean:lim(v+1)}:{},chords:si<2?n.map((c,i)=>{const q=lim(v+OFF[(i+ki*3)%8]*(2-w/7));return [c,q,null,null,q>=90?'':WHY[(i+ki)%4]]}):[]})})});return out}
+function demo(){const out=[],W=[[64,70,73,79,82,85,90,93],[41,48,55,58,66,70,71,78],[58,61,60,68,72,79,81,84],[52,55,63,62,66,64,70,69]],K=['G','C','D','E'],OFF=[6,2,-7,4,1,3,-3,-6],WHY=['B string a little sharp','Find it faster','Mute the A string','G string a little flat'],LATE=['A little late','A little early','Wrong note, then fixed','Late on the change'];const lim=v=>Math.max(5,Math.min(100,R(v)));
+  for(let w=0;w<8;w++)K.forEach((k,ki)=>{if(w<ki)return;W.forEach((s,si)=>{const v=lim(s[w]+4-ki*3),n=NOTES[k].split(' ');out.push({id:'ex'+w+k+si,at:new Date(Date.now()-(7-w)*7*DAY-(4-ki)*36e5+si*6e5).toISOString(),step:si+1,mode:'audition',kind:'open',key:k,shape:null,total:v,sec:si===1?+(4.6-v*.041).toFixed(2):null,parts:si===0?{pitch:lim(v+2),notes:lim(v+3),clean:lim(v-5)}:si===1?{speed:lim(v-4),pitch:lim(v+6),notes:lim(v+5),clean:lim(v+1)}:{timing:lim(v-3),notes:lim(v+4),pitch:lim(v+6)},chords:n.map((c,i)=>{const q=lim(v+OFF[(i+ki*3)%8]*(2-w/7));return [c,q,null,null,q>=90?'':(si<2?WHY:LATE)[(i+ki)%4]]})})})});return out}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.view){V.view=d.view;window.scrollTo(0,0)}else if(d.cmp)V.cmp=d.cmp;else if(d.step!=null)V.step=+d.step;else if(d.kind)V.kind=d.kind;else if(d.key)V.key=d.key;
   else if('in' in d){D.put('dgu-student',{id:'test-student',name:'Test Student'});return load()}
