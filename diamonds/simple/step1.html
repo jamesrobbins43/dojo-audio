@@ -142,6 +142,17 @@ html body{font-family:var(--font)!important}html body *{font-family:inherit!impo
 /* CJ Dec 26: chord name and diagram bigger on a computer or tablet; phones keep their size. The diagram gives way when the window is low */
 @media (min-width:601px){#name{font-size:58px}#board{height:268px}#tool{padding-top:64px;padding-bottom:24px;gap:4px}.mid{gap:12px}.mid{min-width:264px}}
 @media (min-width:601px) and (max-height:600px){#fin ul{margin:3px 0}#fin ul.three:has(.pts){margin:3px 0}#tool:has(#fin:not([hidden])){padding-top:62px;padding-bottom:48px;gap:4px}#fin{gap:10px}#fin li{min-height:46px;padding:6px 14px}}
+/* the tuner */
+.tn{display:inline-flex;align-items:center;gap:8px}.tn[hidden]{display:none}#tuneB{margin-top:14px}#res:not(.on) #tuneB{visibility:hidden}@media (min-width:601px) and (max-width:800px){#how:has(+#tuneB:not([hidden])){display:none}#side #tuneB{margin-top:8px;padding:7px 16px}}
+#tune{position:absolute;inset:0;z-index:12;background:rgba(8,8,8,.86);display:grid;place-items:center;padding:64px 16px 20px}#tune[hidden]{display:none}
+#tune .tb{width:min(440px,100%);background:#1c1c1c;border-radius:18px;padding:20px 26px 22px;text-align:center}#tune h3{margin:0;font-size:21px;font-weight:600}#tune p{margin:0;font:17px/1.35 var(--body)!important;color:#d8d0c4}
+#tuT{min-height:23px;margin-top:4px!important}#tuT:empty{display:none}#tuW{font:19px/1.3 var(--body)!important;min-height:25px;margin-top:12px}#tuW b{margin-right:.35em}
+.mt{position:relative;height:10px;border-radius:9px;background:#34302b;margin:20px 0 0}.mt .mid0{position:absolute;left:50%;top:-8px;width:3px;height:26px;margin-left:-1.5px;border-radius:3px;background:#8a8178}.mt b{position:absolute;top:50%;left:50%;width:24px;height:24px;margin:-12px;border-radius:50%;background:var(--warn);opacity:0;transition:left .15s linear}
+.mt.ok b,.mt.near b,.mt.far b{opacity:1}.mt.ok b{background:var(--brand)}.mt.far b{background:var(--bad)}.mt.ok .mid0{background:var(--brand)}.mt.ok~#tuW b{color:var(--brand);margin:0}
+.sts{display:flex;justify-content:center;gap:4px;margin:14px 0 14px}.sts button{background:none;border:0;border-radius:12px;padding:8px 0 5px;width:52px;display:flex;flex-direction:column;align-items:center;gap:7px;color:var(--muted)}.sts u{display:block;height:62px;border-radius:3px;background:#6b6359}.sts span{font-size:18px;font-weight:600;line-height:1}.sts em{height:14px;font:600 14px/14px var(--body)!important;font-style:normal}
+.sts .off em::before{content:'';display:block;width:8px;height:8px;margin-top:3px;border-radius:50%;background:var(--warn)}.sts .ok em::before{content:'';display:block;width:6px;height:11px;margin-top:-1px;border:solid var(--brand);border-width:0 2.6px 2.6px 0;transform:rotate(42deg)}.sts .on{background:#2b2b2b;color:var(--fg)}.sts .on u{background:var(--brand)}
+#tune .cp{margin:0 0 12px;font-size:15px!important}#tune .go{background:var(--brand);color:#001218;border:0;border-radius:999px;padding:10px 30px;font:600 16px var(--body)!important}
+@media (max-height:600px){#tune{padding-top:56px;padding-bottom:10px}#tune .tb{padding:12px 24px 14px}.sts u{height:44px}.mt{margin-top:14px}.sts{margin:8px 0 10px}}
 /* one line of chords */
 #fin .line{list-style:none;margin:0 0 12px;padding:0}#fin .no{font-style:normal;font-size:14px;font-weight:600;color:var(--brand);line-height:1.2}#fin .tw{display:inline-block;text-align:center;margin:0 .4em}#fin .tw .no{display:block}
 #fin .sc{font-size:22px;font-weight:700;line-height:1.2}#fin .tm{font-size:17px;font-weight:500;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}#fin .pp{font:13px/1.25 var(--body)!important;color:#b3a99c}#fin .pp b{font-size:18px;font-weight:600;line-height:1.2}
@@ -205,13 +216,14 @@ main{position:relative;z-index:1}#pop{z-index:20}.opts:not(.keys,.chords) .qo,.s
  <div id="stage">
   <div id="three" role="group" aria-label="Chords in this section" hidden></div>
   <div class="mid"><button type="button" id="name"></button><div id="capo"></div><div id="board"></div><div id="dots" aria-hidden="true"></div><div id="say" aria-live="polite"></div></div>
-  <div id="side"><div id="res" aria-live="polite"><div id="score"></div><div id="good"></div><div id="head"></div><div id="how"></div><div id="pitch"></div></div></div>
+  <div id="side"><div id="res" aria-live="polite"><div id="score"></div><div id="good"></div><div id="head"></div><div id="how"></div><button type="button" class="nxs tn" id="tuneB" hidden><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 1.5V6a3 3 0 0 0 6 0V1.5M8 9v5.5"/></svg>Open tuner</button><div id="pitch"></div></div></div>
   <button type="button" id="hear" aria-label="Hear the chord"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m11.9 12.1 4.514-4.514M20.1 2.3a1 1 0 0 0-1.4 0l-1.114 1.114A2 2 0 0 0 17 4.828v1.344a2 2 0 0 1-.586 1.414A2 2 0 0 1 17.828 7h1.344a2 2 0 0 0 1.414-.586L21.7 5.3a1 1 0 0 0 0-1.4zM6 16l2 2M8.23 9.85A3 3 0 0 1 11 8a5 5 0 0 1 5 5 3 3 0 0 1-1.85 2.77l-.92.38A2 2 0 0 0 12 18a4 4 0 0 1-4 4 6 6 0 0 1-6-6 4 4 0 0 1 4-4 2 2 0 0 0 1.85-1.23z"/></svg><span class="tip">Hear the chord</span></button><button type="button" id="next"><span id="nextT">Next Chord</span> <svg viewBox="0 0 20 14" width="20" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h17M12.5 1.5 18 7l-5.5 5.5"/></svg></button>
  </div>
  <div id="low"><button type="button" id="sets"><svg viewBox="0 0 20 14" width="20" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7H2M7.5 1.5 2 7l5.5 5.5"/></svg> Settings</button></div>
  <div id="left" role="timer" aria-label="Time left" hidden></div>
  <div id="intro" role="status" hidden></div>
  <div id="fin" hidden></div>
+ <div id="tune" role="dialog" aria-label="Tuner" hidden></div>
 </main>
 <div id="pop" role="dialog" aria-label="Interface" hidden></div>
 <script>
@@ -1178,7 +1190,9 @@ const H = { one: false, hi: [], past: [], old: null, on: false, live: false, sur
 const LONG = 1.8, SHORT = 1.3, PLONG = 1, PSHORT = .4; // a picked note is heard for up to a second, or until the next one is picked
 // a new note over ones still ringing barely gets louder, but its pick attack is bright: watch the highs too
 const highs = d => { let s = 0; for (let i = 2; i < d.length; i++) { const v = d[i] - 2 * d[i - 1] + d[i - 2]; s += v * v; } return Math.sqrt(s / d.length); };
+let tuning = null; // the tuner is open (Step 1)
 function block(d) {
+  if (tuning) return tuneHear(d);
   let s = 0; for (let i = 0; i < d.length; i++) s += d[i] * d[i];
   const rms = Math.sqrt(s / d.length), sr = ac.sampleRate, low = H.prev.length ? Math.min(...H.prev) : rms;
   H.rms = rms; pulse(rms); H.prev.push(rms); if (H.prev.length > 2) H.prev.shift();
@@ -1366,7 +1380,7 @@ function advise(G) {
   }
   C.sort((a, b) => b.cost - a.cost); const best = C[0], why = C.filter(c => c.why && c.cost >= 1.5).slice(0, 1).map(c => c.why);
   if (!best || (score >= 90 && best.cost < 1.5) || (score >= 95 && best.cost < 3 && P.sec !== 'triad')) return { score, head: 'Great sounding chord', how: 'Clean and in tune.', marks: {}, why };
-  return { score, ...best, why };
+  return { score, ...best, why, tune: /^Tune your/.test(best.head) ? [0, 1, 2, 3, 4, 5] : /^Tune the/.test(best.head) ? Object.keys(best.marks).map(Number) : null }; // the strings to tune: opens the tuner
 }
 
 // ---------- the tool ----------
@@ -1422,7 +1436,7 @@ async function hear() {
 }
 let introT = 0, round = null, roundT = 0; // round = the timed Practice round: when it ends, the scores so far, and how long the last score still has to stay up
 let only = null; // the chords picked from the last results ("Practice only these")
-function stop() { hush(); clearInterval(roundT); round = null; $('left').hidden = true; loud = 0; H.on = false; H.rec = null; H.cb = null; clearTimeout(timer); clearTimeout(introT); $('intro').hidden = true; $('tool').classList.remove('wait'); }
+function stop() { tuneOff(); hush(); clearInterval(roundT); round = null; $('left').hidden = true; loud = 0; H.on = false; H.rec = null; H.cb = null; clearTimeout(timer); clearTimeout(introT); $('intro').hidden = true; $('tool').classList.remove('wait'); }
 /* CJ Dec 26: under each string: nothing yet, a blue check once it is done, a red X when it was wrong or has to be picked again. No circles there: a circle above a string means "play it open".
    The strum's message has a bar that fills while the chord rings. */
 let slip = 0; // wrong notes played on the string asked for now, before the right one (Practice)
@@ -1475,14 +1489,57 @@ function heard(x, sr, old) {
   if (got.length < pl.length) return next();
   const G = part.length ? [gradePicks(part)] : []; if (s === 'strum') G.push(g);
   show(advise(G));
-  if (round) { const a = advise(G); round.res.push({ i: P.i, score: a.score, why: G.some(g => g.wrong) || (!(a.why || []).length && a.head !== 'Great sounding chord') ? [a.head] : a.why, p: G.filter(g => !g.wrong && g.parts).map(g => g.parts) }); round.hold = performance.now() + 4000; }
+  const wait = offer(advise(G).tune) ? 7000 : 4000; // time to reach for the tuner
+  if (round) { const a = advise(G); round.res.push({ i: P.i, tune: a.tune, score: a.score, why: G.some(g => g.wrong) || (!(a.why || []).length && a.head !== 'Great sounding chord') ? [a.head] : a.why, p: G.filter(g => !g.wrong && g.parts).map(g => g.parts) }); round.hold = performance.now() + wait; }
   if (chosen().length > 1) { // CJ Dec 26: Practice loops through the picked chords (triads: the three of the section): time to read the score and tip, then the next chord comes up
     H.on = false; say('Next: ' + tight(said(listFor(P.sec)[after()])));
-    const go = () => { if (demo) timer = setTimeout(go, 500); else if (over()) practiced(); else { P.i = after(); jump(); } }; timer = setTimeout(go, 4000); return;
+    const go = () => { if (demo) timer = setTimeout(go, 500); else if (over()) practiced(); else { P.i = after(); jump(); } }; timer = setTimeout(go, wait); return;
   }
   H.one = true; $('board').classList.add('one'); say('Pick string to go again'); // the score and suggestion stay up until they start again
   timer = setTimeout(() => { if (got.length === pl.length) { got = []; part = []; paintDots(); } }, 1000);
 }
+// ---------- the tuner (CJ Dec 26: "add a tuner so when the suggestion is to tune a string because it's off, they can do that right on the page") ----------
+/* Opens from the suggestion or from the results. The round waits meanwhile, then the same chord comes up again. It reads a string the same way the Pitch score does, so the two always agree. */
+const FORK = '<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 1.5V6a3 3 0 0 0 6 0V1.5M8 9v5.5"/></svg>';
+const tuneBtn = l => { const t = STEP === 1 ? [...new Set(l.flatMap(q => q.tune || []))].sort() : []; return t.length ? `<button type="button" class="nxs tn" data-t="${t.join()}">${FORK}Open tuner</button>` : ''; };
+function offer(t) { const on = STEP === 1 && !!t && t.length > 0; $('tuneB').hidden = !on; if (on) $('tuneB').dataset.t = t.join(); return on; }
+const openNote = s => NQ.OPEN[s] + st.capo;
+function tuneOn(list) {
+  clearTimeout(timer); hush(); H.on = false; H.rec = null; H.live = false; loud = 0;
+  tuning = { at: performance.now(), todo: list, s: list[0], ok: new Set(), buf: [], n: 0, c: [], good: 0, heard: 0 };
+  $('tune').innerHTML = `<div class="tb"><h3>Tuner</h3><p id="tuT"></p><div class="mt" id="tuM"><i class="mid0"></i><b></b></div><div id="tuW" aria-live="polite"></div>
+    <div class="sts">${[0, 1, 2, 3, 4, 5].map(s => `<button type="button" data-s="${s}" aria-label="${sLabelAny(s)} string"><u style="width:${(4.4 - s * .6).toFixed(1)}px"></u><span>${'EADGBE'[s]}</span><em></em></button>`).join('')}</div>
+    ${st.capo ? `<p class="cp">Keep your capo on fret ${st.capo}.</p>` : ''}<button type="button" class="go" id="tuD">Done</button></div>`;
+  $('tune').hidden = false; tunePick(tuning.s); $('tuD').focus({ preventScroll: true });
+}
+function tunePick(s) { const t = tuning; t.s = s; t.c = []; t.good = 0; $('tuT').textContent = 'Pick the bright string and let it ring.'; $('tuW').textContent = ''; $('tuM').className = 'mt'; tunePaint(); }
+function tunePaint() { const t = tuning; $('tune').querySelectorAll('[data-s]').forEach(b => { const s = +b.dataset.s; b.className = (s === t.s ? 'on' : '') + (t.ok.has(s) ? ' ok' : t.todo.includes(s) ? ' off' : ''); b.setAttribute('aria-pressed', String(s === t.s)); }); }
+function tuneHear(d) {
+  const t = tuning, sr = ac.sampleRate, N = sr > 60000 ? 32768 : 16384; t.buf.push(d); let len = t.buf.reduce((a, b) => a + b.length, 0); while (len - t.buf[0].length >= N) len -= t.buf.shift().length;
+  let e = 0; for (const v of d) e += v * v; if (Math.sqrt(e / d.length) < .0012 || len < N || ++t.n % 2) return;
+  const x = joined(t.buf).slice(-N), f0 = coarse(x.slice(-Math.round(sr * .11)), sr); if (!f0) return;
+  const semi = s => NQ.cents(f0, NQ.mf(openNote(s))) / 100, near = [0, 1, 2, 3, 4, 5].reduce((a, s) => Math.abs(semi(s)) < Math.abs(semi(a)) ? s : a, 0);
+  if (Math.abs(semi(t.s)) > 1.6) { if (Math.abs(semi(near)) > 1.6) return; t.miss = t.want === near ? (t.miss || 0) + 1 : 1; t.want = near; if (t.miss > 1) tunePick(near); return; } // another string was picked: follow it
+  t.miss = 0; const pk = NQ.peaks(NQ.spectrum(x, 0, N), sr, N, 65, 2500, 60).list, at = f => pk.reduce((b, p) => Math.abs(NQ.cents(p.f, f)) < 40 && (!b || p.d > b.d) ? p : b, null), a = at(f0), b = at(2 * f0), T = NQ.mf(openNote(t.s));
+  const ca = a ? NQ.cents(a.f, T) : null, cb = b ? NQ.cents(b.f, 2 * T) : null; if (ca == null && cb == null) return;
+  t.c.push(ca == null ? cb : cb == null || Math.abs(ca - cb) > 12 || a.d > b.d + 6 ? ca : (ca + cb) / 2); t.c = t.c.slice(-3); tuneShow(mid(t.c));
+}
+function coarse(x, sr) { // about which note: how well the sound repeats itself
+  const D = Math.round(sr / 12000), y = []; for (let i = 0; i + D <= x.length; i += D) { let s = 0; for (let k = 0; k < D; k++) s += x[i + k]; y.push(s / D); }
+  const r = sr / D, W = 720, L = [], hi = Math.min(Math.ceil(r / 62), y.length - W - 1); for (let l = Math.floor(r / 480); l <= hi; l++) { let p = 0, q = 1e-12; for (let i = 0; i < W; i++) { p += y[i] * y[i + l]; q += y[i] * y[i] + y[i + l] * y[i + l]; } L.push([l, 2 * p / q]); }
+  const M = L.filter((v, i) => i && i < L.length - 1 && v[1] >= L[i - 1][1] && v[1] > L[i + 1][1]), top = Math.max(0, ...M.map(v => v[1])); if (top < .75) return 0;
+  const m = M.find(v => v[1] > top * .93), i = L.indexOf(m), [a, b, c] = [L[i - 1][1], m[1], L[i + 1][1]]; return r / (m[0] + (a - c) / (2 * (a - 2 * b + c)));
+}
+function tuneShow(c) {
+  const t = tuning, ok = Math.abs(c) <= 2.5, n = Math.round(Math.abs(c)), m = $('tuM'); m.className = 'mt ' + (ok ? 'ok' : Math.abs(c) < 10 ? 'near' : 'far'); m.querySelector('b').style.left = 50 + Math.max(-46, Math.min(46, c * 1.15)) + '%';
+  $('tuW').innerHTML = ok ? '<b>In tune</b>' : `<b>${c < 0 ? 'Too low' : 'Too high'}</b> ${c < 0 ? 'Tighten' : 'Loosen'} the string${n < 10 ? ' a little' : ''}`;
+  $('tuT').textContent = ''; if (!ok) { t.good = 0; if (t.ok.delete(t.s)) tunePaint(); return; }
+  if (++t.good === 5) { t.ok.add(t.s); tunePaint(); const next = t.todo.find(s => !t.ok.has(s)), me = t; if (next != null) setTimeout(() => { if (tuning === me && t.ok.has(t.s)) tunePick(next); }, 900); }
+}
+function tuneOff() { if (!tuning) return false; $('tune').hidden = true; tuning = null; H.prev = []; H.hi = []; H.past = []; H.pre = []; H.cal = 0; return true; }
+function tuneDone() { const gone = performance.now() - tuning.at; tuneOff(); if (!$('fin').hidden) return; if (round) { round.end += gone; round.hold = 0; } $('tuneB').hidden = true; jump(); } // the same chord again, with the string in tune
+$('tuneB').onclick = () => tuneOn($('tuneB').dataset.t.split(',').map(Number));
+$('tune').addEventListener('click', e => { if (e.target.closest('#tuD')) return tuneDone(); const b = e.target.closest('[data-s]'); if (b) { tuning.ok.delete(+b.dataset.s); tunePick(+b.dataset.s); } });
 function start() {
   stop(); chrome(); $('fin').hidden = true; $('stage').hidden = false;
   const rec = P.mode === 'record'; if (rec) { aud = []; why = []; P.i = 0; } else aud = null;
@@ -1496,12 +1553,12 @@ function start() {
 }
 const over = () => round && performance.now() >= round.end;
 function tick() { // the time left; a chord already begun may be finished (for 15 seconds at most), and its score stays up long enough to read
-  if (!round) return; const now = performance.now(), t = clock(Math.max(0, Math.ceil((round.end - now) / 1000))); if ($('left').textContent !== t) $('left').textContent = t;
+  if (!round || tuning) return; const now = performance.now(), t = clock(Math.max(0, Math.ceil((round.end - now) / 1000))); if ($('left').textContent !== t) $('left').textContent = t;
   if (over() && !demo && now > round.hold && !((H.rec || got.length) && now < round.end + 15000)) return practiced();
 }
 function practiced() { // the end of the round: how many, how good, chord by chord in key order, and what to work on
   const r = round.res, l = listFor(P.sec); stop(); $('stage').hidden = true; $('fin').hidden = false;
-  const ends = b => `<div class="ends"><button type="button" class="go">Go again</button>${b || ''}</div>`, by = {}, mean = a => clamp(a.reduce((x, y) => x + y, 0) / a.length);
+  const ends = b => `<div class="ends"><button type="button" class="go">Go again</button>${b || ''}${tuneBtn(r)}</div>`, by = {}, mean = a => clamp(a.reduce((x, y) => x + y, 0) / a.length);
   if (!r.length) { $('fin').innerHTML = `<div class="work">No chords this time. Pick each string, then strum once.</div>${ends()}`; return; }
   r.forEach(q => (by[q.i] = by[q.i] || []).push(q));
   const C = inOrder().filter(i => by[i]).map(i => ({ i, s: mean(by[i].map(q => q.score)), w: [...by[i]].sort((a, b) => a.score - b.score)[0] })), nm = c => tight(nameHTML(l[c.i])), t = mean(C.map(c => c.s)); // every chord counts the same, so the total can be checked from the boxes (CJ Dec 26)
@@ -1544,7 +1601,7 @@ function auditioned(g) {
     good.forEach(q => { if (!q.tc.length) return; const T = tuneOf(q.tc); q.parts[1] = clamp(T); q.O = Math.max(10, clamp((PW * T + (1 - PW) * (100 - q.bz)) * q.nf)); });
   }
   const v = good.length ? avg(q => q.O) : 10, tr = played().map(s => { const c = good.filter(q => !q.bad.includes(s)).map(q => q.r.strings[s]).filter(q => q && q.present && q.cents != null).map(q => q.cents), n = good.some(q => q.r.m && q.r.m.note && !q.r.m.note.open && q.r.m.note.s === s); return n ? { semis: 1 } : c.length ? { semis: 0, cents: c.reduce((a, b) => a + b, 0) / c.length } : null; }); // triads show the pitch of every string
-  aud.push(v); why.push({ i: P.i, v, parts: good.length ? [avg(q => q.wrong ? 0 : q.parts[0]), ...[1, 2].map(k => clamp(good.reduce((a, q) => a + q.parts[k], 0) / good.length))] : null, say: W ? [wrongSay(W.wrong)[0]] : advise(G).why, pitch: good.length ? pitches(tr) : '' }); show({ score: v }); $('pitch').innerHTML = why[why.length - 1].pitch; say('');
+  aud.push(v); why.push({ i: P.i, v, parts: good.length ? [avg(q => q.wrong ? 0 : q.parts[0]), ...[1, 2].map(k => clamp(good.reduce((a, q) => a + q.parts[k], 0) / good.length))] : null, tune: W ? null : advise(G).tune, say: W ? [wrongSay(W.wrong)[0]] : advise(G).why, pitch: good.length ? pitches(tr) : '' }); show({ score: v }); $('pitch').innerHTML = why[why.length - 1].pitch; say('');
   timer = setTimeout(() => { if (late() && seen1()) return total(); P.i = (P.i + 1) % listFor(P.sec).length; audition(); }, 1700);
 }
 function total() {
@@ -1554,11 +1611,11 @@ function total() {
   $('fin').innerHTML = `<div class="sum"><div class="tot" style="color:${scol(t)}">${t}<small>%</small></div>${ok.length ? '<div class="parts">' + S.map(([v, n]) => `<div><b style="color:${scol(v)}">${v}</b><span>${n}</span></div>`).join('') + helpQ() + '</div>' : ''}</div>
     ${lineUp(l.map((c, i) => { const w = of(i), v = mean(w.map(q => q.v)), low = [...w].sort((a, b) => a.v - b.v)[0]; // every time it came up
       return [i, `${pctOf(v)}<span class="why">${low.say.length ? tight(low.say.join('<br>')) : v >= 90 ? 'Clean and in tune' : 'Small tuning and buzz losses'}</span>${w[0].pitch || ''}`, hl(i), scol(v)]; }))}
-    <div class="ends"><button type="button" class="go">Go again</button>${P.sec === 'triad' ? '<button type="button" class="nxs sec">Next Section</button>' : ''}</div>`;
+    <div class="ends"><button type="button" class="go">Go again</button>${P.sec === 'triad' ? '<button type="button" class="nxs sec">Next Section</button>' : ''}${tuneBtn(why)}</div>`;
   keep({ total: t, parts: Object.fromEntries(S.map(([v, n]) => [{ 'Right notes': 'notes', Pitch: 'pitch', 'Clean sound': 'clean' }[n], v])), chords: inOrder().map(i => { const w = of(i), low = [...w].sort((a, b) => a.v - b.v)[0], ps = w.filter(q => q.parts); return [plainName(i), mean(w.map(q => q.v)), null, ps.length ? mean(ps.map(q => q.parts[1])) : null, plain(low.say[0])]; }) });
   celebrate(yay);
 }
-$('fin').addEventListener('click', e => { const o = e.target.closest('[data-only]'); if (o) { only = o.dataset.only ? o.dataset.only.split(',').map(Number) : null; P.i = home = chosen()[0]; return start(); }
+$('fin').addEventListener('click', e => { const tn = e.target.closest('.tn'); if (tn) return tuneOn(tn.dataset.t.split(',').map(Number)); const o = e.target.closest('[data-only]'); if (o) { only = o.dataset.only ? o.dataset.only.split(',').map(Number) : null; P.i = home = chosen()[0]; return start(); }
   if (e.target.closest('.go')) { if (P.mode === 'practice') P.i = home = chosen()[0]; return start(); } if (e.target.closest('.sec')) { P.inv = (P.inv + 1) % 3; P.i = home = 0; only = null; remember(); return start(); } });
 let home = 0; // the practice chord, kept while auditioning
 $('tog').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b || b.dataset.m === P.mode) return; if (b.dataset.m === 'record') home = P.i; else P.i = home; P.mode = b.dataset.m; b.blur(); start(); });
@@ -1571,7 +1628,7 @@ $('ico').onclick = async e => { e.stopPropagation(); if (!$('pop').hidden) retur
 $('pop').addEventListener('click', async e => { const b = e.target.closest('[data-v]'); if (!b || busy) return; busy = true; const was = nomicNow; await pickMic(b.dataset.v); busy = false; if (nomicNow && P.mode === 'record') { P.mode = 'practice'; P.i = home; }
   if (!stream && !nomicNow) { nomicNow = was; return popUp(); } try { sessionStorage.removeItem(LS); } catch (x) {} remember(); popDown(); });
 document.addEventListener('pointerdown', e => { if (!$('pop').hidden && !$('pop').contains(e.target) && !$('ico').contains(e.target)) popDown(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') popDown(); if (e.code === 'Space' && !e.target.closest('button,select,input')) { e.preventDefault(); if (!$('fin').hidden && !$('tool').hidden) start(); } }); // Space never scrolls
+document.addEventListener('keydown', e => { if (tuning) { if (e.key === 'Escape') tuneDone(); if (e.code === 'Space' && !e.target.closest('button')) e.preventDefault(); return; } if (e.key === 'Escape') popDown(); if (e.code === 'Space' && !e.target.closest('button,select,input')) { e.preventDefault(); if (!$('fin').hidden && !$('tool').hidden) start(); } }); // Space never scrolls
 
 // ---------- open ----------
 (async () => {
