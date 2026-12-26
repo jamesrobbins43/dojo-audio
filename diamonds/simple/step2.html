@@ -40,7 +40,7 @@ html body{font-family:var(--font)!important}html body *{font-family:inherit!impo
 .back{background:none;border:0;color:var(--muted);font:15px var(--body)!important;padding:10px 18px;min-height:44px}.back:hover{color:var(--fg)}
 .msg{font:19px/1.45 var(--body)!important;color:var(--warn);max-width:440px;margin:0}
 /* tool: only the interface icon, the toggle and the chord */
-#tool{height:calc(100dvh/var(--zt,1));min-height:440px;display:grid;grid-template-rows:auto 1fr;padding:22px 28px 30px;gap:14px}
+#tool{height:calc(100dvh/var(--zt,1));min-height:440px;display:grid;grid-template-rows:auto 1fr;padding:52px 28px 30px;gap:12px}
 .top{display:grid;grid-template-columns:minmax(50px,1fr) auto minmax(50px,1fr);align-items:center}
 #ico{justify-self:start;background:none;border:1px solid transparent;border-radius:10px;color:var(--brand);padding:9px 10px;position:relative}
 #ico:hover,#ico.on{background:rgba(24,206,251,.12);border-color:rgba(24,206,251,.35)}#ico.off{color:#8a8178}#ico svg{width:28px;height:22px}
@@ -72,7 +72,7 @@ html body{font-family:var(--font)!important}html body *{font-family:inherit!impo
 #fin li{display:grid;grid-template-columns:66px 38px 1fr;align-items:center;gap:10px;background:#1c1c1c;border-radius:12px;padding:8px 14px;min-height:52px}#fin .three li{grid-template-columns:110px 40px 1fr}
 #fin .nm{font-size:18px;font-weight:600;white-space:nowrap}#fin li b{font-size:20px;font-weight:700}#fin .why{font:15px/1.3 var(--body)!important;color:#d8d0c4}
 .go{background:var(--brand);color:#001218;border:0;border-radius:999px;padding:10px 26px;font:600 15px var(--body)!important}
-.ends{display:flex;gap:12px;align-items:center}.nxs{background:#1c1c1c;border:0;border-radius:999px;padding:10px 22px;font:600 15px var(--body)!important}.nxs:hover{background:#2e2e2e}
+.ends{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;align-items:center}.nxs{background:#1c1c1c;border:0;border-radius:999px;padding:10px 22px;font:600 15px var(--body)!important}.nxs:hover{background:#2e2e2e}
 #pop{position:absolute;left:28px;top:72px;z-index:20;background:#1f1f1f;border:1px solid #4a433a;border-radius:16px;padding:18px;width:min(310px,calc(100% - 56px));box-shadow:0 0 0 6px rgba(0,0,0,.55),0 22px 60px 10px rgba(0,0,0,.95)}
 #pop h3{margin:0 0 12px;font-size:17px}#pop button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:1px solid var(--line);border-radius:12px;padding:9px 12px;margin-top:8px;font:15px/1.35 var(--body)!important;overflow-wrap:anywhere}
 #pop button:hover,#pop button.was{border-color:var(--brand)}#pop svg{width:26px;height:21px;flex:none}
@@ -101,10 +101,11 @@ html body{font-family:var(--font)!important}html body *{font-family:inherit!impo
 #row{grid-column:2;display:flex;justify-content:center;gap:2px}#row .qo{min-width:0;width:92px;flex:0 1 auto;flex-direction:column-reverse;padding:8px 4px;gap:7px}#row .qo b{font-size:17px}#row .num{font-size:14px;margin-bottom:3px}#row .pic{align-items:flex-start}
 #row .qo:hover{background:rgba(255,255,255,.05)}#row .qo[aria-pressed=true]{background:rgba(255,255,255,.1)}
 .top:has(#row:not([hidden])){align-items:start}
-/* which step this is (CJ Dec 26: "shows this is Step 1 PITCH"): top center on the questions, top right on the chord screen */
-#step{position:absolute;z-index:2;top:26px;left:0;right:0;display:flex;justify-content:center;align-items:baseline;gap:9px;font-size:20px;line-height:1.1;pointer-events:none}
-#step span{color:var(--brand);font-weight:600}#step b{font-weight:700;letter-spacing:.1em}
-body:has(#tool:not([hidden])) #step{left:auto;right:30px;top:24px;flex-direction:column;align-items:flex-end;gap:2px;font-size:17px}body:has(#tool:not([hidden])) #step b{letter-spacing:.06em;margin-right:-.06em}
+/* CJ Dec 26: Step 1 to 4 across the top, like small quiet tabs; the open one is named (PITCH) and underlined */
+#step{position:absolute;z-index:3;top:12px;left:0;right:0;display:flex;justify-content:center;gap:6px;pointer-events:none}
+#step a{pointer-events:auto;display:block;padding:6px 12px 5px;font-size:14px;line-height:1.2;font-weight:500;color:#9a9087;text-decoration:none;white-space:nowrap;border-bottom:2px solid transparent;transition:color .15s}
+#step a:hover{color:var(--fg)}#step a:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+#step [aria-current]{color:var(--brand);font-weight:600;border-color:var(--brand)}#step b{color:var(--fg);font-weight:700;letter-spacing:.08em;margin-left:4px}
 @media (min-width:601px) and (max-width:900px){.top:has(#row:not([hidden])){grid-template-columns:auto 1fr 74px}}
 /* CJ Dec 26: a guitar icon to hear the chord (left of the diagram); Settings bottom left, Next Chord bottom right */
 #hear{grid-column:1;grid-row:1;justify-self:end;align-self:center;position:relative;background:none;border:0;border-radius:14px;padding:9px 11px;color:var(--brand);transition:background .15s}#hear:hover,#hear.on{background:rgba(24,206,251,.14)}#hear.on{box-shadow:0 0 0 2px var(--brand)}
@@ -116,6 +117,17 @@ body:has(#tool:not([hidden])) #step{left:auto;right:30px;top:24px;flex-direction
 #qs{zoom:var(--zq,1)}#tool,#pop{zoom:var(--zt,1)}#step{zoom:var(--zq,1)}body:has(#tool:not([hidden])) #step{zoom:var(--zt,1)}
 @media (min-width:721px){.keys{grid-template-columns:repeat(6,96px)}} /* two rows of keys, so they can be bigger */
 @media (min-width:901px){.top:has(#row:not([hidden])){grid-template-columns:74px minmax(0,1fr) 74px}}
+/* triads: the three chords of the section, very small, above the chord (CJ Dec 26) */
+#three{display:flex;gap:6px;margin-bottom:2px}#three button{display:flex;align-items:center;gap:7px;background:none;border:0;border-radius:10px;padding:5px 12px 5px 7px;color:var(--muted)}#three b{font-size:14px;font-weight:600;white-space:nowrap}#three svg{width:34px}#three button:hover{background:#1c1c1c}#three [aria-pressed=true]{background:#292929;color:var(--fg)}
+@media (max-width:600px){#tool:has(#three:not([hidden])) #hear{top:182px}#three button{padding:5px 8px 5px 4px;gap:4px}#three b{font-size:13px}}
+/* pitch of every string of a triad: result panel and Audition results (CJ Dec 26) */
+#pitch .pts{margin-top:20px}.pt u{text-decoration:none}#pitch .pt u{display:none}.pt{display:grid;grid-template-columns:48px 56px auto;justify-content:start;align-items:center;gap:9px;font:16px/1.7 var(--body)!important;white-space:nowrap;color:var(--fg)}
+.pb{position:relative;height:6px;border-radius:3px;background:#333}.pb::before{content:"";position:absolute;left:calc(50% - 1px);top:-4px;width:2px;height:14px;background:#8a8178}.pb i{position:absolute;top:-3px;width:12px;height:12px;margin-left:-6px;border-radius:50%}
+#fin .three:has(.pts){grid-template-columns:minmax(0,650px)}#fin .three li:has(.pts){grid-template-columns:100px 44px 1fr;row-gap:2px}#fin .three .pts{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:14px}#fin .pt{grid-template-columns:auto 44px auto;gap:8px;font-size:14px!important;justify-content:start}
+#qs .qo[aria-pressed=true]{background:rgba(24,206,251,.2)}#qs .go:disabled{opacity:.35;cursor:default}#qs:has(.chords){gap:18px}#qs .ends{gap:8px}
+@media (min-width:601px) and (max-height:600px){#tool:has(#fin:not([hidden])){padding-top:46px;padding-bottom:50px;gap:8px}#fin{gap:10px}#fin li{min-height:46px;padding:6px 14px}}
+.opts.fx .qo{padding:20px 30px 16px}.opts.fx .qo .pic{margin-bottom:8px}
+@media (max-width:600px){#fin .three .pts{grid-template-columns:repeat(3,1fr);gap:8px}#fin .pt,#pitch .pt{grid-template-columns:1fr;gap:5px;line-height:1.3!important;justify-items:center;text-align:center}.pb{width:70px}#pitch .pts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}#fin .pt u{display:none}}
 /* Step 2: the stopwatch under the chord, the time left bottom right */
 #board{width:240px;display:flex;justify-content:center}#clock{font-size:54px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;color:#5d554b}#clock small{font-size:.34em;font-weight:500;margin-left:.3em;color:var(--muted)}
 #clock.pop1{animation:pop1 .35s ease-out}@keyframes pop1{40%{transform:scale(1.12)}}
@@ -132,14 +144,14 @@ body:has(#tool:not([hidden])) #step{left:auto;right:30px;top:24px;flex-direction
 main{position:relative;z-index:1}#pop{z-index:20}.opts:not(.keys,.chords) .qo,.same{background:#1c1c1c}.opts .qo:hover,.opts:not(.keys,.chords) .qo:hover,.same:hover{background:#2e2e2e}#row .qo:hover{background:#1c1c1c}#row .qo[aria-pressed=true]{background:#292929}
 @media (max-width:720px){
 .opts:not(.keys,.chords) .qo{padding:16px 14px 13px}
- #tool{padding:14px 14px 24px}#stage{gap:14px}#pop{left:14px}
- #qs{gap:20px;padding:64px 12px 24px}body:has(#tool:not([hidden])) #step{right:16px;top:14px;font-size:15px}.keys{grid-template-columns:repeat(3,96px)}.chords{grid-template-columns:repeat(4,minmax(0,84px))}.chords.three{grid-template-columns:repeat(3,minmax(0,110px))}.chords .qo{padding:10px 6px 8px}}
+ #tool{padding:48px 14px 24px}#stage{gap:14px}#pop{left:14px}
+ #qs{gap:20px;padding:64px 12px 24px}#step{top:8px;gap:0}#step a{padding:6px 10px 5px}.keys{grid-template-columns:repeat(3,96px)}.chords{grid-template-columns:repeat(4,minmax(0,84px))}.chords.three{grid-template-columns:repeat(3,minmax(0,110px))}.chords .qo{padding:10px 6px 8px}}
 /* short or narrow window: the chord row is only numbers and names, so nothing runs into the chord name (CJ Dec 25) */
 @media (max-width:600px),(max-height:600px){#row .pic{display:none}#row .qo{padding:7px 4px}}
 @media (max-width:720px){#sets{left:4px;bottom:12px}#next{right:4px;bottom:12px}}
 @media (max-width:600px){#tool{padding-bottom:92px!important}}
 @media (max-width:600px){ /* phone: the score goes under the chord, and the page grows instead of overlapping */
- #tool{height:auto;min-height:100dvh}#stage{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;gap:18px;align-content:center}.mid,#res{grid-column:1}#res{grid-row:2}#hear{position:absolute;right:16px;top:96px}#hear .tip{left:auto;right:0;transform:none}#tool:has(#row:not([hidden])) #hear{top:190px}.mid{height:auto}#say{width:auto;white-space:normal}
+ #tool{height:auto;min-height:100dvh}#stage{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;gap:18px;align-content:center}.mid,#res{grid-column:1}#res{grid-row:2}#hear{position:absolute;right:16px;top:130px}#hear .tip{left:auto;right:0;transform:none}#tool:has(#row:not([hidden])) #hear{top:222px}.mid{height:auto}#say{width:auto;white-space:normal}
  #res{max-width:300px;text-align:center;justify-self:center;min-height:130px}#tool:has(#row:not([hidden])) #res{display:none}.top{grid-template-columns:auto 1fr 48px}.tog{justify-self:center}
  #row{grid-column:1/-1;grid-row:2;margin-top:8px;gap:0}#row .qo{width:84px;padding:7px 1px}#row .qo b{font-size:14px;white-space:nowrap}#row .num{font-size:12px}}
 @media (max-width:540px){.opts.big{display:flex;gap:10px}.opts.big .qo{flex:1 1 auto}}
@@ -148,7 +160,7 @@ main{position:relative;z-index:1}#pop{z-index:20}.opts:not(.keys,.chords) .qo,.s
 @media (max-width:480px){.opts:not(.keys,.chords,.big){flex-wrap:nowrap;gap:8px}.opts:not(.keys,.chords,.big) .qo{padding:16px 6px 13px;min-width:0;flex:1 1 0}}
 @media (prefers-reduced-motion:reduce){*,*::before{transition:none!important;animation:none!important}}
 </style></head><body>
-<div id="step"><span>Step 2</span> <b>SPEED</b></div>
+<nav id="step" aria-label="Steps"></nav>
 <div id="bg" aria-hidden="true"><i></i></div>
 <script>
 { const PHOTOS = [["01-blue-les-paul.jpg", 0.126], ["02-stage-guitarist-and-crowd.jpg", 0.138, "0% 50%"], ["03-church-aisle.jpg", 0.2], ["04-stage-singer-and-crowd.jpg", 0.34, "100% 50%"], ["05-light-beam-and-hands.jpg", 0.4], ["06-purple-auditorium.jpg", 0.32], ["07-stage-teal.jpg", 0.32, "100% 50%"], ["08-stage-raised-hand.jpg", 0.3, "0% 50%"], ["09-cross-and-hands.jpg", 0.18], ["10-strat-purple-room.jpg", 0.34], ["11-gold-lights.jpg", 0.24], ["12-stage-band-in-the-dark.jpg", 0.34, "0% 50%"], ["13-crowd-by-the-wall.jpg", 0.18], ["14-tele-and-pedals.jpg", 0.17, "0% 50%"], ["15-worship-hands.jpg", 0.2]], KEY = 'dgu-s1-photo'; let n = Math.floor(Math.random() * PHOTOS.length);
@@ -172,7 +184,7 @@ main{position:relative;z-index:1}#pop{z-index:20}.opts:not(.keys,.chords) .qo,.s
 (() => {
 const $ = id => document.getElementById(id);
 const placeStatus = () => {};
-{ const grow = () => { const w = innerWidth, h = innerHeight, z = H => w <= 600 ? 1 : Math.min(2.4, Math.max(1, Math.min(w / 760, h / H))).toFixed(3), r = document.documentElement.style; r.setProperty('--zq', z(407)); r.setProperty('--zt', z(514)); }; grow(); addEventListener('resize', grow); }
+{ const grow = () => { const w = innerWidth, h = innerHeight, z = H => w <= 600 ? 1 : Math.min(2.4, Math.max(1, Math.min(w / 760, h / H))).toFixed(3), r = document.documentElement.style; r.setProperty('--zq', z(407)); r.setProperty('--zt', z(540)); }; grow(); addEventListener('resize', grow); }
 // ---------- Audio analysis (pure functions, no DOM) ----------
 const NQ = (() => {
   const OPEN = [40, 45, 50, 55, 59, 64]; // E2 A2 D3 G3 B3 E4 (low to high)
@@ -868,11 +880,16 @@ function analyze(x, sr) {
 const LS = 'dgu-s2-simple';
 const SITE = true; // true on dontgiveup.pro, false on the review link
 const tight = h => h.replace(/A<span class="acc">/g, 'A<span class="acc a">');
-P.tst = 'worship'; P.set = 1; // CJ Dec 25: the course only uses worship style open chords and worship style triads, triads only on the highest three strings (G, B, High E)
+P.picks = []; P.tst = 'worship'; P.set = 1; // CJ Dec 25: the course only uses worship style open chords and worship style triads, triads only on the highest three strings (G, B, High E)
 let seen = false, lastKind = '', mic = '', nomic = false;
 try { const s = JSON.parse(localStorage.getItem(LS) || 'null') || JSON.parse(localStorage.getItem('dgu-course') || 'null');
-  if (s && COURSE[s.key]) { seen = !!s.seen; mic = s.mic || ''; lastKind = s.kind || ''; nomic = !!s.nomic; P.key = s.key; P.sec = s.sec === 'triad' ? 'triad' : 'anchor'; P.inv = s.tst !== 'std' && s.inv >= 0 && s.inv < 3 ? s.inv : 0; P.i = s.i >= 0 && s.i < listFor(P.sec).length ? s.i : 0; } } catch (e) {}
-const remember = () => { try { localStorage.setItem(LS, JSON.stringify({ seen: true, key: P.key, sec: P.sec, inv: P.inv, i: P.i, mic, kind, nomic })); ; if (SITE) localStorage.setItem('dgu-course', JSON.stringify({ key: P.key, sec: P.sec, tst: 'worship', set: 1, inv: P.inv })); } catch (e) {} }; // the other steps open with the same key and chords
+  if (s && COURSE[s.key]) { seen = !!s.seen; mic = s.mic || ''; lastKind = s.kind || ''; nomic = !!s.nomic; P.key = s.key; P.sec = s.sec === 'triad' ? 'triad' : 'anchor'; P.inv = s.tst !== 'std' && s.inv >= 0 && s.inv < 3 ? s.inv : 0; P.i = s.i >= 0 && s.i < listFor(P.sec).length ? s.i : 0; if (Array.isArray(s.picks)) P.picks = s.picks.filter(i => i >= 0 && i < listFor(P.sec).length); if (s.mode === 'record') P.mode = 'record'; } } catch (e) {}
+// the four steps, across the top
+const STEP = 2, PAGES = [['PITCH', '/diamonds-pitch-test'], ['SPEED', '/diamonds-speed-test'], ['TIMING', '/numbers-play-along-rhythm'], ['TONE', '/tone-map-test']];
+{ let u = null; try { u = window.parent.DGU_STEPS; } catch (e) {} // the page may name other addresses
+  $('step').innerHTML = PAGES.map(([n, p], i) => i + 1 === STEP ? `<a aria-current="page">Step ${i + 1} <b>${n}</b></a>` : `<a href="${SITE ? '' : 'https://www.dontgiveup.pro'}${(u && u[i + 1]) || p}" target="${SITE ? '_top' : '_blank'}" rel="noopener">Step ${i + 1}</a>`).join('');
+  $('step').addEventListener('click', () => remember()); }
+const remember = () => { try { localStorage.setItem(LS, JSON.stringify({ seen: true, key: P.key, sec: P.sec, inv: P.inv, i: P.i, picks: P.picks, mode: P.mode, mic, kind, nomic })); ; if (SITE) localStorage.setItem('dgu-course', JSON.stringify({ key: P.key, sec: P.sec, tst: 'worship', set: 1, inv: P.inv })); } catch (e) {} }; // the other steps open with the same key and chords
 
 // ---------- pictures: every option of every question has one ----------
 const as = (o, fn) => { const keep = {}; for (const k in o) { keep[k] = P[k]; P[k] = o[k]; } try { return fn(); } finally { Object.assign(P, keep); } }; // look at another key or set without choosing it
@@ -931,32 +948,45 @@ const STEPS = [
   { id: 'key', q: 'Which key?', cls: 'keys', opts: () => ORDER.map(k => [k, keyHTML(KEYS[k]), !tri() && capoOf(k) ? `${KEYS[COURSE[k].shapeKey]} capo ${capoOf(k)}` : '', '']) }, // no pictures on the keys (CJ Dec 25)
   { id: 'inv', q: 'Which shape?', when: tri, opts: () => INVS_W.map((t, i) => [i, t, '', diagram(pick0({ inv: i }), 0, 98)]) },
   { id: 'mic', q: 'Where is your guitar plugged in?', cls: 'big', when: () => !stream && !nomicNow, opts: () => micOpts(46) },
-  { id: 'min', q: () => nomicNow || P.mode !== 'record' ? 'How long do you want to practice?' : 'How long?', cls: 'mins', opts: () => MINS.map(m => [m, minTxt(m), '', PIE(m)]) }
+  // CJ Dec 26: Practice or Audition is chosen before the chords. Practice = pick the chords to work on, Audition = the whole key
+  { id: 'mode', q: 'Practice or Audition?', cls: 'big', when: () => !nomicNow, opts: () => [['practice', 'Practice', 'Work on your chords', PIC2.practice], ['record', 'Audition', tri() ? 'All three chords, scored' : 'The whole key, scored', PIC2.record]] },
+  { id: 'min', q: 'How long do you want to practice?', cls: 'mins', when: () => nomicNow || A.mode !== 'record', opts: () => MINS.map(m => [m, minTxt(m), '', PIE(m)]) }
 ];
+const PIC2 = { practice: `<svg viewBox="0 0 48 40" width="58" fill="none" stroke="#18CEFB" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M37 20a13 13 0 1 1-4-9.4M37 5v7h-7"/></svg>`,
+  record: `<svg viewBox="0 0 48 40" width="58" fill="none" stroke="#ff4d4d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m24 5 4.6 9.4 10.4 1.5-7.5 7.3 1.8 10.3L24 28.6l-9.3 4.9 1.8-10.3L9 15.9l10.4-1.5z"/></svg>` };
+const PEDALS = `<svg viewBox="0 0 150 62" width="160" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${[4, 57, 110].map(x => `<rect x="${x}" y="3" width="36" height="56" rx="5"/><circle cx="${x + 11}" cy="14" r="4"/><circle cx="${x + 25}" cy="14" r="4"/><path d="M${x + 11} 14v-3M${x + 25} 14l2-2"/><circle cx="${x + 18}" cy="29" r="2.4" stroke="#6d655c"/><circle cx="${x + 18}" cy="46" r="6"/>`).join('')}</svg>`;
+let fxOff = false;
+STEPS.push({ id: 'fx', q: 'Turn off reverb, delay, and modulation', cls: 'fx', when: () => !nomicNow && !fxOff, opts: () => [['off', "They're off", '', PEDALS]] }); // CJ Dec 26: the last thing before the tool, once the input is connected
 let at = 0, nomicNow = false;
 const live = () => STEPS.filter(s => !s.when || s.when()), val = v => typeof v === 'function' ? v() : v;
 function ask(id) {
-  stop(); which = false; $('pop').hidden = true; Object.assign(A, { done: false, sec: P.sec, key: P.key, inv: P.inv, i: P.i, min: mins });
+  stop(); which = false; $('pop').hidden = true; Object.assign(A, { done: false, sec: P.sec, key: P.key, inv: P.inv, i: P.i, min: mins, mode: P.mode, picks: id === 'sec' ? [] : P.picks.slice() });
   at = Math.max(0, live().findIndex(s => s.id === id)); $('tool').hidden = true; $('qs').hidden = false; draw();
 }
-const lastLine = () => tight(`Key of ${keyHTML(KEYS[P.key])} · ${P.sec === 'anchor' ? 'Open Chords' : 'Triads'} · ${minTxt(mins)}`);
+const lastLine = () => tight(`Key of ${keyHTML(KEYS[P.key])} · ${P.sec === 'anchor' ? 'Open Chords' : 'Triads'} · ${P.mode === 'record' ? 'Audition' : minTxt(mins)}`);
 function draw() {
   const s = live()[at], was = s.id === 'mic' ? micWas() : String(A[s.id]);
   $('qs').innerHTML = `<h2>${s.id === 'mic' && which ? 'Which interface?' : val(s.q)}</h2>
     <div class="opts ${val(s.cls) || ''}">${s.opts().map(([v, l, d, pic, n]) => `<button type="button" class="qo${seen && String(v) === was ? ' was' : ''}" data-v="${esc(v)}">${pic ? `<span class="pic">${pic}</span>` : ''}<span class="t">${n ? `<i class="num">${n}</i>` : ''}<b>${s.id === 'key' || s.id === 'i' ? tight(l) : esc(l)}</b>${d ? `<small>${esc(d)}</small>` : ''}</span></button>`).join('')}</div>
     ${at === 0 && seen ? `<button type="button" class="same">${diagram({}, 0, 40)}<span><b>Same as last time</b><small>${lastLine()}</small></span></button>` : ''}
+    ${s.id === 'i' ? `<div class="ends"><button type="button" class="back">‹ Back</button><button type="button" class="go">${fxOff ? 'START' : 'Next'}</button><button type="button" class="nxs all">All chords</button></div>` : ''}
     ${s.id === 'mic' && micMsg ? `<p class="msg" role="alert">${micMsg}</p>` : ''}
-    ${at ? '<button type="button" class="back">‹ Back</button>' : ''}`;
-  scrollTo(0, 0);
+    ${at && s.id !== 'i' ? '<button type="button" class="back">‹ Back</button>' : ''}`;
+  if (s.id === 'i') picked(); scrollTo(0, 0);
 }
+const picked = () => { $('qs').querySelectorAll('.qo').forEach(b => b.setAttribute('aria-pressed', String(A.picks.includes(+b.dataset.v)))); $('qs').querySelector('.go').disabled = !A.picks.length; };
 let busy = false;
 $('qs').addEventListener('click', async e => {
   if (busy) return;
   if (e.target.closest('.back')) { if (which) which = false; else at--; A.done = false; micMsg = ''; return draw(); }
-  if (e.target.closest('.same')) { A.done = true; if (nomic) nomicNow = true; else if (!stream && await granted()) { busy = true; await openMic(mic); busy = false; } return finish(); }
+  if (e.target.closest('.same')) { A.done = true; A.picks = P.picks; if (nomic) nomicNow = true; else if (!stream && await granted()) { busy = true; await openMic(mic); busy = false; } return finish(); }
+  if (e.target.closest('.all')) { A.picks = A.picks.length === 8 ? [] : [0, 1, 2, 6, 3, 4, 5, 7]; return picked(); }
+  if (e.target.closest('.go')) { A.i = A.picks[0]; at++; return at < live().length ? draw() : finish(); }
   const b = e.target.closest('.qo'); if (!b) return; const s = live()[at], v = b.dataset.v;
   if (s.id === 'mic') { busy = true; await pickMic(v); busy = false; return (stream || nomicNow) && (A.done || at >= live().length) ? finish() : draw(); }
-  const n = /^\d+$/.test(v) ? +v : v; if (n !== A[s.id] && s.id !== 'min') A.i = 0; A[s.id] = n; at++; at < live().length ? draw() : finish();
+  if (s.id === 'fx') { fxOff = true; return finish(); }
+  if (s.id === 'i') { A.picks = [0, 1, 2, 6, 3, 4, 5, 7].filter(i => A.picks.includes(i) !== (i === +v)); return picked(); } // several chords, kept in key order
+  const n = /^\d+$/.test(v) ? +v : v; if (n !== A[s.id] && s.id !== 'min') { A.i = 0; if (s.id === 'sec' || s.id === 'key') A.picks = []; } A[s.id] = n; at++; at < live().length ? draw() : finish();
 });
 async function granted() { try { return (await navigator.permissions.query({ name: 'microphone' })).state === 'granted'; } catch (e) { return false; } }
 async function pickMic(v) {
@@ -970,10 +1000,12 @@ async function pickMic(v) {
   kind = v; micMsg = '';
 }
 function finish() {
+  if (A.picks.length || A.key !== P.key || A.sec !== P.sec) P.picks = A.picks.slice();
   P.key = A.key; P.sec = A.sec; if (A.sec === 'triad') P.inv = A.inv; mins = A.min || mins; try { localStorage.setItem(LS + '-min', mins); } catch (e) {} P.i = 0; if (P.i >= listFor(P.sec).length) P.i = 0;
   const m = live().findIndex(s => s.id === 'mic'); if (m >= 0) { at = m; return draw(); } // still no input
+  const x = live().findIndex(s => s.id === 'fx'); if (x >= 0) { at = x; return draw(); }
   try { sessionStorage.removeItem(LS); } catch (e) {}
-  seen = true; if (nomicNow) P.mode = 'practice'; remember(); $('qs').hidden = true; $('tool').hidden = false; start();
+  seen = true; P.mode = nomicNow ? 'practice' : A.mode || 'practice'; remember(); $('qs').hidden = true; $('tool').hidden = false; start();
 }
 
 // ---------- listening: every strum is found by its attack; a strum is heard for up to 1.8 s ----------
@@ -1067,7 +1099,7 @@ function advise(G) {
       add(lost(c) / T.length, fr[s] > 0 && sharp ? `Press the ${str(s)} lighter` : `Tune the ${str(s)} ${sharp ? 'down' : 'up'}`, fr[s] > 0 && sharp ? 'Squeezing or bending pulls it sharp.' : `It's ${Math.abs(c) < 12 ? 'a little ' : ''}${sharp ? 'sharp' : 'flat'}.`, { [s]: 'warn' }, `${sLabel(s)} string ${Math.abs(c) < 12 ? 'a little ' : ''}${sharp ? 'sharp' : 'flat'}`); });
   }
   C.sort((a, b) => b.cost - a.cost); const best = C[0], why = C.filter(c => c.why && c.cost >= 1.5).slice(0, 1).map(c => c.why);
-  if (!best || (score >= 90 && best.cost < 1.5) || (score >= 95 && best.cost < 3)) return { score, head: 'Great sounding chord', how: 'Do it just like that again.', marks: {}, why };
+  if (!best || (score >= 90 && best.cost < 1.5) || (score >= 95 && best.cost < 3 && P.sec !== 'triad')) return { score, head: 'Great sounding chord', how: 'Do it just like that again.', marks: {}, why };
   return { score, ...best, why };
 }
 
@@ -1160,7 +1192,7 @@ $('tap').onpointerdown = e => { e.preventDefault(); tapped(); };
 // ---------- the results: one big number, one thing to work on ----------
 const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
 function finished() {
-  const r = R.res, rec = R.rec, l = listFor(P.sec); stop(); $('left').hidden = true; $('stage').hidden = true; $('fin').hidden = false; const ends = b => `<div class="ends"><button type="button" class="go">Go again</button>${b || ''}${SITE ? '<button type="button" class="nxs">Step 3 ›</button>' : ''}</div>`;
+  const r = R.res, rec = R.rec, l = listFor(P.sec); stop(); $('left').hidden = true; $('stage').hidden = true; $('fin').hidden = false; const ends = b => `<div class="ends"><button type="button" class="go">Go again</button>${b || ''}</div>`;
   if (!r.length) { $('fin').innerHTML = `<div class="work">No chords this time. Strum each one as soon as it shows.</div>${ends()}`; return; }
   const by = {}; r.forEach(q => (by[q.i] = by[q.i] || []).push(q)); const avg = mean(r.map(q => q.t));
   const C = Object.keys(by).map(i => ({ i: +i, t: mean(by[i].map(q => q.t)), n: by[i].length, q: by[i][0] })).sort((a, b) => a.t - b.t), three = C.length < 5, nm = c => face(l[c.i]);
@@ -1176,13 +1208,13 @@ function finished() {
     ${slow.length ? `<div class="work">Work on ${two}. They took you the longest.</div>` : ''}${ends(slow.length ? `<button type="button" class="nxs" data-only="${slow.map(c => c.i).join()}">Practice only ${two}</button>` : only ? '<button type="button" class="nxs" data-only="">Practice all chords</button>' : '')}`;
 }
 $('fin').addEventListener('click', e => { const o = e.target.closest('[data-only]'); if (o) { only = o.dataset.only ? o.dataset.only.split(',').map(Number) : null; return start(); }
-  if (e.target.closest('.go')) return start(); if (e.target.closest('.nxs')) { let u = null; try { u = window.parent.DGU_STEPS; } catch (x) {} remember(); window.top.location.href = (u || { 3: '/numbers-play-along-rhythm' })[3]; } });
+  if (e.target.closest('.go')) return start(); });
 $('sets').onclick = () => { only = null; ask('sec'); };
 $('tog').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b || b.dataset.m === P.mode) return; P.mode = b.dataset.m; if (P.mode === 'record') only = null; b.blur(); start(); });
 let home = 0;
 // interface icon: a small pop-up over the tool
 function popUp() { stop(); $('pop').innerHTML = `<h3>${which ? 'Which interface?' : 'Input'}</h3>` + micOpts(26).map(([v, l, d, pic]) => `<button type="button" data-v="${esc(v)}" class="${v === micWas() ? 'was' : ''}">${pic}<span>${esc(l)}</span></button>`).join('') + (micMsg ? `<p class="msg" style="margin-top:16px">${micMsg}</p>` : ''); $('pop').hidden = false; $('ico').classList.add('on'); }
-function popDown() { if ($('pop').hidden) return; $('pop').hidden = true; $('ico').classList.remove('on'); which = false; if (!stream && !nomicNow) { ask('mic'); A.done = true; return; } start(); }
+function popDown() { if ($('pop').hidden) return; $('pop').hidden = true; $('ico').classList.remove('on'); which = false; if (!stream && !nomicNow) { ask('mic'); A.done = true; return; } if (!nomicNow && !fxOff) { ask('fx'); A.done = true; return; } start(); }
 $('ico').onclick = async e => { e.stopPropagation(); if (!$('pop').hidden) return popDown(); which = false; if (stream) await findDevs(); popUp(); };
 $('pop').addEventListener('click', async e => { const b = e.target.closest('[data-v]'); if (!b || busy) return; busy = true; const was = nomicNow; await pickMic(b.dataset.v); busy = false; if (nomicNow && P.mode === 'record') P.mode = 'practice';
   if (!stream && !nomicNow) { nomicNow = was; return popUp(); } try { sessionStorage.removeItem(LS); } catch (x) {} remember(); popDown(); });
