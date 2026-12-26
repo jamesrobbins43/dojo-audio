@@ -2489,8 +2489,9 @@ function abbr(l){l=String(l||'').replace(/\s+/g,' ').trim();var m=l.match(/^(.*?
   if(parts.length>1&&ST[last]){parts[parts.length-1]=' '+ST[last];return parts.join(',').replace(/\s+,/g,',');}
   if(parts.length===1){var keys=Object.keys(ST).sort(function(a,b){return b.length-a.length;});for(var k=0;k<keys.length;k++){var re=new RegExp('^(.+?)\\s+'+keys[k].replace(/ /g,'\\s+')+'$','i');var mm=l.match(re);if(mm&&!/^(west|new|north|south|rhode|district|puerto)$/i.test(mm[1].split(' ').pop()))return mm[1]+', '+ST[keys[k]];if(l.toLowerCase()===keys[k])return ST[keys[k]];}}
   return l;}
+function nick(){try{var n=String(JSON.parse(localStorage.getItem('dgu-student')).name||'').trim();return n==='Test Student'?'':n.slice(0,20);}catch(e){return '';}} // the nickname from the intake form (CJ Dec 26 2026)
 function nameBox(box){var f=document.createElement('div');f.className='au-f';f.innerHTML='<input class="nm" maxlength="20" placeholder="Codename" aria-label="Codename"><input class="lc" maxlength="30" placeholder="Location (city, state)" aria-label="Location"><button type="button">Save</button>';
-  var i=f.querySelector('.nm'),c=f.querySelector('.lc'),b=f.querySelector('button'),m=document.createElement('div');m.className='au-s';i.value=ls('dgu-board-name')||'';c.value=ls('dgu-board-loc')||'';
+  var i=f.querySelector('.nm'),c=f.querySelector('.lc'),b=f.querySelector('button'),m=document.createElement('div');m.className='au-s';i.value=ls('dgu-board-name')||nick();c.value=ls('dgu-board-loc')||'';
   [i,c].forEach(function(x){x.addEventListener('keydown',function(e){keep(e);if(e.key==='Enter')b.click();});x.addEventListener('keyup',keep);});
   b.addEventListener('click',function(){var v=i.value.trim(),w=abbr(c.value);c.value=w;if(v.length<2){i.focus();return;}b.disabled=true;
     fetch(API+'/name',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dev:dev(),name:v,loc:w})}).then(function(x){return x.json();}).then(function(j){
