@@ -984,7 +984,7 @@ let seen = false, lastKind = '', mic = '', nomic = false;
 try { const s = JSON.parse(localStorage.getItem(LS) || 'null') || JSON.parse(localStorage.getItem('dgu-course') || 'null');
   if (s && COURSE[s.key]) { seen = !!s.seen; mic = s.mic || ''; lastKind = s.kind || ''; nomic = !!s.nomic; P.key = s.key; P.sec = s.sec === 'triad' ? 'triad' : 'anchor'; P.inv = s.tst !== 'std' && s.inv >= 0 && s.inv < 3 ? s.inv : 0; P.i = s.i >= 0 && s.i < listFor(P.sec).length ? s.i : 0; if (Array.isArray(s.picks)) P.picks = s.picks.filter(i => i >= 0 && i < listFor(P.sec).length); if (s.mode === 'record') P.mode = 'record'; } } catch (e) {}
 // the four steps, across the top
-const STEP = 2, PAGES = [['PITCH', '/diamonds-pitch-test'], ['SPEED', '/diamonds-speed-test'], ['TIMING', '/numbers-play-along-rhythm'], ['MEMORY', '/tone-map-test']]; // CJ Dec 26: Step 4 is Memory now; its page (/diamonds-memory-test) is being built, so the tab still opens the Tone tool;
+const STEP = 2, PAGES = [['PITCH', '/diamonds-pitch-test'], ['SPEED', '/diamonds-speed-test'], ['TIMING', '/numbers-play-along-rhythm'], ['MEMORY', '/diamonds-memory-test']]; // CJ Dec 26: Step 4 is Memory now (was Tone);
 { let u = null; try { u = window.parent.DGU_STEPS; } catch (e) {} // the page may name other addresses
   $('step').innerHTML = PAGES.map(([n, p], i) => i + 1 === STEP ? `<a aria-current="page">Step ${i + 1} <b>${n}</b></a>` : `<a href="${SITE ? '' : 'https://www.dontgiveup.pro'}${(u && u[i + 1]) || p}" target="${SITE ? '_top' : '_blank'}" rel="noopener">Step ${i + 1} <small>${n}</small></a>`).join('');
   $('step').addEventListener('click', () => remember()); }
