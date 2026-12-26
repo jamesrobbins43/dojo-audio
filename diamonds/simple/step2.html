@@ -116,6 +116,7 @@ html body{font-family:var(--font)!important}html body *{font-family:inherit!impo
 #qs{zoom:var(--zq,1)}#tool,#pop{zoom:var(--zt,1)}#step{zoom:var(--zt,1)} /* CJ Dec 26: the tabs keep one size on every screen */
 
 @media (min-width:721px){.keys{grid-template-columns:repeat(6,96px)}} /* two rows of keys, so they can be bigger */
+.keys.mine{display:flex;flex-wrap:wrap;justify-content:center;max-width:606px}.keys.mine .qo{width:96px}.nxs.allk{color:var(--muted)}.nxs.allk:hover{color:var(--fg)}
 @media (min-width:901px){.top:has(#row:not([hidden])){grid-template-columns:74px minmax(0,1fr) 74px}}
 /* triads: the three chords of the section, very small, above the chord (CJ Dec 26) */
 /* CJ Dec 26: the three triads of a section stand on the left, big enough to read; on a phone they sit in one row above the chord */
@@ -1091,9 +1092,13 @@ function seat() {
 addEventListener('resize', seat);
 const minTxt = m => m + (m === 1 ? ' minute' : ' minutes'), clock = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
 const PIE = m => { const a = m / 5 * 2 * Math.PI, x = 24 + 15 * Math.sin(a), y = 22 - 15 * Math.cos(a); return `<svg viewBox="0 0 48 40" width="58" aria-hidden="true"><path d="M20.5 2.5h7M24 2.5v4.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="24" cy="22" r="15" fill="none" stroke="currentColor" stroke-width="2.2"/>${m === 5 ? '<circle cx="24" cy="22" r="11.5" fill="#18CEFB"/>' : `<path d="M24 22V10.5A11.5 11.500 0 ${m > 2.5 ? 1 : 0} 1 ${(24 + 11.5 * Math.sin(a)).toFixed(2)} ${(22 - 11.5 * Math.cos(a)).toFixed(2)}Z" fill="#18CEFB"/>`}</svg>`; };
+// CJ Dec 26: the keys the student's band plays in, chosen on the dashboard's form: only those are offered, "All keys" shows the rest. Nobody signed in or nothing chosen: all twelve
+let allKeys = false;
+const myKeys = () => { try { const k = window.dguStudent.who().keys, N = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B']; return Array.isArray(k) ? ORDER.filter(i => k.includes(N[i])) : []; } catch (e) { return []; } };
+const few = () => !allKeys && myKeys().length > 0;
 const STEPS = [
   { id: 'sec', q: 'Which chords?', cls: 'big', opts: () => [['anchor', 'Open Chords', '', icon(COURSE[7].anchor[0], 94)], ['triad', 'Triads', '', as({ key: 2, sec: 'triad', inv: 2 }, () => icon(listFor('triad')[0], 94, true))]] },
-  { id: 'key', q: 'Which key?', cls: 'keys', opts: () => ORDER.map(k => [k, keyHTML(KEYS[k]), !tri() && capoOf(k) ? `${KEYS[COURSE[k].shapeKey]} capo ${capoOf(k)}` : '', '']) }, // no pictures on the keys (CJ Dec 25)
+  { id: 'key', q: 'Which key?', cls: () => 'keys' + (few() ? ' mine' : ''), opts: () => (few() ? myKeys() : ORDER).map(k => [k, keyHTML(KEYS[k]), !tri() && capoOf(k) ? `${KEYS[COURSE[k].shapeKey]} capo ${capoOf(k)}` : '', '']) }, // no pictures on the keys (CJ Dec 25)
   { id: 'inv', q: 'Which shape?', when: tri, opts: () => INVS_W.map((t, i) => [i, t, '', diagram(pick0({ inv: i }), 0, 98)]) },
   { id: 'mic', q: 'Where is your guitar plugged in?', cls: 'big', when: () => !stream && !nomicNow, opts: () => micOpts(46) },
   // CJ Dec 26: Practice or Audition is chosen before the chords. Practice = pick the chords to work on, Audition = the whole key
@@ -1135,13 +1140,14 @@ function drawMin(s) {
 }
 function draw() {
   const s = live()[at]; if (s.id === 'min') return drawMin(s);
-  const was = s.id === 'mic' ? micWas() : String(A[s.id]);
+  const was = s.id === 'mic' ? micWas() : String(A[s.id]), mine = s.id === 'key' && at > 0 && myKeys().length % 12 > 0;
   $('qs').innerHTML = `<h2>${s.id === 'mic' && which ? 'Which interface?' : val(s.q)}</h2>
     <div class="opts ${val(s.cls) || ''}">${s.opts().map(([v, l, d, pic, n]) => `<button type="button" class="qo${seen && String(v) === was ? ' was' : ''}" data-v="${esc(v)}">${pic ? `<span class="pic">${pic}</span>` : ''}<span class="t">${n ? `<i class="num">${n}</i>` : ''}<b>${s.id === 'key' || s.id === 'i' ? tight(l) : esc(l)}</b>${d ? `<small>${esc(d)}</small>` : ''}</span></button>`).join('')}</div>
     ${at === 0 && seen ? `<button type="button" class="same">${P.sec === 'triad' ? as({ key: 2, sec: 'triad', inv: 2 }, () => icon(listFor('triad')[0], 44, true)) : icon(COURSE[7].anchor[0], 44)}<span><b>Same as last time</b><small>${lastLine()}</small></span></button>` : ''}
     ${s.id === 'i' ? `<div class="ends"><button type="button" class="back">‹ Back</button><button type="button" class="go">Next</button><button type="button" class="nxs all">All chords</button></div>` : ''}
+    ${mine ? `<div class="ends"><button type="button" class="back">‹ Back</button><button type="button" class="nxs allk">${allKeys ? 'My keys' : 'All keys'}</button></div>` : ''}
     ${s.id === 'mic' && micMsg ? `<p class="msg" role="alert">${micMsg}</p>` : ''}
-    ${at && s.id !== 'i' ? '<button type="button" class="back">‹ Back</button>' : ''}`;
+    ${at && s.id !== 'i' && !mine ? '<button type="button" class="back">‹ Back</button>' : ''}`;
   if (s.id === 'i') picked(); scrollTo(0, 0);
 }
 const picked = () => { $('qs').querySelectorAll('.qo').forEach(b => b.setAttribute('aria-pressed', String(A.picks.includes(+b.dataset.v)))); $('qs').querySelector('.go').disabled = !A.picks.length; };
@@ -1161,6 +1167,7 @@ $('qs').addEventListener('click', async e => {
   if (e.target.closest('button')) tap();
   if (e.target.closest('.okh')) { hand = false; try { localStorage.setItem(HANDKEY, 1); } catch (e) {} return finish(); }
   if (e.target.closest('.back')) { if (which) which = false; else at--; A.done = false; micMsg = ''; return draw(); }
+  if (e.target.closest('.allk')) { allKeys = !allKeys; draw(); return $('qs').querySelector('.allk').focus({ preventScroll: true }); }
   if (e.target.closest('.same')) { A.sec = P.sec; A.key = P.key; if (!stream && !nomic && await granted()) { busy = true; await openMic(mic); busy = false; } at = live().findIndex(s => s.id === 'key') + 1; return at < live().length ? draw() : finish(); } // on to the first question after these two
   if (e.target.closest('.all')) { A.picks = [0, 1, 2, 3, 4, 5, 6, 7]; A.i = 0; at++; return at < live().length ? draw() : finish(); } // CJ Dec 26: one click, straight on
   if (e.target.closest('.go')) { if (live()[at].id !== 'min') A.i = A.picks[0]; at++; return at < live().length ? draw() : finish(); }
