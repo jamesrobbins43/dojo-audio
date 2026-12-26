@@ -57,7 +57,7 @@ html body{font-family:var(--font)!important}html body *{font-family:inherit!impo
 #capo{font:14px var(--body)!important;color:var(--muted);margin:-10px 0 -12px}
 #board{height:210px;flex:0 1 auto;min-height:120px}#board svg{height:100%;width:auto}#board .fgl{display:none}
 #dots{height:12px}.pd.new{transform-box:fill-box;transform-origin:center;animation:pop .35s ease-out}
-#say{position:relative}#say:has(.sus){top:-7px}#side #say:has(.sus){top:0}.sus{display:block;width:170px;height:6px;border-radius:9px;background:#3a352f;overflow:hidden;position:absolute;left:50%;margin-left:-85px;top:calc(100% + 1px);margin-top:0}#side .sus{position:static;margin:9px 0 0}.sus i{display:block;height:100%;width:100%;border-radius:9px;background:var(--brand);transform:translateX(-101%)}.sus.go i{animation:sus 1.65s linear both}@keyframes sus{to{transform:none}}
+#say{position:relative}#say:has(.sus){top:-7px}#side #say:has(.sus){top:0}.sus{display:block;width:170px;height:6px;border-radius:9px;background:#3a352f;overflow:hidden;position:absolute;left:50%;margin-left:-85px;top:calc(100% + 1px);margin-top:0}#side .sus{position:static;margin:9px 0 0}.sus i{display:block;height:100%;width:100%;border-radius:9px;background:var(--brand);transform:translateX(-101%)}.sus.fill i{animation:sus 1.65s linear both}@keyframes sus{to{transform:none}}
 #say{font:33px/1.25 var(--body)!important;color:var(--fg);min-height:42px;align-items:center;width:240px;display:flex;justify-content:center;text-align:center;white-space:nowrap}#say>span{min-width:min-content}#say.long{font-size:25px!important}@media (max-width:600px){#say{font-size:28px!important}#say.long{font-size:22px!important}}
 #side{grid-column:3;grid-row:1;min-width:0}#res{max-width:320px;opacity:0;transition:opacity .25s}#res.on{opacity:1}
 #score{font-size:52px;font-weight:700;line-height:1}#score small{font-size:.42em;font-weight:500;margin-left:.06em}
@@ -1148,7 +1148,7 @@ function sureStrum(d, rms, sr) {
     H.hum.push(rms); const q = H.hum.slice(-4); if (q.length > 3 && Math.min(...q) > Math.max(...q) * .92) H.n = -1e9; // hum: ignore this one to the end
     if (H.n < 8) return;
   }
-  for (let l = Math.floor(r / 1000); l <= r / 70; l++) if (same(l) >= .45) { H.sure = H.live = true; paintDots(); { const b = $('say').querySelector('.sus'); if (b) again(b, 'go'); } again($('board'), 'hit'); return; }
+  for (let l = Math.floor(r / 1000); l <= r / 70; l++) if (same(l) >= .45) { H.sure = H.live = true; paintDots(); { const b = $('say').querySelector('.sus'); if (b) again(b, 'fill'); } /* not "go": that is the blue buttons' name */ again($('board'), 'hit'); return; }
 }
 function done() { const x = new Float32Array(H.len); let o = 0; H.rec.forEach(b => { x.set(b, o); o += b.length; }); H.rec = null; const cb = H.cb, sr = ac.sampleRate; if (cb && H.sure) cb(x, sr, H.old); else if (H.one && H.on) unsure(); } // a tap, noise or hum is not counted as a strum
 
