@@ -189,17 +189,22 @@ table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}th
 </script>
 <script>/* DIAMONDS: the Coaching tab (CJ Dec 26 2026). Owned by the "Build weekly coaching with CJ" thread; build-app.py joins it into the dashboard.
    dguCoach.open(el, {id, name, keys, kinds, scores:{1..4}, last:[{at, step, key, kind, total}]}) draws the tab, close() lets go of the mic, reset(id) clears a student.
+   A student who has joined picks one of the four auditions; it opens over the page (coach1-4.html, made from the live steps by coaching/mkcoach.py) and hands its recording back through dguCoach.from().
    TEST VERSION: nothing is uploaded and nothing is for sale. Recordings (IndexedDB 'dgu-coach'), test replies and the pretend "joined" switch stay on this device. */
 (function () {
   if (window.dguCoach) return;
-  const D = window.dguStudent, SK = 'dgu-coach', MAX = 180, PRICE = '$40', STEPS = ['Pitch', 'Speed', 'Timing', 'Memory'], TESTERS = ['test-student', 'claude-check'];
+  const D = window.dguStudent, SK = 'dgu-coach', ASK = 60, REPLY = 300, PRICE = '$40', STEPS = ['Pitch', 'Speed', 'Timing', 'Memory'], BASE = 'https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/claude/diamonds-coaching/diamonds/simple/', TESTERS = ['test-student', 'claude-check'];
   const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
   const key = k => esc(k[0]) + (k[1] === 'b' || k[1] === '#' ? `<span class="acc">${k[1] === 'b' ? '\u266d' : '\u266f'}</span>` : '');
   const col = s => s >= 90 ? '#18CEFB' : s >= 70 ? '#4ade80' : s >= 50 ? '#e8c548' : '#ff5c5c', two = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
   const long = t => new Date(t).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
-  const week = t => { const d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - d.getDay()); return +d; }, nextWeek = t => { const d = new Date(week(t)); d.setDate(d.getDate() + 7); return +d; }; // Sunday to Saturday, like the graph
+  const opens = x => x.next || x.at + 7 * 864e5; // CJ Dec 26: again 7 days after the last one; the server's own answer (next) wins
+  const longT = t => long(t) + ', ' + new Date(t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
   const ic = p => `<svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" fill="none" stroke="#18CEFB" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
   const MIC = ic('<rect x="18" y="6" width="12" height="22" rx="6"/><path d="M11 23a13 13 0 0 0 26 0M24 36v6M17 42h14"/>'), SEND = ic('<path d="M42 7 6 21l14 6 6 14zM42 7 20 27"/>'), CHAT = ic('<path d="M7 10h34v23H22l-9 8v-8H7z"/><path d="M15 19h18M15 25h11"/>');
+  // the four auditions
+  const s4 = p => `<svg viewBox="0 0 48 48" width="52" height="52" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+  const FOUR = [['Pitch', 'Strum each chord twice', s4('<path d="M17 5v15a7 7 0 0 0 14 0V5M24 27v16"/><path d="M9 9c-2.500 3-2.500 8 0 11M39 9c2.500 3 2.500 8 0 11" stroke="#18CEFB"/>')], ['Speed', 'Strum each chord as fast as you can', s4('<circle cx="24" cy="27" r="15"/><path d="M20 5h8M24 5v7"/><path d="M24 27l6-7" stroke="#18CEFB"/>')], ['Timing', 'Play along with the band', s4('<path d="M18 6h12l7 36H11zM14 31h20"/><path d="M24 31 35 11" stroke="#18CEFB"/>')], ['Memory', 'Play along without diagrams', s4('<rect x="10" y="8" width="28" height="32" rx="4"/><path d="M19.500 20a4.500 4.500 0 1 1 6.500 4c-1.500.8-2 1.700-2 3.200M24 32.500v.2" stroke="#18CEFB"/>')]];
   const CSS = `
 .dgc{max-width:860px;margin:0 auto;--b:var(--body)}.dgc h2{margin:0;font-size:32px;line-height:1.2;text-align:center}.dgc p{margin:0}
 .dgc .lead{max-width:620px;margin:14px auto 0;font:20px/1.55 var(--b);color:var(--soft);text-align:center;text-wrap:balance}
@@ -216,6 +221,11 @@ table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}th
 .dgc label{display:block;margin-top:24px;font-size:18px;font-weight:600;text-align:left}.dgc textarea{display:block;width:100%;min-height:110px;margin-top:10px;resize:vertical;border:1px solid #3a3a3a;border-radius:14px;background:#161616;color:var(--fg);font:18px/1.6 var(--b);padding:14px 18px;field-sizing:content}.dgc textarea.s{min-height:62px}.dgc textarea::placeholder{color:#a0978b}.dgc textarea:focus{outline:none;border-color:var(--brand)}
 .dgc-sc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:24px;text-align:center}.dgc-sc span{display:block;font:16px var(--b);color:var(--soft)}.dgc-sc b{font-size:32px;line-height:1.25}
 .dgc-test{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 14px;margin-top:52px;font:15px var(--b);color:var(--muted)}.dgc-test .tog button{padding:7px 15px;min-height:38px;font:600 15px var(--b)}
+.dgc-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:24px}.dgc-4 button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:22px 10px 20px;border-radius:14px;background:#2a2a2a;color:var(--soft)}.dgc-4 b{margin-top:8px;font-size:21px;font-weight:600;color:var(--fg)}.dgc-4 span{font:16px/1.4 var(--b);text-wrap:balance}.dgc-4 button:not(:disabled):hover{background:#363636}.dgc-4 button:disabled{opacity:.38;cursor:default}
+.dgc-tr{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 36px;margin-top:16px;font:18px/1.5 var(--b);color:var(--muted)}.dgc-tr b{color:var(--fg);font-weight:600}
+.dgc-tot{margin-top:12px;font-size:52px;line-height:1.1;font-weight:700}.dgc-tot small{font-size:.5em;font-weight:500}.dgc-ask{margin-top:30px;padding-top:26px;border-top:1px solid #3a3a3a}.dgc-ask h3{font-size:20px}.dgc label.dgc-in{display:flex;font-weight:400;text-align:center;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 12px;margin-top:16px;font:16px var(--b);color:var(--muted)}.dgc-in select{max-width:300px;min-height:44px;padding:8px 12px;border:1px solid #3a3a3a;border-radius:10px;background:#161616;color:var(--fg);font:16px var(--b)}
+.dgc .out{background:#333;color:var(--fg);border-radius:999px;padding:12px 26px;min-height:48px;font:600 17px var(--b);margin-top:18px}.dgc .out:hover{background:#444}.dgc-full{position:fixed;inset:0;z-index:50;background:#111;display:grid;place-items:center;text-align:center;font:19px/1.5 var(--body);color:var(--soft)}.dgc-full iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#111}
+@media(max-width:760px){.dgc-4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.dgc-3{grid-template-columns:minmax(0,1fr);gap:26px}.dgc-box,.dgc-cj{padding:24px 20px}.dgc h2{font-size:27px}.dgc-cj .fr span{float:none;display:block;margin-top:2px}}`;
 
   // recordings live in IndexedDB; if the browser refuses, they stay in memory until the page closes
@@ -226,8 +236,11 @@ table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}th
 
   let el = null, I = null, T = null, rec = null, msg = '', nudge = false, starting = 0, player = null, url = '';
   const fresh = id => ({ id, joined: false, side: 'me', draft: null, list: [] });
-  const read = id => { const s = D.get(SK); return s && s.id === id && Array.isArray(s.list) ? s : fresh(id); }, save = () => D.put(SK, T), tester = () => TESTERS.includes(I.id);
-  const dk = () => I.id + '-draft';
+  const read = id => { const s = D.get(SK); return s && s.id === id && Array.isArray(s.list) ? s : fresh(id); }, newer = (a, b) => b && (!a || b.at > a.at), save = () => { const s = D.get(SK); // CJ's tool may have answered while this tab was open: never write over a newer reply
+    if (s && s.id === T.id && Array.isArray(s.list)) s.list.forEach(x => { const m = T.list.find(q => q.id === x.id); if (m && newer(m.reply, x.reply)) { m.reply = x.reply; delete m.dr; delete mem[x.id + '-reply']; } }); D.put(SK, T); }, tester = () => TESTERS.includes(I.id);
+  const dk = () => I.id + '-draft', KIND = { open: 'Open Chords', triad: 'Triads' };
+  const about = w => [KIND[w.kind], w.shape, 'Key of ' + key(w.key), w.part && 'Play-along ' + esc(w.part.replace('+ ', 'with '))].filter(Boolean).join(' \u00b7 ');
+  const score = w => `<div class="dgc-tot" style="color:${col(w.total)}">${w.total}<small>%</small></div>`;
 
   const PLAY = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>', PAUSE = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
   const playerUI = (k, dur) => `<div class="dgc-pl" data-k="${esc(k)}" data-dur="${dur}"><button data-c="play" aria-label="Play the recording">${PLAY}</button><div class="bar"><i></i></div><span>${two(dur)}</span></div>`;
@@ -242,11 +255,18 @@ table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}th
     a.onended = () => { if (player === me) hush(); }; a.play().then(() => { face(true); tick(); }).catch(() => { if (player === me) { hush(); box.querySelector('span').textContent = 'Could not play'; } });
   }
 
-  async function start() {
-    if (rec || starting || !T.joined) return; hush(); msg = ''; nudge = false; const go = starting = Date.now() + Math.random(), base = { echoCancellation: false, noiseSuppression: false, autoGainControl: false }; let s = null;
-    const saved = D.get('dgu-mic'), want = saved && saved.id; // the interface already picked in the steps
+  // the voice question (student, up to a minute) and the test version of CJ's reply
+  let where = null, devs = []; // where = 'ask' or 'reply:<id>'
+  const roleMax = () => where === 'ask' ? ASK : REPLY, VOICE = /built-?in|macbook|imac|internal|webcam|camera|microphone array|iphone|airpods|headset|\bmic/i;
+  const findDevs = async () => { try { devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput' && d.label && d.deviceId && d.deviceId !== 'default' && d.deviceId !== 'communications'); } catch (e) { devs = []; } };
+  const picked = () => { const w = D.get('dgu-coach-mic'); return devs.find(d => d.deviceId === w) || (T.side === 'cj' ? null : devs.find(d => VOICE.test(d.label))) || null; }; // a question is spoken, so it starts on the computer's own mic, not on the guitar's input
+  const inputs = () => devs.length < 2 ? '' : `<div><label class="dgc-in">Input<select data-r="mic">${devs.map(d => `<option value="${esc(d.deviceId)}"${(picked() || devs[0]) === d ? ' selected' : ''}>${esc(d.label.replace(/\s*\([0-9a-f]{4}:[0-9a-f]{4}\)$/i, ''))}</option>`).join('')}</select></label></div>`;
+  async function start(role) {
+    if (rec || starting || (T.side !== 'cj' && !(T.joined && T.draft))) return; hush(); msg = ''; nudge = false; where = role; const go = starting = Date.now() + Math.random(), base = { echoCancellation: false, noiseSuppression: role === 'ask', autoGainControl: role === 'ask' }; let s = null;
+    await findDevs(); const want = picked() && picked().deviceId;
     try { try { s = await navigator.mediaDevices.getUserMedia({ audio: want ? { deviceId: { exact: want }, ...base } : base }); } catch (e) { if (!want || e.name === 'NotAllowedError') throw e; s = await navigator.mediaDevices.getUserMedia({ audio: base }); } }
     catch (e) { if (starting !== go) return; starting = 0; msg = e && e.name === 'NotAllowedError' ? 'Your browser is blocking the microphone. Allow it for this page, then press record again.' : 'No microphone or interface was found. Plug it in, then press record again.'; draw(); return; }
+    findDevs().then(() => { if (el && !rec) draw(); });
     if (starting !== go) { s.getTracks().forEach(t => t.stop()); return; } // the tab was closed while the browser was asking
     let c;
     try {
@@ -255,49 +275,76 @@ table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}th
       const src = c.createMediaStreamSource(s), sp = c.createChannelSplitter(2), out = c.createMediaStreamDestination(); out.channelCount = 1; src.channelCount = 2; src.channelCountMode = 'explicit'; src.connect(sp);
       const ch = [0, 1].map(i => { const g = c.createGain(), an = c.createAnalyser(); an.fftSize = 1024; sp.connect(an, i); sp.connect(g, i); g.connect(out); return { g, an, top: 0, d: new Float32Array(1024) }; });
       const type = ['audio/mp4;codecs=mp4a.40.2', 'audio/webm;codecs=opus', 'audio/mp4'].find(t => MediaRecorder.isTypeSupported(t)) || '', m = new MediaRecorder(out.stream, { ...(type ? { mimeType: type } : {}), audioBitsPerSecond: 128000 }), parts = [];
-      const r = rec = { m, s, c, t0: performance.now(), loud: 0, id: I.id };
+      const r = rec = { m, s, c, t0: performance.now(), loud: 0, id: I.id, role, max: roleMax() };
       m.ondataavailable = e => e.data.size && parts.push(e.data);
       m.onstop = async () => {
-        const dur = Math.min(MAX, (r.t1 - r.t0) / 1000); s.getTracks().forEach(t => t.stop()); c.close().catch(() => {}); if (rec === r) rec = null;
+        const dur = Math.min(r.max, (r.t1 - r.t0) / 1000); s.getTracks().forEach(t => t.stop()); c.close().catch(() => {}); if (rec === r) rec = null;
         const blob = new Blob(parts, { type: m.mimeType || type }), same = I && I.id === r.id; if (r.void || !same) return;
-        if (dur < 1 || !blob.size) msg = 'That was too short. Press record and play something.';
-        else { await keep(r.id + '-draft', { blob }); if (!I || I.id !== r.id || r.void) return; T = read(r.id); T.draft = { dur, at: Date.now() }; save(); msg = r.loud < .004 ? 'That recording is almost silent. Check your input, then record it again.' : ''; }
+        if (dur < 1 || !blob.size) msg = 'That was too short. Please record it again.';
+        else { const k = role === 'ask' ? r.id + '-draft-ask' : role.slice(6) + '-reply'; await keep(k, { blob }); if (!I || I.id !== r.id || r.void) return; T = read(r.id); if (role === 'ask') { if (T.draft) T.draft.ask = { dur }; } else { const x = T.list.find(q => q.id === role.slice(6)); if (x) (x.dr = x.dr || {}).dur = dur; } save(); msg = r.loud < .004 ? 'That recording is almost silent. Check your input, then record it again.' : ''; }
         if (el) draw();
       };
       s.getAudioTracks()[0].onended = () => stop(); m.start(1000); starting = 0; draw();
       const tick = () => { if (rec !== r || r.t1) return; const t = (performance.now() - r.t0) / 1000; let lv = 0;
         ch.forEach(q => { q.an.getFloatTimeDomainData(q.d); let p = 0; for (const v of q.d) p = Math.max(p, Math.abs(v)); q.top = Math.max(q.top, p); lv = Math.max(lv, p); }); r.loud = Math.max(r.loud, lv);
         const both = Math.min(ch[0].top, ch[1].top) > .1 * Math.max(ch[0].top, ch[1].top), g = both ? .5 : 1; if (g !== r.g) { r.g = g; ch.forEach(q => q.g.gain.setTargetAtTime(g, c.currentTime, .02)); }
-        const a = el && el.querySelector('.dgc-t'), b = el && el.querySelector('.dgc-lv i'); if (a) a.textContent = two(t); if (b) b.style.width = Math.min(100, Math.sqrt(lv) * 100) + '%'; if (t >= MAX) stop(); };
+        const a = el && el.querySelector('.dgc-t'), b = el && el.querySelector('.dgc-lv i'); if (a) a.textContent = two(t); if (b) b.style.width = Math.min(100, Math.sqrt(lv) * 100) + '%'; if (t >= r.max) stop(); };
       r.iv = setInterval(tick, 60);
     } catch (e) { s.getTracks().forEach(t => t.stop()); if (c) c.close().catch(() => {}); rec = null; starting = 0; msg = 'This browser could not start a recording. Try Chrome, Edge or Safari.'; draw(); }
   }
   function stop(discard) { starting = 0; const r = rec; if (!r || r.t1) return; r.t1 = performance.now(); r.void = !!discard; clearInterval(r.iv); try { r.m.stop(); } catch (e) { r.s.getTracks().forEach(t => t.stop()); rec = null; } }
 
-  const sent = () => [...T.list].sort((a, b) => b.at - a.at), now = () => T.list.find(x => week(x.at) === week(Date.now()));
-  function recorder() {
-    if (!T.joined) return `<section class="dgc-box"><h3>This week\u2019s recording</h3><p class="sub">Play anything you\u2019re working on, up to ${MAX / 60} minutes.</p><button class="dgc-rec" disabled aria-label="Record, for members of Weekly Coaching"><i></i></button></section>`;
-    if (rec && !rec.t1) return `<section class="dgc-box"><h3>Recording</h3><button class="dgc-rec on" data-c="stop" aria-label="Stop recording"><i></i></button><div class="dgc-t">0:00</div><div class="dgc-lv"><i></i></div><p class="sub">Press the red button when you are done.</p></section>`;
-    if (T.joined && now()) return '';
-    if (T.draft) return `<section class="dgc-box"><h3>Your recording</h3>${playerUI(dk(), T.draft.dur)}${msg ? `<p class="sub warn" role="status">${msg}</p>` : ''}<div class="dgc-ends"><button class="q" data-c="again">Record again</button><button class="go" data-c="send">Send to CJ</button></div><p class="sub">I\u2019ll see your scores along with it.</p></section>`;
-    return `<section class="dgc-box"><h3>This week\u2019s recording</h3><p class="sub">Play anything you\u2019re working on, up to ${MAX / 60} minutes.</p><button class="dgc-rec" data-c="rec" aria-label="Start recording"><i></i></button>${msg ? `<p class="sub warn" role="status">${msg}</p>` : ''}</section>`;
+  const sent = () => [...T.list].sort((a, b) => b.at - a.at), now = () => { const x = sent()[0]; return x && Date.now() < opens(x) ? x : null; };
+  const recording = (say, max) => `<button class="dgc-rec on" data-c="stop" aria-label="Stop recording" style="margin-top:20px"><i></i></button><div class="dgc-t">0:00</div><div class="dgc-lv"><i></i></div><p class="sub">${say} Up to ${max / 60} minute${max > 60 ? 's' : ''}.</p>`;
+  const isRec = role => rec && !rec.t1 && rec.role === role, warn = () => msg ? `<p class="sub warn" role="status">${msg}</p>` : '';
+  function question() { // CJ Dec 26: up to a minute of their voice, to ask something or describe a problem
+    const q = T.draft.ask, on = isRec('ask');
+    return `<div class="dgc-ask"><h3>Ask CJ a question</h3>${on ? recording('Press the red button when you are done.', ASK) : q ? `${playerUI(dk() + '-ask', q.dur)}${warn()}<button class="q" data-c="unask" style="margin-top:12px">Remove</button>` : `<p class="sub">Say what you want to know, or what you\u2019re stuck on. Up to 1 minute. You can skip this.</p>${warn()}<button class="out" data-c="ask">Record your question</button>${inputs()}`}</div>`;
   }
-  const reply = x => `<section class="dgc-box dgc-cj"><p class="fr">From CJ<span>${long(x.reply.at)}</span></p><p class="m">${esc(x.reply.t)}</p>${x.reply.next ? `<div class="dgc-nx"><b>What to do next</b><p>${esc(x.reply.next)}</p></div>` : ''}</section>`;
+  function recorder() {
+    if (T.joined && now()) return '';
+    if (T.joined && T.draft && T.draft.what) { const w = T.draft.what, busy = isRec('ask'); return `<section class="dgc-box"><h3>Your ${STEPS[w.step - 1]} audition</h3><p class="sub">${about(w)}</p>${score(w)}${playerUI(dk(), T.draft.dur)}${question()}${busy ? '' : '<div class="dgc-ends"><button class="q" data-c="again">Start over</button><button class="go" data-c="send">Send to CJ</button></div>'}</section>`; }
+    // CJ Dec 26: they choose one of the four auditions first. Before joining nothing here does anything
+    return `<section class="dgc-box"><h3>This week\u2019s audition</h3><p class="sub">Pick one to record for CJ. It takes about 2 minutes or less.</p>${warn()}<div class="dgc-4">${FOUR.map(([n, t, p], i) => `<button type="button" data-c="pick" data-au="${i + 1}"${T.joined ? '' : ' disabled'}>${p}<b>${n}</b><span>${t}</span></button>`).join('')}</div></section>`;
+  }
+  // the audition itself, over the whole page
+  let full = null, page = {};
+  async function pick(n) {
+    if (!T.joined || now() || full) return; hush(); const f = full = document.createElement('div'); f.className = 'dgc-full'; f.innerHTML = '<p>Loading</p>'; document.body.append(f); document.documentElement.style.overflow = 'hidden';
+    try { const u = (window.DGU_COACH_BASE || BASE) + 'coach' + n + '.html', t = page[n] || (page[n] = await fetch(u, { cache: 'no-cache' }).then(r => { if (!r.ok) throw r.status; return r.text(); })); if (full !== f) return;
+      const i = document.createElement('iframe'); i.title = STEPS[n - 1] + ' audition'; i.setAttribute('allow', 'microphone; autoplay'); i.srcdoc = t; i.onload = () => { try { i.contentWindow.focus(); } catch (e) {} }; f.innerHTML = ''; f.append(i); }
+    catch (e) { if (full !== f) return; shut(); msg = 'The audition did not load. Check your internet, then try again.'; draw(); }
+  }
+  const shut = () => { if (full) full.remove(); full = null; document.documentElement.style.overflow = ''; };
+  async function wav(x, sr) { // one level for every guitar, small enough to send, and it plays everywhere
+    let top = 0; for (const v of x) top = Math.max(top, Math.abs(v)); const R = 32000, c = new OfflineAudioContext(1, Math.max(1, Math.round(x.length / sr * R)), R), b = c.createBuffer(1, x.length, sr), s = c.createBufferSource(), g = c.createGain(); b.copyToChannel(Float32Array.from(x), 0); s.buffer = b; g.gain.value = top > 0 ? Math.min(12, .85 / top) : 1; s.connect(g).connect(c.destination); s.start();
+    const y = (await c.startRendering()).getChannelData(0), v = new DataView(new ArrayBuffer(44 + y.length * 2)), w = (o, t) => [...t].forEach((k, i) => v.setUint8(o + i, k.charCodeAt(0)));
+    w(0, 'RIFF'); v.setUint32(4, 36 + y.length * 2, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, R, true); v.setUint32(28, R * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, y.length * 2, true);
+    for (let i = 0; i < y.length; i++) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, y[i])) * 32767, true); return { blob: new Blob([v.buffer], { type: 'audio/wav' }), dur: y.length / R, top };
+  }
+  async function from(what, o) { // called by the audition
+    if (!full || !el) return; if (what === 'close') { shut(); return draw(); } if (what !== 'done') return;
+    const id = I.id, a = await wav(o.x, o.sr), w = JSON.parse(JSON.stringify(o.what)); await drop(id + '-draft-ask'); await keep(id + '-draft', { blob: a.blob }); if (!full || !el || !I || I.id !== id) return;
+    T.draft = { dur: a.dur, at: Date.now(), what: w }; msg = ''; save(); await findDevs(); shut(); draw(0);
+  }
+  const track = () => { const x = sent()[0]; return x ? `<div class="dgc-tr"><span>Last sent <b>${long(x.at)}</b></span><span>${now() ? `Send again <b>${longT(opens(x))}</b>` : '<b style="color:var(--brand)">You can send again now</b>'}</span></div>` : ''; };
+  const reply = x => `<section class="dgc-box dgc-cj"><p class="fr">From CJ<span>${long(x.reply.at)}</span></p>${x.reply.dur ? playerUI(x.id + '-reply', x.reply.dur) : ''}${x.reply.t ? `<p class="m">${esc(x.reply.t)}</p>` : ''}</section>`;
+  const theirs = x => `${x.what ? `<p class="sub">${STEPS[x.what.step - 1]} \u00b7 ${about(x.what)} \u00b7 <b style="color:${col(x.what.total)}">${x.what.total}%</b></p>` : ''}${playerUI(x.id, x.dur)}${x.ask ? `<p class="sub" style="margin-top:22px">Question</p>${playerUI(x.id + '-ask', x.ask.dur)}` : ''}`;
   // CJ Dec 26 17:55 ET: the price sits next to the title, and Record does nothing until they have joined
   const head = () => T.joined ? '<h2>Weekly Coaching with CJ</h2>' : `<div class="dgc-hd"><h2>Weekly Coaching with CJ</h2><span class="pr">${PRICE} <small>a month</small></span><button class="go" data-c="join">JOIN</button></div>${nudge ? '<p class="sub" role="status" style="text-align:center">Not open yet. This is a preview, and nothing is for sale.</p>' : ''}`;
   function me() {
     const L = sent(), cur = now(), old = L.filter(x => x !== cur), answered = L.find(x => x.reply);
-    const intro = T.joined ? '' : `<p class="lead">Every week, record yourself playing and send it to me. I\u2019ll write back to encourage you and tell you what to do next, based on where you\u2019re at.</p><div class="dgc-3"><div>${MIC}<b>Record</b><span>Play something and record it right here.</span></div><div>${SEND}<b>Send</b><span>Press Send to CJ. I\u2019ll see your scores too.</span></div><div>${CHAT}<b>Hear from me</b><span>You\u2019ll get my encouragement and your next step.</span></div></div>`;
-    const waiting = T.joined && cur && !cur.reply ? `<section class="dgc-box"><h3>Sent to CJ</h3><p class="sub">My reply will show up right here.</p>${playerUI(cur.id, cur.dur)}</section>` : '';
-    const done = T.joined && cur && cur.reply ? `<section class="dgc-box"><h3>Your recording this week</h3>${playerUI(cur.id, cur.dur)}<p class="sub">You can send your next one starting ${long(nextWeek(Date.now()))}.</p></section>` : '';
-    return `${head()}${intro}${T.joined ? waiting + (answered ? reply(answered) : '') + done + recorder() : recorder()}${T.joined && old.length ? `<h4>Earlier weeks</h4>${old.map(x => `${x.reply && x !== answered ? reply(x) : ''}<section class="dgc-box"><h3>${long(x.at)}</h3>${playerUI(x.id, x.dur)}</section>`).join('')}` : ''}`;
+    const intro = T.joined ? '' : `<p class="lead">Every week, record yourself playing and send it to me. I\u2019ll send you encouragement and tell you what to do next, based on where you\u2019re at.</p><div class="dgc-3"><div>${MIC}<b>Record</b><span>Pick one of the four auditions and record it here.</span></div><div>${SEND}<b>Send</b><span>Press Send to CJ. You can ask me a question too.</span></div><div>${CHAT}<b>Hear from CJ</b><span>You\u2019ll get my encouragement and your next step.</span></div></div>`;
+    const waiting = T.joined && cur && !cur.reply ? `<section class="dgc-box"><h3>Sent to CJ</h3><p class="sub">My reply will show up right here.</p>${theirs(cur)}</section>` : '';
+    const done = T.joined && cur && cur.reply ? `<section class="dgc-box"><h3>Your last recording</h3>${theirs(cur)}</section>` : '';
+    return `${head()}${intro}${T.joined ? track() + waiting + (answered ? reply(answered) : '') + done + recorder() : recorder()}${T.joined && old.length ? `<h4>Earlier weeks</h4>${old.map(x => `${x.reply && x !== answered ? reply(x) : ''}<section class="dgc-box"><h3>${long(x.at)}</h3>${theirs(x)}</section>`).join('')}` : ''}`;
   }
   // what CJ would see: the recording, where the student is at, and room to write back
   function cj() {
     const L = sent(), card = x => { const s = x.snap || {}, sc = s.scores || {}, has = [1, 2, 3, 4].filter(i => sc[i] != null), low = has.length > 1 ? has.reduce((a, b) => sc[b] < sc[a] ? b : a) : 0;
-      return `<section class="dgc-box"><h3>${esc(s.name || 'Student')}</h3><p class="sub">${long(x.at)}</p>${playerUI(x.id, x.dur)}<div class="dgc-sc">${STEPS.map((n, i) => `<div><span>${n}</span><b style="color:${sc[i + 1] == null ? '#8a8176' : col(sc[i + 1])}">${sc[i + 1] == null ? '\u2013' : sc[i + 1] + '%'}</b></div>`).join('')}</div><p class="sub">${low ? `Lowest right now: ${STEPS[low - 1]}. ` : ''}${s.keys && s.keys.length ? 'Keys: ' + s.keys.map(key).join(', ') : ''}</p>
-      ${x.reply ? `<div style="text-align:left">${reply(x).replace('dgc-box dgc-cj', 'dgc-cj').replace('<section class="', '<section style="padding:26px 0 0" class="')}</div>` : `<label>Your message<textarea data-r="t" data-id="${x.id}" maxlength="4000" placeholder="What did they do well?">${esc((x.dr || {}).t)}</textarea></label><label>What to do next<textarea class="s" data-r="next" data-id="${x.id}" maxlength="1000" placeholder="The one thing to work on this week">${esc((x.dr || {}).next)}</textarea></label>${x.bad ? '<p class="sub warn" role="status">Write a message first.</p>' : ''}<div class="dgc-ends"><button class="go" data-c="reply" data-id="${x.id}">Send reply</button></div>`}</section>`; };
-    return `<h2>Recordings for you</h2>${L.length ? L.map(card).join('') : '<p class="lead">Nothing here yet. Switch to Joined, record something and press Send to CJ.</p>'}`;
+      return `<section class="dgc-box"><h3>${esc(s.name || 'Student')}</h3><p class="sub">${long(x.at)}</p>${theirs(x)}<div class="dgc-sc">${STEPS.map((n, i) => `<div><span>${n}</span><b style="color:${sc[i + 1] == null ? '#8a8176' : col(sc[i + 1])}">${sc[i + 1] == null ? '\u2013' : sc[i + 1] + '%'}</b></div>`).join('')}</div><p class="sub">${low ? `Lowest right now: ${STEPS[low - 1]}. ` : ''}${s.keys && s.keys.length ? 'Keys: ' + s.keys.map(key).join(', ') : ''}</p>
+      ${x.reply ? `<div style="text-align:left">${reply(x).replace('dgc-box dgc-cj', 'dgc-cj').replace('<section class="', '<section style="padding:26px 0 0" class="')}</div>` : isRec('reply:' + x.id) ? recording('Talk, or play a guitar part.', REPLY) : `<div class="dgc-ask"><h3>Your reply</h3>${(x.dr || {}).dur ? playerUI(x.id + '-reply', x.dr.dur) : ''}${where === 'reply:' + x.id ? warn() : ''}<button class="out" data-c="answer" data-id="${x.id}">${(x.dr || {}).dur ? 'Record again' : 'Record your reply'}</button>${inputs()}<label>Note<textarea class="s" data-r="t" data-id="${x.id}" maxlength="4000" placeholder="If you want to add something in writing">${esc((x.dr || {}).t)}</textarea></label>${x.bad ? '<p class="sub warn" role="status">Record a reply or write a note first.</p>' : ''}<div class="dgc-ends"><button class="go" data-c="reply" data-id="${x.id}">Send reply</button></div></div>`}</section>`; };
+    return `<h2>Recordings for you</h2>${L.length ? L.map(card).join('') : '<p class="lead">Nothing here yet. Switch to Joined, record an audition and press Send to CJ.</p>'}`;
   }
   const strip = () => !tester() ? '' : `<div class="dgc-test"><span>See it as</span><div class="tog" role="group" aria-label="See it as">${[['new', 'Not joined'], ['in', 'Joined'], ['cj', 'CJ']].map(([k, t]) => `<button data-c="as" data-as="${k}" aria-pressed="${k === (T.side === 'cj' ? 'cj' : T.joined ? 'in' : 'new')}">${t}</button>`).join('')}</div><button class="q" data-c="clear">Clear this test</button><span>Nothing leaves this device.</span></div>`;
   function draw(to) { if (!el || !el.isConnected) return; hush(); const y = window.scrollY; el.innerHTML = `<div class="dgc">${T.side === 'cj' && tester() ? cj() : me()}${strip()}</div>`; window.scrollTo(0, to == null ? y : to); }
@@ -305,26 +352,33 @@ table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}th
   async function click(e) {
     const b = e.target.closest('[data-c]'); if (!b || !el || !el.contains(b)) return; const c = b.dataset.c, focus = q => { const f = el && el.querySelector(q); if (f) f.focus({ preventScroll: true }); };
     if (c === 'play') return play(b.closest('.dgc-pl'));
-    if (c === 'rec') { b.disabled = true; await start(); return focus('.dgc-rec'); }
+    if (c === 'pick') return pick(+b.dataset.au);
+    if (c === 'ask' || c === 'answer') { b.disabled = true; await start(c === 'ask' ? 'ask' : 'reply:' + b.dataset.id); return focus('.dgc-rec,[data-c=' + c + ']'); }
+    if (c === 'unask') { delete T.draft.ask; msg = ''; save(); await drop(dk() + '-ask'); draw(); return focus('[data-c=ask]'); }
     if (c === 'stop') { b.disabled = true; return stop(); }
-    if (c === 'again') { T.draft = null; msg = ''; nudge = false; save(); await drop(dk()); draw(); return focus('.dgc-rec'); }
+    if (c === 'again') { T.draft = null; msg = ''; nudge = false; save(); await Promise.all([dk(), dk() + '-ask'].map(drop)); draw(); return focus('[data-c=pick]'); }
     if (c === 'join') { nudge = true; draw(); return focus('[data-c=join]'); }
     if (c === 'send') {
       if (!T.joined || !T.draft || now()) return; b.disabled = true; const x = await take(dk()); if (!x) { T.draft = null; msg = 'That recording is gone from this device. Please record it again.'; save(); return draw(); }
-      const id = I.id + '-' + Date.now().toString(36); await keep(id, x); T.list.push({ id, at: Date.now(), dur: T.draft.dur, snap: { name: I.name, keys: I.keys, kinds: I.kinds, scores: I.scores, last: I.last } }); T.draft = null; msg = ''; save(); await drop(dk()); return draw(0);
+      const id = I.id + '-' + Date.now().toString(36); const q = T.draft.ask && await take(dk() + '-ask'); await keep(id, x); if (q) await keep(id + '-ask', q); T.list.push({ id, at: Date.now(), dur: T.draft.dur, what: T.draft.what, ask: q ? T.draft.ask : null, snap: { name: I.name, keys: I.keys, kinds: I.kinds, scores: I.scores, last: I.last } }); T.draft = null; msg = ''; save(); await Promise.all([dk(), dk() + '-ask'].map(drop)); return draw(0);
     }
-    if (c === 'reply') { const x = T.list.find(q => q.id === b.dataset.id); if (!x || x.reply) return; const t = ((x.dr || {}).t || '').trim(), n = ((x.dr || {}).next || '').trim(); x.bad = !t; if (t) { x.reply = { t, next: n, at: Date.now() }; delete x.dr; delete x.bad; } save(); draw(); return; }
-    if (c === 'as') { stop(); const k = b.dataset.as; T.side = k === 'cj' ? 'cj' : 'me'; if (k !== 'cj') T.joined = k === 'in'; nudge = false; msg = ''; save(); draw(0); return focus(`[data-as=${k}]`); }
+    if (c === 'reply') { const x = T.list.find(q => q.id === b.dataset.id); if (!x || x.reply) return; const t = ((x.dr || {}).t || '').trim(), dur = (x.dr || {}).dur || 0; x.bad = !t && !dur; if (!x.bad) { x.reply = { t, dur, at: Date.now() }; delete x.dr; delete x.bad; } save(); draw(); return; }
+    if (c === 'as') { stop(); await findDevs(); const k = b.dataset.as; T.side = k === 'cj' ? 'cj' : 'me'; if (k !== 'cj') T.joined = k === 'in'; nudge = false; msg = ''; save(); draw(0); return focus(`[data-as=${k}]`); }
     if (c === 'clear') { const s = T.side, j = T.joined; await reset(I.id); T = { ...fresh(I.id), side: s, joined: j }; save(); draw(0); }
   }
   document.addEventListener('click', click);
-  document.addEventListener('input', e => { const d = e.target.dataset; if (!el || !d || !d.r || !el.contains(e.target)) return; const x = T.list.find(q => q.id === d.id); if (x) { x.dr = { ...(x.dr || {}), [d.r]: e.target.value }; save(); } }); // a half-written reply survives leaving the tab
+  document.addEventListener('input', e => { const d = e.target.dataset; if (!el || !d || !d.r || !el.contains(e.target)) return; if (d.r === 'mic') return D.put('dgu-coach-mic', e.target.value); const x = T.list.find(q => q.id === d.id); if (x) { x.dr = { ...(x.dr || {}), [d.r]: e.target.value }; save(); } }); // a half-written reply survives leaving the tab
 
-  function open(box, info) { close(); if (!document.getElementById('dgc-css')) { const s = document.createElement('style'); s.id = 'dgc-css'; s.textContent = CSS; document.head.appendChild(s); } el = box; I = { keys: [], kinds: [], scores: {}, last: [], ...info }; T = read(I.id); msg = ''; nudge = false; draw(); }
+  function sync() { // a reply that came in from CJ's tool shows up by itself
+    if (!el || !T) return; const s = D.get(SK); if (!s || s.id !== T.id || !Array.isArray(s.list)) return; let hit = false;
+    s.list.forEach(x => { const m = T.list.find(q => q.id === x.id); if (m && newer(m.reply, x.reply)) { m.reply = x.reply; delete m.dr; delete mem[x.id + '-reply']; hit = true; } }); if (hit && !rec && !full && !starting) draw();
+  }
+  window.addEventListener('storage', e => { if (e.key === SK) sync(); }); document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
+  function open(box, info) { close(); if (!document.getElementById('dgc-css')) { const s = document.createElement('style'); s.id = 'dgc-css'; s.textContent = CSS; document.head.appendChild(s); } el = box; I = { keys: [], kinds: [], scores: {}, last: [], ...info }; T = read(I.id); if (T.draft && !T.draft.what) T.draft = null; msg = ''; nudge = false; draw(); findDevs().then(() => { if (el === box && devs.length > 1 && T.draft && !rec) draw(); }); }
   // leaving the tab in the middle of a recording keeps what was played so far
-  function close() { hush(); stop(); el = null; }
-  async function reset(id) { stop(true); hush(); const s = D.get(SK); if (s && s.id === id) { D.put(SK, null); await Promise.all([id + '-draft', ...s.list.map(x => x.id)].map(drop)); } msg = ''; nudge = false; if (I && I.id === id) T = fresh(id); }
-  window.dguCoach = { open, close, reset };
+  function close() { hush(); stop(); shut(); el = null; }
+  async function reset(id) { stop(true); hush(); const s = D.get(SK); if (s && s.id === id) { D.put(SK, null); await Promise.all([id + '-draft', id + '-draft-ask', ...s.list.flatMap(x => [x.id, x.id + '-ask', x.id + '-reply'])].map(drop)); } msg = ''; nudge = false; if (I && I.id === id) T = fresh(id); }
+  window.dguCoach = { open, close, reset, from };
 })();
 </script>
 <script>/* DIAMONDS: where a student stands on the leaderboards (CJ Dec 26 2026). Owned by the "Build Diamonds leaderboards page" thread. Inline it in each page that needs it.
