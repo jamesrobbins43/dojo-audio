@@ -1110,7 +1110,20 @@ function sureStrum(d, rms, sr) {
 function done() { const x = new Float32Array(H.len); let o = 0; H.rec.forEach(b => { x.set(b, o); o += b.length; }); H.rec = null; const cb = H.cb, sr = ac.sampleRate; if (cb && H.sure) cb(x, sr, H.old); else if (H.one && H.on) unsure(); } // a tap, noise or hum is not counted as a strum
 
 // ---------- one strum: Pitch 50, Clarity 50, same rules as the live Step 1 ----------
+/* CJ Dec 26: string noise (dead strings, scraping) must never count as a strum. Real notes are still sounding a quarter of a second later,
+   and their sound sits in a few clear tones instead of being spread out. Real takes: drop at most 6 dB, tones .69 and up; string noise: drop 14 dB and more, or tones .42 and under. */
+function rang(x, sr, pick) {
+  const n = Math.round(sr * .03), rms = (a, l) => { let s = 0; for (let i = a; i < a + l; i++) s += x[i] * x[i]; return Math.sqrt(s / l); };
+  let pk = 0, at = 0; for (let i = 0; i + n < Math.min(x.length, sr * .5); i += n >> 1) { const v = rms(i, n); if (v > pk) { pk = v; at = i; } }
+  const N = 8192 * (sr > 60000 ? 2 : 1), a = at + Math.round(sr * (pick ? .12 : .28)), b = at + Math.round(sr * .25), l = Math.round(sr * .2); if (Math.max(a + N, pick ? 0 : b + l) > x.length) return true; // too short to tell
+  if (!pick && rms(b, l) < pk * .2) return false; // -14 dB: it died at once
+  const S = NQ.spectrum(x, a, N), e = []; for (let k = Math.floor(70 * N / sr); k <= 1500 * N / sr; k++) e.push(Math.pow(10, S[k] / 10));
+  const all = e.reduce((p, v) => p + v, 0); let tones = 0;
+  for (let q = 0; q < 8; q++) { const m = e.indexOf(Math.max(...e)); for (let i = Math.max(0, m - 2); i <= Math.min(e.length - 1, m + 2); i++) { tones += e[i]; e[i] = 0; } }
+  return tones > all * .55;
+}
 function grade(x, sr) {
+  if (!rang(x, sr)) return null;
   const r = analyze(x, sr), pl = played(), q = s => r.strings[s];
   if (!r.notes.length || (r.m && !r.m.ringing && !r.m.wrong)) return null; // a bump, not a strum
   const off = pl.filter(s => q(s) && q(s).present && !q(s).shared && q(s).cents != null);
@@ -1147,7 +1160,7 @@ function hearPick(x, sr, old, s) {
   return { masked, low, want, top, mine, others, loudest, Q, N, M, from, r, share: top[1] / loudest, all: rest.length > 1 && rest.every(m => fresh(m) > .5 * top[1]) };
 }
 function gradePick(x, sr, old, s) {
-  const h = hearPick(x, sr, old, s); if (h.share < .12) return null; // no new note in it
+  const h = hearPick(x, sr, old, s); if (h.share < .12 || !rang(x, sr, true)) return null; // no new note in it, or only string noise
   if (h.all && !h.masked) return { all: true };
   // the note asked for wins when it is nearly as strong as the best reading (an octave or a fifth can come close)
   const over = [12, 19, 24].includes(h.top[0] - h.want), m = h.mine >= h.top[1] * (h.masked || (over && h.low) ? .35 : .75) ? h.want : h.top[0], f = NQ.mf(m), semis = m - h.want;
@@ -1287,7 +1300,7 @@ function unsure() { if (++miss > 1) say('No clear note. Press a little firmer');
 function heard(x, sr, old) {
   const pl = plan(); if (got.length >= pl.length) { got = []; part = []; }
   const s = pl[got.length]; let g;
-  if (s === 'strum') { g = grade(x, sr); if (!g) return paintDots(); if (P.mode === 'record') return auditioned(g); }
+  if (s === 'strum') { g = grade(x, sr); if (!g) { say('No clear notes. Strum again'); return paintDots(); } if (P.mode === 'record') return auditioned(g); }
   else { const q = gradePick(x, sr, old, s);
     if (!q || q.all || q.other >= 0) if (miss < 2 || (q && q.all)) { miss++; paintDots(); if (!got.length) $('res').classList.remove('on'); return next(q && q.all ? 'One string at a time' : q ? 'That was a different string. Pick the bright one' : 'No clear note. Pick string again'); } // asked again twice, then it counts
     miss = 0; g = q || 'none'; part.push(q); }
