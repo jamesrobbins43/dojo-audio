@@ -64,10 +64,13 @@ html body{font-family:var(--font)!important}html body *{font-family:inherit!impo
 #score{font-size:52px;font-weight:700;line-height:1}#score small{font-size:.42em;font-weight:500;margin-left:.06em}
 #head{font-size:23px;font-weight:600;line-height:1.3;margin-top:12px;text-wrap:balance}
 #how{font:19px/1.45 var(--body)!important;color:#d8d0c4;margin-top:6px;text-wrap:pretty}
-#fin{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;text-align:center}
-#fin .tot{font-size:64px;font-weight:700;line-height:1}#fin .tot small{font-size:.42em;font-weight:500}
-#fin ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:16px 24px;justify-content:center;max-width:640px}
-#fin li{display:flex;white-space:nowrap;flex-direction:column;gap:2px;font-size:18px;font-weight:600;min-width:52px}#fin li b{font-size:20px;font-weight:700}
+#fin{grid-row:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}
+#tool:has(#fin:not([hidden])){height:auto;min-height:100dvh;padding-bottom:74px}
+#fin .sum{display:flex;align-items:center;gap:40px}#fin .tot{font-size:64px;font-weight:700;line-height:1}#fin .tot small{font-size:.42em;font-weight:500}
+#fin .parts{display:flex;gap:26px}#fin .parts b{display:block;font-size:26px;line-height:1.1}#fin .parts span{font:15px/1.3 var(--body)!important;color:#d8d0c4}
+#fin ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,310px));grid-auto-flow:column;grid-template-rows:repeat(4,auto);gap:8px 12px;text-align:left}#fin ul.three{grid-template-columns:minmax(0,420px);grid-template-rows:none;grid-auto-flow:row}
+#fin li{display:grid;grid-template-columns:66px 38px 1fr;align-items:center;gap:10px;background:#1c1c1c;border-radius:12px;padding:8px 14px;min-height:52px}#fin .three li{grid-template-columns:110px 40px 1fr}
+#fin .nm{font-size:18px;font-weight:600;white-space:nowrap}#fin li b{font-size:20px;font-weight:700}#fin .why{font:15px/1.3 var(--body)!important;color:#d8d0c4}
 .go{background:var(--brand);color:#001218;border:0;border-radius:999px;padding:10px 26px;font:600 15px var(--body)!important}
 .ends{display:flex;gap:12px;align-items:center}.nxs{background:#1c1c1c;border:0;border-radius:999px;padding:10px 22px;font:600 15px var(--body)!important}.nxs:hover{background:#2e2e2e}
 #pop{position:absolute;left:28px;top:72px;z-index:20;background:#1f1f1f;border:1px solid #4a433a;border-radius:16px;padding:18px;width:min(310px,calc(100% - 56px));box-shadow:0 0 0 6px rgba(0,0,0,.55),0 22px 60px 10px rgba(0,0,0,.95)}
@@ -106,8 +109,8 @@ body:has(#tool:not([hidden])) #step{left:auto;right:30px;top:24px;flex-direction
 #hear{grid-column:1;grid-row:1;justify-self:end;align-self:center;position:relative;background:none;border:0;border-radius:14px;padding:9px 11px;color:var(--brand);transition:background .15s}#hear:hover,#hear.on{background:rgba(24,206,251,.14)}#hear.on{box-shadow:0 0 0 2px var(--brand)}
 .mid,#res{grid-row:1}
 #hear .tip{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100% + 8px);white-space:nowrap;background:#1f1f1f;border:1px solid var(--line);border-radius:8px;padding:7px 12px;font:15px var(--body)!important;color:var(--fg);opacity:0;pointer-events:none}#hear:hover .tip,#hear:focus-visible .tip{opacity:1}
-#next,#sets{position:absolute;bottom:22px;display:flex;align-items:center;gap:10px;background:none;border:0;border-radius:12px;padding:11px 12px;font:600 17px var(--body)!important;transition:background .15s}#next:hover,#sets:hover{background:#1c1c1c}
-#next{right:18px}#sets{left:18px;color:var(--muted)}#sets:hover{color:var(--fg)}
+#next,#sets{position:absolute;bottom:22px;display:flex;align-items:center;gap:10px;background:none;border:0;border-radius:12px;padding:11px 12px;font:600 14.5px var(--body)!important;color:#978e82;transition:background .15s,color .15s}#next svg,#sets svg{width:16px;height:11px}#next:hover,#sets:hover{background:#1c1c1c}
+#next{right:18px}#sets{left:18px}#next:hover,#sets:hover{color:var(--fg)}
 #bg{position:fixed;inset:0;z-index:0;background:#111;overflow:hidden}#bg i{position:absolute;inset:0;background-position:50% 50%;background-size:cover}
 /* CJ: the center must never be bright, high in contrast or busy: behind the tool the photo is blurred and darker, the outside stays sharp */
 #bg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 72% 80% at 50% 52%,rgba(0,0,0,.93),rgba(0,0,0,.88) 42%,rgba(0,0,0,.5) 68%,rgba(0,0,0,.1) 92%,transparent)}
@@ -125,15 +128,16 @@ main{position:relative;z-index:1}#pop{z-index:20}.opts:not(.keys,.chords) .qo,.s
  #res{max-width:300px;text-align:center;justify-self:center;min-height:130px}#tool:has(#row:not([hidden])) #res{display:none}.top{grid-template-columns:auto 1fr 48px}.tog{justify-self:center}
  #row{grid-column:1/-1;grid-row:2;margin-top:8px;gap:0}#row .qo{width:84px;padding:7px 1px}#row .qo b{font-size:14px;white-space:nowrap}#row .num{font-size:12px}}
 @media (max-width:540px){.opts.big{display:flex;gap:10px}.opts.big .qo{flex:1 1 auto}}
+@media (max-width:600px){#fin .sum{flex-direction:column;gap:14px}#fin ul{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-auto-flow:row;width:100%}}
 @media (max-width:480px){.opts:not(.keys,.chords,.big){flex-wrap:nowrap;gap:8px}.opts:not(.keys,.chords,.big) .qo{padding:16px 6px 13px;min-width:0;flex:1 1 0}}
 @media (prefers-reduced-motion:reduce){*,*::before{transition:none!important;animation:none!important}}
 </style></head><body>
 <div id="step"><span>Step 1</span> <b>PITCH</b></div>
 <div id="bg" aria-hidden="true"><i></i></div>
 <script>
-{ const PHOTOS = [["01-blue-les-paul.jpg", 0.126], ["02-stage-guitarist-and-crowd.jpg", 0.138, "0% 50%"], ["03-church-aisle.jpg", 0.2], ["04-stage-singer-and-crowd.jpg", 0.34, "100% 50%"], ["05-light-beam-and-hands.jpg", 0.4], ["06-stage-behind-drums.jpg", 0.114], ["07-purple-auditorium.jpg", 0.32], ["08-stage-teal.jpg", 0.32, "100% 50%"], ["09-stage-raised-hand.jpg", 0.3, "0% 50%"], ["10-cross-and-hands.jpg", 0.18], ["11-strat-purple-room.jpg", 0.34], ["12-gold-lights.jpg", 0.24], ["13-stage-band-in-the-dark.jpg", 0.34, "0% 50%"], ["14-crowd-by-the-wall.jpg", 0.18], ["15-tele-and-pedals.jpg", 0.17, "0% 50%"], ["16-worship-hands.jpg", 0.2]], KEY = 'dgu-s1-photo'; let n = Math.floor(Math.random() * PHOTOS.length);
+{ const PHOTOS = [["01-blue-les-paul.jpg", 0.126], ["02-stage-guitarist-and-crowd.jpg", 0.138, "0% 50%"], ["03-church-aisle.jpg", 0.2], ["04-stage-singer-and-crowd.jpg", 0.34, "100% 50%"], ["05-light-beam-and-hands.jpg", 0.4], ["06-purple-auditorium.jpg", 0.32], ["07-stage-teal.jpg", 0.32, "100% 50%"], ["08-stage-raised-hand.jpg", 0.3, "0% 50%"], ["09-cross-and-hands.jpg", 0.18], ["10-strat-purple-room.jpg", 0.34], ["11-gold-lights.jpg", 0.24], ["12-stage-band-in-the-dark.jpg", 0.34, "0% 50%"], ["13-crowd-by-the-wall.jpg", 0.18], ["14-tele-and-pedals.jpg", 0.17, "0% 50%"], ["15-worship-hands.jpg", 0.2]], KEY = 'dgu-s1-photo'; let n = Math.floor(Math.random() * PHOTOS.length);
   try { const last = localStorage.getItem(KEY), same = sessionStorage.getItem('dgu-s1-simple'); if (last !== null) n = (+last + (same ? 0 : 1)) % PHOTOS.length; localStorage.setItem(KEY, n); } catch (e) {} // the reload after allowing the mic keeps the photo
-  document.querySelectorAll('#bg i').forEach(i => { i.style.backgroundImage = `url(https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/4c8e2aa66c2100d6cda1db3bcb904c44e5122f75/diamonds/simple/bg/${PHOTOS[n][0]})`; i.style.opacity = Math.min(.62, PHOTOS[n][1] * 1.9); if (PHOTOS[n][2]) i.style.backgroundPosition = PHOTOS[n][2]; }); }
+  document.querySelectorAll('#bg i').forEach(i => { i.style.backgroundImage = `url(https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/ece82ec758ac8d43482b31ddcda95c72fcfb1c6a/diamonds/simple/bg/${PHOTOS[n][0]})`; i.style.opacity = Math.min(.62, PHOTOS[n][1] * 1.9); if (PHOTOS[n][2]) i.style.backgroundPosition = PHOTOS[n][2]; }); }
 </script>
 <main id="qs"></main>
 <main id="tool" hidden><div id="glow" aria-hidden="true"></div>
@@ -1011,8 +1015,8 @@ function grade(x, sr) {
      The start is Pitch of the notes that are right (half) and no buzz (half). Then every wrong or missed note takes 30% off, an extra string 15%, a half-muted one 8%. The wrong chord = 30. */
   const right = off.filter(s => !bad.includes(s)), bz = r.noise == null ? 0 : Math.max(0, Math.min(1, (r.noise + 6) / 14)) * (P.mode === 'practice' ? 7.5 : 15);
   const T = right.length ? right.reduce((a, s) => a + tuneScore(q(s).cents), 0) / right.length : 100 - bz;
-  const O = wrong ? 30 : Math.max(10, clamp((T + 100 - bz) / 2 * Math.pow(.7, bad.length) * Math.pow(.85, extra.length) * Math.pow(.92, half.length)));
-  return { r, off, sure, bz, bad, half, extra, wrong, O };
+  const nf = Math.pow(.7, bad.length) * Math.pow(.85, extra.length) * Math.pow(.92, half.length), O = wrong ? 30 : Math.max(10, clamp((T + 100 - bz) / 2 * nf));
+  return { r, off, sure, bz, bad, half, extra, wrong, O, parts: [clamp(100 * nf), clamp(T), clamp(100 - bz)] };
 }
 const mid = a => { const b = a.slice().sort((p, q) => p - q), n = b.length; return n % 2 ? b[(n - 1) / 2] : (b[n / 2 - 1] + b[n / 2]) / 2; };
 const wrongSay = m => m.wrong === 'chord' ? ['That sounded like ' + nameHTML(m.chord), 'Match your fingers to the diagram.']
@@ -1023,34 +1027,34 @@ const wrongSay = m => m.wrong === 'chord' ? ['That sounded like ' + nameHTML(m.c
 function advise(G) {
   const W = G.filter(g => g.wrong), good = G.filter(g => !g.wrong), fr = chord().frets, pl = played(), k = good.length, score = clamp(G.reduce((a, g) => a + g.O, 0) / G.length);
   if (W.length >= 2) { const [head, how] = wrongSay(W[W.length - 1].wrong); return { score, head, how, marks: {} }; } // not this chord
-  const C = [], add = (cost, head, how, marks) => { if (cost > 0) C.push({ cost, head, how, marks: marks || {} }); }, FIRST = 1000;
+  const C = [], add = (cost, head, how, marks, why) => { if (cost > 0) C.push({ cost, head, how, marks: marks || {}, why }); }, FIRST = 1000;
   if (W.length) { const m = W[0].wrong, [head, how] = wrongSay(m); add(FIRST + 30 / 3, m.wrong === 'chord' ? 'One strum sounded like ' + nameHTML(m.chord) : head, how); }
   const str = s => `${sLabel(s)} string`, press = s => fr[s] > 0 ? `Press right behind fret ${fr[s]}, on your fingertip.` : 'Arch your fingers so nothing touches it.', times = f => good.filter(f).length;
   pl.forEach(s => {
     const note = g => g.r.m && g.r.m.note && !g.r.m.note.open && g.r.m.note.s === s, w = times(note), miss = times(g => g.bad.includes(s) && !note(g)), half = times(g => g.half.includes(s));
-    if (w) { const f = good.find(note).r.m.note.fret; add(FIRST + 31 * w / k, `Check the ${str(s)}`, `You played ${f ? 'fret ' + f : 'it open'}. It should be ${fr[s] ? 'fret ' + fr[s] : 'open'}.`, { [s]: 'bad' }); }
-    if (miss) add(FIRST + 30 * miss / k, `Get the ${str(s)} ringing`, press(s), { [s]: 'bad' });
-    if (half) add(8 * half / k, `Clear up the ${str(s)}`, 'It sounds half muted. ' + press(s), { [s]: 'warn' });
+    if (w) { const f = good.find(note).r.m.note.fret; add(FIRST + 31 * w / k, `Check the ${str(s)}`, `You played ${f ? 'fret ' + f : 'it open'}. It should be ${fr[s] ? 'fret ' + fr[s] : 'open'}.`, { [s]: 'bad' }, `Wrong note on ${str(s)}`); }
+    if (miss) add(FIRST + 30 * miss / k, `Get the ${str(s)} ringing`, press(s), { [s]: 'bad' }, `${sLabel(s)} string didn't ring`);
+    if (half) add(8 * half / k, `Clear up the ${str(s)}`, 'It sounds half muted. ' + press(s), { [s]: 'warn' }, `${sLabel(s)} string half muted`);
   });
-  fr.forEach((f, s) => { const o = times(g => g.extra.includes(s)); if (o) add(FIRST + 15 * o / k, `Mute the ${sLabelAny(s)} string`, 'Let a finger rest on it lightly so it stays quiet.', { [s]: 'bad' }); });
-  add(good.reduce((a, g) => a + g.bz, 0) / k / 2, 'Clean up the buzz', 'Press a little firmer, right behind the fret.');
+  fr.forEach((f, s) => { const o = times(g => g.extra.includes(s)); if (o) add(FIRST + 15 * o / k, `Mute the ${sLabelAny(s)} string`, 'Let a finger rest on it lightly so it stays quiet.', { [s]: 'bad' }, `Mute the ${sLabelAny(s)} string`); });
+  add(good.reduce((a, g) => a + g.bz, 0) / k / 2, 'Clean up the buzz', 'Press a little firmer, right behind the fret.', {}, 'Some buzz');
   // tuning: the middle reading of the strums for each string, so one odd strum doesn't decide
   const T = pl.map(s => [s, good.filter(g => g.sure.includes(s)).map(g => g.r.strings[s].cents)]).filter(t => t[1].length).map(([s, c]) => [s, mid(c)]);
   if (T.length) {
     const m = mid(T.map(t => t[1])), whole = Math.abs(m) >= 4 && T.length > 1 ? m : 0, lost = c => (100 - tuneScore(c)) / 2;
-    if (whole) add(lost(whole), 'Tune your guitar', `The whole guitar is ${Math.abs(whole) < 12 ? 'a little ' : ''}${whole > 0 ? 'sharp' : 'flat'}.`);
+    if (whole) add(lost(whole), 'Tune your guitar', `The whole guitar is ${Math.abs(whole) < 12 ? 'a little ' : ''}${whole > 0 ? 'sharp' : 'flat'}.`, {}, `Guitar was ${whole > 0 ? 'sharp' : 'flat'}`);
     const E = T.map(([s, c]) => [s, c - whole]), sq = E.filter(([s, c]) => fr[s] > 0 && c > 5);
-    if (sq.length > 1) add(sq.reduce((a, t) => a + lost(t[1]), 0) / T.length, 'Press lighter', 'Squeezing is pulling your notes sharp.', Object.fromEntries(sq.map(t => [t[0], 'warn'])));
+    if (sq.length > 1) add(sq.reduce((a, t) => a + lost(t[1]), 0) / T.length, 'Press lighter', 'Squeezing is pulling your notes sharp.', Object.fromEntries(sq.map(t => [t[0], 'warn'])), 'Squeezing pulled notes sharp');
     else E.forEach(([s, c]) => { if (Math.abs(c) <= 5) return; const sharp = c > 0;
-      add(lost(c) / T.length, fr[s] > 0 && sharp ? `Press the ${str(s)} lighter` : `Tune the ${str(s)} ${sharp ? 'down' : 'up'}`, fr[s] > 0 && sharp ? 'Squeezing or bending pulls it sharp.' : `It's ${Math.abs(c) < 12 ? 'a little ' : ''}${sharp ? 'sharp' : 'flat'}.`, { [s]: 'warn' }); });
+      add(lost(c) / T.length, fr[s] > 0 && sharp ? `Press the ${str(s)} lighter` : `Tune the ${str(s)} ${sharp ? 'down' : 'up'}`, fr[s] > 0 && sharp ? 'Squeezing or bending pulls it sharp.' : `It's ${Math.abs(c) < 12 ? 'a little ' : ''}${sharp ? 'sharp' : 'flat'}.`, { [s]: 'warn' }, `${sLabel(s)} string ${Math.abs(c) < 12 ? 'a little ' : ''}${sharp ? 'sharp' : 'flat'}`); });
   }
-  C.sort((a, b) => b.cost - a.cost); const best = C[0];
-  if (!best || (score >= 90 && best.cost < 1.5) || (score >= 95 && best.cost < 3)) return { score, head: 'Great sounding chord', how: 'Do it just like that again.', marks: {} };
-  return { score, ...best };
+  C.sort((a, b) => b.cost - a.cost); const best = C[0], why = C.filter(c => c.why && c.cost >= 1.5).slice(0, 1).map(c => c.why);
+  if (!best || (score >= 90 && best.cost < 1.5) || (score >= 95 && best.cost < 3)) return { score, head: 'Great sounding chord', how: 'Do it just like that again.', marks: {}, why };
+  return { score, ...best, why };
 }
 
 // ---------- the tool ----------
-let got = [], aud = null, timer = 0, bad = 0;
+let got = [], aud = null, why = [], timer = 0, bad = 0;
 const setMarks = m => { // the live drawing, with its strings and finger dots tagged so they can move
   marks = m; cur = -1; drawBoard();
   const fr = [...$('board').querySelectorAll('svg > text')].find(t => /\dfr$/.test(t.textContent)); if (fr && frRight()) { fr.setAttribute('x', 240); fr.setAttribute('text-anchor', 'start'); } // 218 = High E, 14 = its finger dot
@@ -1116,7 +1120,7 @@ function chrome() {
 }
 function start() {
   stop(); chrome(); $('fin').hidden = true; $('stage').hidden = false;
-  const rec = P.mode === 'record'; if (rec) { aud = []; P.i = 0; } else aud = null;
+  const rec = P.mode === 'record'; if (rec) { aud = []; why = []; P.i = 0; } else aud = null;
   chordUp();
   if (nomicNow) return say('Strum it 3 times and listen for every string');
   // CJ Dec 25: a three second intro says what to do; nothing is heard or scored until it is over
@@ -1141,12 +1145,15 @@ function audition() { chordUp(); say('Strum once'); H.cb = auditioned; H.on = tr
 function auditioned(x, sr) {
   const g = grade(x, sr); if (!g) return paintDots();
   if (g.wrong && bad < 3) { bad++; paintDots(); const [h] = wrongSay(g.wrong); return say(h + '. Try again'); } // scored only once it is the right chord
-  H.on = false; got = [g]; paintDots(); const v = g.wrong ? 10 : g.O; aud.push(v); show({ score: v }); say('');
+  H.on = false; got = [g]; paintDots(); const v = g.wrong ? 10 : g.O; aud.push(v); why.push(g.wrong ? { parts: null, say: [wrongSay(g.wrong)[0]] } : { parts: g.parts, say: advise([g]).why }); show({ score: v }); say('');
   timer = setTimeout(() => { if (P.i < listFor(P.sec).length - 1) { P.i++; audition(); } else total(); }, 1700);
 }
 function total() {
-  const l = listFor(P.sec), t = Math.round(aud.reduce((a, b) => a + b, 0) / aud.length); $('stage').hidden = true; $('fin').hidden = false; $('fin').style.gridRow = 2;
-  $('fin').innerHTML = `<div class="tot" style="color:${scol(t)}">${t}<small>%</small></div><ul>${l.map((c, i) => `<li><span>${tight(nameHTML(c))}</span><b style="color:${scol(aud[i])}">${aud[i]}</b></li>`).join('')}</ul><div class="ends"><button type="button" class="go">Go again</button>${SITE ? '<button type="button" class="nxs">Step 2 ›</button>' : ''}</div>`;
+  // CJ Dec 26: the final score says why: the three parts it is made of, then each chord with what took points off
+  const l = listFor(P.sec), t = Math.round(aud.reduce((a, b) => a + b, 0) / aud.length), ok = why.filter(w => w.parts), part = i => Math.round(ok.reduce((a, w) => a + w.parts[i], 0) / ok.length); $('stage').hidden = true; $('fin').hidden = false;
+  $('fin').innerHTML = `<div class="sum"><div class="tot" style="color:${scol(t)}">${t}<small>%</small></div>${ok.length ? '<div class="parts">' + ['Right notes', 'In tune', 'Clean sound'].map((n, i) => `<div><b style="color:${scol(part(i))}">${part(i)}</b><span>${n}</span></div>`).join('') + '</div>' : ''}</div>
+    <ul${l.length === 3 ? ' class="three"' : ''}>${l.map((c, i) => `<li><span class="nm">${tight(nameHTML(c))}</span><b style="color:${scol(aud[i])}">${aud[i]}</b><span class="why">${why[i].say.length ? tight(why[i].say.join('<br>')) : aud[i] >= 90 ? 'Clean and in tune' : 'Small tuning and buzz losses'}</span></li>`).join('')}</ul>
+    <div class="ends"><button type="button" class="go">Go again</button>${SITE ? '<button type="button" class="nxs">Step 2 ›</button>' : ''}</div>`;
 }
 $('fin').addEventListener('click', e => { if (e.target.closest('.go')) start(); if (e.target.closest('.nxs')) { let u = null; try { u = window.parent.DGU_STEPS; } catch (x) {} remember(); window.top.location.href = (u || { 2: '/diamonds-speed-test' })[2]; } });
 let home = 0; // the practice chord, kept while auditioning
