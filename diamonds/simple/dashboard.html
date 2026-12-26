@@ -47,12 +47,11 @@ table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}th
 .line{display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));gap:clamp(9px,1.4vw,18px)}.line .card{border-radius:16px;padding:16px 6px 18px}.line .d{font-size:16px;font-weight:600;color:var(--brand);white-space:pre}.line .nm{font-size:28px;line-height:1.3;font-weight:600;white-space:nowrap}.line .v{font-size:34px}.line .c{font-size:16px}.line .w{font:16px/1.4 var(--body);color:var(--soft);margin-top:12px;text-wrap:balance}
 .acc{font-size:.62em;position:relative;top:-.42em;margin-left:-.02em}.m{font-size:.72em}.sl{font-weight:400}.bs{font-size:.87em}.two{margin-left:.7em}
 .empty{background:var(--card);border-radius:18px;padding:34px 28px;font:19px/1.5 var(--body);color:var(--soft);text-align:center}
-.all td{font-size:18px}.all td b{font-size:20px}.all .b2{font-family:var(--body);color:var(--soft)}
 #test{max-width:1160px;margin:0 auto;padding:22px clamp(20px,4vw,40px) 44px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 14px;font:15px var(--body);color:var(--muted)}#test button{background:#1c1c1c;border-radius:999px;padding:9px 18px;min-height:40px;font-weight:600;color:var(--soft)}#test button:hover{background:#2e2e2e}#test button.yes{background:#e8c548;color:#1a1400}
 #in{min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}#in p{margin:0 0 12px;font:20px/1.5 var(--body);color:var(--soft)}
 #err{font:17px/1.5 var(--body);color:#e8c548;text-align:center;margin:0 0 24px}
 @media(max-width:760px){.row5{grid-template-columns:repeat(2,minmax(0,1fr))}.row5>:first-child{grid-column:1/-1}}
-@media(max-width:620px){#tabs button{flex:1 1 auto;padding:10px 4px;font-size:16px}.line{grid-template-columns:repeat(2,minmax(0,1fr))}.keys th,.keys td{padding-left:2px;padding-right:2px}.kb{font-size:24px}.tog button{padding:8px 13px;white-space:nowrap}.all th,.all td{padding-left:2px;padding-right:2px;font-size:16px}}
+@media(max-width:620px){#tabs button{flex:1 1 auto;padding:10px 4px;font-size:16px}.line{grid-template-columns:repeat(2,minmax(0,1fr))}.keys th,.keys td{padding-left:2px;padding-right:2px}.kb{font-size:24px}.tog button{padding:8px 13px;white-space:nowrap}}
 </style></head><body>
 <main id="app"><div class="empty" style="margin-top:20vh;background:none">Loading your scores</div></main><footer id="test" hidden></footer>
 <script>/* DIAMONDS: saves a finished round to the signed-in student's account (localStorage 'dgu-student' = {id, name}).
@@ -91,6 +90,93 @@ table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}th
   flush().catch(() => {});
 })();
 </script>
+<script>/* DIAMONDS: the intake form (CJ Dec 26 2026). Owned by the "Build Diamonds intake form" thread. Needs save.js (dguStudent).
+   dguIntake.open({el, profile, onDone, onCancel}) draws into el. No profile = first visit, one question per screen. With a profile = every answer on one page, to change.
+   onDone(profile) gets {nick, status:'band'|'audition', keys:['G','C'], at}. It never gets the name, email or email permission: /profile can be read by anyone,
+   so those stay on this device (localStorage 'dgu-contact') until students have a private sign-in. onDone may return a promise; a rejected one shows a retry message. */
+(function () {
+  if (window.dguIntake) return;
+  const D = window.dguStudent, CK = 'dgu-contact';
+  const KEYS = [['A', 'G capo 2'], ['Bb', 'G capo 3'], ['B', 'G capo 4'], ['C', ''], ['Db', 'C capo 1'], ['D', ''], ['Eb', 'D capo 1'], ['E', ''], ['F', 'E capo 1'], ['Gb', 'E capo 2'], ['G', ''], ['Ab', 'G capo 1']], NAMES = KEYS.map(k => k[0]);
+  const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'), tidy = t => String(t || '').replace(/\s+/g, ' ').trim();
+  const person = (x, y, s) => `<circle cx="${x}" cy="${y}" r="${5.5 * s}"/><path d="M${x - 10 * s} ${y + 23 * s}v${-5 * s}a${10 * s} ${10 * s} 0 0 1 ${20 * s} 0v${5 * s}"/>`;
+  const svg = i => `<svg viewBox="0 0 84 54" width="84" height="54" aria-hidden="true" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${i}</svg>`;
+  const BAND = svg(`<g stroke="#8a8178">${person(15, 19, .95)}${person(69, 19, .95)}</g><g stroke="#18CEFB">${person(42, 17, 1.25)}</g>`);
+  const AUD = svg(`<path d="M34 3 17 50h50L50 3z" fill="#fff" fill-opacity=".09" stroke="none"/><path d="M35 3h14" stroke="#8a8178"/><g stroke="#18CEFB">${person(42, 20, 1.15)}</g>`);
+  const CSS = `
+.dgi{--b:"avenir-next-lt-pro","Avenir Next",Avenir,"Nunito Sans",sans-serif;box-sizing:border-box;min-height:calc(100dvh / var(--z,1));zoom:var(--z,1);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;text-align:center;color:#f1ebe2;font:16px/1.45 Outfit,sans-serif}
+.dgi *{box-sizing:border-box}.dgi form{width:100%;max-width:640px;display:flex;flex-direction:column;align-items:center}
+.dgi h2{margin:0;font-size:26px;line-height:1.2;font-weight:600;text-wrap:balance}.dgi .in-sub{margin:8px 0 0;font:17px/1.45 var(--b);color:#d8d0c4;text-wrap:balance}
+.dgi .in-f{width:100%;display:flex;flex-direction:column;align-items:center;margin-top:30px}
+.dgi input[type=text],.dgi input[type=email]{width:min(360px,100%);height:54px;border:1px solid #3a3a3a;border-radius:12px;background:#1f1f1f;color:#f1ebe2;font:19px var(--b);padding:0 18px;text-align:center;outline:none}
+.dgi input[type=text]:focus,.dgi input[type=email]:focus{border-color:#18CEFB}.dgi input[aria-invalid=true]{border-color:#e8c548}
+.dgi .in-ck{display:flex;align-items:center;gap:12px;margin-top:22px;min-height:44px;cursor:pointer;font:17px/1.4 var(--b);color:#f1ebe2;text-align:left}
+.dgi .in-ck input{appearance:none;-webkit-appearance:none;flex:none;width:26px;height:26px;margin:0;border:2px solid #8a8178;border-radius:7px;cursor:pointer;display:grid;place-items:center}
+.dgi .in-ck input:checked{background:#18CEFB;border-color:#18CEFB}.dgi .in-ck input:checked::before{content:"";width:7px;height:13px;margin-top:-3px;border:solid #001218;border-width:0 3px 3px 0;transform:rotate(42deg)}
+.dgi .in-two{display:grid;grid-template-columns:repeat(2,minmax(0,210px));gap:14px;justify-content:center;width:100%}
+.dgi .in-o{background:rgba(255,255,255,.055);border:0;border-radius:12px;color:inherit;font:600 17px/1.25 Outfit,sans-serif;cursor:pointer;transition:background .15s}
+.dgi .in-two .in-o{display:flex;flex-direction:column;align-items:center;gap:14px;padding:22px 12px 18px;text-wrap:balance}
+.dgi .in-o:hover{background:rgba(255,255,255,.13)}.dgi .in-o[aria-pressed=true]{background:rgba(24,206,251,.24)}
+.dgi .in-ks{display:grid;grid-template-columns:repeat(6,minmax(0,92px));gap:8px;justify-content:center;width:100%}
+.dgi .in-ks .in-o{min-height:70px;padding:9px 2px 8px;font-size:24px;display:flex;flex-direction:column;align-items:center;justify-content:center}.dgi .in-ks small{font:14px/1.3 var(--b);color:#c9c0b4;white-space:nowrap}.dgi .in-ks small:empty{display:none}
+.dgi .in-acc{font-size:.62em;position:relative;top:-.42em;margin-left:-.02em}
+.dgi .in-msg{min-height:26px;margin:14px 0 0;font:17px/1.5 var(--b);color:#e8c548}
+.dgi .in-ends{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px}
+.dgi .in-nx{background:#18CEFB;color:#001218;border:0;border-radius:999px;padding:13px 36px;font:700 17px Outfit,sans-serif;cursor:pointer}.dgi .in-nx:hover{background:#6fe0fd}.dgi .in-nx:disabled{opacity:.35;cursor:default}
+.dgi .in-bk{background:none;border:0;border-radius:999px;color:#b3a99c;font:16px var(--b);padding:12px 18px;min-height:44px;cursor:pointer}.dgi .in-bk:hover{color:#f1ebe2}
+.dgi button:focus-visible,.dgi .in-ck input:focus-visible{outline:3px solid #18CEFB;outline-offset:3px}
+.dgi .in-ds{display:flex;gap:9px;margin-top:30px}.dgi .in-ds i{width:8px;height:8px;border-radius:50%;background:#3a3a3a}.dgi .in-ds .in-on{background:#18CEFB}
+.dgi.in-all{justify-content:flex-start}.dgi.in-all h1{margin:0;font-size:28px;line-height:1.2;font-weight:700}.dgi.in-all h2{font-size:20px}.dgi.in-all .in-sub{font-size:16px;margin-top:4px}.dgi.in-all .in-f{margin-top:12px}.dgi.in-all section{width:100%;margin-top:34px}.dgi.in-all .in-ck{margin-top:12px}
+@media(max-width:560px){.dgi .in-ks{grid-template-columns:repeat(4,minmax(0,1fr))}.dgi .in-ks small{font-size:13px}}`;
+  const Q = {
+    name: { q: () => 'What is your name?', f: a => `<input type="text" data-k="name" aria-label="Your name" autocomplete="name" maxlength="80" value="${esc(a.name)}">`, bad: a => tidy(a.name) ? '' : 'Please type your name.' },
+    email: { q: () => 'What is your email?', f: a => `<input type="email" data-k="email" aria-label="Your email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="120" value="${esc(a.email)}"><label class="in-ck"><input type="checkbox" data-k="notify"${a.notify ? ' checked' : ''}>Yes, send notifications to my email</label>`, bad: a => /^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$/.test(tidy(a.email)) ? '' : 'Please check your email address.' },
+    nick: { q: () => 'Pick a nickname', sub: () => 'This is the name everyone sees on the site.', f: a => `<input type="text" data-k="nick" aria-label="Your nickname" autocomplete="off" maxlength="20" value="${esc(a.nick)}">`, bad: a => tidy(a.nick).length > 1 && /[\p{L}\p{N}]/u.test(a.nick) ? '' : 'Please pick a nickname with at least 2 letters.' },
+    status: { q: () => 'Are you in a band?', f: a => `<div class="in-two">${[['band', 'I\u2019m in a band', BAND], ['audition', 'I\u2019m auditioning for a band', AUD]].map(([v, t, i]) => `<button type="button" class="in-o" data-s="${v}" aria-pressed="${a.status === v}">${i}<span>${t}</span></button>`).join('')}</div>`, bad: a => a.status ? '' : 'Please pick one.' },
+    keys: { q: a => a.status === 'audition' ? 'Which keys does the band play in?' : 'Which keys does your band play in?', sub: () => 'You\u2019ll practice and be scored in these keys. You can change them anytime.', f: a => `<div class="in-ks">${KEYS.map(([k, c]) => `<button type="button" class="in-o" data-key="${k}" aria-pressed="${a.keys.includes(k)}"><span>${k[0]}${k[1] ? '<span class="in-acc">\u266d</span>' : ''}</span><small>${c}</small></button>`).join('')}</div>`, bad: a => a.keys.length ? '' : 'Pick at least one key.' }
+  }, ORDER = Object.keys(Q);
+  const contact = id => { const c = D.get(CK); return c && c.id === id ? c : null; };
+  function open({ el, profile, onDone, onCancel }) {
+    const id = (D.who() || {}).id, c = contact(id), edit = !!profile, a = { name: '', email: '', notify: false, nick: '', status: '', keys: [], ...(c || {}), ...(profile || {}) };
+    a.keys = (Array.isArray(a.keys) ? a.keys : []).filter(k => NAMES.includes(k));
+    // changing answers on another device: name and email were never sent there, so leaving both empty is fine
+    const bad = k => edit && !c && (k === 'name' || k === 'email') && !tidy(a.name) && !tidy(a.email) ? '' : Q[k].bad(a);
+    let at = 0, saving = false;
+    if (!document.getElementById('dgi-css')) { const s = document.createElement('style'); s.id = 'dgi-css'; s.textContent = CSS; document.head.appendChild(s); }
+    el.innerHTML = ''; const box = document.createElement('div'); box.className = 'dgi' + (edit ? ' in-all' : ''); el.appendChild(box);
+    const size = () => { if (!box.isConnected) return removeEventListener('resize', size); const z = edit ? 1 : Math.max(1, Math.min(1.6, innerWidth / 800, innerHeight / 560)), s = getComputedStyle(el); box.style.setProperty('--z', z.toFixed(3)); box.style.minHeight = Math.floor((innerHeight - parseFloat(s.paddingTop) - parseFloat(s.paddingBottom)) / z) + 'px'; }; // one question fills the window exactly, inside the page's own margins
+    addEventListener('resize', size); size();
+    const q = (k, h) => `<h${h} id="dgi-${k}">${Q[k].q(a)}</h${h}>${Q[k].sub ? `<p class="in-sub">${Q[k].sub(a)}</p>` : ''}<div class="in-f" role="group" aria-labelledby="dgi-${k}">${Q[k].f(a)}</div>`;
+    const draw = () => {
+      box.innerHTML = edit
+        ? `<form novalidate><h1>Your info</h1>${ORDER.map(k => `<section>${q(k, 2)}</section>`).join('')}<p class="in-msg" role="alert"></p><div class="in-ends"><button type="button" class="in-bk">Cancel</button><button class="in-nx">Save</button></div></form>`
+        : `<form novalidate>${q(ORDER[at], 2)}<p class="in-msg" role="alert"></p><div class="in-ends">${at ? '<button type="button" class="in-bk">\u2039 Back</button>' : ''}<button class="in-nx">${at === ORDER.length - 1 ? 'Done' : 'Next'}</button></div><div class="in-ds" role="img" aria-label="Question ${at + 1} of ${ORDER.length}">${ORDER.map((_, i) => `<i${i <= at ? ' class="in-on"' : ''}></i>`).join('')}</div></form>`;
+      scrollTo(0, 0); if (!edit) { const i = box.querySelector('input'); if (i) i.focus({ preventScroll: true }); }
+    };
+    const say = (t, k) => { box.querySelector('.in-msg').textContent = t; const i = k && box.querySelector(`input[data-k=${k}]`); if (i) { i.setAttribute('aria-invalid', 'true'); i.focus(); } };
+    const next = async () => {
+      if (saving) return;
+      for (const k of edit ? ORDER : [ORDER[at]]) { const m = bad(k); if (m) return say(m, k); }
+      if (!edit && at < ORDER.length - 1) { at++; return draw(); }
+      const p = { nick: tidy(a.nick), status: a.status, keys: NAMES.filter(k => a.keys.includes(k)), at: new Date().toISOString() }, b = box.querySelector('.in-nx');
+      if (tidy(a.email) || c) D.put(CK, { id, name: tidy(a.name), email: tidy(a.email), notify: !!a.notify, at: p.at });
+      saving = true; b.disabled = true;
+      try { await onDone(p); } catch (e) { say('That did not save. Check your connection and try again.'); }
+      saving = false; b.disabled = false;
+    };
+    box.addEventListener('submit', e => { e.preventDefault(); next(); });
+    box.addEventListener('input', e => { const i = e.target, k = i.dataset.k; if (!k) return; a[k] = i.type === 'checkbox' ? i.checked : i.value; i.removeAttribute('aria-invalid'); say(''); });
+    box.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b || saving) return;
+      if (b.classList.contains('in-bk')) { if (edit) { if (onCancel) onCancel(); } else { at--; draw(); } return; }
+      if (b.dataset.s) { a.status = b.dataset.s; box.querySelectorAll('[data-s]').forEach(x => x.setAttribute('aria-pressed', x === b)); const h = box.querySelector('#dgi-keys'); if (h) h.textContent = Q.keys.q(a); say(''); if (!edit) { at++; draw(); } }
+      if (b.dataset.key) { const k = b.dataset.key, on = !a.keys.includes(k); a.keys = on ? [...a.keys, k] : a.keys.filter(x => x !== k); b.setAttribute('aria-pressed', on); say(''); }
+    });
+    draw();
+  }
+  window.dguIntake = { open, contact };
+})();
+</script>
 <script>
 (function(){
 'use strict';
@@ -106,7 +192,7 @@ const one=t=>acc(t)+(/m$/.test(t)?'<span class="m">m</span>':'');
 const chord=t=>{t=String(t).slice(0,14);const p=t.split(' ');if(p[1])return one(p[0])+`<span class="two">${one(p[1])}</span>`;const s=t.split('/');return one(s[0])+(s[1]?`<span class="sl">/</span><span class="bs">${acc(s[1])}</span>`:'')};
 const pct=v=>`<span class="v" style="color:${col(v)}">${v}<small>%</small></span>`;
 const V={view:'growth',cmp:'month',step:0,kind:'open',key:''};
-let S=null,H=null,ALL=[],A=[],err='';
+let S=null,H=null,ALL=[],AA=[],A=[],PF=null,form=false,err=''; // AA = every audition, A = only the student's chosen keys (PF = answers from the intake form)
 const clean=x=>x&&x.step>=1&&x.step<=4&&NOTES[x.key]&&isFinite(x.total)&&!isNaN(Date.parse(x.at))?{...x,t:Date.parse(x.at),total:Math.max(0,Math.min(100,R(+x.total))),kind:x.kind==='triad'?'triad':'open',chords:(Array.isArray(x.chords)?x.chords:[]).filter(c=>Array.isArray(c)&&isFinite(c[1])),parts:x.step===1?{...x.parts,memory:undefined}:x.parts||{}}:null; // Memory was briefly part of Step 1; it is Step 4 now
 const cid=x=>[x.step,x.kind,x.key,x.shape||''].join('|');
 // Growth compares like with like: each key counts from its own first score, so starting a new key never looks like a step back.
@@ -120,7 +206,7 @@ function ref(l){if(!again(l))return null;const a=l[0].t;if(V.cmp==='last'){const
 function sinceTxt(l){if(V.cmp==='last')return 'since last time';if(V.cmp==='month'&&l[0].t<Date.now()-30*DAY)return 'since last month';return 'since day one'}
 const day=t=>new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric'}),clock=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
 function points(l){ // one point per day; with only a few days, one per audition
-  let t=dayEnds(l);const few=t.length<4;if(few)t=l.map(x=>x.t);
+  let t=dayEnds(l);const few=t.length<4;if(few)t=l.map(x=>x.t);if(!again(l))t=t.slice(-1); // only first scores so far: one point, no flat line
   const r=ref(l);let i=t.length-1;if(r!=null){i=0;t.forEach((x,k)=>{if(x<=r)i=k});if(i===t.length-1)i=Math.max(0,i-1)}
   const N=8;if(t.length>N){const keep=new Set([0,i,t.length-1]);for(let k=1;k<N-1&&keep.size<N;k++)keep.add(R(k*(t.length-1)/(N-1)));const s=[...keep].sort((a,b)=>a-b);const w=t[i];t=s.map(k=>t[k]);i=t.indexOf(w)}
   const sameDay=few&&new Set(t.map(x=>new Date(x).toDateString())).size===1;
@@ -135,7 +221,7 @@ function diamond(){
 const slider=(p,q)=>`<span class="sl0" aria-hidden="true"><span class="t"></span>${p==null?'':`<span class="f" style="left:${Math.min(p,q)}%;width:${Math.abs(q-p)}%;background:${col(q)}"></span>${Math.abs(q-p)>2?`<span class="o" style="left:${p}%"></span>`:''}<span class="w" style="left:${p}%">${p}</span>`}${q==null?'':`<span class="p" style="left:${q}%;background:${col(q)}"></span>`}</span>`;
 function cards(){return `<section class="row5" aria-label="Your scores">${[0,1,2,3,4].map(s=>{const k=of(s),nm=s?STEPS[s-1]:'Overall';if(!k.length)return `<div class="card"><span class="n">${nm}</span><span class="v" style="color:#8a8176">\u2013</span><span class="c" style="font-weight:400;color:var(--muted)">Not yet</span>${slider()}</div>`;const v=level(k,Infinity),q=ref(k),p=q==null?null:level(k,q);return `<button class="card" data-step="${s}" aria-pressed="${s===V.step}"><span class="n">${nm}</span>${pct(v)}<span class="c">${p==null?'First score':sign(v-p)}</span>${slider(p,v)}</button>`}).join('')}</section>`}
 function growth(){
-  if(!A.length)return `${diamond()}<div class="empty" style="background:none;padding-top:28px"><p style="margin:0 0 24px">Your first audition starts filling your diamond.</p><a class="go" target="_top" href="${LINK[0]}">START</a></div>`;
+  if(!A.length)return `${diamond()}<div class="empty" style="background:none;padding-top:28px"><p style="margin:0 0 24px">${AA.length?'No auditions in your keys yet. The next one starts filling your diamond.':'Your first audition starts filling your diamond.'}</p><a class="go" target="_top" href="${LINK[0]}">START</a></div>`;
   let l=of(V.step);if(!l.length){V.step=0;l=A}const now=level(l,Infinity),r=ref(l),was=r==null?null:level(l,r),ch=was==null?null:now-was,P=points(l),n=P.p.length,lo=Math.min(40,...P.p.map(p=>p.v-6)),y=v=>(100-v)/(100-lo)*100,x=i=>n<2?50:i/(n-1)*100;
   const last=l[l.length-1],parts=V.step?Object.entries(last.parts).filter(([k,v])=>PART[k]&&isFinite(v)):[];
   return `<section class="hero">${diamond()}<div class="side"><div class="mid"><span>Compare with</span><div class="tog" role="group" aria-label="Compare with">${[['last','Last time'],['month','Last month'],['first','Day one']].map(([k,t])=>`<button data-cmp="${k}" aria-pressed="${k===V.cmp}">${t}</button>`).join('')}</div></div>
@@ -147,43 +233,47 @@ function growth(){
 function nextUp(){const h=[1,2,3,4].filter(s=>of(s).length),miss=[1,2].find(s=>!of(s).length);let s,why;
   if(miss){s=miss;why='You have no score here yet.'}else{s=h.sort((a,b)=>level(of(a),Infinity)-level(of(b),Infinity))[0];why='It is your lowest step right now.'}
   return `<section class="next"><div><h2>Work on ${STEPS[s-1]} next</h2><p>${why}</p></div>${LINK[s-1]?`<a class="go" target="_top" href="${LINK[s-1]}">START</a>`:''}</section>`}
-function keyCells(k){const l=A.filter(x=>x.key===k&&x.kind===V.kind),cell=q=>{if(!q.length)return '<td><b class="no">\u2013</b></td>';const v=level(q,Infinity),m=Math.max(Date.now()-30*DAY,q[0].t);return `<td><b style="color:${col(v)}">${v}</b><span>${q.length<2?'New':sign(v-level(q,m))}</span></td>`};
+function keyCells(k){const l=A.filter(x=>x.key===k&&x.kind===V.kind),cell=q=>{if(!q.length)return '<td><b class="no">\u2013</b></td>';const v=level(q,Infinity),m=Math.max(Date.now()-30*DAY,q[0].t);return `<td><b style="color:${col(v)}">${v}</b><span>${!again(q)?'New':sign(v-level(q,m))}</span></td>`};
   return [1,2,3,4].map(s=>cell(l.filter(x=>x.step===s))).join('')+cell(l)}
 // each chord: the newest score from every step that scored it, averaged
 function chordsFor(k,kind){const m={};A.filter(x=>x.key===k&&x.kind===kind).forEach(x=>x.chords.forEach(c=>{const n=String(c[0]);(m[n]=m[n]||{});(m[n][x.step]=m[n][x.step]||[]).push({v:+c[1],w:c[4]||''})}));
   return Object.entries(m).map(([n,s])=>{const a=Object.values(s),L=a.map(q=>q[q.length-1]),F=a.map(q=>q[0]),v=R(mean(L.map(q=>q.v))),f=R(mean(F.map(q=>q.v))),w=[...L].sort((p,q)=>p.v-q.v)[0].w;return {n,v,f,many:a.some(q=>q.length>1),w}})}
 function keys(){
-  const has=[...new Set(A.map(x=>x.key))],show=[...['G','C','D','E','A'],...has.filter(k=>!'GCDEA'.includes(k)||k.length>1)];if(!show.includes(V.key))V.key=has.length?A[A.length-1].key:'G';
+  const has=[...new Set(A.map(x=>x.key))],show=PF?PF.keys:[...['G','C','D','E','A'],...has.filter(k=>!'GCDEA'.includes(k)||k.length>1)];if(!show.includes(V.key))V.key=has.length?A[A.length-1].key:show[0];
   const order=NOTES[V.key].split(' '),pair=[[0,5],[3,1],[4,2]].map(p=>p.map(i=>order[i]).join(' ')),want=V.kind==='open'?order:pair,C=chordsFor(V.key,V.kind),L=want.map((n,i)=>({i,...C.find(c=>c.n===n)||{n}}));
   return `<div class="mid"><div class="tog" role="group" aria-label="Chord kind">${[['open','Open Chords'],['triad','Triads']].map(([k,t])=>`<button data-kind="${k}" aria-pressed="${k===V.kind}">${t}</button>`).join('')}</div></div>
   <table class="keys"><thead><tr><th scope="col" style="width:15%">Key</th>${[...STEPS,'Overall'].map(s=>`<th scope="col" style="width:17%">${s}</th>`).join('')}</tr></thead><tbody>${show.map(k=>`<tr><th scope="row"><button class="kb" data-key="${k}" aria-pressed="${k===V.key}">${acc(k)}</button></th>${keyCells(k)}</tr>`).join('')}</tbody></table>
   <p class="note">The small number is your change since last month, or since your first score.</p>
   <h2>${V.kind==='open'?'Open Chords':'Triads'} in ${acc(V.key)}</h2>${C.length?`<div class="line" style="--c:${L.length}">${L.map(c=>`<div class="card"><div class="d">${(V.kind==='open'?NUM:TNUM)[c.i]}</div><div class="nm">${chord(c.n)}</div>${c.v==null?'<span class="v" style="color:#8a8176">\u2013</span>':`${pct(c.v)}<span class="c">${c.many?sign(c.v-c.f):'New'}</span><div class="w">${esc(String(c.w||(c.v>=90?'Clean and in tune':'')).slice(0,60))}</div>`}</div>`).join('')}</div>`:'<div class="empty">No scores yet. Your first audition in this key will show up here.</div>'}`}
-function every(){if(!A.length)return '<div class="empty">Every audition you finish will be listed here.</div>';
-  const prev={},rows=A.map(x=>{const k=cid(x),p=prev[k];prev[k]=x.total;return `<tr><th scope="row" class="b2" style="font-weight:400;font-size:17px">${day(x.t)}<br><small>${clock(x.t)}</small></th><td>${STEPS[x.step-1]}</td><td><span style="font-weight:600">${acc(x.key)}</span> <span class="b2">${x.kind==='open'?'Open':'Triads'}</span></td><td><b style="color:${col(x.total)}">${x.total}%</b></td><td class="b2">${p==null?'First':sign(x.total-p)}</td></tr>`}).reverse();
-  return `<table class="all"><thead><tr>${['Date','Step','Key','Score','Change'].map(t=>`<th scope="col">${t}</th>`).join('')}</tr></thead><tbody>${rows.slice(0,200).join('')}</tbody></table>`}
 function draw(){
-  $('#app').innerHTML=S?`<h1>Diamonds Dashboard</h1><nav id="tabs" aria-label="Dashboard">${[['growth','Growth'],['keys','Keys'],['all','All Scores']].map(([k,t])=>`<button data-view="${k}" aria-pressed="${k===V.view}">${t}</button>`).join('')}</nav>${err?`<p id="err">${err}</p>`:''}<div>${({growth,keys,all:every})[V.view]()}</div>`
+  $('#app').innerHTML=S?`<h1>Diamonds Dashboard</h1><nav id="tabs" aria-label="Dashboard">${[['growth','Growth'],['keys','Keys']].map(([k,t])=>`<button data-view="${k}" aria-pressed="${k===V.view}">${t}</button>`).join('')}</nav>${err?`<p id="err">${err}</p>`:''}<div>${({growth,keys})[V.view]()}</div>`
     :`<div id="in"><h1 style="margin:0">Diamonds Dashboard</h1><p>Use Diamonds as a student. Your scores are saved as you play.</p><button class="go" data-in>Test Student</button></div>`;
-  $('#test').hidden=!S;if(S)$('#test').innerHTML=ask?`<span>${ask==='empty'?'Clear every score and start as a new student?':'Replace the scores with seven weeks of example scores?'}</span><button class="yes" data-yes>Yes</button><button data-no>Cancel</button>`:busy?'<span>Saving</span>':`<span>Signed in as ${esc(S.name)}</span><button data-ask="empty">Start as a new student</button><button data-ask="demo">Fill with example scores</button><button data-out>Sign out</button>`}
+  $('#test').hidden=!S;if(S)$('#test').innerHTML=ask?`<span>${ask==='empty'?'Clear every score and start as a new student?':'Replace the scores with seven weeks of example scores?'}</span><button class="yes" data-yes>Yes</button><button data-no>Cancel</button>`:busy?'<span>Saving</span>':`<span>Signed in as ${esc(S.name)}</span>${PF?'<button data-info>Your info</button>':''}<button data-ask="empty">Start as a new student</button><button data-ask="demo">Fill with example scores</button><button data-out>Sign out</button>`}
 let ask='',busy=false;
-async function load(){S=D.who();if(!S){draw();return}
+async function load(){S=D.who();if(!S){PF=null;draw();return}
   const q=()=>(D.get('dgu-save-queue')||[]).filter(x=>x.who===S.id).map(x=>x.x);
-  try{await D.flush().catch(()=>{});H=await D.head(S);const pages=await Promise.all(Array.from({length:Math.min(H.n,60)+1},(_,n)=>D.load(D.addr(S.id,H.g,n))));const ids=new Set(),got=pages.flatMap(p=>p&&Array.isArray(p.r)?p.r:[]).filter(x=>x&&!ids.has(x.id)&&ids.add(x.id));ALL=[...got,...q().filter(x=>!ids.has(x.id))];err='';D.put('dgu-dash-copy',{id:S.id,g:H.g,r:ALL})}
-  catch(e){const c=D.get('dgu-dash-copy');ALL=c&&c.id===S.id?c.r:q();err='Your newest scores could not load. Showing the ones saved on this device.'}
-  A=ALL.map(clean).filter(x=>x&&x.mode==='audition').sort((a,b)=>a.t-b.t);draw()}
+  try{await D.flush().catch(()=>{});H=await D.head(S);PF=okPF(H.profile);const pages=await Promise.all(Array.from({length:Math.min(H.n,60)+1},(_,n)=>D.load(D.addr(S.id,H.g,n))));const ids=new Set(),got=pages.flatMap(p=>p&&Array.isArray(p.r)?p.r:[]).filter(x=>x&&!ids.has(x.id)&&ids.add(x.id));ALL=[...got,...q().filter(x=>!ids.has(x.id))];err='';D.put('dgu-dash-copy',{id:S.id,g:H.g,r:ALL,pf:PF})}
+  catch(e){const c=D.get('dgu-dash-copy');ALL=c&&c.id===S.id?c.r:q();PF=c&&c.id===S.id?okPF(c.pf):null;err='Your newest scores could not load. Showing the ones saved on this device.'}
+  AA=ALL.map(clean).filter(x=>x&&x.mode==='audition').sort((a,b)=>a.t-b.t);A=PF?AA.filter(x=>PF.keys.includes(x.key)):AA;
+  if(PF){S={id:S.id,name:PF.nick,keys:PF.keys};D.put('dgu-student',S)}else if(!err)return info();
+  draw()}
+const okPF=p=>p&&p.nick&&Array.isArray(p.keys)&&p.keys.filter(k=>NOTES[k]).length?{...p,keys:p.keys.filter(k=>NOTES[k])}:null;
+// the intake form (intake.js, CJ Dec 26): opens by itself for a student with no answers yet, and from "Your info" to change them
+function info(){form=true;$('#test').hidden=true;const back=()=>{form=false;window.scrollTo(0,0);return load()};
+  window.dguIntake.open({el:$('#app'),profile:PF||undefined,onCancel:back,onDone:async p=>{await D.lock(async()=>{const h=await D.head(S);h.profile=p;h.name=p.nick;await D.store(D.addr(S.id),h)});V.key='';await back()}})}
 // a new set of scores; the old set stays stored, so nothing is destroyed
-async function fresh(list){busy=true;ask='';draw();D.put('dgu-save-queue',(D.get('dgu-save-queue')||[]).filter(x=>x.who!==S.id));try{await D.lock(async()=>{const h=await D.head(S);h.g++;h.n=0;if(list.length)await D.append(S,h,list);else{await D.store(D.addr(S.id,h.g,0),{r:[]});await D.store(D.addr(S.id),h)}});V.step=0;V.key='';V.view='growth';busy=false;await load()}catch(e){busy=false;err='That did not save. Check your connection and try again.';draw()}}
-function demo(){const out=[],W=[[64,70,73,79,82,85,90,93],[41,48,55,58,66,70,71,78],[58,61,60,68,72,79,81,84],[52,55,63,62,66,64,70,69]],K=['G','C','D','E'],OFF=[6,2,-7,4,1,3,-3,-6],WHY=['B string a little sharp','Find it faster','Mute the A string','G string a little flat'],LATE=['A little late','A little early','Wrong note, then fixed','Late on the change'];const lim=v=>Math.max(5,Math.min(100,R(v)));
+async function fresh(list){busy=true;ask='';draw();D.put('dgu-save-queue',(D.get('dgu-save-queue')||[]).filter(x=>x.who!==S.id));try{await D.lock(async()=>{const h=await D.head(S);h.g++;h.n=0;if(!list.length){delete h.profile;h.name='Test Student';D.put('dgu-contact',null);D.put('dgu-student',{id:S.id,name:h.name})}if(list.length)await D.append(S,h,list);else{await D.store(D.addr(S.id,h.g,0),{r:[]});await D.store(D.addr(S.id),h)}});V.step=0;V.key='';V.view='growth';busy=false;await load()}catch(e){busy=false;err='That did not save. Check your connection and try again.';draw()}}
+function demo(){const out=[],W=[[64,70,73,79,82,85,90,93],[41,48,55,58,66,70,71,78],[58,61,60,68,72,79,81,84],[52,55,63,62,66,64,70,69]],K=PF?PF.keys.slice(0,4):['G','C','D','E'],OFF=[6,2,-7,4,1,3,-3,-6],WHY=['B string a little sharp','Find it faster','Mute the A string','G string a little flat'],LATE=['A little late','A little early','Wrong note, then fixed','Late on the change'];const lim=v=>Math.max(5,Math.min(100,R(v)));
   for(let w=0;w<8;w++)K.forEach((k,ki)=>{if(w<ki)return;W.forEach((s,si)=>{const v=lim(s[w]+4-ki*3),n=NOTES[k].split(' ');out.push({id:'ex'+w+k+si,at:new Date(Date.now()-(7-w)*7*DAY-(4-ki)*36e5+si*6e5).toISOString(),step:si+1,mode:'audition',kind:'open',key:k,shape:null,total:v,sec:si===1?+(4.6-v*.041).toFixed(2):null,parts:si===0?{pitch:lim(v+2),notes:lim(v+3),clean:lim(v-5)}:si===1?{speed:lim(v-4),pitch:lim(v+6),notes:lim(v+5),clean:lim(v+1)}:{timing:lim(v-3),notes:lim(v+4),pitch:lim(v+6)},chords:n.map((c,i)=>{const q=lim(v+OFF[(i+ki*3)%8]*(2-w/7));return [c,q,null,null,q>=90?'':(si<2?WHY:LATE)[(i+ki)%4]]})})})});return out}
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||form)return;const d=b.dataset;
+  if('info' in d)return info();
   if(d.view){V.view=d.view;window.scrollTo(0,0)}else if(d.cmp)V.cmp=d.cmp;else if(d.step!=null)V.step=+d.step;else if(d.kind)V.kind=d.kind;else if(d.key)V.key=d.key;
   else if('in' in d){D.put('dgu-student',{id:'test-student',name:'Test Student'});return load()}
   else if('out' in d){D.put('dgu-student',null);return load()}
   else if(d.ask)ask=d.ask;else if('no' in d)ask='';else if('yes' in d)return fresh(ask==='demo'?demo():[]);else return;
   const y=window.scrollY,sel=Object.entries(d).map(([k,v])=>`[data-${k}="${v}"]`).join('');draw();window.scrollTo(0,d.view?0:y);const f=sel&&document.querySelector(sel);if(f)f.focus({preventScroll:true})});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!busy&&!ask)load()});
-window.addEventListener('pageshow',e=>{if(e.persisted)load()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!busy&&!ask&&!form)load()});
+window.addEventListener('pageshow',e=>{if(e.persisted&&!form)load()});
 load();
 // CJ Dec 26: no site header on the dashboard. The site page's loader hides it for data-dgu-full and refits the frame on resize.
 try{if(parent!==window&&parent.document.documentElement.hasAttribute('data-dgu-tool')){parent.document.documentElement.setAttribute('data-dgu-full','');parent.dispatchEvent(new Event('resize'))}}catch(e){}
