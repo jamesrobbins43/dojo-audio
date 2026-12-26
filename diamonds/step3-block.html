@@ -801,6 +801,17 @@ button.lbp:focus-visible{outline:2px solid #18CEFB!important;outline-offset:2px!
 .rk-wrap .slot .row{display:flex!important;justify-content:flex-start!important;gap:14px!important;padding-left:0!important;padding-right:0!important}
 .rk-wrap .slot .row .cw{flex:1 1 0!important;min-width:0;align-items:center!important;justify-self:auto!important;left:auto!important;transform:none!important;text-align:center}
 .rk-wrap .slot .row .cw .hm{display:none}
+/* CJ Dec 25: each chord = one soft panel (name + its score), so it is clear which score belongs to which chord; two chords of one bar sit close together */
+.rk-wrap .slot.split .row{border-bottom:0!important}
+.rk-wrap .slot .row{gap:6px!important;align-items:stretch!important}
+.rk-wrap .rk-row{gap:6px!important;margin-top:0!important;align-items:stretch}
+.rk-wrap .slot .row .cw{background:#1c1c1c;border-radius:14px 14px 0 0;padding:16px 6px 2px;justify-content:flex-end}
+.rk-wrap .rk-c{background:#1c1c1c;border-radius:0 0 14px 14px;padding:8px 10px 14px}
+.rk-wrap .rk-c:empty{background:transparent}
+.rk-wrap .rk-lc .cw{padding-top:34px}
+.rk-wrap .rk-lt{left:50%!important;transform:translateX(-50%);bottom:auto!important;top:12px;font-size:13px!important;letter-spacing:.06em;text-transform:uppercase;color:#9a9188!important}
+/* tight flat / sharp everywhere: our own small accidental font first, whatever the site font script sets */
+.ch .acc,.acc{font-family:"DGU Acc","DGU Digits","Outfit",sans-serif!important}
 .rk-row{display:flex;gap:14px;margin-top:14px;text-align:center}
 .rk-c{flex:1;min-width:0;display:flex;flex-direction:column}
 .rk-s{font-size:40px;font-weight:700;line-height:1}.rk-s small{font-size:.5em;margin-left:1px}
