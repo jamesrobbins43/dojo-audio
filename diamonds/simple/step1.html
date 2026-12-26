@@ -120,7 +120,7 @@ html body{font-family:var(--font)!important}html body *{font-family:inherit!impo
 @media (min-width:901px){.top:has(#row:not([hidden])){grid-template-columns:74px minmax(0,1fr) 74px}}
 /* triads: the three chords of the section, very small, above the chord (CJ Dec 26) */
 /* CJ Dec 26: the three triads of a section stand on the left, big enough to read; on a phone they sit in one row above the chord */
-#three{grid-column:1;grid-row:1;justify-self:start;align-self:center;display:flex;flex-direction:column;gap:8px}#three button{display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:0;border-radius:14px;padding:10px 12px 9px;min-width:102px;color:var(--muted)}#three b{font-size:20px;font-weight:600;white-space:nowrap;line-height:1.1}#three svg{width:72px;height:auto}#three button:hover{background:#1c1c1c}#three [aria-pressed=true]{background:#292929;color:var(--fg)}
+#three{grid-column:1;grid-row:1;justify-self:start;align-self:center;display:flex;flex-direction:column;gap:8px}#three button{display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:0;border-radius:14px;padding:10px 12px 9px;min-width:102px;color:var(--muted)}#three .shp{font:16px/1.2 var(--body)!important;color:var(--muted);text-align:center;margin-bottom:2px}#three b{font-size:20px;font-weight:600;white-space:nowrap;line-height:1.1}#three svg{width:72px;height:auto}#three button:hover{background:#1c1c1c}#three [aria-pressed=true]{background:#292929;color:var(--fg)}
 #left{position:absolute;right:28px;top:98px;font-size:24px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums;color:#c9c0b4}.opts.mins{gap:14px}.opts.mins .qo{min-width:112px}
 #fin .tot.big small,#fin .tot.avg small+small{font:500 19px var(--body)!important;margin-left:.5em;color:#d8d0c4}#fin .sum:has(.big){align-items:baseline}#fin .tot.avg{font-size:40px}#fin .work{font:23px/1.35 var(--body)!important;color:var(--fg);text-wrap:balance}
 /* pitch of every string of a triad: result panel and Audition results (CJ Dec 26) */
@@ -167,7 +167,7 @@ main{position:relative;z-index:1}#pop{z-index:20}.opts:not(.keys,.chords) .qo,.s
 @media (max-width:720px){#low{left:4px;bottom:12px;gap:0}#next{right:4px;bottom:12px}}
 @media (max-width:600px){#tool{padding-bottom:92px!important}}
 @media (max-width:600px){ /* phone: the score goes under the chord, and the page grows instead of overlapping */
- #tool{height:auto;min-height:100dvh}#stage{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;gap:18px;align-content:center}.mid,#res{grid-column:1}#res{grid-row:2}#hear{position:absolute;right:16px;top:130px}#hear .tip{left:auto;right:0;transform:none}#tool:has(#row:not([hidden])) #hear{top:222px}.mid{height:auto}#three{flex-direction:row;grid-row:1;justify-self:center;gap:6px}#three button{min-width:0;padding:8px 13px}#three svg{width:52px}#three b{font-size:17px}#stage:has(#three:not([hidden])) .mid{grid-row:2}#stage:has(#three:not([hidden])) #res{grid-row:3}#tool:has(#three:not([hidden])) #hear{top:246px}#left{top:auto;right:auto;left:50%;transform:translateX(-50%);bottom:23px;font-size:20px}#say{width:auto;white-space:normal}
+ #tool{height:auto;min-height:100dvh}#stage{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;gap:18px;align-content:center}.mid,#res{grid-column:1}#res{grid-row:2}#hear{position:absolute;right:16px;top:130px}#hear .tip{left:auto;right:0;transform:none}#tool:has(#row:not([hidden])) #hear{top:222px}.mid{height:auto}#three{flex-flow:row wrap;justify-content:center;grid-row:1;justify-self:center;gap:6px}#three button{min-width:0;padding:8px 13px}#three svg{width:52px}#three .shp{flex:0 0 100%;margin:0}#three b{font-size:17px}#stage:has(#three:not([hidden])) .mid{grid-row:2}#stage:has(#three:not([hidden])) #res{grid-row:3}#tool:has(#three:not([hidden])) #hear{top:246px}#left{top:auto;right:auto;left:50%;transform:translateX(-50%);bottom:23px;font-size:20px}#say{width:auto;white-space:normal}
  #res{max-width:300px;text-align:center;justify-self:center;min-height:130px}#tool:has(#row:not([hidden])) #res{display:none}.top{grid-template-columns:auto 1fr 48px}.tog{justify-self:center}#over{margin-right:0}#over span{display:none}
  #row{grid-column:1/-1;grid-row:2;margin-top:8px;gap:0}#row .qo{width:84px;padding:7px 1px}#row .qo b{font-size:14px;white-space:nowrap}#row .num{font-size:12px}}
 @media (max-width:540px){.opts.big{display:flex;gap:10px}.opts.big .qo{flex:1 1 auto}}
@@ -1252,9 +1252,10 @@ const say = t => { $('say').innerHTML = t && `<span>${t}</span>`; $('say').class
 function show(a) { countUp(a.score); glow(scol(a.score)); $('head').innerHTML = tight(a.head || ''); $('how').textContent = a.how || ''; $('pitch').innerHTML = pitches(part); $('res').classList.add('on'); again($('res'), 'new'); $('board').classList.remove('hit'); setMarks(a.marks || {}); }
 function chordUp() {
   hush();  CUR = listFor(P.sec)[P.i]; spellKey(P.key); $('name').innerHTML = bigName(CUR, P.i); $('name').title = P.mode === 'practice' ? (nomicNow ? 'Choose another key' : P.sec === 'triad' ? 'Choose another shape' : 'Choose another chord') : ''; $('name').disabled = P.mode === 'record';
-  $('capo').textContent = st.capo ? `Capo ${st.capo}` : ''; $('capo').hidden = !st.capo; if (P.sec === 'triad') { $('capo').textContent = INVS_W[P.inv]; $('capo').hidden = false; } got = []; bad = 0; $('res').classList.remove('on'); glow('var(--brand)'); setMarks({}); $('board').classList.remove('hit'); again($('name'), 'in-name'); paintDots();
+  $('capo').textContent = st.capo ? `Capo ${st.capo}` : ''; $('capo').hidden = !st.capo || P.sec === 'triad'; got = []; bad = 0; $('res').classList.remove('on'); glow('var(--brand)'); setMarks({}); $('board').classList.remove('hit'); again($('name'), 'in-name'); paintDots();
   $('three').hidden = P.sec !== 'triad' || nomicNow || P.mode === 'record';
-  if (!$('three').hidden) $('three').innerHTML = listFor('triad').map((c, i) => `<button type="button" data-v="${i}" aria-pressed="${i === P.i}">${icon(c, 72, true)}<b>${tight(nameHTML(c))}</b></button>`).join('');
+  if (!$('three').hidden) $('three').innerHTML = `<span class="shp">${INVS_W[P.inv]}</span>` + listFor('triad') // CJ Dec 26: the shape's name sits with the three diagrams
+    .map((c, i) => `<button type="button" data-v="${i}" aria-pressed="${i === P.i}">${icon(c, 72, true)}<b>${tight(nameHTML(c))}</b></button>`).join('');
   $('row').querySelectorAll('.qo').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.v === P.i)));
 }
 function chrome() {
@@ -1265,10 +1266,10 @@ function chrome() {
 // what one round is made of: a string number = pick it, 'strum' = strum the chord. Audition: open chords stay one strum
 const plan = () => P.mode === 'record' && P.sec !== 'triad' ? ['strum'] : [...played(), 'strum']; // CJ Dec 26: triads end with a strum too
 let part = [], miss = 0; // the picks of this round
-const ofS = s => `the ${sLabelAny(s)} string`;
+// CJ Dec 26: never name the string to pick (many students don't know which is the G string); the diagram lights it up
 function next(extra) { // ask for the next pick or strum
   const s = plan()[got.length % plan().length], pick = s !== 'strum'; H.one = pick; if (!got.length || got.length < plan().length) setMarks({}, pick ? s : -1); $('board').classList.toggle('one', pick);
-  if (extra !== undefined) say(extra); else say(pick ? `Pick ${ofS(s)}` : plan().length < 2 ? 'Strum once' : 'Now strum once');
+  if (extra !== undefined) say(extra); else say(pick ? 'Pick the string' : plan().length < 2 ? 'Strum once' : 'Now strum once');
 }
 function listen() { part = []; miss = 0; H.rec = null; H.cb = heard; next(); H.on = true; }
 function unsure() { if (++miss > 1) say('No clear note. Press a little firmer'); paintDots(); }
@@ -1277,7 +1278,7 @@ function heard(x, sr, old) {
   const s = pl[got.length]; let g;
   if (s === 'strum') { g = grade(x, sr); if (!g) return paintDots(); if (P.mode === 'record') return auditioned(g); }
   else { const q = gradePick(x, sr, old, s);
-    if (!q || q.all || q.other >= 0) if (miss < 2 || (q && q.all)) { miss++; paintDots(); if (!got.length) $('res').classList.remove('on'); return next(q && q.all ? 'One string at a time' : q ? `That was ${ofS(q.other)}. Pick ${ofS(s)}` : `No clear note. Pick ${ofS(s)} again`); } // asked again twice, then it counts
+    if (!q || q.all || q.other >= 0) if (miss < 2 || (q && q.all)) { miss++; paintDots(); if (!got.length) $('res').classList.remove('on'); return next(q && q.all ? 'One string at a time' : q ? 'That was a different string. Pick the bright one' : 'No clear note. Pick the string again'); } // asked again twice, then it counts
     miss = 0; g = q || 'none'; part.push(q); }
   if (!got.length) { $('res').classList.remove('on'); glow('var(--brand)'); }
   got.push(g); clearTimeout(timer); paintDots();
@@ -1289,7 +1290,7 @@ function heard(x, sr, old) {
     H.on = false; say('Next: ' + tight(said(listFor(P.sec)[after()])));
     const go = () => { if (demo) timer = setTimeout(go, 500); else if (over()) practiced(); else { P.i = after(); jump(); } }; timer = setTimeout(go, 4000); return;
   }
-  H.one = true; $('board').classList.add('one'); say(`Pick ${ofS(pl[0])} to go again`); // the score and suggestion stay up until they start again
+  H.one = true; $('board').classList.add('one'); say('Pick the string to go again'); // the score and suggestion stay up until they start again
   timer = setTimeout(() => { if (got.length === pl.length) { got = []; part = []; paintDots(); } }, 1000);
 }
 function start() {
