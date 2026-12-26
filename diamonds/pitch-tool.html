@@ -616,7 +616,7 @@ body:has(.ss-play){padding-block:4px 8px}
   <div class="sets locked" id="sets">
     <div class="krow"><span class="lab">Key</span><div class="keys" id="keys" role="group" aria-label="Key"></div><span class="ksoon" id="kCapo"></span></div>
   </div>
-  <button class="ss-go locked" id="bigGo" type="button">Start</button>
+  <button class="ss-go locked" id="bigGo" type="button">START</button>
 
   <div class="kchart ktop" id="kChart" aria-label="Chords in the key"></div>
   <div class="crow2" id="cRow">
@@ -2029,7 +2029,7 @@ spellKey(P.key);
 const keyHTML = n => n[0] + (n[1] ? `<span class="acc">${n[1] === 'b' ? '♭' : '♯'}</span>` : '');
 function renderSettings() {
   $('keys').innerHTML = KEYS.map((k, i) => `<button type="button" data-k="${i}" aria-pressed="${i === P.key}" ${COURSE[i] ? '' : 'disabled title="Coming soon"'} aria-label="${k.replace('b', ' flat')}">${keyHTML(k)}</button>`).join('');
-  $('bigGo').textContent = 'Start';
+  $('bigGo').textContent = 'START';
   $('kCapo').innerHTML = st.capo ? `Capo ${st.capo} · play the G shapes` : '';
 }
 // CJ Dec 3: "A♭ - G Capo 1", all 12 keys in order from C
@@ -2229,7 +2229,7 @@ function renderHeader() {
 function buttons() {
   const g = $('go');
   // CJ Dec 7: icon instead of words: green play when stopped/paused, red pause while playing (label on hover)
-  const lab = idle ? 'Start' : done ? 'Go again' : paused ? 'Resume' : 'Pause', playing = lab === 'Pause';
+  const lab = idle ? 'START' : done ? 'Go again' : paused ? 'Resume' : 'Pause', playing = lab === 'Pause';
   g.classList.toggle('pz', playing); g.title = lab + ' (Space)'; g.setAttribute('aria-label', lab);
   g.innerHTML = playing ? '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z"/></svg>';
   $('redo').disabled = !(done || running || paused) || P.mode !== 'record';
