@@ -1269,7 +1269,7 @@ let part = [], miss = 0; // the picks of this round
 // CJ Dec 26: never name the string to pick (many students don't know which is the G string); the diagram lights it up
 function next(extra) { // ask for the next pick or strum
   const s = plan()[got.length % plan().length], pick = s !== 'strum'; H.one = pick; if (!got.length || got.length < plan().length) setMarks({}, pick ? s : -1); $('board').classList.toggle('one', pick);
-  if (extra !== undefined) say(extra); else say(pick ? 'Pick the string' : plan().length < 2 ? 'Strum once' : 'Now strum once');
+  if (extra !== undefined) say(extra); else say(pick ? 'Pick string' : 'Strum once');
 }
 function listen() { part = []; miss = 0; H.rec = null; H.cb = heard; next(); H.on = true; }
 function unsure() { if (++miss > 1) say('No clear note. Press a little firmer'); paintDots(); }
@@ -1278,7 +1278,7 @@ function heard(x, sr, old) {
   const s = pl[got.length]; let g;
   if (s === 'strum') { g = grade(x, sr); if (!g) return paintDots(); if (P.mode === 'record') return auditioned(g); }
   else { const q = gradePick(x, sr, old, s);
-    if (!q || q.all || q.other >= 0) if (miss < 2 || (q && q.all)) { miss++; paintDots(); if (!got.length) $('res').classList.remove('on'); return next(q && q.all ? 'One string at a time' : q ? 'That was a different string. Pick the bright one' : 'No clear note. Pick the string again'); } // asked again twice, then it counts
+    if (!q || q.all || q.other >= 0) if (miss < 2 || (q && q.all)) { miss++; paintDots(); if (!got.length) $('res').classList.remove('on'); return next(q && q.all ? 'One string at a time' : q ? 'That was a different string. Pick the bright one' : 'No clear note. Pick string again'); } // asked again twice, then it counts
     miss = 0; g = q || 'none'; part.push(q); }
   if (!got.length) { $('res').classList.remove('on'); glow('var(--brand)'); }
   got.push(g); clearTimeout(timer); paintDots();
@@ -1290,7 +1290,7 @@ function heard(x, sr, old) {
     H.on = false; say('Next: ' + tight(said(listFor(P.sec)[after()])));
     const go = () => { if (demo) timer = setTimeout(go, 500); else if (over()) practiced(); else { P.i = after(); jump(); } }; timer = setTimeout(go, 4000); return;
   }
-  H.one = true; $('board').classList.add('one'); say('Pick the string to go again'); // the score and suggestion stay up until they start again
+  H.one = true; $('board').classList.add('one'); say('Pick string to go again'); // the score and suggestion stay up until they start again
   timer = setTimeout(() => { if (got.length === pl.length) { got = []; part = []; paintDots(); } }, 1000);
 }
 function start() {
