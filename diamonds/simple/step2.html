@@ -1081,7 +1081,7 @@ let busy = false;
 let tapAc = null;
 function tapTone(c, t) { // CJ Dec 26: no pitch in it, and not high: a low, muffled tap, like a fingertip on wood (softened noise, a few hundredths of a second)
   const n = Math.round(c.sampleRate * .045), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.min(1, i / (n * .05)) * Math.exp(-i / (n * .16));
-  const o = c.createBufferSource(), g = c.createGain(), f = [0, 1].map(() => { const q = c.createBiquadFilter(); q.type = 'lowpass'; q.frequency.value = 480; q.Q.value = -3; return q; }); o.buffer = b; g.gain.value = .6;
+  const o = c.createBufferSource(), g = c.createGain(), f = [0, 1].map(() => { const q = c.createBiquadFilter(); q.type = 'lowpass'; q.frequency.value = 700; q.Q.value = -3; return q; }); o.buffer = b; g.gain.value = 1.6;
   o.connect(f[0]).connect(f[1]).connect(g).connect(c.destination); o.start(t);
 }
 async function tap() {
