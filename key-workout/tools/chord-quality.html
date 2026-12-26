@@ -15,7 +15,7 @@
 /* Chord Clean-up: pick each string, then strum the chord once (CJ Dec 2: strings first); the mic checks notes, tuning, ring and buzz */
 :root{
   color-scheme:dark;
-  --bg:#000000; --surface:#181410; --fg:#f1ebe2; --muted:#a69b8d; --line:#2e2822;
+  --bg:#111111; --surface:#1f1f1f; --fg:#f1ebe2; --muted:#a69b8d; --line:#2e2822;
   --brand:#18CEFB; /* Don't Give Up blue */
   --good:#5cbf80; --warn:#e8a54a; --bad:#ef6a5e;
   --font:"DGU Digits","Outfit",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -44,7 +44,7 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--brand);outline
 .opt{display:flex;align-items:center;gap:10px}
 .opt .lab{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
 select{-webkit-appearance:none;-moz-appearance:none;appearance:none;font:inherit;font-size:16px;font-weight:600;background:rgba(0,0,0,.45) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23a69b8d' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 10px center/12px 8px!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:6px;padding:6px 32px 6px 10px!important;color:var(--fg);max-width:100%}
-select option,select optgroup{background:#000;color:var(--fg)}
+select option,select optgroup{background:#111111;color:var(--fg)}
 #chord{min-width:190px}
 #triOpt select{margin-right:6px}
 #input{min-width:190px;max-width:320px;text-overflow:ellipsis}
@@ -63,13 +63,13 @@ select option,select optgroup{background:#000;color:var(--fg)}
 .board svg{display:block;width:100%;height:auto}
 .hold{width:100%;max-width:520px;height:10px;border-radius:99px;background:var(--line);overflow:hidden}
 .hold i{display:block;height:100%;width:0;background:var(--brand);border-radius:99px}
-.meter{display:inline-block;width:120px;height:12px;border-radius:99px;background:#1d1a17;box-shadow:inset 0 0 0 1px #3a332c;overflow:hidden;flex:none}
+.meter{display:inline-block;width:120px;height:12px;border-radius:99px;background:#1f1f1f;box-shadow:inset 0 0 0 1px #3a332c;overflow:hidden;flex:none}
 .meter i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#2fd06b 0%,#2fd06b 62%,#f5c518 82%,#ff4d4d 100%);border-radius:99px;clip-path:inset(0 100% 0 0)}
 /* CJ Dec 18: a big coloured level bar under the diagram while the mic is listening, so they can see they're heard */
 .lvbig{display:flex;align-items:center;gap:10px;width:100%;max-width:360px;margin:2px auto 0;visibility:hidden}
 .lvbig.on{visibility:visible}
 .lvbig svg{width:22px;height:22px;flex:none;fill:var(--brand)}
-.lvbig .tr{flex:1;height:18px;border-radius:99px;background:#1d1a17;box-shadow:inset 0 0 0 1px #3a332c;overflow:hidden}
+.lvbig .tr{flex:1;height:18px;border-radius:99px;background:#1f1f1f;box-shadow:inset 0 0 0 1px #3a332c;overflow:hidden}
 .lvbig .tr i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#2fd06b 0%,#2fd06b 62%,#f5c518 82%,#ff4d4d 100%);clip-path:inset(0 100% 0 0)}
 /* CJ Dec 18: the how-to demo stays blue; once the real run starts it turns yellow like the other tools */
 .wrap.live{--brand:#e09a3e}
@@ -93,7 +93,7 @@ select option,select optgroup{background:#000;color:var(--fg)}
 .extag{font-size:16px;font-weight:600;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px}
 .wrap{position:relative}
 /* demo callout (CJ, Nov 17): one short instruction at a time, pointing at the part of the screen it describes */
-.coach{position:absolute;z-index:6;max-width:min(340px,86%);padding:9px 14px;border-radius:10px;background:#000;border:2px solid #18CEFB;color:#fff;font-size:18px;font-weight:500;box-shadow:0 6px 24px rgba(0,0,0,.6);line-height:1.3;text-align:center;pointer-events:none;opacity:0;transform:translateY(6px);transition:opacity .25s,transform .25s;font-family:inherit}
+.coach{position:absolute;z-index:6;max-width:min(340px,86%);padding:9px 14px;border-radius:10px;background:#111111;border:2px solid #18CEFB;color:#fff;font-size:18px;font-weight:500;box-shadow:0 6px 24px rgba(0,0,0,.6);line-height:1.3;text-align:center;pointer-events:none;opacity:0;transform:translateY(6px);transition:opacity .25s,transform .25s;font-family:inherit}
 .coach.on{opacity:1;transform:none;pointer-events:auto}.coach .cx{position:absolute;top:2px;right:4px;width:28px;height:28px;border:0;background:none;color:#fff;font:inherit;font-size:22px;line-height:1;cursor:pointer;opacity:.75;padding:0}.coach .cx:hover{opacity:1}.coach{padding-right:34px}.coach .ct{text-wrap:balance}
 .coach::before{content:"";position:absolute;left:var(--px,50%);top:calc(100% + 2px);width:3px;height:22px;background:#18CEFB;transform:translateX(-50%)}
 .coach::after{content:"";position:absolute;left:var(--px,50%);top:calc(100% + 22px);transform:translateX(-50%);border:9px solid transparent;border-bottom:0;border-top:11px solid #18CEFB}
@@ -134,7 +134,7 @@ select option,select optgroup{background:#000;color:var(--fg)}
 .err{color:var(--bad)}
 @media (max-width:560px){.row{grid-template-columns:96px minmax(0,1fr)}.srow{grid-template-columns:44px 22px 64px minmax(0,1fr);gap:8px}.lvl{display:none}.btn{min-width:104px;padding:9px 12px}}
 </style>
-<style>.kwopt{flex-basis:100%;align-items:flex-start}.kwopt .lab{padding-top:9px}.kwchips{display:flex;flex-wrap:wrap;gap:6px}.kwchips button{border:1px solid var(--line);background:rgba(0,0,0,.45);color:var(--muted);border-radius:8px;padding:7px 13px;font:600 16px/1.15 var(--font);display:flex;flex-direction:column;align-items:center}.kwchips button small{font-size:11px;font-weight:500;opacity:.8}.kwchips button{position:relative}.kwtip{display:none;position:absolute;z-index:20;top:calc(100% + 6px);left:50%;transform:translateX(-50%);background:#15120f;border:0;border-radius:10px;padding:8px 10px 6px;flex-direction:column;align-items:center;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.6)}.kwtip b{font-size:15px;color:#f2b25c;font-weight:700;line-height:1}@media (hover:hover){.kwchips button:hover .kwtip{display:flex}}.kwchips button.show .kwtip{display:flex}.kwchips button:hover{color:var(--fg)}.kwchips button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#001218}.kwprog{font-size:15px;font-weight:600;color:var(--brand);min-height:20px;letter-spacing:.04em}#kwList{display:flex;flex-direction:column;gap:4px;margin-top:10px}.kwrow{display:flex;justify-content:space-between;align-items:center;border:1px solid transparent;background:transparent;color:var(--fg);border-radius:8px;padding:8px 12px;font:700 22px/1 var(--font);cursor:pointer;text-align:left}.kwrow:hover{border-color:var(--line)}.kwrow.on{background:rgba(24,206,251,.08);border-color:rgba(24,206,251,.45)}.kwrow strong{font-size:26px}</style>
+<style>.kwopt{flex-basis:100%;align-items:flex-start}.kwopt .lab{padding-top:9px}.kwchips{display:flex;flex-wrap:wrap;gap:6px}.kwchips button{border:1px solid var(--line);background:rgba(0,0,0,.45);color:var(--muted);border-radius:8px;padding:7px 13px;font:600 16px/1.15 var(--font);display:flex;flex-direction:column;align-items:center}.kwchips button small{font-size:11px;font-weight:500;opacity:.8}.kwchips button{position:relative}.kwtip{display:none;position:absolute;z-index:20;top:calc(100% + 6px);left:50%;transform:translateX(-50%);background:#1f1f1f;border:0;border-radius:10px;padding:8px 10px 6px;flex-direction:column;align-items:center;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.6)}.kwtip b{font-size:15px;color:#f2b25c;font-weight:700;line-height:1}@media (hover:hover){.kwchips button:hover .kwtip{display:flex}}.kwchips button.show .kwtip{display:flex}.kwchips button:hover{color:var(--fg)}.kwchips button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#001218}.kwprog{font-size:15px;font-weight:600;color:var(--brand);min-height:20px;letter-spacing:.04em}#kwList{display:flex;flex-direction:column;gap:4px;margin-top:10px}.kwrow{display:flex;justify-content:space-between;align-items:center;border:1px solid transparent;background:transparent;color:var(--fg);border-radius:8px;padding:8px 12px;font:700 22px/1 var(--font);cursor:pointer;text-align:left}.kwrow:hover{border-color:var(--line)}.kwrow.on{background:rgba(24,206,251,.08);border-color:rgba(24,206,251,.45)}.kwrow strong{font-size:26px}</style>
 </head>
 <body>
 <div class="wrap">
@@ -663,7 +663,7 @@ function drawBoard() {
       const fill = mk || '#f1ebe2';
       g += `<g opacity="${dim ? 0.45 : 1}"><circle cx="${x}" cy="${y}" r="14" fill="${fill}"/>`;
       const n = NOTE[shapePc(s)];
-      g += `<text x="${x - (n.length > 1 ? 3 : 0)}" y="${y + 5}" text-anchor="middle" font-family="'DGU Digits',Outfit,sans-serif" font-weight="700" font-size="14" fill="#000">${n[0]}</text>`;
+      g += `<text x="${x - (n.length > 1 ? 3 : 0)}" y="${y + 5}" text-anchor="middle" font-family="'DGU Digits',Outfit,sans-serif" font-weight="700" font-size="14" fill="#111111">${n[0]}</text>`;
       if (n.length > 1) g += `<text x="${x + 5.5}" y="${y - 1}" text-anchor="middle" font-family="'DGU Digits',Outfit,sans-serif" font-weight="400" font-size="9" fill="#000">${n[1] === '#' ? '♯' : '♭'}</text>`;
       g += `</g>`;
     }
@@ -1381,7 +1381,7 @@ function dguTap(b){ if(!b||b.disabled||!b.getClientRects().length) return false;
 function dguNoFooter(host,wrap,on){
   const d=document, de=d.documentElement;
   if(!d.getElementById('dgu-nofoot')){ const s=d.createElement('style'); s.id='dgu-nofoot';
-    s.textContent='html[data-dgu-tool],html[data-dgu-tool] body,html[data-dgu-tool] #siteWrapper,html[data-dgu-tool] .site-wrapper,html[data-dgu-tool] main,html[data-dgu-tool] #page{background:#000!important}'+
+    s.textContent='html[data-dgu-tool],html[data-dgu-tool] body,html[data-dgu-tool] #siteWrapper,html[data-dgu-tool] .site-wrapper,html[data-dgu-tool] main,html[data-dgu-tool] #page{background:#111111!important}'+
       'html[data-dgu-tool] footer,html[data-dgu-tool] #footer-sections,html[data-dgu-tool] .dgu-below{display:none!important}'+
       'html[data-dgu-tool] .dgu-sec{min-height:0!important}html[data-dgu-tool] .dgu-sec .content-wrapper{padding-bottom:0!important}'+
       'html[data-dgu-tool] .dgu-sec .fluid-engine{grid-template-rows:none!important;grid-auto-rows:auto!important}';
@@ -1414,13 +1414,13 @@ function dguNoFooter(host,wrap,on){
 function prep(host,done){ if(getComputedStyle(host).position==='static') host.style.position='relative';
   var rt=host.getRootNode(), d=host.ownerDocument;
   if(!(rt.querySelector?rt:d).querySelector('#dgu-cin-css')){ var st=d.createElement('style'); st.id='dgu-cin-css';
-    st.textContent='div.prep{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(0,0,0,.96);color:#fff;font-size:clamp(40px,7vw,68px);font-weight:700;line-height:1;transition:opacity .2s}'+
+    st.textContent='div.prep{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(17,17,17,.96);color:#fff;font-size:clamp(40px,7vw,68px);font-weight:700;line-height:1;transition:opacity .2s}'+
       'div.prep.go{color:#fff}div.prep .cin{display:flex;gap:12px;justify-content:center}div.prep .cin i{width:12px;height:12px;border-radius:50%;background:#2a2520;transition:background .08s,box-shadow .08s}'+
       'div.prep .cin i.on{background:var(--accent,#e09a3e);box-shadow:0 0 9px var(--accent,#e09a3e)}';
     (rt.host?rt:d.head).appendChild(st); }
   var o=host.querySelector(':scope > .prep'); if(!o){ o=d.createElement('div'); o.className='prep'; o.setAttribute('aria-live','assertive'); host.appendChild(o); }
   // background = the tool's own colour behind it (CJ: Chord Trainer's Ready box must match the tool)
-  var bg='#000', e=host; while(e&&e.nodeType===1){ var c=getComputedStyle(e).backgroundColor; if(c&&c!=='transparent'&&!/rgba\([^)]*,\s*0\)$/.test(c)){ bg=c; break; } e=e.parentElement||(e.getRootNode()&&e.getRootNode().host); }
+  var bg='#111111', e=host; while(e&&e.nodeType===1){ var c=getComputedStyle(e).backgroundColor; if(c&&c!=='transparent'&&!/rgba\([^)]*,\s*0\)$/.test(c)){ bg=c; break; } e=e.parentElement||(e.getRootNode()&&e.getRootNode().host); }
   // CJ Nov 22: never a separate Ready screen. The tool stays visible; "Ready" + dots only cover the prompt line
   // (Steps Drill / Find the Number #ask, Numbers Play Along #main, Chord Trainer chord name .nm), like Find the Note.
   // CJ Nov 23: where the tool has room, Ready sits ON the diagram / game area itself (host.dataset.cinAt = its selector)

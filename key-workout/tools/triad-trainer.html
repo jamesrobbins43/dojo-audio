@@ -13,10 +13,10 @@
 /* Layout: string-set picker + setlist-style levels; in session, prompt card on the left, rosewood chord diagram on the right */
 :root{
   color-scheme:dark;
-  --bg:#000000; --surface:#181410; --fg:#f1ebe2; --muted:#a69b8d; --line:#2e2822;
+  --bg:#111111; --surface:#1f1f1f; --fg:#f1ebe2; --muted:#a69b8d; --line:#2e2822;
   --brand:#18CEFB; /* Don't Give Up blue (dontgiveup.pro buttons) */
   --accent:#e09a3e; --accent-ink:#1a120a; --accent-soft:#3a2a16; --good:#5cbf80;
-  --wood:#000000; --wood-2:#000000; --fret:#c9c3b8; --string:#e9e2d4; --inlay:#e8dcc4;
+  --wood:#111111; --wood-2:#111111; --fret:#c9c3b8; --string:#e9e2d4; --inlay:#e8dcc4;
   --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
   --body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
   --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
@@ -88,7 +88,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .speed select{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 6px}
 /* dropdowns: see-through black so the panel shows through, softer border; the opened list stays solid black (matches the other Dojo tools) */
 .sets select,.panel select{-webkit-appearance:none;-moz-appearance:none;appearance:none;background:rgba(0,0,0,.45) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23a69b8d' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 10px center/12px 8px!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:6px;padding:6px 32px 6px 10px!important;color:var(--fg)}
-.sets select option,.panel select option{background:#000;color:var(--fg)}
+.sets select option,.panel select option{background:#111111;color:var(--fg)}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:14px}
 .field{display:flex;flex-direction:column;gap:6px}
 .field label{font-weight:600;font-size:14px}

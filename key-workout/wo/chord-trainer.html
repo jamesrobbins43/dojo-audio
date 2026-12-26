@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<style>html,body{background:#000;margin:0}body{padding:6px 0 28px}</style>
+<style>html,body{background:#111111;margin:0}body{padding:6px 0 28px}</style>
 <script>(function(){var k=+new URLSearchParams(location.search).get("key");if(!(k>=0&&k<12))k=7;var N=["C","D♭","D","E♭","E","F","G♭","G","A♭","A","B♭","B"],SH={C:0,A:9,G:7,E:4,D:2},own={7:"G",0:"C",2:"D",4:"E"}[k];window.KWOC_NAME=N[k];window.KWOC_OPTS=[];window.KWOC_CAPO=0;var LI=[0,1,1,2,2,3,4,4,5,5,6,6][k],IV=[0,2,4,5,7,9,11],NAT=[0,2,4,5,7,9,11],Q=["","m","m","","","m","°"];window.KWT_DIA=IV.map(function(x,d){var pc=(k+x)%12,l=(LI+d)%7,a=((pc-NAT[l]+18)%12)-6;return ("CDEFGAB"[l]+(a<0?"b":a>0?"#":"")).replace("Cb","B")+Q[d];});if(own){window.KWOC=own;return;}Object.keys(SH).forEach(function(sh){var c=(k-SH[sh]+12)%12;if(c<=7)window.KWOC_OPTS.push({shape:sh,capo:c});});window.KWOC_OPTS.sort(function(a,b){return a.capo-b.capo});window.KWOC=window.KWOC_OPTS[0].shape;})();</script>
 </head><body>
 
   
-    <div id="dgu-chord-learner" style="background:#000"></div>
+    <div id="dgu-chord-learner" style="background:#111111"></div>
 <script>
 (function () {
   var host = document.getElementById('dgu-chord-learner');
@@ -26,7 +26,7 @@
   root.innerHTML = '\
 <style>\
 :host { all: initial; display: block; }\
-.w { --bg:#000; --ink:#f2f2f2; --mute:#8c8c8c; --dim:#3a3a3a; --line:#303030; --card:#1b1b1b; --blue:#18CEFB;\
+.w { --bg:#111111; --ink:#f2f2f2; --mute:#8c8c8c; --dim:#3a3a3a; --line:#303030; --card:#1b1b1b; --blue:#18CEFB;\
   background: var(--bg); color: var(--ink); font-family: "DGU Digits", Outfit, "Helvetica Neue", Arial, sans-serif; font-size: 15px; line-height: 1.4;\
   max-width: 1280px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-right, 0px)) 32px max(16px, env(safe-area-inset-left, 0px)); box-sizing: border-box; -webkit-font-smoothing: antialiased; }\
 .w *, .w *::before, .w *::after { box-sizing: border-box; }\
@@ -307,7 +307,7 @@ select option { background: #141414; color: #fff; }\
 .w.ss-play .stage > .now { grid-column: 1 / -1; }\
 .w.ss-play .stage > .now > .tag { display: none; }\
 .w.ss-play > .gh, .w.ss-play > #board { display: none !important; }\
-.w.ss-play .btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; background: #000; border-radius: 14px; padding: 14px 16px; margin-top: 44px; }\
+.w.ss-play .btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; background: #111111; border-radius: 14px; padding: 14px 16px; margin-top: 44px; }\
 .w.light.ss-play .btns { background: #e6e2da; }\
 .w.ss-play .btns .btn { flex: 0 0 auto; width: auto; padding-left: 22px; padding-right: 22px; }\
 .pkc { display: flex; flex-wrap: wrap; justify-content: center; align-items: start; column-gap: clamp(10px,2.6vw,30px); row-gap: 8px; text-align: center; line-height: 1.05; margin: 4px auto 30px; }\
@@ -340,8 +340,8 @@ select option { background: #141414; color: #fff; }\
 .pills button[aria-pressed=true] { background: var(--blue); border-color: var(--blue); color: #141414; }\
 #tsets { flex-wrap: nowrap; gap: 4px; } #tsets button { flex: 0 1 auto; min-width: 0; padding: 6px 7px; font-size: 14px; white-space: nowrap; letter-spacing: -.01em; }\
 .w:not(.t-ts) .tsf { display: none !important; }\
-.coach { position: absolute; z-index: 6; max-width: min(340px, 86%); padding: 9px 14px; border-radius: 10px; background: #000; border: 2px solid #18CEFB; color: #fff; font-size: 18px; font-weight: 500; box-shadow: 0 6px 24px rgba(0,0,0,.6); line-height: 1.3; text-align: center; pointer-events: none; opacity: 0; transform: translateY(6px); transition: opacity .25s, transform .25s; font-family: inherit; }\
-.coach.on { opacity: 1; transform: none; pointer-events: auto; } .coach .cx{position:absolute;top:2px;right:4px;width:28px;height:28px;border:0;background:none;color:#fff;font:inherit;font-size:22px;line-height:1;cursor:pointer;opacity:.75;padding:0}.coach .cx:hover{opacity:1}.coach{padding-right:34px}.coach .ct{text-wrap:balance}.coach{padding-right:34px!important}.prep{position:absolute;inset:0;z-index:7;display:grid;place-items:center;background:rgba(0,0,0,.86);color:#fff;font-size:clamp(56px,11vw,120px);font-weight:700;line-height:1;pointer-events:none;opacity:0;transition:opacity .35s}.prep.on{opacity:1}.prep.go{color:#18CEFB}.prep.out{transition:opacity .7s;opacity:0}.vs{margin:6px 0 4px}.vsq{font-size:clamp(20px,3vw,26px);font-weight:700;line-height:1.2;margin:4px 0 14px;text-wrap:balance}.vtw{position:relative;padding-top:40px;margin-right:30px}.vcue{position:absolute;right:0;top:0;transform:translateX(50%);display:flex;flex-direction:column;align-items:center;color:var(--mute);font-weight:700;font-size:14px;letter-spacing:.1em;line-height:1}.vcue::after{content:"";margin-top:6px;border:7px solid transparent;border-bottom:0;border-top:10px solid currentColor}.vtw.hit .vcue{color:#e09a3e}.vtr{position:relative;height:64px;border-radius:12px 0 0 12px;border:2px solid var(--line);overflow:hidden}.vfl{position:absolute;top:0;bottom:0;left:0;width:0;background:#e09a3e}.vsn{color:var(--mute);font-size:15px;margin:12px 0 0;min-height:22px}.vsn.bad{color:#ff5c5c}.vsq.ok{color:#3ccf6e}\
+.coach { position: absolute; z-index: 6; max-width: min(340px, 86%); padding: 9px 14px; border-radius: 10px; background: #111111; border: 2px solid #18CEFB; color: #fff; font-size: 18px; font-weight: 500; box-shadow: 0 6px 24px rgba(0,0,0,.6); line-height: 1.3; text-align: center; pointer-events: none; opacity: 0; transform: translateY(6px); transition: opacity .25s, transform .25s; font-family: inherit; }\
+.coach.on { opacity: 1; transform: none; pointer-events: auto; } .coach .cx{position:absolute;top:2px;right:4px;width:28px;height:28px;border:0;background:none;color:#fff;font:inherit;font-size:22px;line-height:1;cursor:pointer;opacity:.75;padding:0}.coach .cx:hover{opacity:1}.coach{padding-right:34px}.coach .ct{text-wrap:balance}.coach{padding-right:34px!important}.prep{position:absolute;inset:0;z-index:7;display:grid;place-items:center;background:rgba(17,17,17,.86);color:#fff;font-size:clamp(56px,11vw,120px);font-weight:700;line-height:1;pointer-events:none;opacity:0;transition:opacity .35s}.prep.on{opacity:1}.prep.go{color:#18CEFB}.prep.out{transition:opacity .7s;opacity:0}.vs{margin:6px 0 4px}.vsq{font-size:clamp(20px,3vw,26px);font-weight:700;line-height:1.2;margin:4px 0 14px;text-wrap:balance}.vtw{position:relative;padding-top:40px;margin-right:30px}.vcue{position:absolute;right:0;top:0;transform:translateX(50%);display:flex;flex-direction:column;align-items:center;color:var(--mute);font-weight:700;font-size:14px;letter-spacing:.1em;line-height:1}.vcue::after{content:"";margin-top:6px;border:7px solid transparent;border-bottom:0;border-top:10px solid currentColor}.vtw.hit .vcue{color:#e09a3e}.vtr{position:relative;height:64px;border-radius:12px 0 0 12px;border:2px solid var(--line);overflow:hidden}.vfl{position:absolute;top:0;bottom:0;left:0;width:0;background:#e09a3e}.vsn{color:var(--mute);font-size:15px;margin:12px 0 0;min-height:22px}.vsn.bad{color:#ff5c5c}.vsq.ok{color:#3ccf6e}\
 .coach::before { content: ""; position: absolute; left: var(--px, 50%); top: calc(100% + 2px); width: 3px; height: 22px; background: #18CEFB; transform: translateX(-50%); }\
 .coach::after { content: ""; position: absolute; left: var(--px, 50%); top: calc(100% + 22px); transform: translateX(-50%); border: 9px solid transparent; border-bottom: 0; border-top: 11px solid #18CEFB; }\
 .coach.below::before { top: auto; bottom: calc(100% + 2px); }\
@@ -539,7 +539,7 @@ select option { background: #141414; color: #fff; }\
   }
 
   var PAL = {
-    dark: { fret: '#3a3a3a', nut: '#d9d9d9', pos: '#555', lab: '#8c8c8c', str: '#9a9a9a', off: '#2e2e2e', x: '#5a5a5a', opt: '#4a4a4a', ring: '#d9d9d9', dot: '#fff', dt: '#000' },
+    dark: { fret: '#3a3a3a', nut: '#d9d9d9', pos: '#555', lab: '#8c8c8c', str: '#9a9a9a', off: '#2e2e2e', x: '#5a5a5a', opt: '#4a4a4a', ring: '#d9d9d9', dot: '#fff', dt: '#111111' },
     light: { fret: '#cfcbc3', nut: '#222', pos: '#a8a49c', lab: '#6e6a63', str: '#555', off: '#d9d5cd', x: '#9a968e', opt: '#bdb9b1', ring: '#333', dot: '#111', dt: '#fff' }
   };
   var SN = ['E', 'A', 'D', 'G', 'B', 'E'];
@@ -571,7 +571,7 @@ select option { background: #141414; color: #fff; }\
         var cy = y0 + fh * (v - pos + .5), a = c.anchor.indexOf(i) > -1;
         s += dot(x, v, a ? '#18CEFB' : K.dot);
         var t = c.fingers && c.fingers[i] ? c.fingers[i] : c.root === i ? c.rl : '';
-        if (t) s += '<text x="' + x + '" y="' + (cy + 3.2) + '" text-anchor="middle" font-size="8.5" font-weight="700" font-family="DGU Digits, Outfit, Arial, sans-serif" fill="' + (a ? '#000' : K.dt) + '">' + t + '</text>';
+        if (t) s += '<text x="' + x + '" y="' + (cy + 3.2) + '" text-anchor="middle" font-size="8.5" font-weight="700" font-family="DGU Digits, Outfit, Arial, sans-serif" fill="' + (a ? '#111111' : K.dt) + '">' + t + '</text>';
       }
     }
     return s + '</svg>';
@@ -1907,7 +1907,7 @@ function dguTap(b){ if(!b||b.disabled||!b.getClientRects().length) return false;
 function dguNoFooter(host,wrap,on){
   const d=document, de=d.documentElement;
   if(!d.getElementById('dgu-nofoot')){ const s=d.createElement('style'); s.id='dgu-nofoot';
-    s.textContent='html[data-dgu-tool],html[data-dgu-tool] body,html[data-dgu-tool] #siteWrapper,html[data-dgu-tool] .site-wrapper,html[data-dgu-tool] main,html[data-dgu-tool] #page{background:#000!important}'+
+    s.textContent='html[data-dgu-tool],html[data-dgu-tool] body,html[data-dgu-tool] #siteWrapper,html[data-dgu-tool] .site-wrapper,html[data-dgu-tool] main,html[data-dgu-tool] #page{background:#111111!important}'+
       'html[data-dgu-tool] footer,html[data-dgu-tool] #footer-sections,html[data-dgu-tool] .dgu-below{display:none!important}'+
       'html[data-dgu-tool] .dgu-sec{min-height:0!important}html[data-dgu-tool] .dgu-sec .content-wrapper{padding-bottom:0!important}'+
       'html[data-dgu-tool] .dgu-sec .fluid-engine{grid-template-rows:none!important;grid-auto-rows:auto!important}';
@@ -1940,13 +1940,13 @@ function dguNoFooter(host,wrap,on){
 function prep(host,done){ if(getComputedStyle(host).position==='static') host.style.position='relative';
   var rt=host.getRootNode(), d=host.ownerDocument;
   if(!(rt.querySelector?rt:d).querySelector('#dgu-cin-css')){ var st=d.createElement('style'); st.id='dgu-cin-css';
-    st.textContent='div.prep{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(0,0,0,.96);color:#fff;font-size:clamp(40px,7vw,68px);font-weight:700;line-height:1;transition:opacity .2s}'+
+    st.textContent='div.prep{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(17,17,17,.96);color:#fff;font-size:clamp(40px,7vw,68px);font-weight:700;line-height:1;transition:opacity .2s}'+
       'div.prep.go{color:#fff}div.prep .cin{display:flex;gap:12px;justify-content:center}div.prep .cin i{width:12px;height:12px;border-radius:50%;background:#2a2520;transition:background .08s,box-shadow .08s}'+
       'div.prep .cin i.on{background:var(--accent,#e09a3e);box-shadow:0 0 9px var(--accent,#e09a3e)}';
     (rt.host?rt:d.head).appendChild(st); }
   var o=host.querySelector(':scope > .prep'); if(!o){ o=d.createElement('div'); o.className='prep'; o.setAttribute('aria-live','assertive'); host.appendChild(o); }
   // background = the tool's own colour behind it (CJ: Chord Trainer's Ready box must match the tool)
-  var bg='#000', e=host; while(e&&e.nodeType===1){ var c=getComputedStyle(e).backgroundColor; if(c&&c!=='transparent'&&!/rgba\([^)]*,\s*0\)$/.test(c)){ bg=c; break; } e=e.parentElement||(e.getRootNode()&&e.getRootNode().host); }
+  var bg='#111111', e=host; while(e&&e.nodeType===1){ var c=getComputedStyle(e).backgroundColor; if(c&&c!=='transparent'&&!/rgba\([^)]*,\s*0\)$/.test(c)){ bg=c; break; } e=e.parentElement||(e.getRootNode()&&e.getRootNode().host); }
   // CJ Nov 22: never a separate Ready screen. The tool stays visible; "Ready" + dots only cover the prompt line
   // (Steps Drill / Find the Number #ask, Numbers Play Along #main, Chord Trainer chord name .nm), like Find the Note.
   // CJ Nov 23: where the tool has room, Ready sits ON the diagram / game area itself (host.dataset.cinAt = its selector)
