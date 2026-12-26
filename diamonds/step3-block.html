@@ -454,7 +454,7 @@ function drawExample(i=0,step=-1){
   clearTimeout(demoT);
   if(AUD_ONLY&&drawExample.aud){ clearInterval(demoTick); demoTick=null; return drawExample.aud(); } // Daily Audition: today's progression instead of the example
   const host=$('card').closest('.wrap'), next=(ms,a,b)=>{ demoT=setTimeout(()=>drawExample(a,b),ms); };
-  if(i>=4){ clearInterval(demoTick); demoTick=null; coach(host,ssGo($('nextBtn')),'Press Start when ready'); demoT=setTimeout(()=>coach(host,null),6000); return; } // plays through twice, then stops (CJ)
+  if(i>=4){ clearInterval(demoTick); demoTick=null; coach(host,ssGo($('nextBtn')),'Press START when ready'); demoT=setTimeout(()=>coach(host,null),6000); return; } // plays through twice, then stops (CJ)
   $('card').parentNode.classList.add('demo');
   $('progress').innerHTML=`<span class="tag">Example: <span style="color:#18CEFB;font-size:16px">Play Along</span></span>`; // which part is showing (CJ Nov 17)
   if(i%2===0){ next(0,i+1,-1); return; } // Rhythm Play Along: no Number drill in the example (CJ, Dec 2 2026)
@@ -472,9 +472,9 @@ function drawExample(i=0,step=-1){
     $('main').innerHTML='<div class="slots narrow">'+['1','4','5','4'].map(n=>`<div class="slot ex"><div class="row one"><span class="cw"><span class="hm"></span>${lab(settings.useNums?n:LETTER[n])}</span></div><div class="cnt"></div></div>`).join('')+'</div>';
     let k=0; const tick=()=>{ const sl=$('main').querySelectorAll('.slot.ex'); if(sl.length<4){ demoX(); return; } sl.forEach(x=>x.querySelector('.cnt').innerHTML=''); const si=Math.floor(k/4)%4, bib=k%4; sl[si].querySelector('.cnt').innerHTML=`<span>${bib+1}</span>`; placeCount(si,[{n:'',at:0,b:4}],bib); k++; };
     clearInterval(demoTick); tick(); demoTick=setInterval(tick,850);
-    demoBar(35000); coach(host,$('main').querySelector('.slot .cw'),'Play along: strum each chord with the band, one bar each.',true); next(11000,i,2); // no beat-count box (CJ Nov 17)
+    demoBar(35000); coach(host,$('main').querySelector('.slot .cw'),'Strum each chord with the band, right when it changes.',true); next(11000,i,2); // no beat-count box (CJ Nov 17)
   }else if(step===1){ coach(host,$('main').querySelector('.cnt span'),'This small number counts the beats: 1, 2, 3, 4.',true); next(11000,i,2); }
-  else { coach(host,$('chart'),(settings.useNums?'Bit by bit the names, the key and the count go away, until you play from the numbers alone.':'Bit by bit the key and the count go away, until you play from memory.'),true); $('chart').classList.add('off'); next(13000,i+1,-1); }
+  else { coach(host,$('main').querySelector('.slots')||$('chart'),(settings.useNums?'The names, the key and the count will disappear, so you learn to play from the numbers alone.':'The key and the count will disappear, so you learn to play from memory.'),true); $('chart').classList.add('off'); next(13000,i+1,-1); }
 }
 async function start(){
   ssPlay();
@@ -1259,7 +1259,7 @@ function dgSvg(fr,st){ const pl=fr.filter(f=>f>0), hi=pl.length?Math.max(...pl):
   let s='<svg viewBox="0 0 50 62" aria-hidden="true">';
   for(let k=0;k<=4;k++) s+=`<line x1="${X(0)}" x2="${X(5)}" y1="${Y(k)}" y2="${Y(k)}" stroke="#6d665e" stroke-width="${k===0&&base===1?2.4:1}"/>`;
   for(let i=0;i<6;i++) s+=`<line x1="${X(i)}" x2="${X(i)}" y1="${Y(0)}" y2="${Y(4)}" stroke="#6d665e" stroke-width="1"/>`;
-  if(base>1) s+=`<text x="0" y="${Y(0)+8}" font-size="8" fill="#9a9188">${base}</text>`;
+  /* CJ Dec 25: triads on the higher strings = fret number on the RIGHT */ const hiTri=fr[0]<0&&fr[1]<0&&fr[2]<0; if(hiTri) s=s.replace('<svg ','<svg overflow="visible" style="overflow:visible" '); if(base>1) s+=hiTri?`<text x="${X(5)+8}" y="${Y(0)+8}" font-size="8" fill="#9a9188">${base}</text>`:`<text x="0" y="${Y(0)+8}" font-size="8" fill="#9a9188">${base}</text>`;
   fr.forEach((f,i)=>{ const c=st&&C[st[i]], dim='#bdb6ab';
     if(f<0) s+=`<text x="${X(i)}" y="9" font-size="9" fill="#9a9188" text-anchor="middle">\u00d7</text>`;
     else if(f===0) s+=`<circle cx="${X(i)}" cy="6" r="3" fill="${c||'none'}" stroke="${c||dim}" stroke-width="1.3"/>`;
@@ -2157,8 +2157,8 @@ VS.n++; vsRound(1+Math.random()*1.6);
 }
 function vsDone(){
 const r=[...VS.res].sort((a,b)=>a-b), mid=r[1], dv=r.map(v=>Math.abs(v-mid)).sort((a,b)=>a-b), spread=dv[1];
-if(spread>.06) return vsEnd('Those strums were pretty spread out. Press Start to try again.');
-if(Math.abs(mid)>.25) return vsEnd(`That came out ${Math.round(Math.abs(mid)*1000)} ms ${mid>0?'late':'early'}. Press Start to try again.`);
+if(spread>.06) return vsEnd('Those strums were pretty spread out. Press START to try again.');
+if(Math.abs(mid)>.25) return vsEnd(`That came out ${Math.round(Math.abs(mid)*1000)} ms ${mid>0?'late':'early'}. Press START to try again.`);
 CAL=Math.max(0,mid); syncStore(CAL); rsSyncUI();
 vsEnd(null);
 }

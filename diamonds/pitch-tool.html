@@ -1197,9 +1197,9 @@ function drawBoard() {
   const W = 260, H = 50 + nF * 59 + 14, x0 = 42, x1 = W - 42, y0 = 50, y1 = H - 14; // 59 = one fret, as before
   const fh = (y1 - y0) / nF, sx = s => x0 + (x1 - x0) * s / 5;
   const col = { good: 'var(--good)', warn: 'var(--warn)', bad: 'var(--bad)' };
-  let g = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(c.label)} chord shape">`;
+  let g = `<svg viewBox="0 0 ${W} ${H}" role="img"${c.group === 'triad' ? ' overflow="visible" style="overflow:visible"' : ''} aria-label="${esc(c.label)} chord shape">`;
   for (let i = 0; i <= nF; i++) { const y = y0 + i * fh; g += `<line x1="${sx(0)}" y1="${y}" x2="${sx(5)}" y2="${y}" stroke="#6d655c" stroke-width="${i === 0 && first === 1 ? 3 : 1.5}"/>`; }
-  if (first > 1) g += `<text x="${x0 - 14}" y="${y0 + fh / 2 + 7}" text-anchor="end" font-family="'DGU Digits',Outfit,sans-serif" font-size="20" fill="#a69b8d"><tspan font-weight="600">${first}</tspan><tspan font-size="14" font-weight="300" fill="#8a8178">fr</tspan></text>`;
+  if (first > 1) g += `<text x="${c.group === 'triad' ? x1 + 28 : x0 - 14}" y="${y0 + fh / 2 + 7}" text-anchor="${c.group === 'triad' ? 'start' : 'end'}" font-family="'DGU Digits',Outfit,sans-serif" font-size="20" fill="#a69b8d"><tspan font-weight="600">${first}</tspan><tspan font-size="14" font-weight="300" fill="#8a8178">fr</tspan></text>`;
   for (let s = 0; s < 6; s++) {
     const on = fr[s] >= 0, x = sx(s), dim = !on || (cur >= 0 && cur !== s);
     const op = !on ? 0.15 : dim ? 0.28 : 1; // CJ Dec 21: grayed-out parts darker (was .28 / .45)
@@ -2013,7 +2013,7 @@ function cardSVG(c) {
     if (f < 0) g += `<text x="${x}" y="${Y0 - 5}" text-anchor="middle" font-size="12" fill="#777">×</text>`;
     else if (f === 0) g += `<circle cx="${x}" cy="${Y0 - 9}" r="4" fill="none" stroke="#d9d9d9" stroke-width="1.5"/>`;
     else g += `<circle cx="${x}" cy="${Y0 + (f - base + .5) * DY}" r="6.6" fill="${blue ? '#18CEFB' : '#fff'}"/>`; });
-  if (base > 1) g += `<text x="${X0 - 4}" y="${Y0 + .5 * DY + 4}" text-anchor="end" font-size="12.5" font-family="'DGU Digits',Outfit,sans-serif" fill="#a69b8d">${base}fr</text>`;
+  if (base > 1) g += `<text x="${c.group === 'triad' ? X0 + 5 * DX + 10 : X0 - 4}" y="${Y0 + .5 * DY + 4}" text-anchor="${c.group === 'triad' ? 'start' : 'end'}" font-size="12.5" font-family="'DGU Digits',Outfit,sans-serif" fill="#a69b8d">${base}fr</text>`;
   return g + '</svg>';
 }
 
