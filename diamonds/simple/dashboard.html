@@ -27,7 +27,7 @@ h2{margin:0 0 18px;font-size:26px;font-weight:600}
 .pn{border-radius:16px;padding:6px 10px 8px;min-width:76px;text-align:center}button.pn:hover{background:#1f1f1f}button.pn[aria-pressed=true]{background:#2a2a2a}
 .pn .n{display:block;font-size:clamp(17px,4cqw,21px);line-height:1.25;font-weight:600;color:var(--soft)}.pn .v{display:block;font-size:clamp(31px,8.4cqw,46px);line-height:1.1;font-weight:700}.pn .v small{font-size:.5em;font-weight:500}
 .sq .all0{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:none!important}.all0 .v{font-size:clamp(42px,14cqw,78px);line-height:1}.all0:hover .n,.all0[aria-pressed=true] .n{color:var(--fg)}
-.sel{text-align:center}.sel h2{margin:0;font-size:30px;line-height:1.2}.sel p{margin:6px 0 24px;font:20px/1.5 var(--body);color:var(--soft)}.side{min-width:0}.side .mid{margin-bottom:28px}
+.sel{text-align:center}.sel h2{margin:0;font-size:30px;line-height:1.2}.sel p{margin:6px 0 24px;font:20px/1.5 var(--body);color:var(--soft)}.side{min-width:0}.side .mid{margin-bottom:22px}
 @container(max-width:430px){.dg{grid-template-columns:64px minmax(0,1fr) 64px;gap:2px}.pn{min-width:64px;padding:6px 2px 8px}.all0 .n{font-size:15px}.all0 .v{font-size:38px}}
 @media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}}
 .plot{min-width:0;container-type:inline-size}@container(max-width:490px){.xs .h{display:none}}.area{position:relative;height:230px;margin:0 26px 0 58px}.area svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -39,6 +39,8 @@ h2{margin:0 0 18px;font-size:26px;font-weight:600}
 .card .n{display:block;font-size:19px;font-weight:600;color:var(--soft)}.card .v{display:block;font-size:46px;line-height:1.2;font-weight:700}.card .v small{font-size:.48em;font-weight:500}.card .c{display:block;font:600 18px/1.4 var(--body)}
 .row5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--gap);margin-bottom:var(--gap)}
 .row5 .card{padding:20px 16px 18px;width:100%}.sl0{position:relative;display:block;height:50px;margin:18px 11px 0}.sl0>*{position:absolute}.sl0 .t{left:-11px;right:-11px;top:9px;height:4px;border-radius:2px;background:#3b3b3b}.sl0 .f{top:8px;height:6px}.sl0 .o{top:2px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:#1f1f1f;border:3px solid var(--muted)}.sl0 .p{top:0;width:22px;height:22px;margin-left:-11px;border-radius:50%;box-shadow:0 0 0 3px #1f1f1f}.sl0 .w{top:26px;transform:translateX(-50%);font-size:17px;font-weight:600;color:var(--muted)}
+.kt{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:18px}.kt button{min-width:52px;min-height:44px;padding:8px 14px;border-radius:12px;background:var(--card);font-size:19px;font-weight:600;color:var(--soft)}.kt button:hover{background:#2e2e2e}.kt [aria-pressed=true]{background:var(--brand);color:#001218}
+.wkn{margin:14px 0 0;text-align:center;font:16px/1.5 var(--body);color:var(--muted)}
 .parts{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 44px;margin:26px 0 0;text-align:center}.parts b{display:block;font-size:30px;line-height:1.2}.parts span{font:17px var(--body);color:var(--soft)}
 .next{background:var(--card);border-radius:18px;padding:24px 28px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px 32px}.next>div{flex:1 1 260px}.next h2{margin:0;line-height:1.25}.next p{margin:6px 0 0;font:18px/1.5 var(--body);color:var(--soft)}
 .go{display:inline-block;background:var(--brand);color:#001218;border-radius:999px;padding:13px 34px;font-size:18px;font-weight:700;letter-spacing:.04em;text-decoration:none}.go:hover{background:#6fe0fd}
@@ -197,26 +199,26 @@ const acc=t=>esc(t[0])+(t[1]==='b'||t[1]==='#'?`<span class="acc">${t[1]==='b'?'
 const one=t=>acc(t)+(/m$/.test(t)?'<span class="m">m</span>':'');
 const chord=t=>{t=String(t).slice(0,14);const p=t.split(' ');if(p[1])return one(p[0])+`<span class="two">${one(p[1])}</span>`;const s=t.split('/');return one(s[0])+(s[1]?`<span class="sl">/</span><span class="bs">${acc(s[1])}</span>`:'')};
 const pct=v=>`<span class="v" style="color:${col(v)}">${v}<small>%</small></span>`;
-const V={view:'growth',cmp:'month',step:0,kind:'open',key:''};
+const V={view:'growth',mix:'',gk:'',step:0,kind:'open',key:''};
 let S=null,H=null,ALL=[],AA=[],A=[],PF=null,form=false,err=''; // AA = every audition, A = only the student's chosen keys (PF = answers from the intake form)
 const clean=x=>x&&x.step>=1&&x.step<=4&&NOTES[x.key]&&isFinite(x.total)&&!isNaN(Date.parse(x.at))?{...x,t:Date.parse(x.at),total:Math.max(0,Math.min(100,R(+x.total))),kind:x.kind==='triad'?'triad':'open',chords:(Array.isArray(x.chords)?x.chords:[]).filter(c=>Array.isArray(c)&&isFinite(c[1])),parts:x.step===1?{...x.parts,memory:undefined}:x.parts||{}}:null; // Memory was briefly part of Step 1; it is Step 4 now
 const cid=x=>[x.step,x.kind,x.key,x.shape||''].join('|');
 // Growth compares like with like: each key counts from its own first score, so starting a new key never looks like a step back.
 function combos(l){const m={};l.forEach(x=>(m[cid(x)]=m[cid(x)]||[]).push(x));return Object.values(m)}
-const at=(c,t)=>{let v=c[0];for(const x of c)if(x.t<=t)v=x;return v.total};
+// CJ Dec 26: the score of a week (Sunday to Saturday) is the BEST audition of that week; a week without one keeps the earlier score.
+// Before a key's first week the answer is its very first audition, which is also what "since day one" counts from (t = 0).
+const wk=t=>{const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()-d.getDay());return +d},top=(a,f)=>a.reduce((x,y)=>f(y)>=f(x)?y:x);
+const pick=(c,t)=>{const u=c.filter(x=>x.t<=t);if(!u.length)return c[0];const w=wk(u[u.length-1].t);return top(u.filter(x=>x.t>=w),x=>x.total)},at=(c,t)=>pick(c,t).total;
 function level(l,t){const by={};combos(l).forEach(c=>(by[c[0].step]=by[c[0].step]||[]).push(at(c,t)));const s=Object.values(by).map(mean);return s.length?R(mean(s)):null}
-const of=s=>s?A.filter(x=>x.step===s):A;
-const dayEnds=l=>{const d={};l.forEach(x=>d[new Date(x.t).toDateString()]=x.t);return Object.values(d)};
+const grown=()=>V.mix?A.filter(x=>x.kind===V.mix):A,of=s=>s?grown().filter(x=>x.step===s):grown(); // the Growth tab: both chord kinds, or one (CJ Dec 26)
 const again=l=>combos(l).some(c=>c.length>1);
-function ref(l){if(!again(l))return null;const a=l[0].t;if(V.cmp==='last'){const d=dayEnds(l);return d.length>3?d[d.length-2]:l[l.length-2].t}if(V.cmp==='month'){const m=Date.now()-30*DAY;return Math.max(m,a)}return a}
-function sinceTxt(l){if(V.cmp==='last')return 'since last time';if(V.cmp==='month'&&l[0].t<Date.now()-30*DAY)return 'since last month';return 'since day one'}
+const ref=l=>again(l)?0:null; // growth always counts from day one (CJ Dec 26: no Compare with; hovering a point shows its score)
 const day=t=>new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric'}),clock=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
-function points(l){ // one point per day; with only a few days, one per audition
-  let t=dayEnds(l);const few=t.length<4;if(few)t=l.map(x=>x.t);if(!again(l))t=t.slice(-1); // only first scores so far: one point, no flat line
-  const r=ref(l);let i=t.length-1;if(r!=null){i=0;t.forEach((x,k)=>{if(x<=r)i=k});if(i===t.length-1)i=Math.max(0,i-1)}
-  const N=8;if(t.length>N){const keep=new Set([0,i,t.length-1]);for(let k=1;k<N-1&&keep.size<N;k++)keep.add(R(k*(t.length-1)/(N-1)));const s=[...keep].sort((a,b)=>a-b);const w=t[i];t=s.map(k=>t[k]);i=t.indexOf(w)}
-  const sameDay=few&&new Set(t.map(x=>new Date(x).toDateString())).size===1;
-  return {p:t.map(x=>({t:x,v:level(l,x),d:sameDay?clock(x):day(x)})),i:again(l)?i:-1}}
+function points(l){ // day one, then one point per week
+  const by={};l.forEach(x=>by[wk(x.t)]=x.t);let t=Object.values(by);if(!again(l))return {p:[{v:level(l,Infinity),d:day(l[l.length-1].t)}],i:-1};
+  if(t.length<2||level(l,t[0])!==level(l,0))t=[0,...t]; // when the first week's best is day one's score, they are one point
+  const N=9;if(t.length>N){const keep=new Set([0,t.length-1]);for(let k=1;k<N-1;k++)keep.add(R(k*(t.length-1)/(N-1)));t=[...keep].sort((a,b)=>a-b).map(k=>t[k])}
+  return {p:t.map(x=>({v:level(l,x),d:x?day(x):'Day one'})),i:0}}
 // CJ Dec 26: a diamond with the four scores at its points; Pitch at the bottom, then Speed right, Timing top, Memory left; the shape inside grows with the scores. Tap a point (or the middle) to see its growth line.
 function diamond(){
   const D4=[[0,1],[1,0],[0,-1],[-1,0]],v=[1,2,3,4].map(s=>of(s).length?level(of(s),Infinity):null),xy=v.map((q,i)=>D4[i].map(c=>+(50+c*(q||0)*.5).toFixed(1))),full=v.every(q=>q!=null);
@@ -228,28 +230,32 @@ const slider=(p,q)=>`<span class="sl0" aria-hidden="true"><span class="t"></span
 function cards(){return `<section class="row5" aria-label="Your scores">${[0,1,2,3,4].map(s=>{const k=of(s),nm=s?STEPS[s-1]:'Overall';if(!k.length)return `<div class="card"><span class="n">${nm}</span><span class="v" style="color:#8a8176">\u2013</span><span class="c" style="font-weight:400;color:var(--muted)">Not yet</span>${slider()}</div>`;const v=level(k,Infinity),q=ref(k),p=q==null?null:level(k,q);return `<button class="card" data-step="${s}" aria-pressed="${s===V.step}"><span class="n">${nm}</span>${pct(v)}<span class="c">${p==null?'First score':sign(v-p)}</span>${slider(p,v)}</button>`}).join('')}</section>`}
 function growth(){
   if(!A.length)return `${diamond()}<div class="empty" style="background:none;padding-top:28px"><p style="margin:0 0 24px">${AA.length?'No auditions in your keys yet. The next one starts filling your diamond.':'Your first audition starts filling your diamond.'}</p><a class="go" target="_top" href="${LINK[0]}">START</a></div>`;
-  let l=of(V.step);if(!l.length){V.step=0;l=A}const now=level(l,Infinity),r=ref(l),was=r==null?null:level(l,r),ch=was==null?null:now-was,P=points(l),n=P.p.length,lo=Math.min(40,...P.p.map(p=>p.v-6)),y=v=>(100-v)/(100-lo)*100,x=i=>n<2?50:i/(n-1)*100;
-  const last=l[l.length-1],parts=V.step?Object.entries(last.parts).filter(([k,v])=>PART[k]&&isFinite(v)):[];
-  return `<section class="hero">${diamond()}<div class="side"><div class="mid"><span>Compare with</span><div class="tog" role="group" aria-label="Compare with">${[['last','Last time'],['month','Last month'],['first','Day one']].map(([k,t])=>`<button data-cmp="${k}" aria-pressed="${k===V.cmp}">${t}</button>`).join('')}</div></div>
-  <div class="sel"><h2>${V.step?STEPS[V.step-1]:'Overall'}</h2><p>${ch==null?(l.length>1?'Your first scores':'Your first score'):(ch?Math.abs(ch)+(Math.abs(ch)===1?' point ':' points ')+(ch>0?'higher':'lower'):'Holding steady')+' '+sinceTxt(l)}</p></div>
+  // CJ Dec 26: the tabs under the graph show all keys together or one key's own progress
+  const K=PF?PF.keys:[...new Set(A.map(x=>x.key))];if(!K.includes(V.gk))V.gk='';
+  let l=of(V.step);if(!l.length){V.step=0;l=of(0)}if(V.gk)l=l.filter(x=>x.key===V.gk);
+  const kt=K.length<2?'':`<div class="kt" role="group" aria-label="Keys in the graph">${['',...K].map(k=>`<button data-gk="${k}" aria-pressed="${k===V.gk}">${k?acc(k):'All Keys'}</button>`).join('')}</div>`,mix=`<div class="mid"><div class="tog" role="group" aria-label="Chord kind">${[['','Both'],['open','Open Chords'],['triad','Triads']].map(([k,t])=>`<button data-mix="${k}" aria-pressed="${k===V.mix}">${t}</button>`).join('')}</div></div>`,title=(V.step?STEPS[V.step-1]:'Overall')+(V.gk?' in '+acc(V.gk):'');
+  if(!l.length)return `<section class="hero">${diamond()}<div class="side">${mix}<div class="sel"><h2>${title}</h2><p>No score yet</p></div><div class="plot"><div class="area">${[90,70,50].map(g=>`<div class="gl" style="top:${(100-g)/.6}%"><span>${g}</span></div>`).join('')}</div><div class="xs"></div></div>${kt}</div></section>${cards()}${nextUp()}`;
+  const now=level(l,Infinity),r=ref(l),was=r==null?null:level(l,r),ch=was==null?null:now-was,P=points(l),n=P.p.length,lo=Math.min(40,...P.p.map(p=>p.v-6)),y=v=>(100-v)/(100-lo)*100,x=i=>n<2?50:i/(n-1)*100;
+  const last=pick(combos(l).find(c=>c.includes(l[l.length-1])),Infinity),parts=V.step?Object.entries(last.parts).filter(([k,v])=>PART[k]&&isFinite(v)):[];
+  return `<section class="hero">${diamond()}<div class="side">${mix}<div class="sel"><h2>${title}</h2><p>${ch==null?(l.length>1?'Your first scores':'Your first score'):(ch?Math.abs(ch)+(Math.abs(ch)===1?' point ':' points ')+(ch>0?'higher':'lower'):'Holding steady')+' since day one'}</p></div>
   <div class="plot"><div class="area">${[90,70,50].map(g=>`<div class="gl" style="top:${y(g)}%"><span>${g}</span></div>`).join('')}<svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="${P.p.map((p,i)=>(i?'L':'M')+x(i).toFixed(2)+' '+y(p.v).toFixed(2)).join(' ')}" fill="none" stroke="#18CEFB" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>${P.p.map((p,i)=>`<button class="pt${i===n-1?' now':i===P.i?' ref':''}" style="left:${x(i)}%;top:${y(p.v)}%" aria-label="${p.d}: ${p.v}%"><i></i><b>${p.v}</b></button>`).join('')}</div>
-  <div class="xs">${P.p.map((p,i)=>{const k=i===n-1||i===P.i;return `<span class="${k?'k':(n-1-i)%2||(P.i>=0&&Math.abs(i-P.i)<2)?'h':''}" style="left:${x(i)}%">${i&&!k&&p.d===P.p[i-1].d?'':p.d}</span>`}).join('')}</div></div>
-  ${parts.length?`<div class="parts">${parts.map(([k,v])=>`<div><b style="color:${col(v)}">${R(v)}</b><span>${PART[k]}</span></div>`).join('')}</div>`:''}
+  <div class="xs">${P.p.map((p,i)=>{const k=i===n-1||i===P.i;return `<span class="${k?'k':(n-1-i)%2||(P.i>=0&&Math.abs(i-P.i)<2)?'h':''}" style="left:${x(i)}%">${p.d}</span>`}).join('')}</div></div>
+  ${kt}${n>1?'<p class="wkn">Each point is your best score of the week.</p>':''}${parts.length?`<div class="parts">${parts.map(([k,v])=>`<div><b style="color:${col(v)}">${R(v)}</b><span>${PART[k]}</span></div>`).join('')}</div>`:''}
   </div></section>${cards()}${nextUp()}`}
 function nextUp(){const h=[1,2,3,4].filter(s=>of(s).length),miss=[1,2,3,4].find(s=>!of(s).length);let s,why;
   if(miss){s=miss;why='You have no score here yet.'}else{s=h.sort((a,b)=>level(of(a),Infinity)-level(of(b),Infinity))[0];why='It is your lowest step right now.'}
   return `<section class="next"><div><h2>Work on ${STEPS[s-1]} next</h2><p>${why}</p></div><a class="go" target="_top" href="${LINK[s-1]}">START</a></section>`}
-function keyCells(k){const l=A.filter(x=>x.key===k&&x.kind===V.kind),cell=q=>{if(!q.length)return '<td><b class="no">\u2013</b></td>';const v=level(q,Infinity),m=Math.max(Date.now()-30*DAY,q[0].t);return `<td><b style="color:${col(v)}">${v}</b><span>${!again(q)?'New':sign(v-level(q,m))}</span></td>`};
+function keyCells(k){const l=A.filter(x=>x.key===k&&x.kind===V.kind),cell=q=>{if(!q.length)return '<td><b class="no">\u2013</b></td>';const v=level(q,Infinity);return `<td><b style="color:${col(v)}">${v}</b><span>${!again(q)?'New':sign(v-level(q,0))}</span></td>`};
   return [1,2,3,4].map(s=>cell(l.filter(x=>x.step===s))).join('')+cell(l)}
-// each chord: the newest score from every step that scored it, averaged
-function chordsFor(k,kind){const m={};A.filter(x=>x.key===k&&x.kind===kind).forEach(x=>x.chords.forEach(c=>{const n=String(c[0]);(m[n]=m[n]||{});(m[n][x.step]=m[n][x.step]||[]).push({v:+c[1],w:c[4]||''})}));
-  return Object.entries(m).map(([n,s])=>{const a=Object.values(s),L=a.map(q=>q[q.length-1]),F=a.map(q=>q[0]),v=R(mean(L.map(q=>q.v))),f=R(mean(F.map(q=>q.v))),w=[...L].sort((p,q)=>p.v-q.v)[0].w;return {n,v,f,many:a.some(q=>q.length>1),w}})}
+// each chord: this week's best from every step that scored it, averaged
+function chordsFor(k,kind){const m={};A.filter(x=>x.key===k&&x.kind===kind).forEach(x=>x.chords.forEach(c=>{const n=String(c[0]);(m[n]=m[n]||{});(m[n][x.step]=m[n][x.step]||[]).push({v:+c[1],w:c[4]||'',t:x.t})}));
+  return Object.entries(m).map(([n,s])=>{const a=Object.values(s),L=a.map(q=>{const w=wk(q[q.length-1].t);return top(q.filter(x=>x.t>=w),x=>x.v)}),F=a.map(q=>q[0]),v=R(mean(L.map(q=>q.v))),f=R(mean(F.map(q=>q.v))),w=[...L].sort((p,q)=>p.v-q.v)[0].w;return {n,v,f,many:a.some(q=>q.length>1),w}})}
 function keys(){
   const has=[...new Set(A.map(x=>x.key))],show=PF?PF.keys:[...['G','C','D','E','A'],...has.filter(k=>!'GCDEA'.includes(k)||k.length>1)];if(!show.includes(V.key))V.key=has.length?A[A.length-1].key:show[0];
   const order=NOTES[V.key].split(' '),pair=[[0,5],[3,1],[4,2]].map(p=>p.map(i=>order[i]).join(' ')),want=V.kind==='open'?order:pair,C=chordsFor(V.key,V.kind),L=want.map((n,i)=>({i,...C.find(c=>c.n===n)||{n}}));
   return `<div class="mid"><div class="tog" role="group" aria-label="Chord kind">${[['open','Open Chords'],['triad','Triads']].map(([k,t])=>`<button data-kind="${k}" aria-pressed="${k===V.kind}">${t}</button>`).join('')}</div></div>
   <table class="keys"><thead><tr><th scope="col" style="width:15%">Key</th>${[...STEPS,'Overall'].map(s=>`<th scope="col" style="width:17%">${s}</th>`).join('')}</tr></thead><tbody>${show.map(k=>`<tr><th scope="row"><button class="kb" data-key="${k}" aria-pressed="${k===V.key}">${acc(k)}</button></th>${keyCells(k)}</tr>`).join('')}</tbody></table>
-  <p class="note">The small number is your change since last month, or since your first score.</p>
+  <p class="note">The small number is your change since your first score.</p>
   <h2>${V.kind==='open'?'Open Chords':'Triads'} in ${acc(V.key)}</h2>${C.length?`<div class="line" style="--c:${L.length}">${L.map(c=>`<div class="card"><div class="d">${(V.kind==='open'?NUM:TNUM)[c.i]}</div><div class="nm">${chord(c.n)}</div>${c.v==null?'<span class="v" style="color:#8a8176">\u2013</span>':`${pct(c.v)}<span class="c">${c.many?sign(c.v-c.f):'New'}</span><div class="w">${esc(String(c.w||(c.v>=90?'Clean and in tune':'')).slice(0,60))}</div>`}</div>`).join('')}</div>`:'<div class="empty">No scores yet. Your first audition in this key will show up here.</div>'}`}
 // the journal (CJ Dec 26). Kept on this device only, like name and email: the place scores are saved is not private.
 const NK='dgu-notes',DK='dgu-notes-draft',mine=k=>{const n=D.get(k);return n&&n.id===S.id?n:null},noteList=()=>(mine(NK)||{list:[]}).list;
@@ -285,12 +291,13 @@ const okPF=p=>p&&p.nick&&Array.isArray(p.keys)&&p.keys.filter(k=>NOTES[k]).lengt
 function info(){form=true;$('#test').hidden=true;const back=()=>{form=false;window.scrollTo(0,0);return load()};
   window.dguIntake.open({el:$('#app'),profile:PF||undefined,onCancel:back,onDone:async p=>{await D.lock(async()=>{const h=await D.head(S);h.profile=p;h.name=p.nick;await D.store(D.addr(S.id),h)});V.key='';await back()}})}
 // a new set of scores; the old set stays stored, so nothing is destroyed
-async function fresh(list){busy=true;ask='';draw();D.put('dgu-save-queue',(D.get('dgu-save-queue')||[]).filter(x=>x.who!==S.id));try{await D.lock(async()=>{const h=await D.head(S);h.g++;h.n=0;if(!list.length){delete h.profile;h.name='Test Student';D.put('dgu-contact',null);D.put(NK,null);D.put(DK,null);D.put('dgu-student',{id:S.id,name:h.name})}if(list.length)await D.append(S,h,list);else{await D.store(D.addr(S.id,h.g,0),{r:[]});await D.store(D.addr(S.id),h)}});V.step=0;V.key='';V.view='growth';busy=false;await load()}catch(e){busy=false;err='That did not save. Check your connection and try again.';draw()}}
+async function fresh(list){busy=true;ask='';draw();D.put('dgu-save-queue',(D.get('dgu-save-queue')||[]).filter(x=>x.who!==S.id));try{await D.lock(async()=>{const h=await D.head(S);h.g++;h.n=0;if(!list.length){delete h.profile;h.name='Test Student';D.put('dgu-contact',null);D.put(NK,null);D.put(DK,null);D.put('dgu-student',{id:S.id,name:h.name})}if(list.length)await D.append(S,h,list);else{await D.store(D.addr(S.id,h.g,0),{r:[]});await D.store(D.addr(S.id),h)}});V.step=0;V.key=V.gk=V.mix='';V.view='growth';busy=false;await load()}catch(e){busy=false;err='That did not save. Check your connection and try again.';draw()}}
 function demo(){const out=[],W=[[64,70,73,79,82,85,90,93],[41,48,55,58,66,70,71,78],[58,61,60,68,72,79,81,84],[52,55,63,62,66,64,70,69]],K=PF?PF.keys.slice(0,4):['G','C','D','E'],OFF=[6,2,-7,4,1,3,-3,-6],WHY=['B string a little sharp','Find it faster','Mute the A string','G string a little flat'],LATE=['A little late','A little early','Wrong note, then fixed','Late on the change'];const lim=v=>Math.max(5,Math.min(100,R(v)));
-  for(let w=0;w<8;w++)K.forEach((k,ki)=>{if(w<ki)return;W.forEach((s,si)=>{const v=lim(s[w]+4-ki*3),n=NOTES[k].split(' ');out.push({id:'ex'+w+k+si,at:new Date(Date.now()-(7-w)*7*DAY-(4-ki)*36e5+si*6e5).toISOString(),step:si+1,mode:'audition',kind:'open',key:k,shape:null,total:v,sec:si===1?+(4.6-v*.041).toFixed(2):null,parts:si===0?{pitch:lim(v+2),notes:lim(v+3),clean:lim(v-5)}:si===1?{speed:lim(v-4),pitch:lim(v+6),notes:lim(v+5),clean:lim(v+1)}:{timing:lim(v-3),notes:lim(v+4),pitch:lim(v+6)},chords:n.map((c,i)=>{const q=lim(v+OFF[(i+ki*3)%8]*(2-w/7));return [c,q,null,null,q>=90?'':(si<2?WHY:LATE)[(i+ki)%4]]})})})});return out}
+  const pairs=n=>[[0,5],[3,1],[4,2]].map(p=>p.map(i=>n[i]).join(' ')),PT=[['pitch','notes','clean'],['speed','pitch','notes','clean'],['timing','notes','pitch','sustain','clean'],['timing','memory','pitch','sustain','clean']],PO=[-4,3,5,1,-2];
+  for(let w=0;w<8;w++)K.forEach((k,ki)=>['open','triad'].forEach((kind,q)=>{if(w<ki+q*2||q&&ki>1)return;W.forEach((s,si)=>{const v=lim(s[w]+4-ki*3-q*7),n=NOTES[k].split(' ');out.push({id:'ex'+w+k+si+q,at:new Date(Date.now()-(7-w)*7*DAY-(4-ki)*36e5+si*6e5+q*18e5).toISOString(),step:si+1,mode:'audition',kind,key:k,shape:q?'A':null,total:v,sec:si===1?+(4.6-v*.041).toFixed(2):null,parts:Object.fromEntries(PT[si].map((p,i)=>[p,lim(v+PO[i])])),chords:(q?pairs(n):n).map((c,i)=>{const z=lim(v+OFF[(i+ki*3)%8]*(2-w/7));return [c,z,null,null,z>=90?'':(si<2?WHY:LATE)[(i+ki)%4]]})})})}));return out}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||form)return;const d=b.dataset;
   if('info' in d)return info();if(d.n)return noteClick(d.n,d.id);
-  if(d.view){V.view=d.view;V.edit=V.del='';window.scrollTo(0,0)}else if(d.cmp)V.cmp=d.cmp;else if(d.step!=null)V.step=+d.step;else if(d.kind)V.kind=d.kind;else if(d.key)V.key=d.key;
+  if(d.view){V.view=d.view;V.edit=V.del='';window.scrollTo(0,0)}else if(d.mix!=null)V.mix=d.mix;else if(d.gk!=null)V.gk=d.gk;else if(d.step!=null)V.step=+d.step;else if(d.kind)V.kind=d.kind;else if(d.key)V.key=d.key;
   else if('in' in d){D.put('dgu-student',{id:'test-student',name:'Test Student'});return load()}
   else if('out' in d){D.put('dgu-student',null);return load()}
   else if(d.ask)ask=d.ask;else if('no' in d)ask='';else if('yes' in d)return fresh(ask==='demo'?demo():[]);else return;
