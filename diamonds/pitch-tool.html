@@ -1921,7 +1921,7 @@ const capoOf = k => (COURSE[k] && COURSE[k].capo) || 0;
 // Three shapes per position: shape 1 = 1 and 6m, shape 2 = 4 and 2m, shape 3 = 5 and 3m (altered for worship, played exactly as taught).
 // Positions follow the A, C and E barre-chord shapes; the student picks ONE position (P.inv) and ONE string group (P.set) at a time.
 // D-G-B shapes are CJ's; G-B-E (CJ: "take the lowest note and add it on the high end") keeps the G and B notes and moves the D-string note to the high E.
-const SETS_W = [ { lo: 2, label: 'D · G · B' }, { lo: 3, label: 'G · B · E' } ];
+const SETS_W = [ { lo: 2, label: 'D · G · B' }, { lo: 3, label: 'G · B · High E' } ];
 const INVS_W = ['A shape', 'C shape', 'E shape'];
 // CJ Dec 21: keep the traditional triads too. Standard = every string group, root position / 1st / 2nd inversion, one at a time.
 const SETS_S = [ { lo: 3, label: 'High E · B · G' }, { lo: 2, label: 'B · G · D' }, { lo: 1, label: 'G · D · A' }, { lo: 0, label: 'D · A · Low E' } ];
@@ -1952,6 +1952,8 @@ try { const s = JSON.parse(localStorage.getItem('dgu-dia-pitch') || '{}');
 try { const s = JSON.parse(localStorage.getItem('dgu-course') || 'null'); // Dec 22: the last choice made in any step
   if (s && COURSE[s.key]) { if (s.key !== P.key || (s.sec === 'triad') !== (P.sec === 'triad')) P.i = 0; P.key = s.key; P.sec = s.sec === 'triad' ? 'triad' : 'anchor'; P.tst = s.tst === 'std' ? 'std' : 'worship';
     P.set = s.set >= 0 && s.set < (P.tst === 'std' ? 4 : 2) ? s.set : 0; P.inv = s.inv >= 0 && s.inv < 3 ? s.inv : 0; } } catch (e) {}
+// CJ Dec 25: the course uses only Worship Style Open Chords and Worship Style Triads, triads on the highest 3 strings (G · B · High E = set 1)
+P.tst = 'worship'; P.set = 1;
 const saveP = () => { try { localStorage.setItem('dgu-dia-pitch', JSON.stringify({ key: P.key, sec: P.sec, i: P.i, set: P.set, inv: P.inv, tst: P.tst, best: P.best, nomic: P.nomic, prac: P.prac, pool: P.pool })); } catch (e) {} };
 // ---------- Dec 22: the steps belong together: the key and chords you picked come along, and every step is one tap away ----------
 // The page addresses live in ONE place. When the pages move for launch, set window.DGU_STEPS on the page (or change these).
@@ -2246,7 +2248,7 @@ function showResults() {
   const l = listFor(P.sec), d = new Date();
   const rows = l.map((c, i) => ({ name: namePlain(c, plainName), html: nameHTML(c), p: aud.det[i] ? aud.det[i].Pitch : null, c: aud.det[i] ? aud.det[i].Clarity : null, t: aud.res[i] || 0, why: aud.det[i] && aud.det[i].why || '' }));
   const tot = Math.round(rows.reduce((a, r) => a + r.t, 0) / rows.length);
-  const kind = P.sec === 'anchor' ? 'Open chords' : 'Triads · ' + (P.tst === 'std' ? 'Standard · ' : 'Worship · ') + curSets()[P.set].label + ' · ' + curInvs()[P.inv];
+  const kind = P.sec === 'anchor' ? 'Worship Style Open Chords' : 'Worship Style Triads · ' + curSets()[P.set].label + ' · ' + curInvs()[P.inv];
   resData = { d, key: KEYNAME(P.key), kind, rows, tot };
   const when = d.toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }) + ', ' + d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
   $('rMeta').innerHTML = `Key of ${esc(resData.key)} · ${esc(kind)}<br>${esc(when)}`;
@@ -2728,14 +2730,14 @@ if (!connected && !P.nomic) { openTool(); openPop(); } // CJ Dec 7: first visit 
   const side = document.querySelector('.cside'); const sum = document.createElement('div'); sum.id = 'qSum'; if (side) side.appendChild(sum);
   const A = {}, ORDER = [9, 10, 11, 0, 1, 2, 3, 4, 5, 6, 7, 8]; // CJ Dec 7: keys start at A
   const capoTxt = k => capoOf(k) ? `${KEYS[COURSE[k].shapeKey]} capo ${capoOf(k)}` : '';
-  const WS = { worship: 'Worship triads', std: 'Standard triads' };
-  const descr = () => P.sec === 'anchor' ? ['Open chords', ''] : [WS[P.tst] || WS.worship, curSets()[P.set].label + ' · ' + curInvs()[P.inv]];
+  const WS = { worship: 'Worship Style Triads', std: 'Standard triads' };
+  const descr = () => P.sec === 'anchor' ? ['Worship Style Open Chords', ''] : [WS[P.tst] || WS.worship, curSets()[P.set].label + ' · ' + curInvs()[P.inv]];
   const steps = [
-    { id: 'sec', q: 'Which chords?', cls: 'qsec', cur: () => P.sec, opts: () => [['anchor', 'Open chords', 'Anchored shapes near the nut'], ['triad', 'Triads', '3-note chords higher up the neck']] },
+    { id: 'sec', q: 'Which chords?', cls: 'qsec', cur: () => P.sec, opts: () => [['anchor', 'Worship Style Open Chords', 'Anchored shapes near the nut'], ['triad', 'Worship Style Triads', '3-note chords on G · B · High E']] },
     { id: 'key', q: 'Choose your key', cls: 'qkeys', cur: () => P.key, html: true, opts: () => ORDER.filter(k => COURSE[k]).map(k => [k, keyHTML(KEYS[k]), A.sec === 'triad' ? '' : capoTxt(k)]) },
-    { id: 'tst', q: 'Which triads?', when: () => A.sec === 'triad', cur: () => P.tst, opts: () => [['worship', 'Worship triads', 'One shape for each pair of chords'], ['std', 'Standard triads', 'Root position and inversions']] },
-    { id: 'set', q: 'Which strings?', when: () => A.sec === 'triad', cur: () => A.tst === P.tst ? P.set : -1, opts: () => (A.tst === 'std' ? SETS_S : SETS_W).map((s, i) => [i, s.label, '', strPic(s.lo)]) },
-    { id: 'inv', q: () => A.tst === 'std' ? 'Which inversion?' : 'Which shape?', when: () => A.sec === 'triad', cur: () => A.tst === P.tst ? P.inv : -1,
+    { id: 'tst', q: 'Which triads?', when: () => false, cur: () => P.tst, opts: () => [['worship', 'Worship triads', 'One shape for each pair of chords'], ['std', 'Standard triads', 'Root position and inversions']] },
+    { id: 'set', q: 'Which strings?', when: () => false, cur: () => A.tst === P.tst ? P.set : -1, opts: () => (A.tst === 'std' ? SETS_S : SETS_W).map((s, i) => [i, s.label, '', strPic(s.lo)]) },
+    { id: 'inv', q: () => A.tst === 'std' ? 'Which inversion?' : 'Which shape?', when: () => A.sec === 'triad', cur: () => P.inv,
       opts: () => A.tst === 'std' ? [[0, 'Root position', 'Root on the lowest string'], [1, '1st inversion', '3rd on the lowest string'], [2, '2nd inversion', '5th on the lowest string']]
         : [[0, 'A shape', 'Around the A barre chord'], [1, 'C shape', 'Around the C barre chord'], [2, 'E shape', 'Around the E barre chord']] }
   ];
@@ -2759,7 +2761,7 @@ if (!connected && !P.nomic) { openTool(); openPop(); } // CJ Dec 7: first visit 
   }
   function finish() {
         P.key = A.key; P.sec = A.sec;
-    if (A.sec === 'triad') { P.tst = A.tst; P.set = A.set; P.inv = A.inv; }
+    if (A.sec === 'triad') { P.tst = 'worship'; P.set = 1; P.inv = A.inv; }
     P.i = 0; saveP();
     spellKey(P.key); // capo depends on Open / Triads too
     close(true);
