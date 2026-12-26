@@ -134,6 +134,18 @@ html body{font-family:var(--font)!important}html body *{font-family:inherit!impo
 /* CJ Dec 26: chord name and diagram bigger on a computer or tablet; phones keep their size. The diagram gives way when the window is low */
 @media (min-width:601px){#name{font-size:58px}#board{height:268px}#tool{padding-top:48px;padding-bottom:26px;gap:12px}.mid{gap:12px}.mid{min-width:264px}}
 @media (min-width:601px) and (max-height:600px){#fin ul{margin:3px 0}#fin ul.three:has(.pts){margin:3px 0}#tool:has(#fin:not([hidden])){padding-top:46px;padding-bottom:50px;gap:8px}#fin{gap:10px}#fin li{min-height:46px;padding:6px 14px}}
+/* one line of chords */
+#fin .line{list-style:none;margin:0 0 12px;padding:0}#fin .no{font-style:normal;font-size:14px;font-weight:600;color:var(--brand);line-height:1.2}#fin .tw{display:inline-block;text-align:center;margin:0 .4em}#fin .tw .no{display:block}
+#fin .sc{font-size:22px;font-weight:700;line-height:1.2}#fin .tm{font-size:17px;font-weight:500;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}#fin .pp{font:13px/1.25 var(--body)!important;color:#b3a99c}#fin .pp b{font-size:18px;font-weight:600;line-height:1.2}
+#fin .col{background:#2b2b2b;border-radius:6px;overflow:hidden;display:flex}#fin .col i{border-radius:6px;background:var(--brand)}#fin .col .slow{background:var(--warn)}
+@media (min-width:601px){#fin .line{display:grid;grid-template-columns:repeat(var(--n),minmax(0,var(--w)));gap:8px;justify-content:center;width:100%}
+#fin .line li{display:flex;flex-direction:column;align-items:center;gap:0;padding:12px 5px;min-height:0;text-align:center}#fin .line .nm{font-size:23px;font-weight:700;line-height:1.25}
+#fin .line .sc{margin-top:9px}#fin .line .tm{margin-top:9px}#fin .line .col+.tm{margin-top:0}#fin .line .pp{margin-top:9px;text-align:center}#fin .line .pp b{display:block;margin:0}#fin .line .why{font:13px/1.3 var(--body)!important;margin-top:9px;text-wrap:balance}
+#fin .col{width:12px;height:48px;align-items:flex-end;margin:8px 0 7px}#fin .col i{width:100%;height:var(--v)}
+#fin .line .pts{display:flex;flex-direction:column;gap:3px;margin-top:10px}}
+@media (min-width:601px) and (max-height:600px){#fin .col{height:34px;margin:6px 0 5px}#fin .line{margin-bottom:6px}#fin .line li{padding:10px 5px}}
+@media (max-width:600px){#fin .line{display:flex;flex-direction:column;gap:7px;width:100%}#fin .line li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-height:44px;padding:7px 14px;text-align:left}#fin .line li>.no{width:26px}#fin .line .nm{width:54px}#fin .line.tri .nm{width:auto;min-width:92px}#fin .line .tw{margin:0 .8em 0 0}#fin .line .sc{width:52px}#fin .line .why{flex:1;font-size:14px!important}
+#fin .col{flex:1;height:8px}#fin .col i{height:100%;width:var(--v)}#fin .line .pp{margin-left:auto;white-space:nowrap}#fin .line .pp:has(+.why){margin-left:0}#fin .line .pts{flex:1 0 100%;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}}
 /* CJ Dec 26: the big scores and the buttons stand clear of the chord rows */
 #fin .sum{margin-bottom:10px}#fin .ends{margin-top:16px}@media (min-width:601px){#tool:has(#fin:not([hidden])){padding-bottom:24px}#fin .sum{margin-bottom:16px}#fin .ends{margin-top:20px}}
 .opts.fx .qo{padding:20px 30px 16px}.opts.fx .qo .pic{margin-bottom:8px}
@@ -159,7 +171,7 @@ html body{font-family:var(--font)!important}html body *{font-family:inherit!impo
 main{position:relative;z-index:1}#pop{z-index:20}.opts:not(.keys,.chords) .qo,.same{background:#1c1c1c}.opts .qo:hover,.opts:not(.keys,.chords) .qo:hover,.same:hover{background:#2e2e2e}#row .qo:hover{background:#1c1c1c}#row .qo[aria-pressed=true]{background:#292929}
 @media (max-width:720px){
 .opts:not(.keys,.chords) .qo{padding:16px 14px 13px}
- #tool{padding:48px 14px 24px}#stage{gap:14px}#pop{left:14px}
+ #tool{padding:54px 14px 24px}#stage{gap:14px}#pop{left:14px}
  #qs{gap:20px;padding:64px 12px 24px}#step{top:8px}#step a{padding:6px 10px 5px}.keys{grid-template-columns:repeat(3,96px)}.chords{grid-template-columns:repeat(4,minmax(0,84px))}.chords.three{grid-template-columns:repeat(3,minmax(0,110px))}.chords .qo{padding:10px 6px 8px}}
 /* short or narrow window: the chord row is only numbers and names, so nothing runs into the chord name (CJ Dec 25) */
 @media (max-width:600px),(max-height:600px){#row .pic{display:none}#row .qo{padding:7px 4px}}
@@ -964,8 +976,12 @@ const tri = () => A.sec === 'triad', pick0 = o => ({ sec: A.sec, key: A.key, inv
 // CJ Dec 26: the two names of a triad have no slash (it looks like a bass note): a wide space, and their numbers small above the big name
 const said = c => c.pair ? c.pair.map(chordHTML).join(' or ') : nameHTML(c), PAIRN = [['1', '6m'], ['4', '2m'], ['5', '3m']];
 const bigName = (c, i) => tight(c.pair ? c.pair.map((n, k) => `<span class="two"><i>${PAIRN[i][k]}</i>${chordHTML(n)}</span>`).join('') : nameHTML(c));
+const NUMS = ['1', '2m', '3m', '4', '5', '6m', '1/3', '5/7'];
+// CJ Dec 26: results show every chord in one line, in key order, 1/3 and 5/7 at the end (on a phone: a list). cells = [place in the key, what goes under the name]
+const lineUp = cells => { const l = listFor(P.sec), t = !!l[0].pair; return `<ol class="line${t ? ' tri' : ''}" style="--n:${cells.length};--w:${t ? 220 : cells.length > 5 ? 104 : 150}px">${cells.map(([i, html]) => `<li>${t ? '' : `<i class="no">${NUMS[i]}</i>`}<span class="nm">${t ? tight(l[i].pair.map((n, k) => `<span class="tw"><i class="no">${PAIRN[i][k]}</i>${chordHTML(n)}</span>`).join('')) : tight(nameHTML(l[i]))}</span>${html}</li>`).join('')}</ol>`; };
+const pctOf = v => `<b class="sc" style="color:${scol(v)}">${v}%</b>`;
 const basic = (c, i) => c.pair || i > 5 ? nameHTML(c) : nameHTML({ ...c, name: c.name.split('/')[0] }); // CJ Dec 25: options screen only: C/G just says C; the 1/3 and 5/7 (places 6 and 7) stay slash chords
-const chordOpts = w => { const l = listFor(P.sec), num = l.length === 3 ? ['1&ensp;6m', '4&ensp;2m', '5&ensp;3m'] : ['1', '2m', '3m', '4', '5', '6m', '1/3', '5/7'], row = l.length === 8 ? [0, 1, 2, 6, 3, 4, 5, 7] : l.map((c, i) => i);
+const chordOpts = w => { const l = listFor(P.sec), num = l.length === 3 ? ['1&ensp;6m', '4&ensp;2m', '5&ensp;3m'] : NUMS, row = l.length === 8 ? [0, 1, 2, 3, 4, 5, 6, 7] : l.map((c, i) => i);
   return row.map(i => [i, w ? nameHTML(l[i]) : basic(l[i], i), '', icon(l[i], w || 86), num[i]]); };
 // CJ Dec 26: Practice is a timed round in Step 1 and Step 2: 1, 3 or 5 minutes
 const MINS = [1, 3, 5]; let mins = 1; try { const m = +localStorage.getItem(LS + '-min'); if (MINS.includes(m)) mins = m; } catch (e) {}
@@ -1008,12 +1024,12 @@ $('qs').addEventListener('click', async e => {
   if (busy) return;
   if (e.target.closest('.back')) { if (which) which = false; else at--; A.done = false; micMsg = ''; return draw(); }
   if (e.target.closest('.same')) { A.done = true; A.picks = P.picks; if (nomic) nomicNow = true; else if (!stream && await granted()) { busy = true; await openMic(mic); busy = false; } return finish(); }
-  if (e.target.closest('.all')) { A.picks = [0, 1, 2, 6, 3, 4, 5, 7]; A.i = 0; at++; return at < live().length ? draw() : finish(); } // CJ Dec 26: one click, straight on
+  if (e.target.closest('.all')) { A.picks = [0, 1, 2, 3, 4, 5, 6, 7]; A.i = 0; at++; return at < live().length ? draw() : finish(); } // CJ Dec 26: one click, straight on
   if (e.target.closest('.go')) { A.i = A.picks[0]; at++; return at < live().length ? draw() : finish(); }
   const b = e.target.closest('.qo'); if (!b) return; const s = live()[at], v = b.dataset.v;
   if (s.id === 'mic') { busy = true; await pickMic(v); busy = false; return (stream || nomicNow) && (A.done || at >= live().length) ? finish() : draw(); }
   if (s.id === 'fx') { fxOff = true; return finish(); }
-  if (s.id === 'i') { A.picks = [0, 1, 2, 6, 3, 4, 5, 7].filter(i => A.picks.includes(i) !== (i === +v)); return picked(); } // several chords, kept in key order
+  if (s.id === 'i') { A.picks = [0, 1, 2, 3, 4, 5, 6, 7].filter(i => A.picks.includes(i) !== (i === +v)); return picked(); } // several chords, kept in key order
   const n = /^\d+$/.test(v) ? +v : v; if (n !== A[s.id] && s.id !== 'min') { A.i = 0; if (s.id === 'sec' || s.id === 'key') A.picks = []; } A[s.id] = n; at++; at < live().length ? draw() : finish();
 });
 async function granted() { try { return (await navigator.permissions.query({ name: 'microphone' })).state === 'granted'; } catch (e) { return false; } }
@@ -1228,12 +1244,12 @@ function finished() {
     C.forEach(c => { const g = by[c.i], m = f => mean(g.map(f)); c.s = m(q => q.s); c.o = m(q => q.g.O); c.T = clamp((c.s + c.o) / 2); c.k = [0, 1, 2].map(k => m(q => q.g.parts[k])); c.p = Math.round(c.k[1]); c.q = [...g].sort((a, b) => a.g.O - b.g.O)[0]; }); // half Speed, half how it sounded (Step 1's score)
     const T = Math.round(mean(C.map(c => c.T))), part = (n, v) => `<div><b style="color:${scol(v)}">${v}</b><span>${n}</span></div>`;
     $('fin').innerHTML = `<div class="sum"><div class="tot" style="color:${scol(T)}">${T}<small>%</small></div><div class="tot sec">${secs(avg)}<small>sec average</small></div><div class="parts">${part('Speed', Math.round(mean(C.map(c => c.s))))}${[['Pitch', 1], ['Right notes', 0], ['Clean sound', 2]].map(([n, k]) => part(n, Math.round(mean(C.map(c => c.k[k]))))).join('')}${helpQ()}</div></div>
-      <ul${three ? ' class="three"' : ''}>${C.map(c => `<li><span class="nm">${nm(c)}</span><span class="tm">${secs(c.t)} s</span>${pitchOf(c)}<span class="why">${c.s < 90 && 100 - c.s >= 100 - c.o ? 'Find it faster' : c.q.why ? tight(c.q.why) : c.o < 90 ? 'Small tuning and buzz losses' : 'Fast and clean'}</span></li>`).join('')}</ul>${three ? `<div class="cnt">${r.length} chords in 1 minute</div>` : ''}${ends()}`; return;
+      ${lineUp(C.sort((a, b) => a.i - b.i).map(c => [c.i, `<span class="tm">${secs(c.t)} s</span>${pitchOf(c)}<span class="why">${c.s < 90 && 100 - c.s >= 100 - c.o ? 'Find it faster' : c.q.why ? tight(c.q.why) : c.o < 90 ? 'Small tuning and buzz losses' : 'Fast and clean'}</span>`]))}${three ? `<div class="cnt">${r.length} chords in 1 minute</div>` : ''}${ends()}`; return;
   }
   C.forEach(c => { const g = by[c.i].filter(q => q.g); c.p = g.length ? Math.round(mean(g.map(q => q.g.parts[1]))) : null; }); // CJ Dec 26: pitch is measured in Practice too, the average of every strum of that chord
-  const slow = C.length > 3 ? C.slice(-2) : [], mx = C[C.length - 1].t, two = slow.map(nm).join(' and ');
+  const slow = C.length > 3 ? C.slice(-2).sort((a, b) => a.i - b.i) : [], mx = C[C.length - 1].t, two = slow.map(nm).join(' and ');
   $('fin').innerHTML = `<div class="sum"><div class="tot">${r.length}<small>${r.length === 1 ? 'chord' : 'chords'} in ${minTxt(mins)}</small></div><div class="tot sec">${secs(avg)}<small>sec average</small></div></div>
-    <ul class="bars${three ? ' three' : ''}">${C.map((c, k) => `<li><span class="nm">${nm(c)}</span><span class="tm">${secs(c.t)} s</span><span class="bar"><i class="${slow.includes(c) ? 'slow' : ''}" style="width:${Math.max(6, 100 * c.t / mx)}%"></i></span>${pitchOf(c)}</li>`).join('')}</ul>
+    ${lineUp(C.sort((a, b) => a.i - b.i).map(c => [c.i, `<span class="col"><i class="${slow.includes(c) ? 'slow' : ''}" style="--v:${Math.max(8, 100 * c.t / mx)}%"></i></span><span class="tm">${secs(c.t)} s</span>${pitchOf(c)}`]))}
     ${slow.length ? `<div class="work">Work on ${two}. They took you the longest.</div>` : ''}${ends(slow.length ? `<button type="button" class="nxs" data-only="${slow.map(c => c.i).join()}">Practice only ${two}</button>` : only ? '<button type="button" class="nxs" data-only="">Practice all chords</button>' : '')}`;
 }
 $('fin').addEventListener('click', e => { const o = e.target.closest('[data-only]'); if (o) { only = o.dataset.only ? o.dataset.only.split(',').map(Number) : null; return start(); }
