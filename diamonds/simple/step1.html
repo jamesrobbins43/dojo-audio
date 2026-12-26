@@ -60,7 +60,7 @@ html body{font-family:var(--font)!important}html body *{font-family:inherit!impo
 #dots i.on{background:var(--brand);border-color:var(--brand)}#dots i.now{border-color:var(--brand);box-shadow:0 0 0 4px rgba(24,206,251,.22)}
 /* CJ Dec 25: instructional messages larger. The column keeps one width, so nothing shifts when the words change */
 #say{font:33px/1.25 var(--body)!important;color:var(--fg);min-height:42px;align-items:center;width:240px;display:flex;justify-content:center;text-align:center;white-space:nowrap}#say>span{min-width:min-content}#say.long{font-size:25px!important}@media (max-width:600px){#say{font-size:28px!important}#say.long{font-size:22px!important}}
-#res{grid-column:3;max-width:320px;opacity:0;transition:opacity .25s}#res.on{opacity:1}
+#side{grid-column:3;grid-row:1;min-width:0}#res{max-width:320px;opacity:0;transition:opacity .25s}#res.on{opacity:1}
 #score{font-size:52px;font-weight:700;line-height:1}#score small{font-size:.42em;font-weight:500;margin-left:.06em}
 #head{font-size:23px;font-weight:600;line-height:1.3;margin-top:12px;text-wrap:balance}
 #how{font:19px/1.45 var(--body)!important;color:#d8d0c4;margin-top:6px;text-wrap:pretty}
@@ -164,6 +164,10 @@ main{position:relative;z-index:1}#pop{z-index:20}.opts:not(.keys,.chords) .qo,.s
  #qs{gap:20px;padding:64px 12px 24px}#step{top:8px}#step a{padding:6px 10px 5px}.keys{grid-template-columns:repeat(3,96px)}.chords{grid-template-columns:repeat(4,minmax(0,84px))}.chords.three{grid-template-columns:repeat(3,minmax(0,110px))}.chords .qo{padding:10px 6px 8px}}
 /* short or narrow window: the chord row is only numbers and names, so nothing runs into the chord name (CJ Dec 25) */
 @media (max-width:600px),(max-height:600px){#row .pic{display:none}#row .qo{padding:7px 4px}}
+@media (min-width:601px){#side:has(#say){display:flex;flex-direction:column;gap:18px;padding-left:14px}#side:has(#say) #res:not(.on){display:none}#side:not(:has(#res.on)):has(#say){padding-top:84px}
+#side #say{width:auto;min-height:0;justify-content:flex-start;text-align:left;white-space:normal;text-wrap:balance}#side #say>span{min-width:0}#side #res.on~#say{font-size:22px!important}}
+@media (min-width:601px) and (max-width:800px){#side:has(#say){padding-left:6px}}
+@media (max-width:600px){#side{display:contents}}
 @media (max-width:720px){#low{left:4px;bottom:12px;gap:0}#next{right:4px;bottom:12px}}
 @media (max-width:600px){#tool{padding-bottom:92px!important}}
 @media (max-width:600px){ /* phone: the score goes under the chord, and the page grows instead of overlapping */
@@ -189,7 +193,7 @@ main{position:relative;z-index:1}#pop{z-index:20}.opts:not(.keys,.chords) .qo,.s
  <div id="stage">
   <div id="three" role="group" aria-label="Chords in this section" hidden></div>
   <div class="mid"><button type="button" id="name"></button><div id="capo"></div><div id="board"></div><div id="dots" aria-hidden="true"></div><div id="say" aria-live="polite"></div></div>
-  <div id="res" aria-live="polite"><div id="score"></div><div id="head"></div><div id="how"></div><div id="pitch"></div></div>
+  <div id="side"><div id="res" aria-live="polite"><div id="score"></div><div id="head"></div><div id="how"></div><div id="pitch"></div></div></div>
   <button type="button" id="hear" aria-label="Hear the chord"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m11.9 12.1 4.514-4.514M20.1 2.3a1 1 0 0 0-1.4 0l-1.114 1.114A2 2 0 0 0 17 4.828v1.344a2 2 0 0 1-.586 1.414A2 2 0 0 1 17.828 7h1.344a2 2 0 0 0 1.414-.586L21.7 5.3a1 1 0 0 0 0-1.4zM6 16l2 2M8.23 9.85A3 3 0 0 1 11 8a5 5 0 0 1 5 5 3 3 0 0 1-1.85 2.77l-.92.38A2 2 0 0 0 12 18a4 4 0 0 1-4 4 6 6 0 0 1-6-6 4 4 0 0 1 4-4 2 2 0 0 0 1.85-1.23z"/></svg><span class="tip">Hear the chord</span></button><button type="button" id="next"><span id="nextT">Next Chord</span> <svg viewBox="0 0 20 14" width="20" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h17M12.5 1.5 18 7l-5.5 5.5"/></svg></button>
  </div>
  <div id="low"><button type="button" id="sets"><svg viewBox="0 0 20 14" width="20" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7H2M7.5 1.5 2 7l5.5 5.5"/></svg> Settings</button></div>
@@ -978,6 +982,13 @@ const chordOpts = w => { const l = listFor(P.sec), num = l.length === 3 ? ['1&en
   return row.map(i => [i, w ? nameHTML(l[i]) : basic(l[i], i), '', icon(l[i], w || 86), num[i]]); };
 // CJ Dec 26: Practice is a timed round in Step 1 and Step 2: 1, 3 or 5 minutes
 const MINS = [1, 3, 5]; let mins = 1; try { const m = +localStorage.getItem(LS + '-min'); if (MINS.includes(m)) mins = m; } catch (e) {}
+// CJ Dec 26: for triads the instruction stands to the right of the diagram; phones have no room there, so it stays under it
+const spot = document.createComment('say');
+function seat() {
+  const y = $('say'), right = P.sec === 'triad' && innerWidth > 600; if (!spot.parentNode) y.before(spot);
+  if (right !== (y.parentNode === $('side'))) right ? $('side').append(y) : spot.after(y);
+}
+addEventListener('resize', seat);
 const minTxt = m => m + (m === 1 ? ' minute' : ' minutes'), clock = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
 const PIE = m => { const a = m / 5 * 2 * Math.PI, x = 24 + 15 * Math.sin(a), y = 22 - 15 * Math.cos(a); return `<svg viewBox="0 0 48 40" width="58" aria-hidden="true"><path d="M20.5 2.5h7M24 2.5v4.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="24" cy="22" r="15" fill="none" stroke="currentColor" stroke-width="2.2"/>${m === 5 ? '<circle cx="24" cy="22" r="11.5" fill="#18CEFB"/>' : `<path d="M24 22V10.5A11.5 11.500 0 ${m > 2.5 ? 1 : 0} 1 ${(24 + 11.5 * Math.sin(a)).toFixed(2)} ${(22 - 11.5 * Math.cos(a)).toFixed(2)}Z" fill="#18CEFB"/>`}</svg>`; };
 const STEPS = [
@@ -1248,7 +1259,7 @@ let introT = 0, round = null, roundT = 0; // round = the timed Practice round: w
 let only = null; // the chords picked from the last results ("Practice only these")
 function stop() { hush(); clearInterval(roundT); round = null; $('left').hidden = true; loud = 0; H.on = false; H.rec = null; H.cb = null; clearTimeout(timer); clearTimeout(introT); $('intro').hidden = true; $('tool').classList.remove('wait'); }
 function paintDots(now) { const n = plan().length; $('dots').innerHTML = nomicNow ? '' : Array.from({ length: n }, (_, i) => `<i class="${i < got.length ? 'on' + (i === got.length - 1 && !now ? ' pop' : '') : now && i === got.length ? 'now' : ''}"></i>`).join(''); }
-const say = t => { $('say').innerHTML = t && `<span>${t}</span>`; $('say').classList.toggle('long', $('say').textContent.length > 24); }; // one piece, so a chord name inside the sentence keeps its spaces
+const say = t => { seat(); $('say').innerHTML = t && `<span>${t}</span>`; $('say').classList.toggle('long', $('say').textContent.length > 24); }; // one piece, so a chord name inside the sentence keeps its spaces
 function show(a) { countUp(a.score); glow(scol(a.score)); $('head').innerHTML = tight(a.head || ''); $('how').textContent = a.how || ''; $('pitch').innerHTML = pitches(part); $('res').classList.add('on'); again($('res'), 'new'); $('board').classList.remove('hit'); setMarks(a.marks || {}); }
 function chordUp() {
   hush();  CUR = listFor(P.sec)[P.i]; spellKey(P.key); $('name').innerHTML = bigName(CUR, P.i); $('name').title = P.mode === 'practice' ? (nomicNow ? 'Choose another key' : P.sec === 'triad' ? 'Choose another shape' : 'Choose another chord') : ''; $('name').disabled = P.mode === 'record';
