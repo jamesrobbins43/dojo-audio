@@ -2042,12 +2042,12 @@ if(list.length){ try{
  { const kk=hd.querySelector('.rf-k'); if(kk&&window.__dguStep3&&!kk.firstChild) kk.appendChild(window.__dguStep3()); }
  /* CJ Dec 7 2026: X top right = back to settings */
  if(!dn.querySelector('.rf-x')){ const x=document.createElement('button'); x.type='button'; x.className='rf-x'; x.setAttribute('aria-label','Close'); x.title='Back to settings'; x.innerHTML='<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>'; x.onclick=()=>{ const st=dn.querySelector('#dgSet'); if(st) st.click(); else { const sb=dn.getRootNode().querySelector('.ss-top button'); dn.remove(); if(sb) sb.click(); } }; dn.appendChild(x); }
- const bt=dn.querySelector('.dn-btns'); if(bt&&!bt.querySelector('#rDl')){ const b=document.createElement('button'); b.type='button'; b.className='btn'; b.id='rDl'; b.textContent='Download score'; bt.appendChild(b);
+ const bt=dn.querySelector('.dn-btns'); if(bt&&!bt.querySelector('#rDl')){ const b=document.createElement('button'); b.type='button'; b.className='btn'; b.id='rDl'; b.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-right:8px"><path d="M12 4v12M6 10l6 6 6-6M5 20h14"/></svg>Download score'; /* CJ Dec 25: down arrow */ bt.appendChild(b);
   b.onclick=()=>{ const W=1000, rowH=58, H=470+rows.length*rowH+60, k2=2, cv=document.createElement('canvas'); cv.width=W*k2; cv.height=H*k2; const g=cv.getContext('2d'); g.scale(k2,k2);
    const F=(w,z)=>w+' '+z+'px "DGU Digits", Outfit, Figtree, Arial, sans-serif', cl=v=>v==null?'#6d655c':col(v);
    g.fillStyle='#111111'; g.fillRect(0,0,W,H);
    g.fillStyle='#18CEFB'; g.font=F(700,16); g.fillText(AUD_ONLY?'DIAMONDS \u00b7 DAILY AUDITION':'DIAMONDS \u00b7 STEP 3: TIMING',60,70);
-   g.fillStyle='#f2ede4'; g.font=F(800,40); g.fillText('Audition results',60,120);
+   g.fillStyle='#f2ede4'; g.font=F(800,30); g.fillText('Audition results',60,120);
    g.fillStyle='#cfc7bb'; g.font=F(500,20); g.fillText('Key of '+keyTxt+' \u00b7 '+kind+(sec?' \u00b7 '+sec:''),60,160);
    g.fillText(d.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'})+', '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}),60,190);
    g.fillStyle='#9a9186'; g.font=F(600,15); g.fillText('OVERALL',60,245);
@@ -2315,7 +2315,7 @@ ccss.textContent=`.conn{background:var(--surface);border:1px solid var(--line);b
 #dgDone.rfull>*{width:100%;max-width:1140px}
 #dgDone.rfull .rf-hd{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;text-align:left}
 #dgDone.rfull .rf-k{font-size:14px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#18CEFB}
-#dgDone.rfull h1{font-size:clamp(30px,4vw,42px);margin:30px 0 10px;line-height:1.15}
+#dgDone.rfull h1{font-size:26px;margin:30px 0 10px;line-height:1.15}
 #dgDone.rfull .rf-m{font-size:17px;color:#cfc7bb;line-height:1.6}
 #dgDone.rfull .rf-pass{display:inline-block;padding:6px 14px;border-radius:999px;font-weight:700;font-size:15px;white-space:nowrap}
 #dgDone.rfull .dn-btns{margin-top:26px;padding-top:0;max-width:1140px!important;display:flex;gap:10px}

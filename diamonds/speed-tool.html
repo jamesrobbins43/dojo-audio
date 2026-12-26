@@ -657,7 +657,7 @@ table.rd{width:100%;border-collapse:collapse;font-size:16px}
       <div class="rm" id="rMeta"></div>
       <div class="rtop"><div class="rduo"><div><div class="rtl">Total</div><div class="rtot" id="rTot"></div></div><div class="avgt" id="rAvg"></div></div><div id="rPass"></div></div>
       </div><div class="rr"><table id="rTab"></table></div></div>
-      <div class="rbar"><div class="l"><button class="btn primary" id="rAgain" type="button">Go again</button><button class="btn" id="rClose" type="button">Back to chords</button></div><div class="r"><button class="btn nx" type="button" onclick="window.dispatchEvent(new CustomEvent('dgu-step',{detail:3}))">Next: Step 3 Timing ›</button><button class="btn" id="rDl" type="button">Download score</button></div></div>
+      <div class="rbar"><div class="l"><button class="btn primary" id="rAgain" type="button">Go again</button><button class="btn" id="rClose" type="button">Back to chords</button></div><div class="r"><button class="btn nx" type="button" onclick="window.dispatchEvent(new CustomEvent('dgu-step',{detail:3}))">Next: Step 3 Timing ›</button><button class="btn" id="rDl" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-right:8px"><path d="M12 4v12M6 10l6 6 6-6M5 20h14"/></svg>Download score</button></div></div>
     </div></div>
     <div class="rscr pscr" id="pScr" role="dialog" aria-label="Practice results"><div class="rin">
       <div class="rk"><div class="dsteps" data-step="2"></div></div>
@@ -2543,7 +2543,7 @@ $('rDl').onclick = () => {
   const F = (w, z) => `${w} ${z}px 'DGU Digits', Outfit, Figtree, Arial, sans-serif`;
   g.fillStyle = '#111111'; g.fillRect(0, 0, W, H);
   g.fillStyle = '#18CEFB'; g.font = F(700, 16); g.fillText('DIAMONDS · STEP 2: SPEED', 60, 70);
-  g.fillStyle = '#f2ede4'; g.font = F(800, 40); g.fillText('Audition results', 60, 120);
+  g.fillStyle = '#f2ede4'; g.font = F(800, 30); g.fillText('Audition results', 60, 120);
   g.fillStyle = '#cfc7bb'; g.font = F(500, 20);
   g.fillText(`Key of ${D.key} · ${D.kind}`, 60, 160);
   g.fillText(D.d.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) + ', ' + D.d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }), 60, 190);
@@ -2903,7 +2903,7 @@ html,body{background:#111111!important}.cardc{background:#1f1f1f!important}.ss-p
 .pbest{font-size:18px;line-height:1.6;margin-top:10px;color:var(--fg)}.pbest span{display:block;color:#cfc7bb}
 .pscr .rm b{color:#18CEFB}.pscr .pbody{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:18px;margin-top:26px;align-items:start}.pscr .pcard{display:block!important;padding:16px 20px!important}.pscr .pcard .rk{text-transform:none;letter-spacing:normal;font-size:inherit;font-weight:inherit;color:inherit}.pscr .pcard[hidden]{display:none!important}
 @media (min-width:901px){.ss-play .stage .bar{justify-content:center!important;gap:10px}} /* CJ Dec 22: Back and Play back under the diagram */
-.rscr h1{margin-top:30px!important} /* CJ Dec 22: more room between the step dots and the Audition results title */
+.rscr h1{margin-top:30px!important;font-size:26px!important} /* CJ Dec 25: title smaller */ /* CJ Dec 22: more room between the step dots and the Audition results title */
 .ss-play .rcol .status .big{font-size:32px!important} /* CJ Dec 22: instruction slightly bigger */
 </style>
 <style>/* CJ Dec 22: Practice results: chord list as big as the strengths beside it, few words, big body-font text */

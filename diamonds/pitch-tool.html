@@ -309,7 +309,7 @@ button.btn:not(.ico),button.chg,button.link,button.tap,button[data-m],button[dat
 .wrap.scopen .results .card{border-color:#2c2722}
 html,body{background:#111111!important}.cardc{background:#1f1f1f!important}.ss-play .scbtn{background:#1a1a1a!important}#qs .qo{background:#1f1f1f!important} /* CJ Dec 22: dark gray #111111 for all backgrounds, cards a step lighter */
 .ss-play .howq{left:auto!important;right:0!important}.howq .ctip{left:auto!important;right:calc(100% + 10px)!important} /* CJ Dec 22: ? at the right of the screen */
-.rscr h1{margin-top:30px!important} /* CJ Dec 22: more room between the step dots and the Audition results title */
+.rscr h1{margin-top:30px!important;font-size:26px!important} /* CJ Dec 25: title smaller */ /* CJ Dec 22: more room between the step dots and the Audition results title */
 .ss-play .rcol .status .big{font-size:32px!important} /* CJ Dec 22: instruction slightly bigger */
 .wrap.scopen .audt{font-size:26px;align-items:center;margin-top:14px;padding-top:12px}.wrap.scopen .audt b{font-size:64px;line-height:1}.wrap.scopen .audt b small{font-size:.45em} /* CJ Dec 22: bigger Total in the Scores pop-up */
 </style>
@@ -649,7 +649,7 @@ body:has(.ss-play){padding-block:4px 8px}
       <div class="rm" id="rMeta"></div>
       <div class="rtop"><div><div class="rtl">Total</div><div class="rtot" id="rTot"></div></div><div id="rPass"></div></div>
       </div><div class="rr"><table id="rTab"></table></div></div>
-      <div class="rbar"><div class="l"><button class="btn primary" id="rAgain" type="button">Go again</button><button class="btn" id="rClose" type="button">Back to chords</button></div><div class="r"><button class="btn nx" type="button" onclick="window.dispatchEvent(new CustomEvent('dgu-step',{detail:2}))">Next: Step 2 Speed ›</button><button class="btn" id="rDl" type="button">Download score</button></div></div>
+      <div class="rbar"><div class="l"><button class="btn primary" id="rAgain" type="button">Go again</button><button class="btn" id="rClose" type="button">Back to chords</button></div><div class="r"><button class="btn nx" type="button" onclick="window.dispatchEvent(new CustomEvent('dgu-step',{detail:2}))">Next: Step 2 Speed ›</button><button class="btn" id="rDl" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-right:8px"><path d="M12 4v12M6 10l6 6 6-6M5 20h14"/></svg>Download score</button></div></div>
     </div></div>
     <div class="celeb" id="celeb" role="dialog" aria-live="polite"><div class="box"><div class="tro">🎉</div><h2 id="celH">Congratulations!</h2><p id="celP"></p><div class="cb"><button class="btn primary" id="celNext" type="button"></button><button class="btn" id="celX" type="button">Keep practicing</button></div></div></div>
     <div class="scback" id="scBack"></div>
@@ -2282,7 +2282,7 @@ $('rDl').onclick = () => {
   const F = (w, z) => `${w} ${z}px 'DGU Digits', Outfit, Figtree, Arial, sans-serif`;
   g.fillStyle = '#111111'; g.fillRect(0, 0, W, H);
   g.fillStyle = '#18CEFB'; g.font = F(700, 16); g.fillText('DIAMONDS · STEP 1: CHORDS', 60, 70);
-  g.fillStyle = '#f2ede4'; g.font = F(800, 40); g.fillText('Audition results', 60, 120);
+  g.fillStyle = '#f2ede4'; g.font = F(800, 30); g.fillText('Audition results', 60, 120);
   g.fillStyle = '#cfc7bb'; g.font = F(500, 20);
   g.fillText(`Key of ${R.key} · ${R.kind}`, 60, 160);
   g.fillText(R.d.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) + ', ' + R.d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }), 60, 190);
