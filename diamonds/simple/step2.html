@@ -1189,18 +1189,19 @@ function block(d) {
   let s = 0; for (let i = 0; i < d.length; i++) s += d[i] * d[i];
   const rms = Math.sqrt(s / d.length), sr = ac.sampleRate, low = H.prev.length ? Math.min(...H.prev) : rms;
   H.rms = rms; pulse(rms); H.prev.push(rms); if (H.prev.length > 2) H.prev.shift();
-  const hi = H.one || false ? highs(d) : 0, hiLow = H.hi.length ? Math.min(...H.hi) : hi; H.hi.push(hi); if (H.hi.length > 2) H.hi.shift();
+  const duo = STEP === 1 && P.mode === 'record'; // Audition: the second strum may come while the first still rings, so its bright attack counts
+  const hi = duo || H.one || false ? highs(d) : 0, hiLow = H.hi.length ? Math.min(...H.hi) : hi; H.hi.push(hi); if (H.hi.length > 2) H.hi.shift();
   if (H.cal < 6) { H.floor = H.cal ? Math.min(H.floor, rms) : rms; H.cal++; keepPre(d); return; }
-  const hit = rms > Math.max(H.floor * 6, 0.004) && (rms > low * 1.8 || (rms > low * 1.03 && (H.one ? hi > hiLow * 1.7 : false && !H.rec && hi > hiLow * 3))), t = H.len / sr, long = H.one ? PLONG : H.max || LONG, short = H.one ? PSHORT : SHORT;
+  const again2 = duo && got.length + (H.rec ? 1 : 0) > 0 && hi > hiLow * 2.2, base = again2 ? low * .5 : low, hit = rms > Math.max(H.floor * 6, 0.004) && (rms > low * 1.8 || (rms > low * (duo ? .85 : 1.03) && (H.one ? hi > hiLow * 1.7 : duo ? (got.length || (H.rec && H.sure && H.len > sr * .8)) && hi > hiLow * 2.2 : false && !H.rec && hi > hiLow * 3))), t = H.len / sr, long = H.one ? PLONG : H.max || LONG, short = H.one ? PSHORT : duo ? .8 : SHORT; // two strums in a row, not too far apart, both count
   if (!H.on) { H.rec = null; H.live = false; }
   else if (H.rec) {
     H.top = Math.max(H.top, rms);
-    if (hit && t > .13 && H.was < limit() && added(rms) > 2 * H.was) begin(d, low); // only a touch so far, and here comes the real pick
-    else if (hit && t > short) { done(); begin(d, low); }
-    else if (hit && t > (H.one ? 9 : .45)) begin(d, low); // strummed again too soon: listen to the newer one
+    if (hit && t > .13 && H.was < limit() && added(rms) > 2 * H.was) begin(d, base); // only a touch so far, and here comes the real pick
+    else if (hit && t > short) { done(); begin(d, base); }
+    else if (hit && t > (H.one ? 9 : .45)) begin(d, base); // strummed again too soon: listen to the newer one
     else { H.rec.push(d); H.len += d.length; if (H.len >= sr * long) done(); }
     H.was = added(H.top);
-  } else if (hit) begin(d, low);
+  } else if (hit) begin(d, base);
   if (H.rec && !H.sure) sureStrum(d, rms, sr);
   if (rms < Math.max(H.floor * 4, .002)) H.live = false; // rung out
   if (!H.rec && rms < H.floor * 3) H.floor = Math.max(1e-5, H.floor * 0.9 + rms * 0.1);
@@ -1265,6 +1266,16 @@ const LOUD = -4; // about as loud as one of the chord's own strings
 /* CJ Dec 26: "I was just given a 97 and my guitar was out of tune". The average of the strings hid one bad string, and half the total was Clean sound.
    Now Pitch is half the average, half the string that is furthest off, and it makes three quarters of a chord's score. */
 const tuneOf = c => { const v = c.map(tuneScore); return (v.reduce((a, b) => a + b, 0) / v.length + Math.min(...v)) / 2; }, PW = .75;
+/* In a strum the lowest tone of some high strings sits right on an overtone of a lower string. Higher up the string itself is the loudest there: when two or more
+   of its overtones agree that it is clearly off, it is off. Used with two strums that both say so (Audition). */
+function veiled(x, sr, r) {
+  let N = 1; while (N * 2 <= Math.min(x.length, sr * 1.5)) N <<= 1; const at = Math.min(r.ring.peakIdx + Math.round(sr * .06), Math.max(0, x.length - N)), L = NQ.peaks(NQ.spectrum(x, at, N), sr, N, 65, 3200, 62).list, out = {};
+  played().forEach(s => { const q = r.strings[s]; if (!q || !q.shared) return; const f = NQ.mf(voicing()[s]);
+    const c = [1, 2, 3, 4].map(h => { let b = null; L.forEach(p => { if (Math.abs(NQ.cents(p.f, f * h)) < 45 && (!b || p.d > b.d)) b = p; }); return b ? NQ.cents(b.f, f * h) : null; });
+    let best = null; for (let a = 1; a < 4; a++) for (let b = a + 1; b < 4; b++) if (c[a] != null && c[b] != null && Math.abs(c[a] - c[b]) < 3.5) { const v = (c[a] + c[b]) / 2; if (!best || Math.abs(c[a] - c[b]) < best[1]) best = [v, Math.abs(c[a] - c[b])]; }
+    if (best) out[s] = best[0]; });
+  return out;
+}
 // in a full strum some strings hide inside the overtones of others: their pitch then comes from their own pick, when there was one
 const alone = (pl, hidden) => typeof part === 'undefined' ? [] : pl.map((s, i) => { const p = part[i]; return p && !p.semis && p.cents != null && hidden(s) ? p.cents : null; }).filter(c => c != null);
 function grade(x, sr) {
@@ -1284,9 +1295,9 @@ function grade(x, sr) {
      "this round is just as much about learning how to play the chord the right way".
      The start is Pitch of the notes that are right (half) and no buzz (half). Then every wrong or missed note takes 30% off, an extra string 15%, a half-muted one 8%. The wrong chord = 30. */
   const right = off.filter(s => !bad.includes(s)), bz = r.noise == null ? 0 : Math.max(0, Math.min(1, (r.noise + 6) / 14)) * (P.mode === 'practice' ? 7.5 : 15);
-  const T = right.length ? tuneOf(right.map(s => q(s).cents).concat(alone(pl, s => !off.includes(s) && !bad.includes(s)))) : 100 - bz;
+  const tc = right.map(s => q(s).cents).concat(alone(pl, s => !off.includes(s) && !bad.includes(s))), T = tc.length ? tuneOf(tc) : 100 - bz;
   const nf = Math.pow(.7, bad.length) * Math.pow(.85, extra.length) * Math.pow(.92, half.length), O = wrong ? 30 : Math.max(10, clamp((PW * T + (1 - PW) * (100 - bz)) * nf));
-  return { r, off, sure, bz, bad, half, extra, wrong, O, parts: [clamp(100 * nf), clamp(T), clamp(100 - bz)] };
+  return { r, off, sure, bz, bad, half, extra, wrong, tc, nf, O, parts: [clamp(100 * nf), clamp(T), clamp(100 - bz)] };
 }
 const mid = a => { const b = a.slice().sort((p, q) => p - q), n = b.length; return n % 2 ? b[(n - 1) / 2] : (b[n / 2 - 1] + b[n / 2]) / 2; };
 const wrongSay = m => m.wrong === 'chord' ? ['That sounded like ' + said(m.chord), 'Match your fingers to the diagram.']

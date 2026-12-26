@@ -1182,18 +1182,19 @@ function block(d) {
   let s = 0; for (let i = 0; i < d.length; i++) s += d[i] * d[i];
   const rms = Math.sqrt(s / d.length), sr = ac.sampleRate, low = H.prev.length ? Math.min(...H.prev) : rms;
   H.rms = rms; pulse(rms); H.prev.push(rms); if (H.prev.length > 2) H.prev.shift();
-  const hi = H.one || part.length ? highs(d) : 0, hiLow = H.hi.length ? Math.min(...H.hi) : hi; H.hi.push(hi); if (H.hi.length > 2) H.hi.shift();
+  const duo = STEP === 1 && P.mode === 'record'; // Audition: the second strum may come while the first still rings, so its bright attack counts
+  const hi = duo || H.one || part.length ? highs(d) : 0, hiLow = H.hi.length ? Math.min(...H.hi) : hi; H.hi.push(hi); if (H.hi.length > 2) H.hi.shift();
   if (H.cal < 6) { H.floor = H.cal ? Math.min(H.floor, rms) : rms; H.cal++; keepPre(d); return; }
-  const hit = rms > Math.max(H.floor * 6, 0.004) && (rms > low * 1.8 || (rms > low * 1.03 && (H.one ? hi > hiLow * 1.7 : part.length && !H.rec && hi > hiLow * 3))), t = H.len / sr, long = H.one ? PLONG : H.max || LONG, short = H.one ? PSHORT : SHORT;
+  const again2 = duo && got.length + (H.rec ? 1 : 0) > 0 && hi > hiLow * 2.2, base = again2 ? low * .5 : low, hit = rms > Math.max(H.floor * 6, 0.004) && (rms > low * 1.8 || (rms > low * (duo ? .85 : 1.03) && (H.one ? hi > hiLow * 1.7 : duo ? (got.length || (H.rec && H.sure && H.len > sr * .8)) && hi > hiLow * 2.2 : part.length && !H.rec && hi > hiLow * 3))), t = H.len / sr, long = H.one ? PLONG : H.max || LONG, short = H.one ? PSHORT : duo ? .8 : SHORT; // two strums in a row, not too far apart, both count
   if (!H.on) { H.rec = null; H.live = false; }
   else if (H.rec) {
     H.top = Math.max(H.top, rms);
-    if (hit && t > .13 && H.was < limit() && added(rms) > 2 * H.was) begin(d, low); // only a touch so far, and here comes the real pick
-    else if (hit && t > short) { done(); begin(d, low); }
-    else if (hit && t > (H.one ? 9 : .45)) begin(d, low); // strummed again too soon: listen to the newer one
+    if (hit && t > .13 && H.was < limit() && added(rms) > 2 * H.was) begin(d, base); // only a touch so far, and here comes the real pick
+    else if (hit && t > short) { done(); begin(d, base); }
+    else if (hit && t > (H.one ? 9 : .45)) begin(d, base); // strummed again too soon: listen to the newer one
     else { H.rec.push(d); H.len += d.length; if (H.len >= sr * long) done(); }
     H.was = added(H.top);
-  } else if (hit) begin(d, low);
+  } else if (hit) begin(d, base);
   if (H.rec && !H.sure) sureStrum(d, rms, sr);
   if (rms < Math.max(H.floor * 4, .002)) H.live = false; // rung out
   if (!H.rec && rms < H.floor * 3) H.floor = Math.max(1e-5, H.floor * 0.9 + rms * 0.1);
@@ -1258,6 +1259,16 @@ const LOUD = -4; // about as loud as one of the chord's own strings
 /* CJ Dec 26: "I was just given a 97 and my guitar was out of tune". The average of the strings hid one bad string, and half the total was Clean sound.
    Now Pitch is half the average, half the string that is furthest off, and it makes three quarters of a chord's score. */
 const tuneOf = c => { const v = c.map(tuneScore); return (v.reduce((a, b) => a + b, 0) / v.length + Math.min(...v)) / 2; }, PW = .75;
+/* In a strum the lowest tone of some high strings sits right on an overtone of a lower string. Higher up the string itself is the loudest there: when two or more
+   of its overtones agree that it is clearly off, it is off. Used with two strums that both say so (Audition). */
+function veiled(x, sr, r) {
+  let N = 1; while (N * 2 <= Math.min(x.length, sr * 1.5)) N <<= 1; const at = Math.min(r.ring.peakIdx + Math.round(sr * .06), Math.max(0, x.length - N)), L = NQ.peaks(NQ.spectrum(x, at, N), sr, N, 65, 3200, 62).list, out = {};
+  played().forEach(s => { const q = r.strings[s]; if (!q || !q.shared) return; const f = NQ.mf(voicing()[s]);
+    const c = [1, 2, 3, 4].map(h => { let b = null; L.forEach(p => { if (Math.abs(NQ.cents(p.f, f * h)) < 45 && (!b || p.d > b.d)) b = p; }); return b ? NQ.cents(b.f, f * h) : null; });
+    let best = null; for (let a = 1; a < 4; a++) for (let b = a + 1; b < 4; b++) if (c[a] != null && c[b] != null && Math.abs(c[a] - c[b]) < 3.5) { const v = (c[a] + c[b]) / 2; if (!best || Math.abs(c[a] - c[b]) < best[1]) best = [v, Math.abs(c[a] - c[b])]; }
+    if (best) out[s] = best[0]; });
+  return out;
+}
 // in a full strum some strings hide inside the overtones of others: their pitch then comes from their own pick, when there was one
 const alone = (pl, hidden) => typeof part === 'undefined' ? [] : pl.map((s, i) => { const p = part[i]; return p && !p.semis && p.cents != null && hidden(s) ? p.cents : null; }).filter(c => c != null);
 function grade(x, sr) {
@@ -1277,9 +1288,9 @@ function grade(x, sr) {
      "this round is just as much about learning how to play the chord the right way".
      The start is Pitch of the notes that are right (half) and no buzz (half). Then every wrong or missed note takes 30% off, an extra string 15%, a half-muted one 8%. The wrong chord = 30. */
   const right = off.filter(s => !bad.includes(s)), bz = r.noise == null ? 0 : Math.max(0, Math.min(1, (r.noise + 6) / 14)) * (P.mode === 'practice' ? 7.5 : 15);
-  const T = right.length ? tuneOf(right.map(s => q(s).cents).concat(alone(pl, s => !off.includes(s) && !bad.includes(s)))) : 100 - bz;
+  const tc = right.map(s => q(s).cents).concat(alone(pl, s => !off.includes(s) && !bad.includes(s))), T = tc.length ? tuneOf(tc) : 100 - bz;
   const nf = Math.pow(.7, bad.length) * Math.pow(.85, extra.length) * Math.pow(.92, half.length), O = wrong ? 30 : Math.max(10, clamp((PW * T + (1 - PW) * (100 - bz)) * nf));
-  return { r, off, sure, bz, bad, half, extra, wrong, O, parts: [clamp(100 * nf), clamp(T), clamp(100 - bz)] };
+  return { r, off, sure, bz, bad, half, extra, wrong, tc, nf, O, parts: [clamp(100 * nf), clamp(T), clamp(100 - bz)] };
 }
 // ---------- picked notes (CJ Dec 26): triads = every string picked once; open chords = every string picked once, then one strum ----------
 const joined = l => { const x = new Float32Array(l.reduce((a, b) => a + b.length, 0)); let o = 0; l.forEach(b => { x.set(b, o); o += b.length; }); return x; };
@@ -1439,8 +1450,8 @@ function chrome() {
   $('row').innerHTML = nomicNow ? chordOpts(58).map(([v, l, d, pic, n]) => `<button type="button" class="qo" data-v="${v}"><span class="pic">${pic}</span><span class="t"><i class="num">${n}</i><b>${tight(l)}</b></span></button>`).join('') : '';
   $('ico').innerHTML = PIC.box(28) + `<span class="tip">${esc(nomicNow ? 'No interface' : devName())}</span>`; $('ico').classList.toggle('off', nomicNow);
 }
-// what one round is made of: a string number = pick it, 'strum' = strum the chord. Audition: open chords stay one strum
-const plan = () => P.mode === 'record' && P.sec !== 'triad' ? ['strum'] : [...played(), 'strum']; // CJ Dec 26: triads end with a strum too
+// what one round is made of: a string number = pick it, 'strum' = strum the chord
+const plan = () => P.mode === 'record' ? ['strum', 'strum'] : [...played(), 'strum']; // CJ Dec 26: Audition = "strum the chord twice and get a reading from that", no single notes; Practice = every string, then a strum
 let part = [], miss = 0; // the picks of this round
 // CJ Dec 26: never name the string to pick (many students don't know which is the G string); the diagram lights it up
 function next(extra) { // ask for the next pick or strum
@@ -1452,7 +1463,7 @@ function unsure() { if (++miss > 1) nope = true, say('No clear note. Press a lit
 function heard(x, sr, old) {
   const pl = plan(); if (got.length >= pl.length) { got = []; part = []; nope = false; }
   const s = pl[got.length]; let g;
-  if (s === 'strum') { g = grade(x, sr); if (!g) { askStrum('No clear notes. Strum again'); return paintDots(); } if (!g.wrong) learn(); if (P.mode === 'record') return auditioned(g); }
+  if (s === 'strum') { g = grade(x, sr); if (!g) { askStrum('No clear notes. Strum again'); return paintDots(); } if (!g.wrong) learn(); if (P.mode === 'record') { g.veil = g.wrong || !x.length ? {} : veiled(x, sr, g.r); return auditioned(g); } }
   else { const q = gradePick(x, sr, old, s);
     if (q && !q.all && (q.semis || q.other >= 0) && !H.gave && added(H.top) < (usual(s) || .06) * .42) return tooSoft(); // a wrong note, but only brushed
     if (q && !q.all && !q.semis && q.other < 0) learn();
@@ -1478,7 +1489,7 @@ function start() {
   chordUp();
   if (nomicNow) return say('Pick each string once, then strum once');
   // CJ Dec 25: a three second intro says what to do; nothing is heard or scored until it is over
-  say(''); $('intro').innerHTML = rec ? `<b>Audition</b><span>${P.sec === 'triad' ? 'Pick each string, then strum once.' : 'Strum each chord as it comes up.'}</span>` : `<b>Practice</b><span>Pick each string, then strum once.</span>`;
+  say(''); $('intro').innerHTML = rec ? `<b>Audition</b><span>Strum each chord twice.</span>` : `<b>Practice</b><span>Pick each string, then strum once.</span>`;
   $('intro').className = rec ? 'rec' : ''; $('tool').classList.add('wait'); $('intro').hidden = false;
   introT = setTimeout(() => { $('intro').hidden = true; $('tool').classList.remove('wait'); if (rec) { twoMin(); return audition(); } chordUp(); listen();
     round = { end: performance.now() + mins * 60000, res: [], hold: 0 }; $('left').hidden = false; tick(); roundT = setInterval(tick, 200); }, 3000);
@@ -1526,8 +1537,14 @@ function twoMin() {
 }
 function auditioned(g) {
   if (g.wrong && bad < 3) { bad++; paintDots(); const [h] = wrongSay(g.wrong); return askStrum(h + '. Try again'); } // scored only once it is the right chord
-  H.on = false; got.push(g); paintDots(); const G = part.length ? [gradePicks(part), g] : [g], avg = f => clamp(G.reduce((a, q) => a + f(q), 0) / G.length); // triads: the picks and the strum count the same
-  const v = g.wrong ? 10 : avg(q => q.O); aud.push(v); why.push(g.wrong ? { parts: null, say: [wrongSay(g.wrong)[0]] } : { parts: [0, 1, 2].map(i => avg(q => q.parts[i])), say: advise(G).why }); { const w = why[why.length - 1]; w.i = P.i; w.v = v; w.pitch = pitches(part); } show({ score: v }); say('');
+  got.push(g); paintDots(); if (got.length < plan().length) return askStrum('Strum again');
+  H.on = false; const G = got.slice(), good = G.filter(q => !q.wrong), W = G.find(q => q.wrong), avg = f => clamp(G.reduce((a, q) => a + f(q), 0) / G.length); // one score from the two strums
+  if (good.length > 1) { // a high string that hides in the others: only when both strums read it the same
+    const [a, b] = good; Object.keys(a.veil).map(Number).filter(s => b.veil[s] != null && Math.abs(a.veil[s] - b.veil[s]) < 4 && !a.bad.includes(s) && !b.bad.includes(s)).forEach(s => good.forEach(q => { q.r.strings[s].cents = q.veil[s]; q.off.push(s); q.sure.push(s); q.tc.push(q.veil[s]); }));
+    good.forEach(q => { if (!q.tc.length) return; const T = tuneOf(q.tc); q.parts[1] = clamp(T); q.O = Math.max(10, clamp((PW * T + (1 - PW) * (100 - q.bz)) * q.nf)); });
+  }
+  const v = good.length ? avg(q => q.O) : 10, tr = played().map(s => { const c = good.filter(q => !q.bad.includes(s)).map(q => q.r.strings[s]).filter(q => q && q.present && q.cents != null).map(q => q.cents), n = good.some(q => q.r.m && q.r.m.note && !q.r.m.note.open && q.r.m.note.s === s); return n ? { semis: 1 } : c.length ? { semis: 0, cents: c.reduce((a, b) => a + b, 0) / c.length } : null; }); // triads show the pitch of every string
+  aud.push(v); why.push({ i: P.i, v, parts: good.length ? [avg(q => q.wrong ? 0 : q.parts[0]), ...[1, 2].map(k => clamp(good.reduce((a, q) => a + q.parts[k], 0) / good.length))] : null, say: W ? [wrongSay(W.wrong)[0]] : advise(G).why, pitch: good.length ? pitches(tr) : '' }); show({ score: v }); $('pitch').innerHTML = why[why.length - 1].pitch; say('');
   timer = setTimeout(() => { if (late() && seen1()) return total(); P.i = (P.i + 1) % listFor(P.sec).length; audition(); }, 1700);
 }
 function total() {
