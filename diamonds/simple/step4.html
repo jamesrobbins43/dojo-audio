@@ -104,7 +104,7 @@ html body{font-family:var(--font)!important}html body *{font-family:inherit!impo
 #step a:hover{color:var(--fg)}#step a:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 #step [aria-current]{color:var(--brand);font-weight:600;border-color:#6b6359 #6b6359 transparent;border-radius:9px 9px 0 0}#step b{color:var(--fg);font-weight:700;letter-spacing:.08em;margin-left:4px}#step small{font-size:10.5px;font-weight:700;letter-spacing:.08em;margin-left:5px;color:#ddd5ca;transition:color .15s}#step a:hover small{color:#fff}#step a:not([aria-current]){border-left-width:0;border-right-width:0} /* CJ Dec 26: every tab names its step, small when it isn't open; there the name is bold and bright, "Step 2" thin and dim */
 @media (max-width:600px){#step a{text-align:center;line-height:1.15!important;padding:4px 13px 4px!important}#step b,#step small{display:block;margin:1px 0 0;font-size:10px}#step b{font-size:11px}}
-#step .dash{position:relative;align-self:center;flex:none;padding:7px!important;margin:0 8px 0 -46px;border:0;color:#cfc7bc}/* as wide as its negative margin, so the tabs stay centered */#step .dash svg{display:block}#step .dash:hover,#step .dash:focus-visible{color:var(--brand)}
+#step .dash{position:relative;align-self:center;flex:none;padding:7px!important;margin:0 8px 0 -46px;border:0;color:#cfc7bc}/* as wide as its negative margin, so the tabs stay centered */#step .dash svg{display:block}@media (min-width:601px){#step .dash{margin:-6px 16px -6px -60px}#step .dash svg{width:30px;height:30px}}#step .dash:hover,#step .dash:focus-visible{color:var(--brand)}
 #step .dash span{position:absolute;left:0;top:calc(100% + 6px);background:#1f1f1f;border:1px solid var(--line);border-radius:8px;padding:6px 11px;font:15px var(--body)!important;color:var(--fg);opacity:0;pointer-events:none;transition:opacity .15s}#step .dash:hover span,#step .dash:focus-visible span{opacity:1}
 @media (min-width:601px) and (max-width:900px){.top:has(#row:not([hidden])){grid-template-columns:auto 1fr 74px}}
 /* CJ Dec 26: a guitar icon to hear the chord (left of the diagram); Settings bottom left, Next Chord bottom right */
@@ -203,6 +203,7 @@ html body{font-family:var(--font)!important}html body *{font-family:inherit!impo
 #qs:has(.plays){--zq:var(--zp,1)}
 @media (max-width:600px) and (max-height:700px){#qs:has(.plays){gap:9px;padding:58px 12px 12px}#qs:has(.plays) h2{margin:0 0 4px;font-size:21px}#qs .opts.plays{gap:7px!important}#qs .opts.plays .qo{padding:8px 6px 7px!important;gap:6px}.plays .pic svg{height:18px}.plays .qo b{font-size:17px}.plays .qo small{margin-top:1px}#qs:has(.plays) .back{padding-top:4px;padding-bottom:4px}}
 @media (max-width:376px){#step .dash{margin:0;padding:7px 4px!important}}
+.syncs{display:inline-flex;align-items:center;gap:9px;background:#1c1c1c;border:0;border-radius:999px;padding:9px 18px;color:#d8d0c4;font:600 15px var(--body)!important}.syncs:hover{background:#2e2e2e;color:var(--fg)}#tool.fromq :is(#tog,#capo,#ico,#hear){visibility:hidden}
 
 #bg{position:fixed;inset:0;z-index:0;background:#111;overflow:hidden}#bg i{position:absolute;inset:0;background-position:50% 50%;background-size:cover}
 /* CJ: the center must never be bright, high in contrast or busy: behind the tool the photo is blurred and darker, the outside stays sharp */
@@ -402,7 +403,7 @@ function lab(s){ // "2m" "7\xb0" "1/3" "F#\xb0" "D/F#" -> HTML
   const [top,bass]=s.split('/'), let1=h=>'<span class="l0">'+h[0]+'</span>'+h.slice(1); // l0 = the letter itself: the beat sits under it (CJ Dec 22 2026)
   return '<span class="ch'+(/^\d/.test(top)?' num':'')+'">'+let1(one(top))+(bass!=null?'<span class="sl">/</span><span class="bs">'+one(bass)+'</span>':'')+'</span>';
 }
-const midX=ch=>{ const r=(ch.querySelector('.l0')||ch).getBoundingClientRect(); return r.left+r.width/2; }; // middle of the letter
+const midX=ch=>{ const r=ch.getBoundingClientRect(); return r.left+r.width/2; }; // middle of the letter
 const ARROW='<svg viewBox="0 0 96 32" aria-hidden="true"><path d="M4 18c18-3 46-4 80-3" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M66 5c7 4 13 7 20 10-7 3-14 7-21 12" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function diamondSVG(n){ return `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4L96 50L50 96L4 50Z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><foreignObject x="10" y="22" width="80" height="56"><div xmlns="http://www.w3.org/1999/xhtml" style="font:700 40px/56px 'DGU Digits',Outfit,system-ui,sans-serif;text-align:center;color:#f1ebe2">${lab(n)}</div></foreignObject></svg>`; }
 const say=n=>LETTER[n].replace(/^([A-G])b/,'$1 flat').replace(/\/([A-G])b/,'/$1 flat').replace('#',' sharp').replace('\xb0',' diminished').replace('/',' over ');
@@ -561,26 +562,16 @@ const hitCh=(h,t)=>t<.36?h.replace('class="ch','style="animation-delay:-'+Math.m
 function drawPlay(it,qt){
   const pr=it.pr, B=it.beat, q=Math.max(0,qt-PLAY_OFFSET), beatN=Math.floor(q/B), bar=Math.floor(beatN/4), bib=beatN%4;
   setBar(qt/audEnd(it));
-  const lastBar=17;
+  const lastBar=17, gone=bar>=lastBar, FADE=.3, tEnd=q-(lastBar-1)*4*B, ending=tEnd>=FADE; // ending: the last chord is up
   const pass=bar>=1&&bar<lastBar?Math.floor((bar-1)/4):(bar<1?-1:4);
   const slot=bar>=1&&bar<lastBar?(bar-1)%4:-1;
-  const key=`p${S.cur}|${Math.min(bar,lastBar)}|${bar>=lastBar?0:bib}`;
+  const key=`p${S.cur}|${Math.min(bar,lastBar)}|${gone?0:bib}|${ending?2:tEnd>=0?1:0}`;
   if(key===lastKey) return; lastKey=key;
   setProgress('Play along',it.i+1,it.of);
   const keyOn = !pr.noKey && !(pr.keyOff && bar>=pr.keyOff);
   const countOn = !(pr.countOff && bar>=pr.countOff);
   $('chart').classList.toggle('off',!keyOn);
   setStatus((pr.msgs&&pr.msgs[bar]) || (bar===0?'Turn off delay and heavy reverb':'') || (pr.keyOff&&(bar===pr.keyOff-2||bar===pr.keyOff-1)?'Removing key':''));
-  if(bar>=lastBar){ // diamond: strum once, let it ring for the bar
-    // CJ Dec 3 2026: no "strum once" line; a beat 1 sits under the last chord
-    // CJ Dec 3 2026: the final chord sits where the first chord of the chart sits, no diamond around it
-    const fdg=rpaDg?rpaDg('L',0,pr.dia):null; // CJ Dec 4 2026: the Last Chord gets its diagram too (name, beat, diagram)
-    $('main').innerHTML=`<div class="slots${pr.bars.every(b=>b.length===1)?' narrow':''}${fdg?' hasdg':''}"><div class="slot"><div class="row one"><span class="cw"><span class="hm"></span>${hitCh(lab(settings.useNums?pr.dia:LN(pr.dia)),q-lastBar*4*B)}</span></div><div class="cnt"><span>1</span></div>${fdg?`<div class="dgr"><span class="dg" data-ci="0">${fdg}</span></div>`:''}</div><div class="slot"></div><div class="slot"></div><div class="slot"></div></div>`;
-    try{ evenBeats(); }catch(e){} placeCount(0,[{at:0,b:4}],0);
-    if(fdg){ const sl=$('main').querySelector('.slot'), ch=sl.querySelector('.cw .ch'), d=sl.querySelector('.dg'); if(ch&&d) d.style.left=(midX(ch)-sl.getBoundingClientRect().left).toFixed(1)+'px'; }
-    $('countin').innerHTML=''; $('live').textContent='Last chord';
-    return;
-  }
   const names=!settings.useNums; // Rhythm Play Along (CJ, Dec 2 2026): chord names only, numbers only when Use Numbers is checked
   const label=(c,si)=>{
     if(!names) return c.n;
@@ -600,12 +591,17 @@ function drawPlay(it,qt){
     const dgr=rpaDg?b.map((c,ci)=>{ const d=rpaDg(si,ci,c.n); return d?`<span class="dg" data-ci="${ci}">${d}</span>`:''; }).join(''):'';
     return `<div class="slot${split?' split':''}"><div class="row${split?'':' one'}">${b.map(cw).join('')}</div><div class="cnt">${cnt}</div>${dgr?`<div class="dgr">${dgr}</div>`:''}</div>`; /* CJ Dec 4 2026: chord name, then the beat, then the diagram, all centered on the chord */
   }).join('');
-  // CJ Dec 22 2026: "Last Chord" + the final chord sit centered above the whole progression, from halfway through measure 3 of the last pass
-  const fin=pass===3&&(slot>2||(slot===2&&bib>=2))?`<div class="fin${slot===2&&bib===2?' pop':''}"><span class="fl">Last Chord</span><span class="fc">${lab(settings.useNums?pr.dia:LN(pr.dia))}</span></div>`:'';
-  $('main').innerHTML=`<div class="slots${pr.bars.every(b=>b.length===1)?' narrow':''}">${slots}${fin}</div>`;
+  $('main').innerHTML=`<div class="slots${pr.bars.every(b=>b.length===1)?' narrow':''}">${slots}</div>`;
   unclash();
   { const mn=$('main'), dgs=mn.querySelectorAll('.dg'); if(dgs.length){ const sw=mn.querySelector('.slots'); if(sw) sw.classList.add('hasdg'); mn.querySelectorAll('.slot').forEach(sl=>{ const r0=sl.getBoundingClientRect().left, chs=sl.querySelectorAll('.cw .ch'); sl.querySelectorAll('.dg').forEach(d=>{ const ch=chs[+d.dataset.ci]; if(ch) d.style.left=(midX(ch)-r0).toFixed(1)+'px'; }); }); } } /* CJ Dec 3 2026: each diagram sits under its chord */
   { const tg=$('main').querySelector('.tag'); if(tg){ const m=$('main').getBoundingClientRect(), r=tg.getBoundingClientRect(), dx=r.left<m.left?m.left-r.left:r.right>m.right?m.right-r.right:0; if(dx) tg.style.transform=`translateX(calc(-50% + ${dx.toFixed(1)}px))`; } } // CJ Dec 3 2026: centered over its chord, but never off the edge
+  if(tEnd>=0){ const sl=[...$('main').querySelectorAll('.slot')], fade=(el,t,inn)=>{ el.classList.add(inn?'fadein':'fadeout'); el.style.animationDelay='-'+Math.max(0,t).toFixed(3)+'s'; };
+    if(!ending) sl.slice(0,3).forEach(x=>fade(x,tEnd)); else {
+      const s0=sl[0], fdg=rpaDg?rpaDg('L',0,pr.dia):null, x=s0._X?s0._X(0):null, nm=lab(settings.useNums?pr.dia:LN(pr.dia));
+      s0.className='slot'; s0.innerHTML=`<div class="row one"><span class="cw"><span class="hm"></span>${gone?hitCh(nm,q-lastBar*4*B):nm}</span></div><div class="cnt">${gone?'<span>1</span>':''}</div>${fdg?`<div class="dgr"><span class="dg">${fdg}</span></div>`:''}`;
+      const cw=s0.querySelector('.cw'), ch=cw.querySelector('.ch'), r0=s0.getBoundingClientRect().left; if(x!=null) cw.style.left=(x-(ch.offsetLeft+cw.offsetLeft-s0.offsetLeft+ch.offsetWidth/2)).toFixed(1)+'px'; ch.style.transformOrigin='50% 60%';
+      const mid=(x!=null?x:midX(ch)-r0).toFixed(1)+'px'; s0.querySelectorAll('.dg,.cnt span').forEach(d=>d.style.left=mid); if(!gone) fade(s0,tEnd-FADE,true);
+      sl[1].style.opacity=sl[2].style.opacity=0; if(gone){ fade(sl[3],q-lastBar*4*B); $('live').textContent='Last chord'; } } }
   if(slot>=0&&countOn) placeCount(slot,pr.bars[slot],bib);
   $('countin').innerHTML= bar===0 ? `<div class="big">${bib+1}</div><div class="meter">4/4<b>${pr.bpm} <small>BPM</small></b></div>` : '';
   if(bar===0&&bib===0) $('live').textContent=`Count in, ${pr.bpm} beats per minute`;
@@ -2756,7 +2752,7 @@ window.DGU3={ on:{}, pr:null, micErr:'', synced(m){ if(this.on.synced) this.on.s
   let was; const f=()=>{ if(this.back!==me) return; const p=P0+ctx.currentTime-T0; let e=null; Q.exp.forEach(q=>{ if(q.t<=p) e=q; }); const c=e&&e.n; if(e!==was){ was=e; now(c||''); } me.raf=requestAnimationFrame(f); }; f(); } };
 
 })();
-{ const s=document.createElement('style'); s.textContent=":host{background:none!important;padding:0!important}\n.wrap{max-width:none;gap:0;height:100%}.wrap>header,#setup,.controls,#lv,#progress,.ss-top,.ss-go,.coach,.sr+.controls{display:none!important}\n.session{height:100%;gap:0}\n.card,.ss-play .card{flex:1;min-height:0;padding:0;border-radius:0;overflow:visible;position:relative;justify-content:flex-start}\n.chart,.ss-play .chart{display:none;margin:0 0 4px;font-size:16px}.wrap.nums .chart{display:grid;flex:none}.chart .n{font-size:calc(14px*var(--k,1))}.chart .c{font-size:calc(21px*var(--k,1))}\n.status{position:absolute;left:0;right:0;top:calc(var(--top,70px) - var(--band,70px));margin:0;text-align:center;font-size:calc(15px*var(--k,1));height:auto;letter-spacing:.06em;text-transform:none}.wrap.nums .status{top:calc(var(--top,70px) - var(--band,70px) + 62px*var(--k,1))}\n.mainarea,.ss-play #main{margin:0!important;padding-top:var(--top,70px);justify-content:flex-start;min-height:0}.mainarea:has(.vs){padding-top:0!important;justify-content:center!important}\n/* the count-in, the messages and the last chord share the band above the chords */\n.countin,.card:has(.slots.hasdg) .countin{position:absolute;left:0;right:0;top:calc(var(--top,70px) - var(--band,70px));height:var(--band,70px);display:flex;flex-direction:row;align-items:center;justify-content:center;gap:18px;pointer-events:none}.countin:empty{display:none!important}.wrap.nums .countin{top:calc(var(--top,70px) - var(--band,70px) + 60px*var(--k,1))}\n.countin .big,.card:has(.slots.hasdg) .countin .big{font-size:calc(46px*var(--k,1));color:var(--brand);min-width:.7em;text-align:center}.countin .meter{font-size:calc(17px*var(--k,1));color:#c9c0b4;font-weight:500}.countin .meter b{font-weight:500}\n.slots,.slots.narrow{grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));gap:var(--rg,14px) var(--cg,16px);max-width:var(--mw,none);width:auto;margin:0 var(--mr,0px) 0 var(--ml,0px)}\n.slot{font-size:var(--fs,34px)}.slot .cnt{height:var(--ch,26px);font-size:calc(var(--ch,26px)*.82);margin-top:calc(var(--fs,34px)*.16)}.slot .cnt span{color:var(--brand)}.slot .hm{color:#8a8178}\n.slot.split .row{border-bottom-color:rgba(241,235,226,.28)}\n.slot .dgr,.slots.narrow .slot .dgr{display:block!important;height:var(--dh,80px)!important;margin-top:8px!important}.slot .dg svg,.slots.narrow .slot .dg svg{width:var(--dw,80px)!important;height:auto!important;overflow:visible}\n.slots .fin{margin-bottom:calc(var(--band,70px) - 30px*var(--k,1));align-items:center}.slots .fin .fc{font-size:calc(30px*var(--k,1))}.slots .fin .fl{font-size:calc(19px*var(--k,1));letter-spacing:0}\n.cw .tag{font-size:calc(15px*var(--k,1));background:#1c1c1c;border:0;margin-bottom:.1em;padding:.4em .8em}\n.timer{height:calc(5px*var(--k,1));background:#2b2b2b;flex:none;max-width:calc(620px*var(--k,1));margin:calc(8px*var(--k,1)) auto 0}.timer i{background:var(--brand)}.wrap:has(.vs) .timer{visibility:hidden}\n/* the three strums that measure the delay */\n.vs{gap:calc(16px*var(--k,1))}.vs-t{font-size:calc(28px*var(--k,1));font-weight:600}.vtw{height:calc(22px*var(--k,1));border-color:#3a352f;background:#1c1c1c}.vtm{width:min(calc(440px*var(--k,1)),88%)}.vtg em{font-size:calc(13px*var(--k,1));letter-spacing:.04em}.vs-n{font-size:calc(18px*var(--k,1))}.vsn{font-size:calc(17px*var(--k,1));max-width:calc(440px*var(--k,1));color:#d8d0c4;font-family:\"DGU Acc\",\"avenir-next-lt-pro\",\"Avenir Next\",Avenir,\"Segoe UI\",system-ui,sans-serif}.vsn.bad{color:#e8c548}\n@media (prefers-reduced-motion:reduce){.ch.hit,.slots .fin.pop{animation:none}}\n.slot:not(.split) .row{border-bottom:2px solid transparent}\n"; root.appendChild(s); }
+{ const s=document.createElement('style'); s.textContent=":host{background:none!important;padding:0!important}\n.wrap{max-width:none;gap:0;height:100%}.wrap>header,#setup,.controls,#lv,#progress,.ss-top,.ss-go,.coach,.sr+.controls{display:none!important}\n.session{height:100%;gap:0}\n.card,.ss-play .card{flex:1;min-height:0;padding:0;border-radius:0;overflow:visible;position:relative;justify-content:flex-start}\n.chart,.ss-play .chart{display:none;margin:0 0 4px;font-size:16px}.wrap.nums .chart{display:grid;flex:none}.chart .n{font-size:calc(14px*var(--k,1))}.chart .c{font-size:calc(21px*var(--k,1))}\n.status{position:absolute;left:0;right:0;top:calc(var(--top,70px) - var(--band,70px));margin:0;text-align:center;font-size:calc(15px*var(--k,1));height:auto;letter-spacing:.06em;text-transform:none}.wrap.nums .status{top:calc(var(--top,70px) - var(--band,70px) + 62px*var(--k,1))}\n.mainarea,.ss-play #main{margin:0!important;padding-top:var(--top,70px);justify-content:flex-start;min-height:0}.mainarea:has(.vs){padding-top:0!important;justify-content:center!important}\n/* the count-in, the messages and the last chord share the band above the chords */\n.countin,.card:has(.slots.hasdg) .countin{position:absolute;left:0;right:0;top:calc(var(--top,70px) - var(--band,70px));height:var(--band,70px);display:flex;flex-direction:row;align-items:center;justify-content:center;gap:18px;pointer-events:none}.countin:empty{display:none!important}.wrap.nums .countin{top:calc(var(--top,70px) - var(--band,70px) + 60px*var(--k,1))}\n.countin .big,.card:has(.slots.hasdg) .countin .big{font-size:calc(46px*var(--k,1));color:var(--brand);min-width:.7em;text-align:center}.countin .meter{font-size:calc(17px*var(--k,1));color:#c9c0b4;font-weight:500}.countin .meter b{font-weight:500}\n.slots,.slots.narrow{grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));gap:var(--rg,14px) var(--cg,16px);max-width:var(--mw,none);width:auto;margin:0 var(--mr,0px) 0 var(--ml,0px)}\n.slot{font-size:var(--fs,34px)}.slot .cnt{height:var(--ch,26px);font-size:calc(var(--ch,26px)*.82);margin-top:calc(var(--fs,34px)*.16)}.slot .cnt span{color:var(--brand)}.slot .hm{color:#8a8178}\n.slot.split .row{border-bottom-color:rgba(241,235,226,.28)}\n.slot .dgr,.slots.narrow .slot .dgr{display:block!important;height:var(--dh,80px)!important;margin-top:8px!important}.slot .dg svg,.slots.narrow .slot .dg svg{width:var(--dw,80px)!important;height:auto!important;overflow:visible}\n.slots .fin{margin-bottom:calc(var(--band,70px) - 30px*var(--k,1));align-items:center}.slots .fin .fc{font-size:calc(30px*var(--k,1))}.slots .fin .fl{font-size:calc(19px*var(--k,1));letter-spacing:0}\n.cw .tag{font-size:calc(15px*var(--k,1));background:#1c1c1c;border:0;margin-bottom:.1em;padding:.4em .8em}\n.timer{height:calc(5px*var(--k,1));background:#2b2b2b;flex:none;max-width:calc(620px*var(--k,1));margin:calc(8px*var(--k,1)) auto 0}.timer i{background:var(--brand)}.wrap:has(.vs) .timer{visibility:hidden}\n/* the three strums that measure the delay */\n.vs{gap:calc(16px*var(--k,1))}.vs-t{font-size:calc(28px*var(--k,1));font-weight:600}.vtw{height:calc(22px*var(--k,1));border-color:#3a352f;background:#1c1c1c}.vtm{width:min(calc(440px*var(--k,1)),88%)}.vtg em{font-size:calc(13px*var(--k,1));letter-spacing:.04em}.vs-n{font-size:calc(18px*var(--k,1))}.vsn{font-size:calc(17px*var(--k,1));max-width:calc(440px*var(--k,1));color:#d8d0c4;font-family:\"DGU Acc\",\"avenir-next-lt-pro\",\"Avenir Next\",Avenir,\"Segoe UI\",system-ui,sans-serif}.vsn.bad{color:#e8c548}\n@media (prefers-reduced-motion:reduce){.ch.hit,.slots .fin.pop{animation:none}}\n.slot:not(.split) .row{border-bottom:2px solid transparent}\n@keyframes dguOut{to{opacity:0}}@keyframes dguIn{from{opacity:0}}.fadeout{animation:dguOut .3s ease both}.fadein{animation:dguIn .35s ease both}\n"; root.appendChild(s); }
 renderSetup(); syncMute(); idleView();
 })();
 })();
@@ -3634,6 +3630,7 @@ function draw() {
     ${mine ? `<div class="ends"><button type="button" class="back">‹ Back</button><button type="button" class="nxs allk">${allKeys ? 'My keys' : 'All keys'}</button></div>` : ''}
     ${s.id === 'mic' && micMsg ? `<p class="msg" role="alert">${micMsg}</p>` : ''}
     ${at && s.id !== 'i' && !mine ? '<button type="button" class="back">‹ Back</button>' : ''}`;
+  if (stream && !nomicNow && !which && (s.id === 'sec' || s.id === 'mode')) $('qs').insertAdjacentHTML('beforeend', '<button type="button" class="syncs"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.300-4L4 8.700M4 4v4.700h4.700M4 13a8 8 0 0 0 14.300 4l1.700-1.700M20 20v-4.700h-4.700"/></svg>' + (synced ? 'Synced' : 'Sync your guitar') + '</button>'); synced = false;
   if (s.id === 'i') picked(); scrollTo(0, 0);
 }
 const picked = () => { $('qs').querySelectorAll('.qo').forEach(b => b.setAttribute('aria-pressed', String(A.picks.includes(+b.dataset.v)))); $('qs').querySelector('.go').disabled = !A.picks.length; };
@@ -3651,6 +3648,7 @@ async function tap() {
 $('qs').addEventListener('click', async e => {
   if (busy) return;
   if (e.target.closest('button')) tap();
+  if (e.target.closest('.syncs')) return syncFromQ();
   if (e.target.closest('.okh')) { hand = false; try { localStorage.setItem(HANDKEY, 1); } catch (e) {} return finish(); }
   if (e.target.closest('.back')) { if (which) which = false; else at--; A.done = false; micMsg = ''; return draw(); }
   if (e.target.closest('.allk')) { allKeys = !allKeys; draw(); return $('qs').querySelector('.allk').focus({ preventScroll: true }); }
@@ -3700,13 +3698,14 @@ D.dg = STEP === 3 ? n => { const c = shapeOf(n); return c ? icon(c, 90) : null; 
 // ---------- the size of everything: as big as the window allows, without two diagrams touching ----------
 // one chord per bar: the letters stand at the left of their bars, so the whole row is moved until it looks centered
 const oneRow = (W, c, colW, cg, wide) => { const m = (W - (c - 1) * (colW + cg) - wide) / 2; return { m, mr: W - m - c * colW - (c - 1) * cg }; };
+const ONE_LINE = false; // CJ Dec 26: every play-along on one line, so they all look alike (phones keep two)
 function layout() {
   const pr = D.pr; if (!pr || $('tool').hidden || $('stage').hidden) return;
   const k = +getComputedStyle(document.documentElement).getPropertyValue('--zt') || 1; host.style.zoom = 1 / k; host.style.setProperty('--k', k);
   const r = host.getBoundingClientRect(), W = r.width, band = Math.round((W < 900 && r.height < 420 ? 54 : 70) * k), full = r.height - 14 * k, H = full - band - (D.nums ? 62 * k : 0), bars = pr.bars, one = bars.every(b => b.length === 1), uneven = bars.some(b => b.some(c => c.b === 1)), phone = W < 560;
   const tall = STEP === 3 ? Math.max(...bars.flat().map(c => { const m = /viewBox="\S+ \S+ (\S+) (\S+)"/.exec(D.dg(c.n) || ''); return m ? m[2] / m[1] : 0; })) : 0, cg = 16 * k, rg = 12 * k, low = r.height < 420 * k, ch = Math.round((phone || low ? 20 : 25) * k);
   let best = null;
-  for (const c of [4, 2, 1]) { const rows = 4 / c, row = tall && rows > 1 ? low ? .18 : .21 : tall ? .3 : .42, max = one ? Math.min(W, 760 * k) : W, rowH = (H - (rows - 1) * rg) / rows; let dw = 0, m = 0, fs = 0, colW = 0;
+  for (const c of ONE_LINE && !phone ? [4] : [4, 2, 1]) { const rows = 4 / c, row = tall && rows > 1 ? low ? .18 : .21 : tall ? .3 : .42, max = one ? Math.min(W, 760 * k) : W, rowH = (H - (rows - 1) * rg) / rows; let dw = 0, m = 0, fs = 0, colW = 0;
     for (let q = 0; q < 4; q++) { m = tall ? dw * .42 : 0; const half = tall ? dw * .5 : fs, step = one && c > 1 ? (max - 2 * half) / (c - 1) : 0; colW = one ? (c > 1 ? step - cg : max) : (max - 2 * m - (c - 1) * cg) / c; const beat = (colW + cg) / 4; let gap = 99;
       bars.forEach((b, i) => b.forEach((x, j) => { const n = b[j + 1] || ((i + 1) % c && bars[i + 1] && bars[i + 1][0]); if (n) gap = Math.min(gap, b[j + 1] ? n.at - x.at : 4 - x.at); }));
       fs = Math.max(phone ? 21 : 23, Math.min(50 * k, uneven ? gap * beat / 1.75 : 99 * k, colW * (one ? .25 : .22), rowH * row));
@@ -3749,10 +3748,12 @@ D.on.built = layout;
 D.on.playing = () => { clearTimeout(introT); introEnd(); layout(); buttons(); };
 D.on.idle = s => { if (s === 'done') return finished(); if (s === 'error') { clearTimeout(introT); introEnd(); $('stage').hidden = true; $('fin').hidden = false; $('fin').innerHTML = '<div class="work">The band did not load. Check your internet, then try again.</div><div class="ends"><button type="button" class="go">Try again</button></div>'; } };
 // the delay of an interface is measured once, with three muted strums, before anything is scored
-let syncOnly = false;
+let syncOnly = false, fromQ = -1, synced = false; // fromQ: the question Sync was opened from; it comes back afterwards
+function syncFromQ() { fromQ = at; $('qs').hidden = true; $('tool').hidden = false; D.audio(); D.set({ key: P.key, sec: P.sec, inv: P.inv, part: P.part || 0 }); buttons(); $('tool').classList.add('fromq'); sync(true); }
+function backToQ(ok) { stop(); $('tool').classList.remove('fromq'); $('tool').hidden = true; $('fin').hidden = true; $('qs').hidden = false; at = fromQ; fromQ = -1; synced = !!ok; draw(); }
 function sync(only) { syncOnly = !!only; $('fin').hidden = true; $('stage').hidden = false; $('tool').classList.add('sync'); D.pr = D.pr || null; layout(); host.style.setProperty('--k', getComputedStyle(document.documentElement).getPropertyValue('--zt') || 1); D.sync(); }
 D.on.synced = m => {
-  if (!m) { $('tool').classList.remove('sync'); return start(); }
+  if (!m) { if (fromQ >= 0) return backToQ(true); $('tool').classList.remove('sync'); return start(); }
   $('tool').classList.remove('sync'); $('stage').hidden = true; $('fin').hidden = false; last = null;
   $('fin').innerHTML = `<div class="work">${esc(m)}</div><div class="ends"><button type="button" class="go" data-sync>Try again</button></div>`;
 };
@@ -3788,7 +3789,7 @@ $('hear').onclick = () => { D.demo = !D.demo; buttons(); $('hear').blur(); };
 $('nums').onclick = () => { D.nums = !D.nums; $('nums').blur(); buttons(); layout(); };
 $('next').onclick = () => { $('next').blur(); start(false); };
 $('over').onclick = () => { $('over').blur(); start(); };
-$('sets').onclick = () => ask('sec');
+$('sets').onclick = () => fromQ >= 0 ? backToQ() : ask('sec');
 $('tog').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b || b.dataset.m === P.mode) return; P.mode = b.dataset.m; remember(); b.blur(); start(); });
 // interface icon: a small pop-up over the tool
 function popUp() { stop(); $('pop').innerHTML = `<h3>${which ? 'Which interface?' : 'Input'}</h3>` + micOpts(26).map(([v, l, d, pic]) => `<button type="button" data-v="${esc(v)}" class="${v === micWas() ? 'was' : ''}">${pic}<span>${esc(l)}</span></button>`).join('') + (stream && !which ? '<button type="button" class="resync">Sync again</button>' : '') + (micMsg ? `<p class="msg" style="margin-top:16px">${micMsg}</p>` : ''); $('pop').hidden = false; $('ico').classList.add('on'); }
