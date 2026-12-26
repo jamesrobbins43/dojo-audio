@@ -3698,7 +3698,7 @@ D.dg = STEP === 3 ? n => { const c = shapeOf(n); return c ? icon(c, 90) : null; 
 // ---------- the size of everything: as big as the window allows, without two diagrams touching ----------
 // one chord per bar: the letters stand at the left of their bars, so the whole row is moved until it looks centered
 const oneRow = (W, c, colW, cg, wide) => { const m = (W - (c - 1) * (colW + cg) - wide) / 2; return { m, mr: W - m - c * colW - (c - 1) * cg }; };
-const ONE_LINE = false; // CJ Dec 26: every play-along on one line, so they all look alike (phones keep two)
+const ONE_LINE = true; // CJ Dec 26: every play-along on one line, so they all look alike (phones keep two)
 function layout() {
   const pr = D.pr; if (!pr || $('tool').hidden || $('stage').hidden) return;
   const k = +getComputedStyle(document.documentElement).getPropertyValue('--zt') || 1; host.style.zoom = 1 / k; host.style.setProperty('--k', k);
