@@ -737,8 +737,8 @@ function drawBoard() {
 }
 
 const scol = v => v >= 90 ? '#18CEFB' : v >= 70 ? '#4ade80' : v >= 50 ? '#e8c548' : '#ff5c5c'; // CJ Dec 4: 90+ blue, 70-89 green, 50-69 yellow, 49 and below red
-const clamp = v => Math.max(0, Math.min(100, Math.round(v)));
-const tuneScore = c => { const a = Math.abs(c); if (a <= 1) return 100; const x = (a - 1) / 39; return x >= 1 ? 10 : Math.max(10, Math.floor(100 * (1 - (Math.exp(2 * x) - 1) / (Math.exp(2) - 1)))); };
+const clamp = v => Math.max(0, Math.min(v > 99.999 ? 100 : 99, Math.round(v)));
+const tuneScore = c => { const a = Math.abs(c); if (a <= .3) return 100; const x = (a - .3) / 39.7; return x >= 1 ? 10 : Math.max(10, Math.floor(100 * (1 - (Math.exp(x) - 1) / (Math.E - 1)))); };
 function ace(k, names) {
   const C = [ // key of C, [shape 1, shape 2, shape 3], each [D-G-B frets, G-B-E frets]
     [[[5,5,5],[5,5,3]], [[5,5,6],[5,6,3]], [[5,4,3],[4,3,3]]],              // A shape (barre C at fret 3)
@@ -1077,7 +1077,7 @@ let busy = false;
 // CJ Dec 26: a very soft tap on every click in the opening questions. It has its own player, apart from the listening, and rests once the tool opens.
 let tapAc = null;
 function tapTone(c, t) { // CJ Dec 26: no pitch in it, and neither high nor bassy: a short, soft tap (softened noise, about two hundredths of a second)
-  const n = Math.round(c.sampleRate * .028), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.min(1, i / (n * .05)) * Math.exp(-i / (n * .16));
+  const n = Math.round(c.sampleRate * .022), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.min(1, i / (n * .05)) * Math.exp(-i / (n * .16));
   const o = c.createBufferSource(), g = c.createGain(), f = [0, 1].map(() => { const q = c.createBiquadFilter(); q.type = 'lowpass'; q.frequency.value = 1500; q.Q.value = -3; return q; }), h = c.createBiquadFilter(); h.type = 'highpass'; h.frequency.value = 550; h.Q.value = -3; o.buffer = b; g.gain.value = .6;
   o.connect(f[0]).connect(f[1]).connect(h).connect(g).connect(c.destination); o.start(t);
 }
@@ -1221,12 +1221,13 @@ function advise(G) {
     if (half) add(8 * half / k, `Clear up the ${str(s)}`, 'It sounds half muted. ' + press(s), { [s]: 'warn' }, `${sLabel(s)} string half muted`);
   });
   fr.forEach((f, s) => { const o = times(g => g.extra.includes(s)); if (o) add(FIRST + 15 * o / k, `Mute the ${sLabelAny(s)} string`, 'Let a finger rest on it lightly so it stays quiet.', { [s]: 'bad' }, `Mute the ${sLabelAny(s)} string`); });
+  const sl = good.reduce((a, g) => a + (g.slips || 0), 0); if (sl) add(8 * sl / k, sl > 1 ? 'You fixed the wrong notes' : 'You fixed the wrong note', 'Get it on the first try for a higher score.', {}, sl > 1 ? 'Wrong notes, then fixed' : 'Wrong note, then fixed');
   add(good.reduce((a, g) => a + g.bz, 0) / k / 2, 'Clean up the buzz', 'Press a little firmer, right behind the fret.', {}, 'Some buzz');
   // tuning: the middle reading of the strums for each string, so one odd strum doesn't decide
   const T = pl.map(s => [s, good.filter(g => g.sure.includes(s)).map(g => g.r.strings[s].cents)]).filter(t => t[1].length).map(([s, c]) => [s, mid(c)]);
   if (T.length) {
     const m = mid(T.map(t => t[1])), whole = Math.abs(m) >= 4 && T.length > 1 ? m : 0, lost = c => (100 - tuneScore(c)) / 2;
-    if (whole) add(lost(whole), 'Tune your guitar', `The whole guitar is ${Math.abs(whole) < 12 ? 'a little ' : ''}${whole > 0 ? 'sharp' : 'flat'}.`, {}, `Guitar was ${whole > 0 ? 'sharp' : 'flat'}`);
+    if (whole) add(lost(whole), 'Tune your guitar', `The whole guitar is ${Math.abs(whole) < 12 ? 'a little ' : ''}${whole > 0 ? 'sharp' : 'flat'}.`, {}, `Guitar was ${Math.abs(whole) < 12 ? 'a little ' : ''}${whole > 0 ? 'sharp' : 'flat'}`);
     const E = T.map(([s, c]) => [s, c - whole]), sq = E.filter(([s, c]) => fr[s] > 0 && c > 5);
     if (sq.length > 1) add(sq.reduce((a, t) => a + lost(t[1]), 0) / T.length, 'Press lighter', 'Squeezing is pulling your notes sharp.', Object.fromEntries(sq.map(t => [t[0], 'warn'])), 'Squeezing pulled notes sharp');
     else E.forEach(([s, c]) => { if (Math.abs(c) <= 5) return; const sharp = c > 0;
@@ -1332,14 +1333,14 @@ function finished() {
   const by = {}; r.forEach(q => (by[q.i] = by[q.i] || []).push(q)); const avg = mean(r.map(q => q.t));
   const C = Object.keys(by).map(i => ({ i: +i, t: mean(by[i].map(q => q.t)), n: by[i].length, q: by[i][0] })).sort((a, b) => a.t - b.t), three = C.length < 5, nm = c => l[c.i].pair ? said(l[c.i]) : face(l[c.i]);
   if (rec) {
-    C.forEach(c => { const g = by[c.i], m = f => mean(g.map(f)); c.s = m(q => q.s); c.o = m(q => q.g.O); c.T = clamp((c.s + c.o) / 2); c.k = [0, 1, 2].map(k => m(q => q.g.parts[k])); c.p = Math.round(c.k[1]); c.q = [...g].sort((a, b) => a.g.O - b.g.O)[0]; }); // half Speed, half how it sounded (Step 1's score)
-    const T = Math.round(mean(C.map(c => c.T))), part = (n, v) => `<div><b style="color:${scol(v)}">${v}</b><span>${n}</span></div>`;
+    C.forEach(c => { const g = by[c.i], m = f => mean(g.map(f)); c.s = m(q => q.s); c.o = m(q => q.g.O); c.T = clamp((c.s + c.o) / 2); c.k = [0, 1, 2].map(k => m(q => q.g.parts[k])); c.p = clamp(c.k[1]); c.q = [...g].sort((a, b) => a.g.O - b.g.O)[0]; }); // half Speed, half how it sounded (Step 1's score)
+    const T = clamp(mean(C.map(c => c.T))), part = (n, v) => `<div><b style="color:${scol(v)}">${v}</b><span>${n}</span></div>`;
     const yay = praise(T), sum = [['Speed', C.map(c => c.s)], ['Pitch', C.map(c => c.k[1])], ['Right notes', C.map(c => c.k[0])], ['Clean sound', C.map(c => c.k[2])]];
-    $('fin').innerHTML = `<div class="sum"><div class="tot" style="color:${scol(T)}">${T}<small>%</small></div><div class="tot sec">${secs(avg)}<small>sec average</small></div><div class="parts">${part('Speed', Math.round(mean(C.map(c => c.s))))}${[['Pitch', 1], ['Right notes', 0], ['Clean sound', 2]].map(([n, k]) => part(n, Math.round(mean(C.map(c => c.k[k]))))).join('')}${helpQ()}</div></div>
+    $('fin').innerHTML = `<div class="sum"><div class="tot" style="color:${scol(T)}">${T}<small>%</small></div><div class="tot sec">${secs(avg)}<small>sec average</small></div><div class="parts">${part('Speed', clamp(mean(C.map(c => c.s))))}${[['Pitch', 1], ['Right notes', 0], ['Clean sound', 2]].map(([n, k]) => part(n, clamp(mean(C.map(c => c.k[k]))))).join('')}${helpQ()}</div></div>
       ${lineUp(C.sort((a, b) => a.i - b.i).map(c => [c.i, `<span class="tm">${secs(c.t)} s</span>${pitchOf(c)}<span class="why">${c.s < 90 && 100 - c.s >= 100 - c.o ? 'Find it faster' : c.q.why ? tight(c.q.why) : c.o < 90 ? 'Small tuning and buzz losses' : 'Fast and clean'}</span>`]))}${three ? `<div class="cnt">${r.length} chords in 1 minute</div>` : ''}<div class="work"><b>${yay}.${best(sum.map(([n, v]) => [mean(v), PARTS[n]]))}</b></div>${ends()}`; celebrate(yay); return;
   }
-  C.forEach(c => { const g = by[c.i].filter(q => q.g); c.p = g.length ? Math.round(mean(g.map(q => q.g.parts[1]))) : null; const s = mean(by[c.i].map(q => q.s)); c.T = g.length ? (s + mean(g.map(q => q.g.O))) / 2 : s; }); // CJ Dec 26: pitch is measured in Practice too, the average of every strum of that chord
-  const T = Math.round(clamp(mean(C.map(c => c.T)))); // CJ Dec 26: one collective percentage, the same sum as in the Audition: half Speed, half how it sounded (without a mic: Speed)
+  C.forEach(c => { const g = by[c.i].filter(q => q.g); c.p = g.length ? clamp(mean(g.map(q => q.g.parts[1]))) : null; const s = mean(by[c.i].map(q => q.s)); c.T = g.length ? (s + mean(g.map(q => q.g.O))) / 2 : s; }); // CJ Dec 26: pitch is measured in Practice too, the average of every strum of that chord
+  const T = clamp(mean(C.map(c => c.T))); // CJ Dec 26: one collective percentage, the same sum as in the Audition: half Speed, half how it sounded (without a mic: Speed)
   const slow = C.length > 3 ? C.slice(-2).sort((a, b) => a.i - b.i) : [], mx = C[C.length - 1].t, two = slow.map(nm).join(' and '), yay = praise(T), quick = C[0], last = C[C.length - 1]; // CJ Dec 26: no sentence about it: an outline in the color of its speed score around the fastest and the slowest chord, one word under each
   $('fin').innerHTML = `<div class="sum three3"><div class="tot pct" style="color:${scol(T)}">${T}<small>%</small></div><div class="tot sec">${r.length}<small>${r.length === 1 ? 'chord' : 'chords'} in ${minTxt(mins)}</small></div><div class="tot sec">${secs(avg)}<small>sec average</small></div>${nomicNow ? '' : helpQ()}</div>
     ${lineUp(C.sort((a, b) => a.i - b.i).map(c => [c.i, `<span class="col"><i style="--v:${Math.max(8, 100 * c.t / mx)}%;background:${scol(SPEED(c.t))}"></i></span><span class="tm">${secs(c.t)} s</span>${pitchOf(c)}`, C.length < 2 ? '' : c === quick ? 'Fastest' : c === last ? 'Slowest' : '', scol(SPEED(c.t))]))}

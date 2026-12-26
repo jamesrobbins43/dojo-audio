@@ -727,8 +727,8 @@ function drawBoard() {
 }
 
 const scol = v => v >= 90 ? '#18CEFB' : v >= 70 ? '#4ade80' : v >= 50 ? '#e8c548' : '#ff5c5c'; // CJ Dec 4: 90+ blue, 70-89 green, 50-69 yellow, 49 and below red
-const clamp = v => Math.max(0, Math.min(100, Math.round(v)));
-const tuneScore = c => { const a = Math.abs(c); if (a <= 1) return 100; const x = (a - 1) / 39; return x >= 1 ? 10 : Math.max(10, Math.floor(100 * (1 - (Math.exp(2 * x) - 1) / (Math.exp(2) - 1)))); };
+const clamp = v => Math.max(0, Math.min(v > 99.999 ? 100 : 99, Math.round(v)));
+const tuneScore = c => { const a = Math.abs(c); if (a <= .3) return 100; const x = (a - .3) / 39.7; return x >= 1 ? 10 : Math.max(10, Math.floor(100 * (1 - (Math.exp(x) - 1) / (Math.E - 1)))); };
 function ace(k, names) {
   const C = [ // key of C, [shape 1, shape 2, shape 3], each [D-G-B frets, G-B-E frets]
     [[[5,5,5],[5,5,3]], [[5,5,6],[5,6,3]], [[5,4,3],[4,3,3]]],              // A shape (barre C at fret 3)
@@ -1070,7 +1070,7 @@ let busy = false;
 // CJ Dec 26: a very soft tap on every click in the opening questions. It has its own player, apart from the listening, and rests once the tool opens.
 let tapAc = null;
 function tapTone(c, t) { // CJ Dec 26: no pitch in it, and neither high nor bassy: a short, soft tap (softened noise, about two hundredths of a second)
-  const n = Math.round(c.sampleRate * .028), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.min(1, i / (n * .05)) * Math.exp(-i / (n * .16));
+  const n = Math.round(c.sampleRate * .022), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.min(1, i / (n * .05)) * Math.exp(-i / (n * .16));
   const o = c.createBufferSource(), g = c.createGain(), f = [0, 1].map(() => { const q = c.createBiquadFilter(); q.type = 'lowpass'; q.frequency.value = 1500; q.Q.value = -3; return q; }), h = c.createBiquadFilter(); h.type = 'highpass'; h.frequency.value = 550; h.Q.value = -3; o.buffer = b; g.gain.value = .6;
   o.connect(f[0]).connect(f[1]).connect(h).connect(g).connect(c.destination); o.start(t);
 }
@@ -1223,12 +1223,13 @@ function gradePick(x, sr, old, s) {
   return { s, m, semis, cents, drop, other: semis && h.others.includes(m) ? played().find(o => voicing()[o] === m) : -1 };
 }
 function gradePicks(picks) { // the picked notes of one chord, scored with the same rules as a strum
-  const pl = played(), strings = [], notes = {}, bad = [], half = [], off = [];
+  // CJ Dec 26: a wrong note that was then played right still costs "a little bit": 8% of the picks, about 4 points of the chord's score, at most two a string and five in all
+  const pl = played(), strings = [], notes = {}, bad = [], half = [], off = [], slips = Math.min(5, picks.reduce((a, q) => a + (q && q.slip || 0), 0));
   picks.forEach((q, i) => { const s = pl[i]; if (!q) { bad.push(s); strings[s] = { present: false }; return; }
     strings[s] = { present: true, cents: q.cents };
     if (q.semis) { bad.push(s); notes[s] = chord().frets[s] + q.semis; } else if (q.drop > DEAD) bad.push(s); else { if (q.drop > DULL) half.push(s); if (q.cents != null) off.push(s); } });
   const T = off.length ? off.reduce((a, s) => a + tuneScore(strings[s].cents), 0) / off.length : 100, nf = Math.pow(.7, bad.length) * Math.pow(.92, half.length);
-  return { r: { strings, m: null }, notes, off, sure: off, bz: 0, bad, half, extra: [], wrong: null, O: Math.max(10, clamp((T + 100) / 2 * nf)), parts: [clamp(100 * nf), clamp(T), clamp(100 * Math.pow(.5, bad.filter(s => !(s in notes)).length) * Math.pow(.85, half.length))] };
+  return { r: { strings, m: null }, notes, off, sure: off, bz: 0, slips, bad, half, extra: [], wrong: null, O: Math.max(10, clamp((T + 100) / 2 * nf * Math.pow(.92, slips))), parts: [clamp(100 * nf), clamp(T), clamp(100 * Math.pow(.5, bad.filter(s => !(s in notes)).length) * Math.pow(.85, half.length))] };
 }
 const DEAD = 70, DULL = 40;
 // CJ Dec 26: a triad has only three strings, so each one shows its pitch: flat on the left, sharp on the right, in tune in the middle
@@ -1254,12 +1255,13 @@ function advise(G) {
     if (half) add(8 * half / k, `Clear up the ${str(s)}`, 'It sounds half muted. ' + press(s), { [s]: 'warn' }, `${sLabel(s)} string half muted`);
   });
   fr.forEach((f, s) => { const o = times(g => g.extra.includes(s)); if (o) add(FIRST + 15 * o / k, `Mute the ${sLabelAny(s)} string`, 'Let a finger rest on it lightly so it stays quiet.', { [s]: 'bad' }, `Mute the ${sLabelAny(s)} string`); });
+  const sl = good.reduce((a, g) => a + (g.slips || 0), 0); if (sl) add(8 * sl / k, sl > 1 ? 'You fixed the wrong notes' : 'You fixed the wrong note', 'Get it on the first try for a higher score.', {}, sl > 1 ? 'Wrong notes, then fixed' : 'Wrong note, then fixed');
   add(good.reduce((a, g) => a + g.bz, 0) / k / 2, 'Clean up the buzz', 'Press a little firmer, right behind the fret.', {}, 'Some buzz');
   // tuning: the middle reading of the strums for each string, so one odd strum doesn't decide
   const T = pl.map(s => [s, good.filter(g => g.sure.includes(s)).map(g => g.r.strings[s].cents)]).filter(t => t[1].length).map(([s, c]) => [s, mid(c)]);
   if (T.length) {
     const m = mid(T.map(t => t[1])), whole = Math.abs(m) >= 4 && T.length > 1 ? m : 0, lost = c => (100 - tuneScore(c)) / 2;
-    if (whole) add(lost(whole), 'Tune your guitar', `The whole guitar is ${Math.abs(whole) < 12 ? 'a little ' : ''}${whole > 0 ? 'sharp' : 'flat'}.`, {}, `Guitar was ${whole > 0 ? 'sharp' : 'flat'}`);
+    if (whole) add(lost(whole), 'Tune your guitar', `The whole guitar is ${Math.abs(whole) < 12 ? 'a little ' : ''}${whole > 0 ? 'sharp' : 'flat'}.`, {}, `Guitar was ${Math.abs(whole) < 12 ? 'a little ' : ''}${whole > 0 ? 'sharp' : 'flat'}`);
     const E = T.map(([s, c]) => [s, c - whole]), sq = E.filter(([s, c]) => fr[s] > 0 && c > 5);
     if (sq.length > 1) add(sq.reduce((a, t) => a + lost(t[1]), 0) / T.length, 'Press lighter', 'Squeezing is pulling your notes sharp.', Object.fromEntries(sq.map(t => [t[0], 'warn'])), 'Squeezing pulled notes sharp');
     else E.forEach(([s, c]) => { if (Math.abs(c) <= 5) return; const sharp = c > 0;
@@ -1326,6 +1328,7 @@ let only = null; // the chords picked from the last results ("Practice only thes
 function stop() { hush(); clearInterval(roundT); round = null; $('left').hidden = true; loud = 0; H.on = false; H.rec = null; H.cb = null; clearTimeout(timer); clearTimeout(introT); $('intro').hidden = true; $('tool').classList.remove('wait'); }
 /* CJ Dec 26: under each string: nothing yet, a blue check once it is done, a red X when it was wrong or has to be picked again. No circles there: a circle above a string means "play it open".
    The strum's message has a bar that fills while the chord rings. */
+let slip = 0; // wrong notes played on the string asked for now, before the right one (Practice)
 let nope = false; // the string asked for now was just played wrong
 function paintDots() {
   const svg = $('board').querySelector('svg'); if (!svg) return; svg.querySelectorAll('.pd').forEach(e => e.remove()); if (nomicNow) return;
@@ -1358,16 +1361,16 @@ function next(extra) { // ask for the next pick or strum
   const s = plan()[got.length % plan().length], pick = s !== 'strum'; H.one = pick; if (!got.length || got.length < plan().length) setMarks({}, pick ? s : -1); $('board').classList.toggle('one', pick);
   if (extra !== undefined) say(extra); else if (pick) say('Pick string'); else askStrum('Strum once');
 }
-function listen() { part = []; miss = 0; nope = false; H.rec = null; H.cb = heard; next(); H.on = true; }
-function unsure() { if (++miss > 1) say('No clear note. Press a little firmer'); paintDots(); }
+function listen() { part = []; miss = 0; slip = 0; nope = false; H.rec = null; H.cb = heard; next(); H.on = true; }
+function unsure() { if (++miss > 1) nope = true, say('No clear note. Press a little firmer'); paintDots(); }
 function heard(x, sr, old) {
   const pl = plan(); if (got.length >= pl.length) { got = []; part = []; nope = false; }
   const s = pl[got.length]; let g;
   if (s === 'strum') { g = grade(x, sr); if (!g) { askStrum('No clear notes. Strum again'); return paintDots(); } if (P.mode === 'record') return auditioned(g); }
   else { const q = gradePick(x, sr, old, s);
-    // asked again twice, then it counts. Practice also asks again after a wrong fret (CJ Dec 26); in an Audition that counts at once
-    if (!q || q.all || q.other >= 0 || (q.semis && P.mode === 'practice')) if (miss < 2 || (q && q.all)) { miss++; nope = true; paintDots(); if (!got.length) $('res').classList.remove('on'); return next(q && q.all ? 'One string at a time' : !q ? 'No clear note. Pick string again' : q.other >= 0 ? 'That was a different string. Pick the bright one' : 'Wrong note. Pick string again'); }
-    miss = 0; nope = false; g = q || 'none'; part.push(q); }
+    // CJ Dec 26: Practice: a red X, and again until the string is right, wrong or missed, without a limit. Audition: an unclear pick is asked again twice, a wrong fret counts at once
+    const prac = P.mode === 'practice', dead = q && !q.semis && q.drop > DEAD; if (!q || q.all || q.other >= 0 || (prac && (q.semis || dead))) if (prac || miss < 2 || (q && q.all)) { miss++; nope = true; if (prac && q && !q.all && (q.semis || q.other >= 0)) slip++; paintDots(); if (!got.length) $('res').classList.remove('on'); return next(q && q.all ? 'One string at a time' : !q ? 'No clear note. Pick string again' : q.other >= 0 ? 'That was a different string. Pick the bright one' : dead ? 'It didn\'t ring. Pick string again' : 'Wrong note. Pick string again'); }
+    miss = 0; nope = false; g = q || 'none'; if (q) q.slip = Math.min(2, slip); slip = 0; part.push(q); }
   if (!got.length) { $('res').classList.remove('on'); glow('var(--brand)'); }
   got.push(g); clearTimeout(timer); paintDots();
   if (got.length < pl.length) return next();
@@ -1399,7 +1402,7 @@ function tick() { // the time left; a chord already begun may be finished (for 1
 }
 function practiced() { // the end of the round: how many, how good, chord by chord in key order, and what to work on
   const r = round.res, l = listFor(P.sec); stop(); $('stage').hidden = true; $('fin').hidden = false;
-  const ends = b => `<div class="ends"><button type="button" class="go">Go again</button>${b || ''}</div>`, by = {}, mean = a => Math.round(a.reduce((x, y) => x + y, 0) / a.length);
+  const ends = b => `<div class="ends"><button type="button" class="go">Go again</button>${b || ''}</div>`, by = {}, mean = a => clamp(a.reduce((x, y) => x + y, 0) / a.length);
   if (!r.length) { $('fin').innerHTML = `<div class="work">No chords this time. Pick each string, then strum once.</div>${ends()}`; return; }
   r.forEach(q => (by[q.i] = by[q.i] || []).push(q));
   const C = inOrder().filter(i => by[i]).map(i => ({ i, s: mean(by[i].map(q => q.score)), w: [...by[i]].sort((a, b) => a.score - b.score)[0] })), nm = c => tight(nameHTML(l[c.i])), t = mean(r.map(q => q.score));
@@ -1429,7 +1432,7 @@ function auditioned(g) {
 }
 function total() {
   // CJ Dec 26: the final score says why: the three parts it is made of, then each chord with what took points off
-  const l = listFor(P.sec), t = Math.round(aud.reduce((a, b) => a + b, 0) / aud.length), ok = why.filter(w => w.parts), part = i => Math.round(ok.reduce((a, w) => a + w.parts[i], 0) / ok.length), yay = praise(t); $('stage').hidden = true;
+  const l = listFor(P.sec), t = clamp(aud.reduce((a, b) => a + b, 0) / aud.length), ok = why.filter(w => w.parts), part = i => clamp(ok.reduce((a, w) => a + w.parts[i], 0) / ok.length), yay = praise(t); $('stage').hidden = true;
   $('fin').innerHTML = `<div class="sum"><div class="tot" style="color:${scol(t)}">${t}<small>%</small></div>${ok.length ? '<div class="parts">' + ['Right notes', 'Pitch', 'Clean sound'].map((n, i) => `<div><b style="color:${scol(part(i))}">${part(i)}</b><span>${n}</span></div>`).join('') + helpQ() + '</div>' : ''}</div>
     ${lineUp(l.map((c, i) => [i, `${pctOf(aud[i])}<span class="why">${why[i].say.length ? tight(why[i].say.join('<br>')) : aud[i] >= 90 ? 'Clean and in tune' : 'Small tuning and buzz losses'}</span>${why[i].pitch || ''}`]))}
     <div class="work"><b>${yay}.${ok.length ? best(['Right notes', 'Pitch', 'Clean sound'].map((n, i) => [part(i), PARTS[n]])) : ''}</b></div>
