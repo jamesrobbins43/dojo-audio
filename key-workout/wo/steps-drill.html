@@ -362,6 +362,7 @@ function drawBoard(c,revealed,popAns){
       ? `<g class="${cls}"><circle cx="${x}" cy="${y}" r="${r}" fill="#111111" stroke="${fill}" stroke-width="3.5"/>${svgLabel(x,y+8,lab,22,fill)}</g>`
       : `<g class="${cls}"><circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="#fff4e3" stroke-width="2"/>${svgLabel(x,y+8,lab,22,ink)}</g>`; };
   if(c){
+    if(DEMO) h+=`<circle class="spot" cx="${nx(c.to2)}" cy="${sy(c.str)}" r="1" fill="none"/>`;   // unseen mark where the answer note will land; the demo's instruction arrow points at it (CJ Dec 25)
     // curved arrow from the given note dipping under the string to the fret of the note in question (CJ Nov 17); over the string on the low E
     { const sx=nx(c.fret), tx=nx(c.to2), y=sy(c.str), up=c.str===0, k=up?-1:1, d=tx>sx?1:-1;
       const x0=sx+d*22, y0=y+k*30, x1=tx-d*24, y1=y+k*30, dip=y+k*62;   // gaps so it never touches the notes (CJ Nov 17)
@@ -534,7 +535,7 @@ function drawExample(i=0,step=-1){
   if(step===-1){ const b=$('timerBar'); b.style.transition='none'; b.style.width='0%'; $('said').textContent=SET_TIP; coach(H,$('setup'),SET_TIP,true); demoT=setTimeout(()=>drawExample(i,0),4000); return; }
   $('said').textContent=tip[step];
   if(step===0){ setBar(0,16500); coach(H,$('ask'),tip[0],true); demoT=setTimeout(()=>drawExample(i,1),5500); } // half as long (CJ Nov 17)
-  else if(step===1){ const ps=$('board').querySelectorAll('path'); coach(H,ps[ps.length-1]||dots[0],tip[1]); /* points at the target note (the arrow's end) */ demoT=setTimeout(()=>drawExample(i,2),11000); }
+  else if(step===1){ const s=$('board').querySelector('.spot').getBoundingClientRect(); coach(H,{getBoundingClientRect:()=>({left:s.left-2,width:s.width,top:s.top+s.height/2+17})},tip[1]); /* the tip touches the string exactly where the answer note will land (17 = coach's 48 gap minus its 31 pointer; 2 = the box border) (CJ Dec 25) */ demoT=setTimeout(()=>drawExample(i,2),11000); }
   else { const b=$('timerBar'); b.style.transition='none'; b.style.width='100%'; coach(H,null); $('said').textContent=''; demoT=setTimeout(()=>drawExample(i+1,k===DEMOS.length-1?-1:0),3000); }
 }
 function start(){
