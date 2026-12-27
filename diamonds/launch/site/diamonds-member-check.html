@@ -32,6 +32,11 @@
     var b=e.target.closest&&e.target.closest('.join-button');if(!b||pass)return;
     e.preventDefault();e.stopImmediatePropagation();buy(b);
   },true);
+  /* /diamonds-dashboard?dgu-buy=1 (the "Diamonds Only" button): the account form opens right away (CJ Dec 27: no other screen first). It has "Already have an account? Sign in"; a DOJO member who signs in there is stopped below by inDojo */
+  if(/[?&]dgu-buy=1\b/.test(location.search)){var n=0,t=setInterval(function(){
+    if(++n>60)return clearInterval(t);if(!api()||!api().openAccountScreen)return;
+    var b=[].slice.call(document.querySelectorAll('.join-button')).filter(function(x){return x.offsetParent})[0];if(!b)return;clearInterval(t);
+    if(signedIn())return buy(b);try{sessionStorage.setItem(KEY,'1')}catch(e){}screen(true)},250)}
   /* back from making an account: carry on where the person left off */
   addEventListener('load',function(){var go=false;try{go=sessionStorage.getItem(KEY)==='1'}catch(e){}
     if(!go||!signedIn())return;forget();var b=[].slice.call(document.querySelectorAll('.join-button')).filter(function(x){return x.offsetParent})[0];if(b)buy(b)});

@@ -1,0 +1,16 @@
+<!-- DGU Lifetime in 3 payments (CJ Dec 27 2026: buy buttons open the account form right away). /dojo-preview?dgu-plan=life3 picks "3 Payments" on the Lifetime plan and opens its form. Delete from here to "end DGU 3 payments" to undo. -->
+<script>
+(function(){
+  if(!/[?&]dgu-plan=life3\b/.test(location.search))return;
+  var n=0,t=setInterval(function(){
+    if(++n>60)return clearInterval(t);
+    var api=window.UserAccountApi;if(!api||!api.joinPricingPlan)return;
+    var b=[].filter.call(document.querySelectorAll('.pricing-plan-block'),function(x){var h=x.querySelector('.pricing-plan-title');return h&&/Lifetime/i.test(h.textContent)})[0];if(!b)return;
+    var o=[].filter.call(b.querySelectorAll('.pricing-plan-pricing-option-button'),function(x){return /3 Payments/i.test(x.textContent)})[0],j=b.querySelectorAll('button.join-button');
+    if(!o||j.length!==2)return;
+    if(o.getAttribute('aria-pressed')!=='true')return o.click();
+    var g=[].filter.call(j,function(x){return x.offsetWidth>0});if(g.length!==1||g[0]!==j[1])return;
+    clearInterval(t);g[0].click()},250);
+})();
+</script>
+<!-- end DGU 3 payments -->
