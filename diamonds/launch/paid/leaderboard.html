@@ -16,7 +16,9 @@ h1{margin:0;font-size:24px;line-height:1.2;font-weight:700}
 .tog{display:flex;background:rgba(17,17,17,.75);border:1px solid #3a3a3a;border-radius:999px;padding:3px}
 .tog button{border-radius:999px;padding:8px 18px;min-height:40px;font-weight:600;color:var(--muted);white-space:nowrap}.tog [aria-pressed=true]{background:var(--brand);color:#001218}
 .boards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,1.9vw,24px);align-items:stretch}
-.bd,#aud .in{background:rgba(24,24,24,.9);border-radius:18px;padding:26px 14px 18px;min-width:0}
+/* CJ Dec 27: more of the photo shows through; the small words are lighter and have a soft shadow so they stay easy to read */
+.bd,#aud .in,#res{--muted:#d8d0c4;text-shadow:0 1px 3px rgba(0,0,0,.75),0 0 10px rgba(0,0,0,.45)}.go,.tog,.bars{text-shadow:none}
+.bd,#aud .in{background:rgba(17,17,17,.5);border-radius:18px;padding:26px 14px 18px;min-width:0}
 .bd h2{margin:0;text-align:center;font-size:24px;line-height:1.2;font-weight:700}.bd .d{margin:6px 0 20px;text-align:center;font:16px/1.4 var(--body);color:var(--muted)}
 ol{list-style:none;margin:0;padding:0}
 li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:58px;padding:8px 14px 8px 10px;border-radius:12px}
@@ -27,12 +29,12 @@ li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center
 .empty{padding:44px 14px 54px;text-align:center;font:18px/1.55 var(--body);color:var(--soft);text-wrap:balance}
 #aud{max-width:1160px;margin:0 auto;padding:clamp(14px,1.9vw,24px) clamp(20px,4vw,40px) 34px}#aud .in{padding:0;overflow:hidden}.idle p .acc{font-size:.85em;top:-.2em}
 .idle{padding:34px 20px 38px;text-align:center}.idle h2{margin:0;font-size:28px;line-height:1.2;font-weight:700}.idle p{margin:8px 0 0;font:18px/1.5 var(--body);color:var(--soft);text-wrap:balance}
-.bars{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:26px 0 30px}.bars>span{display:flex;align-items:baseline;justify-content:center;gap:20px;min-width:128px;padding:12px 18px;border-radius:12px;background:#2a2a2a;font-size:24px;font-weight:600;white-space:nowrap}
+.bars{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:26px 0 30px}.bars>span{display:flex;align-items:baseline;justify-content:center;gap:20px;min-width:128px;padding:12px 18px;border-radius:12px;background:rgba(255,255,255,.1);font-size:24px;font-weight:600;white-space:nowrap}
 .acc{font-size:.62em;position:relative;top:-.42em;margin-left:-.02em}.acc.a{margin-left:-.1em}.m{font-size:.72em}.sl{font-weight:400}.bs{font-size:.87em}
 /* CJ Dec 27: the audition fills the whole screen, like the play-alongs. The boards come back when it is over */
 #full{position:fixed;inset:0;z-index:9;background:#111}#full iframe{display:block;width:100%;height:100%;border:0}#full.off{visibility:hidden;pointer-events:none}html.playing{overflow:hidden;scrollbar-gutter:auto}
 #full p{position:absolute;inset:0;margin:0;display:grid;place-content:center;font:20px/1.5 var(--body);color:var(--soft)}#full iframe{position:relative}
-#res{margin-bottom:clamp(14px,1.9vw,24px);padding:24px 20px;text-align:center;background:rgba(24,24,24,.9);border-radius:18px}#res .lk{margin-top:14px;padding:8px 14px;min-height:40px;font:600 17px var(--body);color:var(--soft)}#res .lk:hover{color:var(--fg)}#res h2{margin:0;font-size:28px;line-height:1.25;font-weight:700;text-wrap:balance}#res p{margin:8px 0 0;font:18px/1.5 var(--body);color:var(--soft)}
+#res{margin-bottom:clamp(14px,1.9vw,24px);padding:24px 20px;text-align:center;background:rgba(17,17,17,.5);border-radius:18px}#res .lk{margin-top:14px;padding:8px 14px;min-height:40px;font:600 17px var(--body);color:var(--soft)}#res .lk:hover{color:var(--fg)}#res h2{margin:0;font-size:28px;line-height:1.25;font-weight:700;text-wrap:balance}#res p{margin:8px 0 0;font:18px/1.5 var(--body);color:var(--soft)}
 #res form{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:20px}#res input{width:min(230px,100%);height:48px;border:1px solid #444;border-radius:12px;background:#1f1f1f;color:var(--fg);font:18px var(--body);padding:0 16px;text-align:center}#res input:focus{outline:none;border-color:var(--brand)}#res .bad{color:#ff8a8a}
 .go{display:inline-block;background:var(--brand);color:#001218;border-radius:999px;padding:13px 34px;font-size:18px;font-weight:700;letter-spacing:.04em;text-decoration:none}.go:hover{background:#6fe0fd}
 @media(max-width:600px){#aud{padding-left:10px;padding-right:10px}.bars{gap:8px}.bars>span{min-width:calc(50% - 4px);flex:1;padding:11px 8px;font-size:21px;gap:14px}}
