@@ -211,6 +211,12 @@ html body{font-family:var(--font)!important}html body *{font-family:inherit!impo
 #mem #say{width:auto;margin-top:12px;color:#d8d0c4}#mbtn{height:44px;margin-top:14px;display:flex;gap:12px;justify-content:center}#mbtn .nxs{color:#c9c0b4}
 #left{top:auto;bottom:28px;right:30px}#fin .parts small{font-size:.6em;font-weight:500}
 @media (max-width:600px){#mem #name{font-size:72px}#left{left:auto;transform:none;right:16px;bottom:22px}}
+/* CJ Dec 27: done or not done, a percentage on each play-along, and the total of all 7 */
+.p7{display:flex;align-items:center;justify-content:center;gap:4px;height:22px;font-size:18px;font-weight:700;line-height:1}.p7 svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.p7.no{font:14px/1 var(--body)!important;color:#968d82}
+.t7{display:flex;align-items:baseline;justify-content:center;gap:8px;margin:0;height:32px;font:17px/32px var(--body)!important;color:#d8d0c4}.t7 b{font:700 26px/32px 'Outfit','DGU Acc',sans-serif}.t7 span{margin-left:14px;color:#b5aca0}.t7 span:first-child{margin-left:0}
+#qs:has(.t7){gap:18px;padding-bottom:14px}#qs:has(.t7) h2{margin:0}#qs:has(.t7) .t7{margin:-8px 0 4px}#qs:has(.t7) .opts.plays .qo{padding:13px 12px 11px!important;gap:8px}
+@media (max-width:600px){#qs:has(.t7){gap:10px;padding:56px 12px 10px}#qs:has(.t7) .t7{margin:-4px 0 0;height:28px;line-height:28px!important}#qs:has(.t7) .opts.plays .qo{padding:9px 6px 7px!important;gap:5px}#qs:has(.t7) .opts.plays .pic svg{height:18px}}
+@media (max-width:600px) and (max-height:760px){#qs:has(.t7){gap:7px;padding-top:54px}#qs:has(.t7) h2{font-size:20px}#qs:has(.t7) .t7 b{font-size:21px}#qs:has(.t7) .opts.plays{gap:7px!important}#qs:has(.t7) .opts.plays .qo{display:grid;grid-template-columns:1fr auto;align-items:center;padding:8px 12px 7px!important;gap:5px 6px}#qs:has(.t7) .plays .pic{grid-column:1/-1}#qs:has(.t7) .plays .t{text-align:left}#qs:has(.t7) .p7{font-size:16px;gap:2px}#qs:has(.t7) .p7.no{font-size:12px!important}}
 
 #bg{position:fixed;inset:0;z-index:0;background:#111;overflow:hidden}#bg i{position:absolute;inset:0;background-position:50% 50%;background-size:cover}
 /* CJ: the center must never be bright, high in contrast or busy: behind the tool the photo is blurred and darker, the outside stays sharp */
@@ -295,7 +301,25 @@ main{position:relative;z-index:1}#pop{z-index:20}.opts:not(.keys,.chords) .qo,.s
   window.dguSave = x => { const s = who(); if (!s) return false; const q = get(Q) || [];
     q.push({ who: s.id, x: { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), at: new Date().toISOString(), ...x } }); put(Q, q.slice(-200));
     flush().catch(() => setTimeout(() => flush().catch(() => {}), 5000)); return true; };
-  window.dguStudent = { who, get, put, load, store, addr, head, append, flush, lock };
+  // The play-alongs of Steps 3 and 4 (CJ Dec 27 2026): each one has its own score, and the step's total is all 7 together, 0 for any not done yet.
+  const NOTES = { C: 'C Dm Em F G Am C/E G/B', Db: 'Db Ebm Fm Gb Ab Bbm Db/F Ab/C', D: 'D Em F#m G A Bm D/F# A/C#', Eb: 'Eb Fm Gm Ab Bb Cm Eb/G Bb/D', E: 'E F#m G#m A B C#m E/G# B/D#', F: 'F Gm Am Bb C Dm F/A C/E', Gb: 'Gb Abm Bbm Cb Db Ebm Gb/Bb Db/F', G: 'G Am Bm C D Em G/B D/F#', Ab: 'Ab Bbm Cm Db Eb Fm Ab/C Eb/G', A: 'A Bm C#m D E F#m A/C# E/G#', Bb: 'Bb Cm Dm Eb F Gm Bb/D F/A', B: 'B C#m D#m E F# G#m B/D# F#/A#' };
+  const PLAYS = ['1 4', '1 4 5', '+ 6m', '+ 2m', '+ 3m', '+ 1/3', '+ 5/7'];
+  // which play-along a round was; rounds saved before Dec 27 did not say, so it is read from their chords
+  const partOf = x => { if (!x || x.step < 3) return null; if (PLAYS.includes(x.part)) return x.part; const ex = /^ex(\d)/.exec(x.id || ''); if (ex) return PLAYS[ex[1] % 7];
+    const N = (NOTES[x.key] || '').split(' '), T = [[0, 5], [3, 1], [4, 2]].map(p => p.map(i => N[i]).join(' ')), O = [0, 3, 4, 0, 1, 2, 5, 6];
+    return PLAYS[Math.max(0, ...(x.chords || []).map(c => { const n = String(c && c[0]); return x.kind === 'triad' ? (T.indexOf(n) === 2 ? 1 : 0) : N.includes(n) ? O[N.indexOf(n)] : 0; }))]; };
+  const week = t => { const d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - d.getDay()); return +d; };
+  // the score that counts: the best one of the latest week (l = [{t, total}], oldest first)
+  const bestOf = l => { const w = week(l[l.length - 1].t); return l.filter(x => x.t >= w).reduce((a, b) => b.total >= a.total ? b : a); };
+  async function rounds(s, h) {
+    const pages = await Promise.all(Array.from({ length: Math.min(h.n, 60) + 1 }, (_, n) => load(addr(s.id, h.g, n)))), ids = new Set();
+    return [...pages.flatMap(p => p && Array.isArray(p.r) ? p.r : []), ...(get(Q) || []).filter(q => q.who === s.id).map(q => q.x)].filter(x => x && !ids.has(x.id) && ids.add(x.id));
+  }
+  // {'1 4': 92, '+ 6m': 80}: the score of each play-along done in this step, chord kind and key; null = nobody signed in
+  async function plays(step, kind, key) { const s = who(); if (!s) return null; const by = {};
+    (await rounds(s, await head(s))).map(x => ({ ...x, t: Date.parse(x.at) })).filter(x => x.step === step && x.mode === 'audition' && (x.kind === 'triad' ? 'triad' : 'open') === kind && x.key === key && isFinite(x.total) && !isNaN(x.t)).sort((a, b) => a.t - b.t).forEach(x => (by[partOf(x)] = by[partOf(x)] || []).push(x));
+    return Object.fromEntries(Object.entries(by).map(([p, l]) => [p, Math.max(0, Math.min(100, Math.round(bestOf(l).total)))])); }
+  window.dguStudent = { who, get, put, load, store, addr, head, append, flush, lock, NOTES, PLAYS, partOf, week, bestOf, rounds, plays };
   flush().catch(() => {});
 })();
 
@@ -2790,7 +2814,7 @@ renderSetup(); syncMute(); idleView();
 (() => {
 const $ = id => document.getElementById(id);
 const placeStatus = () => {};
-{ const grow = () => { const w = innerWidth, h = innerHeight, z = H => w <= 600 ? 1 : Math.min(2.4, Math.max(1, Math.min(w / 760, h / H))).toFixed(3), r = document.documentElement.style; r.setProperty('--zq', z(407)); r.setProperty('--zt', z(540)); r.setProperty('--zp', z(516)); }; grow(); addEventListener('resize', grow); }
+{ const grow = () => { const w = innerWidth, h = innerHeight, z = H => w <= 600 ? 1 : Math.min(2.4, Math.max(1, Math.min(w / 760, h / H))).toFixed(3), r = document.documentElement.style; r.setProperty('--zq', z(407)); r.setProperty('--zt', z(540)); r.setProperty('--zp', z(526)); }; grow(); addEventListener('resize', grow); }
 // ---------- Audio analysis (pure functions, no DOM) ----------
 const NQ = (() => {
   const OPEN = [40, 45, 50, 55, 59, 64]; // E2 A2 D3 G3 B3 E4 (low to high)
@@ -3682,6 +3706,7 @@ function draw() {
     ${s.id === 'mic' && micMsg ? `<p class="msg" role="alert">${micMsg}</p>` : ''}
     ${at && s.id !== 'i' && !mine ? '<button type="button" class="back">‹ Back</button>' : ''}`;
   if (stream && !nomicNow && !which && (s.id === 'sec' || s.id === 'mode')) $('qs').insertAdjacentHTML('beforeend', '<button type="button" class="syncs"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.300-4L4 8.700M4 4v4.700h4.700M4 13a8 8 0 0 0 14.300 4l1.700-1.700M20 20v-4.700h-4.700"/></svg>' + (synced ? 'Synced' : 'Sync your guitar') + '</button>'); synced = false;
+  if (s.id === 'part' && !nomicNow) { $('qs').querySelector('h2').insertAdjacentHTML('afterend', '<p class="t7">&nbsp;</p>'); $('qs').querySelectorAll('.qo').forEach(b => b.insertAdjacentHTML('beforeend', '<span class="p7">&nbsp;</span>')); show7(); }
   if (s.id === 'i') picked(); scrollTo(0, 0);
 }
 const picked = () => { $('qs').querySelectorAll('.qo').forEach(b => b.setAttribute('aria-pressed', String(A.picks.includes(+b.dataset.v)))); $('qs').querySelector('.go').disabled = !A.picks.length; };
@@ -3859,7 +3884,7 @@ function send(r) { // to the dashboard of a signed-in student. Triads go as pair
   let C = r.chords.map(c => [plain(chordHTML(D.LETTER()[c.n])), c.score, null, c.pitch, plain(c.why), c.count]);
   if (P.sec === 'triad') { const PAIR = { 1: 0, '6m': 0, '1/3': 0, 4: 1, '2m': 1, 5: 2, '3m': 2, '5/7': 2 }, by = {}; r.chords.forEach((c, i) => (by[PAIR[c.n]] = by[PAIR[c.n]] || []).push(i));
     C = Object.keys(by).map(p => { const l = by[p].map(i => C[i]), n = l.reduce((a, c) => a + c[5], 0), q = l.filter(c => c[3] != null); return [plainName(+p), Math.round(l.reduce((a, c) => a + c[1] * c[5], 0) / n), null, q.length ? Math.round(q.reduce((a, c) => a + c[3], 0) / q.length) : null, [...l].sort((a, b) => a[1] - b[1])[0][4]]; }); }
-  keep({ total: r.total, parts, chords: C.map(c => c.slice(0, 5)) });
+  keep({ total: r.total, parts, chords: C.map(c => c.slice(0, 5)), ...(rec() ? { part: part7() } : {}) }); if (rec()) keep7(r.total);
 }
 $('fin').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; b.blur();
   if (b.classList.contains('lb')) return D.listen(n => { const on = n != null; b.querySelector('span').textContent = on ? 'Stop' : 'Listen back'; b.querySelector('path').setAttribute('d', on ? 'M5 5h14v14H5z' : 'M6 3.500v17l14-8.500z'); $('fin').querySelectorAll('li').forEach(l => l.classList.toggle('now', on && l.dataset.n === n)); });
@@ -3872,6 +3897,32 @@ $('next').onclick = () => { $('next').blur(); start(false); };
 $('over').onclick = () => { $('over').blur(); start(); };
 $('sets').onclick = () => fromQ >= 0 ? backToQ() : ask('sec');
 $('tog').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b || b.dataset.m === P.mode) return; P.mode = b.dataset.m; remember(); b.blur(); if (rec()) return ask('part'); start(); });
+// ---------- the 7 play-alongs: which ones are done, their percentages, and the total of all of them ----------
+/* CJ Dec 27: "a way for them to check off which ones they've done and not done ... Give a percentage to each of these ... make the cumulative score the cumulative score of all of these 7 ... if they've never done the last 2, those are going to be zeros".
+   A play-along's percentage = the best Audition of the latest week it was played (Sunday to Saturday), for this step, key and Open Chords or Triads: the same numbers as the dashboard, which gives them (save.js: dguStudent.plays).
+   Nobody signed in: kept on this device in the same way. Total = all 7 added up / 7, not done = 0. */
+const SEVEN = 'dgu-seven', kind7 = s => s === 'triad' ? 'triad' : 'open', id7 = (key, sec) => [STEP, plain(KEYS[key]), kind7(sec)].join('|');
+const own7 = () => { try { return JSON.parse(localStorage.getItem(SEVEN)) || {}; } catch (e) { return {}; } };
+const week7 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - d.getDay()); return d.getTime(); };
+const part7 = () => D.PARTS[P.part].label;
+function keep7(total) { // an Audition is over
+  if (window.dguStudent && dguStudent.who()) return; const a = own7(), v = a[id7(P.key, P.sec)] = a[id7(P.key, P.sec)] || {}, o = v[part7()], w = week7();
+  v[part7()] = [w, o && o[0] === w ? Math.max(o[1], total) : total]; try { localStorage.setItem(SEVEN, JSON.stringify(a)); } catch (e) {}
+}
+const got7 = {}; // what was shown last, so the numbers stand there at once
+async function show7() { // on "Which play-along?"
+  if (nomicNow) return; const id = id7(A.key, A.sec); let v = null; if (got7[id]) put7(got7[id]);
+  try { if (window.dguStudent && dguStudent.plays) v = await dguStudent.plays(STEP, kind7(A.sec), plain(KEYS[A.key])); } catch (e) { return; } // no connection: no numbers rather than wrong ones
+  if (!v && window.dguStudent && dguStudent.who()) return;
+  if (!v) v = Object.fromEntries(Object.entries(own7()[id] || {}).map(([k, x]) => [k, x[1]]));
+  got7[id] = v; if (!$('qs').hidden && live()[at] && live()[at].id === 'part' && id7(A.key, A.sec) === id) put7(v);
+}
+function put7(v) {
+  const n = D.PARTS.length, l = D.PARTS.map(p => v[p.label]), done = l.filter(x => x != null), t = Math.round(done.reduce((a, x) => a + x, 0) / n);
+  $('qs').querySelectorAll('.p7').forEach(e => e.remove());
+  $('qs').querySelectorAll('.qo').forEach((b, i) => b.insertAdjacentHTML('beforeend', l[i] == null ? '<span class="p7 no">Not done</span>' : `<span class="p7" style="color:${scol(l[i])}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.3 3.3L13 5"/></svg>${l[i]}%</span>`));
+  $('qs').querySelector('.t7').innerHTML = (done.length ? `<b style="color:${scol(t)}">${t}%</b>Total` : '') + `<span>${done.length} of ${n} done</span>`;
+}
 // ================= Step 4 Practice: learn the chords by heart =================
 /* CJ Dec 26: "one chord at a time. And the tool knows which ones they're missing and get the most and keeps repeating those. And that's a timed practice. And there's a score at the end."
    A chord name comes up without its diagram. A miss shows the diagram; that chord comes back two chords later, without it. The listening is Steps 1 and 2's (ui.js), build3.py puts it in here. */
