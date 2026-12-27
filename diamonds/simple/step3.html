@@ -3729,7 +3729,7 @@ $('qs').addEventListener('click', async e => {
   if (e.target.closest('.back') && swap && live()[at].id === 'key') { swap = false; $('qs').hidden = true; $('tool').hidden = false; return scrollTo(0, 0); } // back to the results
   if (e.target.closest('.back')) { if (which) which = false; else at--; A.done = false; micMsg = ''; return draw(); }
   if (e.target.closest('.allk')) { allKeys = !allKeys; draw(); return $('qs').querySelector('.allk').focus({ preventScroll: true }); }
-  if (e.target.closest('.same')) { A.sec = P.sec; A.key = P.key; if (!stream && !nomic && await granted()) { busy = true; await openMic(mic); busy = false; } at = live().findIndex(s => s.id === 'key') + 1; return at < live().length ? draw() : finish(); } // on to the first question after these two
+  if (e.target.closest('.same')) { A.sec = P.sec; A.key = P.key; busy = true; await opening; if (!stream && !nomic && await granted()) await openMic(mic); busy = false; at = live().findIndex(s => s.id === 'key') + 1; return at < live().length ? draw() : finish(); } // on to the first question after these two
   if (e.target.closest('.all')) { A.picks = [0, 1, 2, 3, 4, 5, 6, 7]; A.i = 0; at++; return at < live().length ? draw() : finish(); } // CJ Dec 26: one click, straight on
   if (e.target.closest('.go')) { if (live()[at].id !== 'min') A.i = A.picks[0]; at++; return at < live().length ? draw() : finish(); }
   const b = e.target.closest('.qo'); if (!b) return; const s = live()[at], v = b.dataset.v;
