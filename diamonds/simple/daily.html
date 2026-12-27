@@ -267,7 +267,7 @@ main{position:relative;z-index:1}#pop{z-index:20}.opts:not(.keys,.chords) .qo,.s
 @media (max-width:600px){#fin .sum{flex-direction:column;gap:14px}#fin ul{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-auto-flow:row;width:100%}}
 @media (max-width:480px){.opts:not(.keys,.chords,.big){flex-wrap:nowrap;gap:8px}.opts:not(.keys,.chords,.big) .qo{padding:16px 6px 13px;min-width:0;flex:1 1 0}}
 @media (prefers-reduced-motion:reduce){*,*::before{transition:none!important;animation:none!important}}
-#step,#tog{display:none!important}#lbx{position:fixed;z-index:4;left:18px;top:16px;display:flex;align-items:center;gap:10px;min-height:44px;padding:0 10px;background:none;border:0;color:#b5aca0;font:600 17px Outfit,sans-serif;cursor:pointer}#lbx:hover{color:#f1ebe2}#lbx:has(+#qs[hidden]){display:none}</style></head><body>
+#step,#tog{display:none!important}#lbx{position:fixed;z-index:4;left:18px;top:16px;display:flex;align-items:center;gap:10px;min-height:44px;padding:0 10px;background:none;border:0;color:#b5aca0;font:600 17px Outfit,sans-serif;cursor:pointer}#lbx:hover{color:#f1ebe2}#lbx:has(+#qs[hidden]){display:none}.opts.names .qo{min-width:132px;min-height:76px;justify-content:center}.rdy{display:flex;flex-direction:column;align-items:center;text-align:center}.rdy h2{font-size:28px!important}.rdy p{margin:0;font:17px/1.5 var(--body);color:#d8d0c4}.rdy .cap{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:16px 30px;padding:20px 30px;border-radius:18px;background:rgba(31,31,31,.8)}.rdy .cap div{display:flex;flex-direction:column;text-align:left}.rdy .cap b{font-size:34px;line-height:1.2;color:var(--brand)}.rdy .cap span{font:18px/1.45 var(--body)}.rdy .syncs{margin-top:26px;padding:12px 24px;font-size:17px!important;background:#2a2a2a;color:var(--fg)}.rdy .sy{margin-top:8px;font-size:15px;color:#b3a99c}.rdy .go{margin-top:24px;padding:14px 44px;font:700 19px Outfit,sans-serif!important;letter-spacing:.04em}.rdy .back{margin-top:6px}@media(min-width:601px){.rdy h2{font-size:24px!important;margin-bottom:14px!important}.rdy .cap{padding:10px 24px}.rdy .cap svg{height:70px;width:auto}.rdy .cap b{font-size:28px}.rdy .syncs{margin-top:16px;padding:9px 22px;font-size:16px!important}.rdy .sy{margin-top:5px;font-size:14px}.rdy .go{margin-top:14px;padding:11px 40px}.rdy .back{margin-top:0;padding:6px 18px}#qs:has(.rdy){padding-top:20px;padding-bottom:12px}}@media(max-width:600px){.rdy .cap{flex-direction:column;padding:20px 24px}.rdy .cap div{text-align:center}}</style></head><body>
 <nav id="step" aria-label="Steps"></nav>
 <div id="bg" aria-hidden="true"><i></i></div>
 <script>
@@ -3578,7 +3578,7 @@ const FREE = (() => { let l = null; try { l = window.DGU_FREE || window.parent.D
 if (locked(P.key)) { P.key = FREE[0]; P.i = 0; P.picks = []; P.part = 0; seen = false; } // another key remembered on this device
 const LOCK = '<svg class="lock" viewBox="0 0 16 18" width="13" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="8" width="12" height="8.5" rx="2"/><path d="M4.8 8V5.2a3.2 3.2 0 0 1 6.4 0V8"/></svg>';
 // the four steps, across the top
-const STEP = 3, PAGES = [['PITCH', '/diamonds-pitch-test'], ['SPEED', '/diamonds-speed-test'], ['TIMING', '/numbers-play-along-rhythm'], ['MEMORY', '/diamonds-memory-test']];
+const STEP = 4, PAGES = [['PITCH', '/diamonds-pitch-test'], ['SPEED', '/diamonds-speed-test'], ['TIMING', '/numbers-play-along-rhythm'], ['MEMORY', '/diamonds-memory-test']];
 { let u = null; try { u = window.parent.DGU_STEPS; } catch (e) {} // the page may name other addresses
   $('step').innerHTML = PAGES.map(([n, p], i) => i + 1 === STEP ? `<a aria-current="page">Step ${i + 1} <b>${n}</b></a>` : `<a href="${SITE ? '' : 'https://www.dontgiveup.pro'}${(u && u[i + 1]) || p}" target="${SITE ? '_top' : '_blank'}" rel="noopener">Step ${i + 1} <small>${n}</small></a>`).join('');
   // CJ Dec 26: a diamond just left of the tabs opens the dashboard, on every screen
@@ -3721,7 +3721,17 @@ const PIC2 = { practice: `<svg viewBox="0 0 48 40" width="58" fill="none" stroke
 const PEDALS = `<svg viewBox="0 0 150 62" width="160" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${[4, 57, 110].map(x => `<rect x="${x}" y="3" width="36" height="56" rx="5"/><circle cx="${x + 11}" cy="14" r="4"/><circle cx="${x + 25}" cy="14" r="4"/><path d="M${x + 11} 14v-3M${x + 25} 14l2-2"/><circle cx="${x + 18}" cy="29" r="2.4" stroke="#6d655c"/><circle cx="${x + 18}" cy="46" r="6"/>`).join('')}</svg>`;
 let fxOff = false; try { fxOff = sessionStorage.getItem('dgu-fx') === 'off'; } catch (e) {}
 STEPS.push({ id: 'fx', q: 'Turn off reverb, delay, and modulation', cls: 'fx', when: () => !nomicNow && !fxOff, opts: () => [['off', "They're off", '', PEDALS]] }); // CJ Dec 26: the last thing before the tool, once the input is connected
-const DAY = window.DGU_DAILY; for (let i = STEPS.length; i--;) if (!['inv', 'mic', 'fx'].includes(STEPS[i].id)) STEPS.splice(i, 1);
+const DAY = window.DGU_DAILY; for (let i = STEPS.length; i--;) if (!['sec', 'inv', 'mic', 'fx'].includes(STEPS[i].id)) STEPS.splice(i, 1);
+{ const v = STEPS.find(s => s.id === 'inv'), o = v.opts; v.opts = () => o().map(([a, t]) => [a, t, '', '']); v.cls = 'names'; } // no chord diagrams anywhere in it (CJ Dec 27)
+const board = () => P.sec === 'triad' ? 'triads' : 'open'; let ready = false;
+// CJ Dec 27: "once they're in the audition, give them the option to sync the guitar. And if there's a capo involved, tell them to use the capo": the last screen before the band
+function drawReady() {
+  ready = true; const q = D.CAPK[KEYS[P.key]], tr = P.sec === 'triad', nm = t => tight(keyHTML(t)), cal = window.DGU3.CAL != null;
+  $('qs').innerHTML = `<div class="rdy"><h2>${tr ? 'Triads' : 'Open Chords'} in the key of ${nm(KEYS[P.key])}</h2>${q ? (tr ? '<p>No capo for this one.</p>' : `<div class="cap">${CAPO(q[1])}<div><b>Capo ${q[1]}</b><span>Play the shapes from the key of ${nm(q[0])}</span></div></div>`) : ''}<button type="button" class="syncs"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.300-4L4 8.700M4 4v4.700h4.700M4 13a8 8 0 0 0 14.300 4l1.700-1.700M20 20v-4.700h-4.700"/></svg>${synced ? 'Synced' : 'Sync your guitar'}</button><p class="sy">${synced || cal ? 'Already synced. Sync again if your timing feels off.' : 'Three quick strums, so your timing is scored right.'}</p><button type="button" class="go">START</button><button type="button" class="back">‹ Back</button></div>`;
+  synced = false; $('qs').querySelector('.go').focus({ preventScroll: true }); scrollTo(0, 0);
+}
+// a guitar neck with the capo on its fret: no strings or fingers to read off
+function CAPO(n) { const w = 34, W = 6 * w; return `<svg viewBox="0 0 ${W + 12} 92" width="${W + 12}" fill="none" aria-hidden="true"><rect x="6" y="14" width="${W}" height="50" rx="3" fill="#3a2f26"/><path d="M8 14v50" stroke="#e9e2d6" stroke-width="5"/>${[1, 2, 3, 4, 5, 6].map(f => `<path d="M${6 + f * w} 14v50" stroke="#8a8178" stroke-width="2"/><text x="${6 + f * w - w / 2}" y="85" text-anchor="middle" font-size="15" font-weight="${f === n ? 700 : 500}" fill="${f === n ? '#18CEFB' : '#8a8178'}">${f}</text>`).join('')}<rect x="${6 + n * w - w / 2 - 6}" y="6" width="12" height="66" rx="6" fill="#18CEFB"/></svg>`; }
 let at = 0, nomicNow = false, swap = false; // swap = only the key changes, from the Audition results
 const live = () => STEPS.filter(s => !s.when || s.when()), val = v => typeof v === 'function' ? v() : v;
 // CJ Dec 27: the Audition results offer "Change key": pick one and the Audition starts again in that key, everything else stays
@@ -3729,7 +3739,7 @@ const KEYBTN = '<button type="button" class="nxs ck">Change key</button>';
 function changeKey() { ask('key'); swap = A.done = true; }
 function ask(id) {
   swap = false; stop(); which = false; $('pop').hidden = true; Object.assign(A, { done: false, sec: P.sec, key: P.key, inv: P.inv, i: P.i, part: P.part, min: mins, mode: P.mode, picks: id === 'sec' ? [] : P.picks.slice() });
-  at = Math.max(0, live().findIndex(s => s.id === id)); $('tool').hidden = true; $('qs').hidden = false; if (live()[at]) draw(); else if (id !== 'inv') finish();
+  at = Math.max(0, live().findIndex(s => s.id === id)); $('tool').hidden = true; $('qs').hidden = false; draw();
 }
 /* CJ Dec 27: "put a very small 1 through 7 key numbers, and then show with every chord, so if it's the 1 and 6 minor, highlight those key areas so there's a visual of where in the key these chords are placed",
    and with triads "whether it's the A, the C, or the E shape". On top beside the interface icon; on phones upright, left of the diagram.
@@ -3742,7 +3752,7 @@ function keyLine(c) { // c = the chord on screen, none: nothing is lit
 const nextShape = () => `Next: ${INVS_W[(P.inv + 1) % 3]}`; // CJ Dec 27: "Instead of next section, they don't know what that means. Be more specific."
 const lastLine = () => tight(`Key of ${keyHTML(KEYS[P.key])} · ${P.sec === 'anchor' ? 'Open Chords' : 'Triads'}`); // CJ Dec 26: only these two; the rest is asked again
 // CJ Dec 26: the numbers in the dots are fingers: a hand and a chord with the same numbers. Shown once ever on a device, after all the questions, right before the tool starts
-const HANDKEY = 'dgu-fingers2'; let hand = true; try { hand = !localStorage.getItem(HANDKEY); } catch (e) {}
+const HANDKEY = 'dgu-fingers2'; let hand = false;
 const HAND = (() => { // the outline is the open hand from Google's Noto Emoji (Apache License 2.0), mirrored to a left hand, with a wrist added
   const o = '<path transform="translate(128 0) scale(-1 1)" d="M89.7 75.1c.1.4.5.5.8.2c3.7-4.5 13.6-17 25-13.7c3.6 1 5.3 5.1 3.9 8.2c-2.3 4.9-14.7 13.2-21.1 24c-1 1.7-9.6 21.6-24.1 27.4s-39.5 5.1-46.9-23c-3.8-14.5-1.7-17.9-5.6-37.1c-.8-3.8-3.6-20-4.1-24.7c-.7-6.3 8.2-8.5 10.4-3.1c1 2.6 8.7 27.2 9 28.2c.6 1.9 3 1.3 2.9-.4c-1.7-19.9-3.8-38.4-3.5-44.7s9.9-7.3 11.2-.8c.8 4.4 5.8 39.2 6 40.7s2.6 1.3 2.8-.3s2-38.8 3.2-46.8c1.1-7 12.4-6.9 12.6 1.1c.2 6.4-.9 45.7-1 47c-.1 2 2.2 2.2 2.5.1c.2-1.4 8.1-36.8 9.2-40.3c1.8-6.1 12.1-5.7 11.8 2.5c-.6 11.3-7.1 42.2-5 55.5"/><path d="M36 103C45 116 48 124 48 144H91C91 128 95 118 100 101Z"/>';
   const dot = ([x, y], n) => `<circle cx="${x}" cy="${y}" r="5.7" fill="var(--brand)"/><text x="${x}" y="${y + 2.6}" text-anchor="middle" font-size="7.4" font-weight="700" fill="#06222c">${n}</text>`;
@@ -3763,6 +3773,7 @@ function drawMin(s) {
   r.addEventListener('input', () => { const was = A.min; f(); if (A.min !== was) tap(); }); f(); scrollTo(0, 0);
 }
 function draw() {
+  if (ready) return drawReady();
   const s = live()[at]; if (s.id === 'min') return drawMin(s);
   const was = s.id === 'mic' ? micWas() : String(A[s.id]), mine = s.id === 'key' && at > 0 && myKeys().length % 12 > 0;
   $('qs').innerHTML = `<h2>${s.id === 'mic' && which ? 'Which interface?' : val(s.q)}</h2>
@@ -3772,7 +3783,7 @@ function draw() {
     ${mine ? `<div class="ends"><button type="button" class="back">‹ Back</button><button type="button" class="nxs allk">${allKeys ? 'My keys' : 'All keys'}</button></div>` : ''}
     ${s.id === 'mic' && micMsg ? `<p class="msg" role="alert">${micMsg}</p>` : ''}
     ${at && s.id !== 'i' && !mine ? '<button type="button" class="back">‹ Back</button>' : ''}`;
-  if (stream && !nomicNow && !which && (s.id === 'sec' || s.id === 'mode' || s.id === 'part')) $('qs').insertAdjacentHTML('beforeend', '<button type="button" class="syncs"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.300-4L4 8.700M4 4v4.700h4.700M4 13a8 8 0 0 0 14.300 4l1.700-1.700M20 20v-4.700h-4.700"/></svg>' + (synced ? 'Synced' : window.DGU3.CAL != null ? 'Sync again' : 'Sync your guitar') + '</button>'); synced = false;
+  if (stream && !nomicNow && !which && false) $('qs').insertAdjacentHTML('beforeend', '<button type="button" class="syncs"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.300-4L4 8.700M4 4v4.700h4.700M4 13a8 8 0 0 0 14.300 4l1.700-1.700M20 20v-4.700h-4.700"/></svg>' + (synced ? 'Synced' : window.DGU3.CAL != null ? 'Sync again' : 'Sync your guitar') + '</button>'); synced = false;
   if (s.id === 'part' && !nomicNow) { $('qs').querySelector('h2').insertAdjacentHTML('afterend', '<div class="r7"><p class="t7">&nbsp;</p></div>'); { const y = $('qs').querySelector('.syncs'); if (y) $('qs').querySelector('.r7').append(y); } $('qs').querySelectorAll('.qo').forEach(b => b.insertAdjacentHTML('beforeend', '<span class="p7">&nbsp;</span>')); show7(); }
   if (s.id === 'part') { const n = addNext; addNext = -1; const q = n > 0 && $('qs').querySelectorAll('.qo')[n]; if (q) q.classList.add('nx'); }
   if (s.id === 'i') picked(); scrollTo(0, 0);
@@ -3793,6 +3804,7 @@ $('qs').addEventListener('click', async e => {
   if (busy) return;
   if (e.target.closest('button')) tap();
   if (e.target.closest('.syncs')) return syncFromQ();
+  if (ready) { if (e.target.closest('.back')) { ready = false; at = 0; A.done = false; draw(); } else if (e.target.closest('.go')) finish(); return; }
   if (e.target.closest('.okh')) { hand = false; try { localStorage.setItem(HANDKEY, 1); } catch (e) {} return finish(); }
   if (e.target.closest('.back') && swap && live()[at].id === 'key') { swap = false; $('qs').hidden = true; $('tool').hidden = false; return scrollTo(0, 0); } // back to the results
   if (e.target.closest('.back')) { if (which) which = false; else at--; A.done = false; micMsg = ''; return draw(); }
@@ -3824,7 +3836,8 @@ function finish() {
   P.key = A.key; P.sec = A.sec; if (A.sec === 'triad') P.inv = A.inv; P.i = 0; P.part = A.part || 0; mins = A.min || mins; try { localStorage.setItem(LS + '-min' + STEP, mins); } catch (e) {} window.DGU3.audio();
   const m = live().findIndex(s => s.id === 'mic'); if (m >= 0) { at = m; return draw(); } // still no input
   const x = live().findIndex(s => s.id === 'fx'); if (x >= 0) { at = x; return draw(); }
-  if (hand) return drawHand();
+  if (!ready) return drawReady();
+  ready = false;
   try { sessionStorage.removeItem(LS); } catch (e) {}
   seen = true; P.mode = A.mode || 'practice'; home = P.i; remember(); $('qs').hidden = true; $('tool').hidden = false; start(false);
   setTimeout(() => { if (tapAc && $('qs').hidden) tapAc.suspend(); }, 400);
@@ -3846,7 +3859,7 @@ const D = window.DGU3, host = $('dgu-numbers-play-along'), wrap3 = host.shadowRo
 const again = (el, c) => { el.classList.remove(c); void el.getBoundingClientRect(); el.classList.add(c); }; // play an animation from its start
 const calm = matchMedia('(prefers-reduced-motion:reduce)'), glow = c => $('tool').style.setProperty('--glow', c);
 let introT = 0, home = 0, last = null; // last = the scored take on the results screen
-const rec = () => P.mode === 'record', many = () => false, tell = (what, r) => parent.dispatchEvent(new CustomEvent('dgu-daily', { detail: { what, aud: DAY.id, ...r } }));
+const rec = () => P.mode === 'record', many = () => false, tell = (what, r) => parent.dispatchEvent(new CustomEvent('dgu-daily', { detail: { what, aud: DAY.ids[board()], ...r } }));
 // one diagram in the play-along: Step 3 only, in the same style as every other chord picture
 const shapeOf = n => { const l = listFor(P.sec), i = NUMS.indexOf(n), f = D.pshape(n); if (P.sec !== 'triad') return l[i] || (f && { frets: f }); return f && { frets: f, anchor: (l.find(c => c.frets.join() === f.join()) || {}).anchor }; };
 D.dg = STEP === 3 ? n => { const c = shapeOf(n); return c ? icon(c, 90) : null; } : () => null;
@@ -4277,7 +4290,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') popDown(); i
   let back = null; try { back = JSON.parse(sessionStorage.getItem(LS) || 'null'); } catch (e) {}
 P.key = KEYS.indexOf(DAY.key); P.sec = DAY.board === 'triads' ? 'triad' : 'anchor'; P.part = D.PARTS.findIndex(p => p.label === DAY.section); P.mode = 'record'; nomic = false; spellKey(P.key);
   await (opening = reconnect()); // an input that was used before is ready at once
-  ask('inv'); if (back && back.sec) Object.assign(A, back, { sec: P.sec, key: P.key, part: P.part, mode: 'record' }); if (at >= live().length) finish(); else draw();
+  ask('sec'); if (back && back.sec) { Object.assign(A, back, { key: P.key, part: P.part, mode: 'record' }); at = Math.max(0, live().findIndex(s => s.id === 'mic')); draw(); }
 })();
 
 })();
