@@ -41,7 +41,7 @@ h2{margin:0 0 18px;font-size:26px;font-weight:600}
 .card .n{display:block;font-size:19px;font-weight:600;color:var(--soft)}.card .v{display:block;font-size:46px;line-height:1.2;font-weight:700}.card .v small{font-size:.48em;font-weight:500}.card .c{display:block;font:600 18px/1.4 var(--body)}
 .row4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap);margin-bottom:var(--gap)}
 .row4 .card{padding:20px 16px 18px;width:100%;align-items:stretch}.sl0{position:relative;display:block;height:50px;margin:18px 11px 0}.sl0>*{position:absolute}.sl0 .t{left:-11px;right:-11px;top:9px;height:4px;border-radius:2px;background:#3b3b3b}.sl0 .f{top:8px;height:6px}.sl0 .o{top:2px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:#1f1f1f;border:3px solid var(--muted)}.sl0 .p{top:0;width:22px;height:22px;margin-left:-11px;border-radius:50%;box-shadow:0 0 0 3px #1f1f1f}.sl0 .w{top:26px;transform:translateX(-50%);font-size:17px;font-weight:600;color:var(--muted)}
-.row4 .card{display:flex;flex-direction:column;justify-content:flex-start}.dn i{font-style:normal;white-space:nowrap}.card .dn{display:block;margin-top:6px;font:16px/1.4 var(--body);color:var(--muted)}.pls{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px 4px;margin:26px 0 0;text-align:center}.pls span{display:block;height:24px;font:17px/24px var(--body);color:var(--soft);white-space:nowrap}.pls b{display:block;height:33px;font-size:25px;line-height:33px}.pls small{font-size:.6em;font-weight:500}@container(max-width:430px){.pls{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.row4 .card{display:flex;flex-direction:column;justify-content:flex-start}.dn i{font-style:normal;white-space:nowrap}.card .dn{display:block;margin-top:6px;font:16px/1.4 var(--body);color:var(--muted)}.pls{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px 4px;margin:26px 0 0;text-align:center}.pls span{display:block;margin:0 -8px;height:24px;font:17px/24px var(--body);color:var(--soft);white-space:nowrap}.pls b{display:block;height:33px;font-size:25px;line-height:33px}.pls small{font-size:.6em;font-weight:500}@container(max-width:430px){.pls{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .kt{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:18px}.kt button{min-width:52px;min-height:44px;padding:8px 14px;border-radius:12px;background:var(--card);font-size:19px;font-weight:600;color:var(--soft)}.kt button:hover{background:#2e2e2e}.kt [aria-pressed=true]{background:var(--brand);color:#001218}
 .wkn{margin:14px 0 0;text-align:center;font:16px/1.5 var(--body);color:var(--muted)}
 .parts{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 44px;margin:26px 0 0;text-align:center}.parts b{display:block;font-size:30px;line-height:1.2}.parts span{font:17px var(--body);color:var(--soft)}
@@ -112,6 +112,11 @@ table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}th
   // The play-alongs of Steps 3 and 4 (CJ Dec 27 2026): each one has its own score, and the step's total is all 7 together, 0 for any not done yet.
   const NOTES = { C: 'C Dm Em F G Am C/E G/B', Db: 'Db Ebm Fm Gb Ab Bbm Db/F Ab/C', D: 'D Em F#m G A Bm D/F# A/C#', Eb: 'Eb Fm Gm Ab Bb Cm Eb/G Bb/D', E: 'E F#m G#m A B C#m E/G# B/D#', F: 'F Gm Am Bb C Dm F/A C/E', Gb: 'Gb Abm Bbm Cb Db Ebm Gb/Bb Db/F', G: 'G Am Bm C D Em G/B D/F#', Ab: 'Ab Bbm Cm Db Eb Fm Ab/C Eb/G', A: 'A Bm C#m D E F#m A/C# E/G#', Bb: 'Bb Cm Dm Eb F Gm Bb/D F/A', B: 'B C#m D#m E F# G#m B/D# F#/A#' };
   const PLAYS = ['1 4', '1 4 5', '+ 6m', '+ 2m', '+ 3m', '+ 1/3', '+ 5/7'];
+  // CJ Dec 27: with Open Chords the first one, 1 4, is a warm-up. Not done = left out of the total (the other six decide); done = it counts like the others. Triads have no warm-up.
+  // v = its score, null or undefined when not done
+  const counts = (kind, part, v) => v != null || kind === 'triad' || part !== PLAYS[0];
+  // the total of a step in one key and chord kind, from {'1 4': 92, '+ 6m': 80} (what plays() gives)
+  const total = (kind, by) => { const l = PLAYS.filter(p => counts(kind, p, by[p])); return Math.round(l.reduce((a, p) => a + (by[p] || 0), 0) / l.length); };
   // which play-along a round was; rounds saved before Dec 27 did not say, so it is read from their chords
   const partOf = x => { if (!x || x.step < 3) return null; if (PLAYS.includes(x.part)) return x.part; const ex = /^ex(\d)/.exec(x.id || ''); if (ex) return PLAYS[ex[1] % 7];
     const N = (NOTES[x.key] || '').split(' '), T = [[0, 5], [3, 1], [4, 2]].map(p => p.map(i => N[i]).join(' ')), O = [0, 3, 4, 0, 1, 2, 5, 6];
@@ -127,7 +132,7 @@ table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}th
   async function plays(step, kind, key) { const s = who(); if (!s) return null; const by = {};
     (await rounds(s, await head(s))).map(x => ({ ...x, t: Date.parse(x.at) })).filter(x => x.step === step && x.mode === 'audition' && (x.kind === 'triad' ? 'triad' : 'open') === kind && x.key === key && isFinite(x.total) && !isNaN(x.t)).sort((a, b) => a.t - b.t).forEach(x => (by[partOf(x)] = by[partOf(x)] || []).push(x));
     return Object.fromEntries(Object.entries(by).map(([p, l]) => [p, Math.max(0, Math.min(100, Math.round(bestOf(l).total)))])); }
-  window.dguStudent = { who, get, put, load, store, addr, head, append, flush, lock, NOTES, PLAYS, partOf, week, bestOf, rounds, plays };
+  window.dguStudent = { who, get, put, load, store, addr, head, append, flush, lock, NOTES, PLAYS, counts, total, partOf, week, bestOf, rounds, plays };
   flush().catch(() => {});
 })();
 </script>
@@ -660,8 +665,10 @@ const wk=D.week,top=(a,f)=>a.reduce((x,y)=>f(y)>=f(x)?y:x);
 const pick=(c,t)=>{const u=c.filter(x=>x.t<=t);return u.length?D.bestOf(u):c[0]};
 // CJ Dec 27: Timing and Memory are all 7 play-alongs together, and one they haven't done counts as 0. played = each play-along's score at that moment (null = not done)
 const played=(c,t)=>{const u=c.filter(x=>x.t<=t),l=u.length?u:[c[0]];return PLAYS.map(p=>{const q=l.filter(x=>x.part===p);return q.length?D.bestOf(q).total:null})};
-const at=(c,t)=>c[0].step>2?played(c,t).reduce((a,b)=>a+(b||0),0)/PLAYS.length:pick(c,t).total;
-const doneOf=l=>{const g=combos(l).map(c=>played(c,Infinity));return {g,n:g.flat().filter(v=>v!=null).length,all:g.length*PLAYS.length}};
+// CJ Dec 27: with Open Chords the first one (1 4) is a warm-up: not done = left out, not a 0. The rule itself is dguStudent.counts in save.js, the steps and the leaderboards use the same one
+const at=(c,t)=>{if(c[0].step<3)return pick(c,t).total;const q=played(c,t).filter((v,i)=>D.counts(c[0].kind,PLAYS[i],v));return q.reduce((a,b)=>a+(b||0),0)/q.length};
+// g = per key and chord kind the 7 scores (null = not done, undefined = a warm-up not done, which nothing counts)
+const doneOf=l=>{const g=combos(l).map(c=>played(c,Infinity).map((v,i)=>D.counts(c[0].kind,PLAYS[i],v)?v:undefined)),f=g.flat().filter(v=>v!==undefined);return {g,n:f.filter(v=>v!=null).length,all:f.length}};
 function level(l,t){const by={};combos(l).forEach(c=>(by[c[0].step]=by[c[0].step]||[]).push(at(c,t)));const s=Object.values(by).map(mean);return s.length?R(mean(s)):null}
 const grown=()=>V.mix?A.filter(x=>x.kind===V.mix):A,of=s=>s?grown().filter(x=>x.step===s):grown(); // the Growth tab: both chord kinds, or one (CJ Dec 26)
 const again=l=>combos(l).some(c=>c.length>1);
@@ -700,7 +707,7 @@ function growth(){
   ${kt}${n>1?'<p class="wkn">Each point is your best score of the week.</p>':''}${parts.length?`<div class="parts">${parts.map(([k,v])=>`<div><b style="color:${col(v)}">${R(v)}</b><span>${PART[k]}</span></div>`).join('')}</div>`:''}${V.step>2?playList(l):''}
   </div></section>${cards()}${nextUp()}<section id="place"></section>`}
 // the 7 play-alongs under the graph of Timing or Memory; their average is the total above
-function playList(l){const {g,n,all}=doneOf(l);return `<div style="container-type:inline-size"><div class="pls">${PLAYS.map((p,i)=>{const v=g.map(q=>q[i]),done=v.some(x=>x!=null),a=R(mean(v.map(x=>x||0)));return `<div><span>${p}</span>${done?`<b style="color:${col(a)}">${a}<small>%</small></b>`:'<b style="color:#8a8176">\u2013</b>'}</div>`}).join('')}</div></div>${n<all?'<p class="wkn">Play-alongs you haven\u2019t done yet count as 0.</p>':''}`}
+function playList(l){const {g,n,all}=doneOf(l),open=l.every(x=>x.kind==='open');return `<div style="container-type:inline-size"><div class="pls">${PLAYS.map((p,i)=>{const v=g.map(q=>q[i]).filter(x=>x!==undefined),done=v.some(x=>x!=null),a=done?R(mean(v.map(x=>x||0))):0;return `<div><span>${open&&!i?'Warm-up':p}</span>${done?`<b style="color:${col(a)}">${a}<small>%</small></b>`:'<b style="color:#8a8176">\u2013</b>'}</div>`}).join('')}</div></div>${n<all?'<p class="wkn">Play-alongs you haven\u2019t done yet count as 0'+(open?', except the warm-up':'')+'.</p>':''}`}
 function nextPick(){const h=[1,2,3,4].filter(s=>of(s).length),miss=[1,2,3,4].find(s=>!of(s).length);let s,why;
   if(miss){s=miss;why='You have no score here yet.'}else{s=h.sort((a,b)=>level(of(a),Infinity)-level(of(b),Infinity))[0];const d=s>2&&doneOf(of(s));why=d&&d.n<d.all?`You have ${d.all-d.n} play-along${d.all-d.n===1?'':'s'} left to do. Each one counts as 0 until you play it.`:'It is your lowest step right now.'}
   return {s,why}}
@@ -745,7 +752,7 @@ function openCoach(){const lv=s=>{const l=A.filter(x=>x.step===s);return l.lengt
 // CJ Dec 27: the student's dashboard numbers go to CJ with each coaching recording. Fresh scores first, both chord kinds, no notes, name or email.
 async function dash(){const id=S.id;try{await D.flush().catch(()=>{});const h=await D.head(S),l=await D.rounds(S,h);if(S&&S.id===id){H=h;ALL=l;sift()}}catch(e){} // no connection: the scores already here
   const mix=V.mix;V.mix='';try{
-    const two=l=>l.length?{now:level(l,Infinity),was:again(l)?level(l,0):null}:null,step=s=>{const l=of(s),t=two(l);if(!t||s<3)return t;const {g,n,all}=doneOf(l);return {...t,done:n,all,plays:PLAYS.map((p,i)=>{const v=g.map(q=>q[i]);return v.some(x=>x!=null)?R(mean(v.map(x=>x||0))):null})}};
+    const two=l=>l.length?{now:level(l,Infinity),was:again(l)?level(l,0):null}:null,step=s=>{const l=of(s),t=two(l);if(!t||s<3)return t;const {g,n,all}=doneOf(l);return {...t,done:n,all,plays:PLAYS.map((p,i)=>{const v=g.map(q=>q[i]).filter(x=>x!==undefined);return v.some(x=>x!=null)?R(mean(v.map(x=>x||0))):null})}};
     const steps=f=>Object.fromEntries([1,2,3,4].map(s=>[s,f(s)])),ks=PF?PF.keys:[...new Set(A.map(x=>x.key))];
     const make=n=>({overall:two(A),steps:steps(step),weeks:A.length?points(A).p:[],keys:ks.flatMap(key=>['open','triad'].map(kind=>{const l=A.filter(x=>x.key===key&&x.kind===kind);if(!l.length)return null;const C=chordsFor(key,kind),N=NOTES[key].split(' '),o=c=>N.indexOf(c.n.split(' ')[0]);
       return {key,kind,steps:steps(s=>{const q=l.filter(x=>x.step===s);return q.length?level(q,Infinity):null}),...two(l),chords:C.sort((a,b)=>o(a)-o(b)).map(c=>[c.n.slice(0,14),c.v,String(c.w||'').slice(0,n)])}}).filter(Boolean)),next:(({s,why})=>({step:s,why}))(nextPick())});
