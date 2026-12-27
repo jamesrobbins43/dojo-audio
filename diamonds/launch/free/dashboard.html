@@ -16,7 +16,7 @@ h2{margin:0 0 18px;font-size:26px;font-weight:600}
 /* CJ Dec 26: title top left on the same line as the tabs, tabs at the very top */
 .top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:0 20px;margin-bottom:28px}.top h1{margin:0;font-size:24px;text-align:left}
 #tabs{display:flex;justify-content:center}
-.cup{justify-self:end;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;color:var(--soft)}.cup:hover{color:var(--brand);background:var(--card)}
+.cup{justify-self:end;display:grid;place-items:center;width:60px;height:52px;border-radius:16px;color:var(--brand);background:rgba(24,206,251,.14)}.cup svg{width:34px;height:34px}.cup:hover{background:rgba(24,206,251,.28)}
 #place:empty{display:none}#place{margin-top:var(--gap)}#place a{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:20px 44px;background:var(--card);border-radius:18px;padding:24px 28px;color:inherit;text-decoration:none}#place a:hover{background:#2a2a2a}#place h2{display:flex;align-items:center;gap:14px;margin:0;line-height:1.25}#place svg{flex:none;color:var(--brand)}#place h2 small{margin-left:8px;font:16px var(--body);color:var(--muted)}.won{display:flex;flex-wrap:wrap;gap:18px 44px}.won>div{text-align:center}.won i{display:block;font:600 17px/1.4 var(--body);color:var(--soft)}.won p{margin:4px 0 0;font:17px/1.4 var(--body);color:var(--soft)}.won b{display:block;font:700 34px/1.15 Outfit,sans-serif;color:var(--brand)}.won .two2{display:flex;gap:24px}@media(max-width:760px){#place a{grid-template-columns:minmax(0,1fr)}}
 #tabs button{min-height:52px;padding:10px 30px;font-size:20px;font-weight:600;white-space:nowrap;color:var(--soft);border:1px solid transparent;border-bottom-color:#6b6359;border-radius:12px 12px 0 0}
 #tabs button:hover{color:var(--brand)}#tabs [aria-pressed=true]{color:var(--brand);border-color:#6b6359 #6b6359 var(--bg)}
@@ -24,7 +24,7 @@ h2{margin:0 0 18px;font-size:26px;font-weight:600}
 .tog button{border-radius:999px;padding:8px 18px;min-height:40px;font-weight:600;color:var(--muted)}.tog [aria-pressed=true]{background:var(--brand);color:#001218}
 .mid{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 14px;margin-bottom:36px}.mid>span{font-family:var(--body);color:var(--muted)}
 .hero{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,1fr);align-items:center;gap:36px clamp(28px,4vw,56px);margin-bottom:44px}
-.dia{container-type:inline-size;width:100%;max-width:clamp(400px,66vh,560px);margin:0 auto}.dg{display:grid;grid-template-columns:minmax(76px,1fr) minmax(0,60cqw) minmax(76px,1fr);align-items:center;justify-items:center;gap:6px}
+.dia{container-type:inline-size;width:100%;max-width:clamp(360px,66vh - 60px,560px);margin:0 auto}html:not(.touring) .dia:has(+.empty){max-width:clamp(250px,100vh - var(--off,350px),560px)}@media(max-width:760px){html{--off:410px}}.dg{display:grid;grid-template-columns:minmax(76px,1fr) minmax(0,60cqw) minmax(76px,1fr);align-items:center;justify-items:center;gap:6px}
 .dg>.p1{grid-area:3/2}.dg>.p2{grid-area:2/3}.dg>.p3{grid-area:1/2}.dg>.p4{grid-area:2/1}.dg .sq{grid-area:2/2;position:relative;width:100%;aspect-ratio:1}.sq svg{display:block;width:100%;height:100%;overflow:visible}
 .pn{border-radius:16px;padding:6px 10px 8px;min-width:76px;text-align:center}a.pn{color:inherit;text-decoration:none}a.pn:hover .n{color:var(--brand)}a.pn:hover,button.pn:hover{background:#1f1f1f}a.pn.on{background:#2a2a2a}button.pn[aria-pressed=true]{background:#2a2a2a}
 .pn .n{display:block;font-size:clamp(17px,4cqw,21px);line-height:1.25;font-weight:600;color:var(--soft)}.pn .v{display:block;font-size:clamp(31px,8.4cqw,46px);line-height:1.1;font-weight:700}.pn .v small{font-size:.5em;font-weight:500}
@@ -62,14 +62,21 @@ table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}th
 #sign{min-height:calc(100dvh - 74px);display:grid}
  /* CJ Dec 27: the label of an icon shows at once on hover; the browser's own (title) waits about a second. Same look as the labels in the steps */
 [data-tip]{position:relative}@media(hover:hover){[data-tip]::after{content:attr(data-tip);position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);white-space:nowrap;background:#1f1f1f;border:1px solid var(--line);border-radius:8px;padding:7px 12px;font:15px/1.4 var(--body);color:var(--fg);opacity:0;pointer-events:none;z-index:5}.cup[data-tip]::after{left:auto;right:0;transform:none}[data-tip]:hover::after,[data-tip]:focus-visible::after{opacity:1}.mouse [data-tip]:not(:hover)::after{opacity:0}}
+ /* CJ Dec 27: always a clear way back to the steps: this bar on every tab, and Play on each score card */
+#play{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#181818;border-top:1px solid var(--line);padding:10px clamp(10px,4vw,40px) calc(10px + env(safe-area-inset-bottom))}#test[hidden]+#play{display:none}
+#play div{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#play a{display:block;padding:8px 4px 9px;border-radius:14px;background:#2a2a2a;color:var(--fg);text-align:center;text-decoration:none;font-size:20px;line-height:1.25;font-weight:600}#play a:hover{background:#3a3a3a}#play small{display:block;font:15px/1.3 var(--body);color:var(--soft)}
+#play a.on{background:var(--brand);color:#001218}#play a.on:hover{background:#6fe0fd}#play a.on small{color:#00222e;font-weight:600}
+#test{padding-bottom:128px}.touring #play{z-index:auto}@media(max-height:460px){body:has(textarea:focus) #play{display:none}}
+.cw{position:relative;display:grid}.row4 .card{padding-bottom:62px}.pl{position:absolute;left:0;right:0;bottom:12px;margin:0 auto;width:92px;padding:8px 0;border-radius:999px;background:#333;font-size:17px;line-height:22px;font-weight:600;color:var(--brand);text-align:center;text-decoration:none}a.pl:hover,a.card:hover .pl{background:#444}
+@media(max-width:420px){#play div{gap:6px}#play a{font-size:18px}#play small{font-size:14px}}
 .lkd{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:52px;min-height:44px;padding:8px 14px;border-radius:12px;background:#181818;font-size:19px;font-weight:600;color:#9a9186;text-decoration:none}.lkd:hover{background:#2e2e2e;color:var(--fg)}
 .more{margin:34px 0 44px;padding:30px 24px;border-radius:18px;background:var(--card);text-align:center}.more h2{margin:0}.more .lkd{background:#2a2a2a;color:var(--soft)}.more .lkd:hover{background:#383838}.more .go{margin-top:26px}
 #err{font:17px/1.5 var(--body);color:#e8c548;text-align:center;margin:0 0 24px}
 @media(max-width:760px){.row4{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:760px){.top{grid-template-columns:1fr auto;gap:4px 12px}.top h1{font-size:20px;line-height:1.15;min-height:36px;display:flex;align-items:center}#tabs{grid-row:2;grid-column:1/-1}.cup{grid-row:1;grid-column:2;width:44px;height:36px}}
+@media(max-width:760px){.top{grid-template-columns:1fr auto;gap:4px 12px}.top h1{font-size:20px;line-height:1.15;min-height:36px;display:flex;align-items:center}#tabs{grid-row:2;grid-column:1/-1}.cup{grid-row:1;grid-column:2;width:52px;height:42px}.cup svg{width:28px;height:28px}}
 @media(max-width:620px){#tabs button{flex:1 1 auto;padding:10px 4px;font-size:16px}.line{grid-template-columns:repeat(2,minmax(0,1fr))}.keys th,.keys td{padding-left:2px;padding-right:2px}.kb{font-size:24px}.tog button{padding:8px 13px;white-space:nowrap}}
 </style></head><body>
-<main id="app"><div class="empty" style="margin-top:20vh;background:none">Loading your scores</div></main><footer id="test" hidden></footer>
+<main id="app"><div class="empty" style="margin-top:20vh;background:none">Loading your scores</div></main><footer id="test" hidden></footer><nav id="play" aria-label="Play"></nav>
 <script>/* DIAMONDS: saves a finished round to the signed-in student's account (localStorage 'dgu-student' = {id, name}).
    No student signed in = does nothing. Owned by the "Design Diamonds progress dashboard" thread. Inline it in each tool. */
 (function () {
@@ -548,6 +555,7 @@ table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}th
     { el: '#tabs [data-view=notes]', side: 'below', h: 'Notes', t: 'Your practice journal. Write down what you worked on and what to come back to.' },
     { el: '#tabs [data-view=coach]', side: 'below', h: 'Coaching', t: 'Weekly coaching with CJ. Send a clip of your playing and find out what to do next.' },
     { el: '.top .cup', side: 'below', h: 'Leaderboards', t: 'See the top 10 for today and this week, and who is growing the fastest this month.' },
+    { el: '#play div', side: 'above', h: 'Your steps', t: 'These four are always here, on every tab. The blue one is where you left off, so you can jump right back in.' },
     { el: '#app .go', side: 'right', h: 'Start here', t: 'Press this when you\u2019re ready to play. Every audition you do fills in more of your diamond.', live: true }
   ];
   const CSS = `
@@ -570,11 +578,11 @@ html.touring{background:#0a0a0a}@media(min-width:1270px){.touring .dia{max-width
 
   function place(fresh) {
     if (!box) return; const s = list[i], e = $(s.el); if (!e) return stop();
-    const W = box.clientWidth, H = box.clientHeight, c = box.querySelector('.tg-c'), cw = c.offsetWidth, ch = c.offsetHeight, M = 16, GAP = 74, NEAR = 42, P = s.el === '.dia' ? 10 : 6;
+    const W = box.clientWidth, H = box.clientHeight, bar = $('#play'), V = H - (bar && s.el !== '#play div' ? bar.offsetHeight : 0), c = box.querySelector('.tg-c'), cw = c.offsetWidth, ch = c.offsetHeight, M = 16, GAP = 74, NEAR = 42, P = s.el === '.dia' ? 10 : 6;
     let r = e.getBoundingClientRect(); const y0 = window.scrollY;
     // bring the element (and room for the words) into view first
     const fits = r.right + P + NEAR + cw + M <= W && s.side === 'right' || r.left - P - NEAR - cw - M >= 0 && s.side === 'left', need = fits ? 24 : GAP + ch + M;
-    let y = y0; if (r.top < M) y += r.top - 24; else if (r.bottom + need > H && r.top - need < 0 || r.bottom + 24 > H) y += Math.min(r.top - 24, r.bottom + need - H); if (s.el.startsWith('#tabs') || s.el === '.top .cup') y = 0;
+    let y = y0; if (r.top < M) y += r.top - 24; else if (r.bottom + need > V && r.top - need < 0 || r.bottom + 24 > V) y += Math.min(r.top - 24, r.bottom + need - V); if (s.el.startsWith('#tabs') || s.el === '.top .cup' || s.el === '#play div') y = 0;
     window.scrollTo(0, Math.max(0, y)); r = e.getBoundingClientRect();
     const b = { l: r.left - P, t: r.top - P, r: r.right + P, b: r.bottom + P }, cx = (b.l + b.r) / 2, cy = (b.t + b.b) / 2;
     const room = { right: W - b.r - GAP - cw - M, left: b.l - GAP - cw - M, below: H - b.b - GAP - ch - M, above: b.t - GAP - ch - M };
@@ -605,14 +613,14 @@ html.touring{background:#0a0a0a}@media(min-width:1270px){.touring .dia{max-width
   }
   function stop() {
     if (!box) return; shape(false); ro.disconnect(); window.removeEventListener('resize', later); document.removeEventListener('keydown', key, true); box.remove(); box = null;
-    document.documentElement.classList.remove('touring'); document.documentElement.style.overflow = ''; [$('#app'), $('#test')].forEach(x => x && (x.inert = false)); window.scrollTo(0, 0); const f = end; end = null; if (f) f();
+    document.documentElement.classList.remove('touring'); document.documentElement.style.overflow = ''; [$('#app'), $('#test'), $('#play')].forEach(x => x && (x.inert = false)); window.scrollTo(0, 0); const f = end; end = null; if (f) f();
   }
   const later = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => place(false)); };
   const key = e => { if (e.key === 'Escape') { e.preventDefault(); stop(); } };
   function start(onEnd) {
     if (box) return; if (!$('#tg-css')) { const s = document.createElement('style'); s.id = 'tg-css'; s.textContent = CSS; document.head.append(s); }
     list = STEPS.filter(s => $(s.el)); if (!list.length) return onEnd && onEnd(); end = onEnd;
-    document.documentElement.classList.add('touring'); document.documentElement.style.overflow = 'hidden'; [$('#app'), $('#test')].forEach(x => x && (x.inert = true));
+    document.documentElement.classList.add('touring'); document.documentElement.style.overflow = 'hidden'; [$('#app'), $('#test'), $('#play')].forEach(x => x && (x.inert = true));
     box = document.createElement('div'); box.className = 'tg'; box.innerHTML = '<div class="tg-hole"></div><svg></svg><div class="tg-c" role="dialog" aria-modal="true" aria-labelledby="tg-h" aria-describedby="tg-t"></div>'; document.body.append(box);
     box.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('[data-t]'), k = b && b.dataset.t; if (k === 'next') i < list.length - 1 ? show(i + 1) : stop(); else if (k === 'back') show(i - 1); else if (k === 'skip') stop(); else if (e.target.classList.contains('live')) { const g = $(list[i].el); stop(); g.click(); } });
     window.addEventListener('resize', later); document.addEventListener('keydown', key, true); ro = new ResizeObserver(later); ro.observe($('#app')); show(0);
@@ -672,7 +680,7 @@ function diamond(){
   return `<section class="dia" aria-label="Your four scores"><div class="dg">${[1,2,3,4].map(s=>pn(s,'p'+s)).join('')}<div class="sq"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 0L100 50L50 100L0 50Z" fill="#262626"/><path d="M${xy.join('L')}Z" fill="#18CEFB" fill-opacity=".2"/><path d="${seg}" fill="none" stroke="#18CEFB" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>${v.map((q,i)=>q==null?'':`<circle cx="${xy[i][0]}" cy="${xy[i][1]}" r="2.4" fill="${col(q)}" stroke="#111" stroke-width="2" vector-effect="non-scaling-stroke"/>`).join('')}</svg>${pn(0,'all0')}</div></div></section>`}
 // CJ Dec 26: the old Then and Now sliders sit under each category: ring = the score you compare with, dot = now
 const slider=(p,q)=>`<span class="sl0" aria-hidden="true"><span class="t"></span>${p==null?'':`<span class="f" style="left:${Math.min(p,q)}%;width:${Math.abs(q-p)}%;background:${col(q)}"></span>${Math.abs(q-p)>2?`<span class="o" style="left:${p}%"></span>`:''}<span class="w" style="left:${p}%">${p}</span>`}${q==null?'':`<span class="p" style="left:${q}%;background:${col(q)}"></span>`}</span>`;
-function cards(){return `<section class="row4" aria-label="Your scores">${[1,2,3,4].map(s=>{const k=of(s),nm=STEPS[s-1];if(!k.length)return `<a class="card" target="_top" href="${LINK[s-1]}" title="Open Step ${s}: ${nm}"><span class="n">${nm}</span><span class="v" style="color:#8a8176">\u2013</span><span class="c" style="font-weight:400;color:var(--muted)">Not yet</span>${slider()}</a>`;const v=level(k,Infinity),q=ref(k),p=q==null?null:level(k,q);return `<button class="card" data-step="${s}" aria-pressed="${s===V.step}"><span class="n">${nm}</span>${pct(v)}<span class="c">${p==null?'First score':sign(v-p)}</span>${slider(p,v)}${s>2?`<span class="dn">${(d=>`<i>${d.n} of ${d.all}</i> <i>play-alongs</i>`)(doneOf(k))}</span>`:''}</button>`}).join('')}</section>`}
+function cards(){return `<section class="row4" aria-label="Your scores">${[1,2,3,4].map(s=>{const k=of(s),nm=STEPS[s-1];if(!k.length)return `<a class="card" style="position:relative" target="_top" href="${LINK[s-1]}" title="Open Step ${s}: ${nm}"><span class="n">${nm}</span><span class="v" style="color:#8a8176">\u2013</span><span class="c" style="font-weight:400;color:var(--muted)">Not yet</span>${slider()}<span class="pl">Play</span></a>`;const v=level(k,Infinity),q=ref(k),p=q==null?null:level(k,q);return `<div class="cw"><button class="card" data-step="${s}" aria-pressed="${s===V.step}"><span class="n">${nm}</span>${pct(v)}<span class="c">${p==null?'First score':sign(v-p)}</span>${slider(p,v)}${s>2?`<span class="dn">${(d=>`<i>${d.n} of ${d.all}</i> <i>play-alongs</i>`)(doneOf(k))}</span>`:''}</button><a class="pl" target="_top" href="${LINK[s-1]}" aria-label="Play Step ${s}: ${nm}">Play</a></div>`}).join('')}</section>`}
 // free pages: the keys that open with Diamonds, each with a small lock
 const LOCK='<svg class="lk" viewBox="0 0 16 18" width="13" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4.500 8V5a3.500 3.500 0 0 1 7 0v3"/><rect x="2" y="8" width="12" height="8.500" rx="2" fill="currentColor" stroke="none"/></svg>';
 const said=k=>k[0]+(k[1]==='b'?' flat':''),locked=(l,c)=>l.map(k=>`<a class="${c}" href="${PROMO}" target="_top" data-tip="Get Diamonds to open" aria-label="${said(k)}, locked. Get Diamonds to open it"><span>${acc(k)}</span>${LOCK}</a>`).join('');
@@ -743,7 +751,7 @@ async function dash(){const id=S.id;try{await D.flush().catch(()=>{});const h=aw
       return {key,kind,steps:steps(s=>{const q=l.filter(x=>x.step===s);return q.length?level(q,Infinity):null}),...two(l),chords:C.sort((a,b)=>o(a)-o(b)).map(c=>[c.n.slice(0,14),c.v,String(c.w||'').slice(0,n)])}}).filter(Boolean)),next:(({s,why})=>({step:s,why}))(nextPick())});
     let d=make(60);if(JSON.stringify(d).length>24000)d=make(0);return d}finally{V.mix=mix}}
 // CJ Dec 26: the trophy opens the leaderboards page; a notice shows only while the student is in a top 10 (places.js, thread "Build Diamonds leaderboards page")
-const BOARDS=FREE?'':'/diamonds-free-leaderboard',CUP='<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5.5H3.8c0 3.4 1.2 5 3.6 5.3M17 5.5h3.2c0 3.4-1.2 5-3.6 5.3M12 14v4M8.5 20.5h7M9.5 20.5c0-1.6 1-2.5 2.5-2.5s2.5.9 2.5 2.5"/></svg>';
+const BOARDS='/diamonds-free-leaderboard',CUP='<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5.5H3.8c0 3.4 1.2 5 3.6 5.3M17 5.5h3.2c0 3.4-1.2 5-3.6 5.3M12 14v4M8.5 20.5h7M9.5 20.5c0-1.6 1-2.5 2.5-2.5s2.5.9 2.5 2.5"/></svg>';
 // CJ Dec 27: the mentions sit at the bottom, one per board they are on (today, this week, fastest growth this month); nothing shows when they are on none
 let PL=[];const WHERE={day:'Today',week:'This Week',growth:'This Month'},EXPL=[{board:'day',place:3,of:'Open Chords'},{board:'week',place:7,of:'Open Chords'},{board:'growth',place:2,of:'Triads'}];
 async function findPlaces(){const id=S&&S.id;if(!BOARDS||!window.dguPlaces||!id){PL=[];return}let l=[];try{l=await window.dguPlaces(id)}catch(e){}if(!S||S.id!==id)return;PL=(Array.isArray(l)?l:[]).filter(x=>x&&WHERE[x.board]&&x.place>=1&&x.place<=10);showPlace()}
@@ -754,7 +762,11 @@ function draw(){
   $('#app').innerHTML=S?`<header class="top"><h1>Diamonds Dashboard</h1><nav id="tabs" aria-label="Dashboard">${[['growth','Growth'],['keys','Keys'],['notes','Notes'],...(COACH?[['coach','Coaching']]:[])].map(([k,t])=>`<button data-view="${k}" aria-pressed="${k===V.view}">${t}</button>`).join('')}</nav>${BOARDS?`<a class="cup" href="${BOARDS}" target="_top" aria-label="Leaderboards" data-tip="Leaderboards">${CUP}</a>`:''}</header>${err?`<p id="err">${err}</p>`:''}<div>${({growth,keys,notes,coach:()=>'<div id="coach"></div>'})[V.view]()}</div>`
     :`<div id="in"><h1 style="margin:0">Diamonds Dashboard</h1><p>Use Diamonds as a student. Your scores are saved as you play.</p><button class="go" data-in>Test Student</button></div>`;
   foot();showPlace();if(S&&V.view==='coach')openCoach()}
+// the step they played last is blue; a new student starts with Step 1
+function bar(){const l=ALL.filter(x=>x&&x.step>=1&&x.step<=4&&!isNaN(Date.parse(x.at))).reduce((a,b)=>!a||Date.parse(b.at)>=Date.parse(a.at)?b:a,null),n=l?l.step:1;
+  $('#play').innerHTML=`<div>${STEPS.map((t,i)=>`<a href="${LINK[i]}" target="_top"${i+1===n?' class="on"':''}><small>${i+1!==n?'Step '+(i+1):l?'Continue':'Start'}</small>${t}</a>`).join('')}</div>`}
 function foot(){
+  if(S)bar();
   $('#test').hidden=!S;if(S)$('#test').innerHTML=ask?`<span>${ask==='empty'?'Clear every score and note, and start as a new student?':'Replace the scores with seven weeks of example scores?'}</span><button class="yes" data-yes>Yes</button><button data-no>Cancel</button>`:busy?'<span>Saving</span>':`<span>Signed in as ${esc(S.name)}</span>${PF&&(!LIVE||ME)?'<button data-info>Your info</button>':''}${PF&&window.dguTour?'<button data-tour>Walkthrough</button>':''}${LIVE?'':'<button data-ask="empty">Start as a new student</button><button data-ask="demo">Fill with example scores</button>'}<button data-out>Sign out</button>`}
 let ask='',busy=false;
 const sift=()=>{AA=ALL.map(clean).filter(x=>x&&x.mode==='audition').sort((a,b)=>a.t-b.t);A=PF?AA.filter(x=>PF.keys.includes(x.key)):AA};
