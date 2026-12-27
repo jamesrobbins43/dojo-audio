@@ -104,7 +104,7 @@ html body{font-family:var(--font)!important}html body *{font-family:inherit!impo
 #step a:hover{color:var(--fg)}#step a:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 #step [aria-current]{color:var(--brand);font-weight:600;border-color:#6b6359 #6b6359 transparent;border-radius:9px 9px 0 0}#step b{color:var(--fg);font-weight:700;letter-spacing:.08em;margin-left:4px}#step small{font-size:10.5px;font-weight:700;letter-spacing:.08em;margin-left:5px;color:#ddd5ca;transition:color .15s}#step a:hover small{color:#fff}#step a:not([aria-current]){border-left-width:0;border-right-width:0} /* CJ Dec 26: every tab names its step, small when it isn't open; there the name is bold and bright, "Step 2" thin and dim */
 @media (max-width:600px){#step a{text-align:center;line-height:1.15!important;padding:4px 13px 4px!important}#step b,#step small{display:block;margin:1px 0 0;font-size:10px}#step b{font-size:11px}}
-#step .dash{position:relative;align-self:center;flex:none;padding:7px!important;margin:0 8px 0 -46px;border:0;color:#cfc7bc}/* as wide as its negative margin, so the tabs stay centered */#step .dash svg{display:block}@media (min-width:601px){#step .dash{margin:-6px 16px -6px -60px}#step .dash svg{width:30px;height:30px}}#step .dash:hover,#step .dash:focus-visible{color:var(--brand)}
+#step .dash{position:relative;align-self:center;flex:none;padding:7px!important;margin:0 8px 0 -46px;border:0;color:#cfc7bc}/* as wide as its negative margin, so the tabs stay centered */#step .dash svg{display:block}@media (min-width:601px){#step .dash{margin:-6px 16px -6px -60px}#step .dash svg{width:30px;height:30px}}@media (max-width:376px){#step .dash{margin:0;padding:7px 4px!important}}#step .dash:hover,#step .dash:focus-visible{color:var(--brand)}
 #step .dash span{position:absolute;left:0;top:calc(100% + 6px);background:#1f1f1f;border:1px solid var(--line);border-radius:8px;padding:6px 11px;font:15px var(--body)!important;color:var(--fg);opacity:0;pointer-events:none;transition:opacity .15s}#step .dash:hover span,#step .dash:focus-visible span{opacity:1}
 @media (min-width:601px) and (max-width:900px){.top:has(#row:not([hidden])){grid-template-columns:auto 1fr 74px}}
 /* CJ Dec 26: a guitar icon to hear the chord (left of the diagram); Settings bottom left, Next Chord bottom right */
@@ -3546,6 +3546,24 @@ let kind = '', which = false; // the choice last made; true while asking which i
 const boxes = () => devs.filter(d => !isMic(d.label));
 const micOpts = w => which ? boxes().map(d => ['d:' + d.deviceId, clean(d.label), '', PIC.box(w)]) : [['box', 'Interface', '', PIC.box(w)], ['mic', 'Mic', '', PIC.mic(w)], ['none', 'Practice without Score', '', PIC.none(w)]];
 const micWas = () => which ? 'd:' + mic : nomic ? 'none' : kind;
+/* CJ Dec 27: "If they already hooked up their interface in the last tool, they don't need to be asked to connect their interface again ... It should automatically stay connected."
+   The input chosen last is remembered for all four steps, and a step opens it by itself. Not plugged in or not allowed: the question comes as before.
+   "Practice without Score" and "They're off" carry over in the same tab only. */
+const INPUT = 'dgu-input'; let opening = null;
+function keepInput() { try { if (nomicNow) return sessionStorage.setItem(INPUT, 'none'); if (!stream) return; sessionStorage.removeItem(INPUT); const d = devs.find(d => d.deviceId === mic); if (d) localStorage.setItem(INPUT, JSON.stringify({ kind, id: mic, label: clean(d.label) })); } catch (e) {} }
+async function reconnect() {
+  let s = null; try { if (sessionStorage.getItem(INPUT) === 'none') { nomic = nomicNow = true; kind = 'none'; return regone(); } s = JSON.parse(localStorage.getItem(INPUT)); } catch (e) {}
+  if (!s && mic && (lastKind === 'box' || lastKind === 'mic')) s = { kind: lastKind, id: mic, label: '' }; // connected in this step before this was remembered
+  if (!s || !await granted()) return; await findDevs(); const d = devs.find(d => d.deviceId === s.id) || (s.label && devs.find(d => clean(d.label) === s.label));
+  if (!d || stream || nomicNow || busy) return;
+  let ok = await openMic(d.deviceId); if (ok && mic !== d.deviceId) { closeMic(); ok = false; } // another input answered: ask
+  micMsg = ''; if (!ok) return; kind = s.kind; if (!busy) regone();
+}
+function regone() { // the input question is gone from the list: the questions before it stay where they are, and the one after it takes its place
+  if ($('qs').hidden || $('qs').querySelector('.okh')) return; at < live().length ? draw() : finish();
+}
+const wake = () => { if (stream) window.DGU3.audio(); }; // opened without a click: the first click starts the audio
+document.addEventListener('pointerdown', wake, true); document.addEventListener('keydown', wake, true);
 
 // ---------- the questions ----------
 const A = {}, ORDER = [9, 10, 11, 0, 1, 2, 3, 4, 5, 6, 7, 8]; // keys start at A
@@ -3618,14 +3636,17 @@ const STEPS = [
 const PIC2 = { practice: `<svg viewBox="0 0 48 40" width="58" fill="none" stroke="#18CEFB" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M37 20a13 13 0 1 1-4-9.4M37 5v7h-7"/></svg>`,
   record: `<svg viewBox="0 0 48 40" width="58" fill="none" stroke="#ff4d4d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m24 5 4.6 9.4 10.4 1.5-7.5 7.3 1.8 10.3L24 28.6l-9.3 4.9 1.8-10.3L9 15.9l10.4-1.5z"/></svg>` };
 const PEDALS = `<svg viewBox="0 0 150 62" width="160" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${[4, 57, 110].map(x => `<rect x="${x}" y="3" width="36" height="56" rx="5"/><circle cx="${x + 11}" cy="14" r="4"/><circle cx="${x + 25}" cy="14" r="4"/><path d="M${x + 11} 14v-3M${x + 25} 14l2-2"/><circle cx="${x + 18}" cy="29" r="2.4" stroke="#6d655c"/><circle cx="${x + 18}" cy="46" r="6"/>`).join('')}</svg>`;
-let fxOff = false;
+let fxOff = false; try { fxOff = sessionStorage.getItem('dgu-fx') === 'off'; } catch (e) {}
 STEPS.push({ id: 'fx', q: 'Turn off reverb, delay, and modulation', cls: 'fx', when: () => !nomicNow && !fxOff, opts: () => [['off', "They're off", '', PEDALS]] }); // CJ Dec 26: the last thing before the tool, once the input is connected
 { const at = id => STEPS.findIndex(s => s.id === id), p = STEPS.splice(at('part'), 1)[0], md = STEPS[at('mode')], aud = () => A.mode === 'record'; p.when = aud; delete md.when; md.q = () => nomicNow ? 'Practice or Play-along?' : 'Practice or Audition?'; STEPS.splice(at('mode') + 1, 0, p,
   { id: 'min', q: 'How long do you want to practice?', cls: 'mins', when: () => !aud(), opts: () => MINS.map(m => [m, minTxt(m), '', PIE(m)]) }); }
-let at = 0, nomicNow = false;
+let at = 0, nomicNow = false, swap = false; // swap = only the key changes, from the Audition results
 const live = () => STEPS.filter(s => !s.when || s.when()), val = v => typeof v === 'function' ? v() : v;
+// CJ Dec 27: the Audition results offer "Change key": pick one and the Audition starts again in that key, everything else stays
+const KEYBTN = '<button type="button" class="nxs ck">Change key</button>';
+function changeKey() { ask('key'); swap = A.done = true; }
 function ask(id) {
-  stop(); which = false; $('pop').hidden = true; Object.assign(A, { done: false, sec: P.sec, key: P.key, inv: P.inv, i: P.i, part: P.part, min: mins, mode: P.mode, picks: id === 'sec' ? [] : P.picks.slice() });
+  swap = false; stop(); which = false; $('pop').hidden = true; Object.assign(A, { done: false, sec: P.sec, key: P.key, inv: P.inv, i: P.i, part: P.part, min: mins, mode: P.mode, picks: id === 'sec' ? [] : P.picks.slice() });
   at = Math.max(0, live().findIndex(s => s.id === id)); $('tool').hidden = true; $('qs').hidden = false; draw();
 }
 const lastLine = () => tight(`Key of ${keyHTML(KEYS[P.key])} · ${P.sec === 'anchor' ? 'Open Chords' : 'Triads'}`); // CJ Dec 26: only these two; the rest is asked again
@@ -3680,19 +3701,21 @@ $('qs').addEventListener('click', async e => {
   if (e.target.closest('button')) tap();
   if (e.target.closest('.syncs')) return syncFromQ();
   if (e.target.closest('.okh')) { hand = false; try { localStorage.setItem(HANDKEY, 1); } catch (e) {} return finish(); }
+  if (e.target.closest('.back') && swap && live()[at].id === 'key') { swap = false; $('qs').hidden = true; $('tool').hidden = false; return scrollTo(0, 0); } // back to the results
   if (e.target.closest('.back')) { if (which) which = false; else at--; A.done = false; micMsg = ''; return draw(); }
   if (e.target.closest('.allk')) { allKeys = !allKeys; draw(); return $('qs').querySelector('.allk').focus({ preventScroll: true }); }
   if (e.target.closest('.same')) { A.sec = P.sec; A.key = P.key; if (!stream && !nomic && await granted()) { busy = true; await openMic(mic); busy = false; } at = live().findIndex(s => s.id === 'key') + 1; return at < live().length ? draw() : finish(); } // on to the first question after these two
   if (e.target.closest('.all')) { A.picks = [0, 1, 2, 3, 4, 5, 6, 7]; A.i = 0; at++; return at < live().length ? draw() : finish(); } // CJ Dec 26: one click, straight on
   if (e.target.closest('.go')) { if (live()[at].id !== 'min') A.i = A.picks[0]; at++; return at < live().length ? draw() : finish(); }
   const b = e.target.closest('.qo'); if (!b) return; const s = live()[at], v = b.dataset.v;
-  if (s.id === 'mic') { busy = true; await pickMic(v); busy = false; return (stream || nomicNow) && (A.done || at >= live().length) ? finish() : draw(); }
-  if (s.id === 'fx') { fxOff = true; return finish(); }
+  if (s.id === 'mic') { busy = true; await pickMic(v); busy = false; keepInput(); return (stream || nomicNow) && (A.done || at >= live().length) ? finish() : draw(); }
+  if (s.id === 'fx') { fxOff = true; try { sessionStorage.setItem('dgu-fx', 'off'); } catch (e) {} return finish(); }
   if (s.id === 'i') { A.picks = [0, 1, 2, 3, 4, 5, 6, 7].filter(i => A.picks.includes(i) !== (i === +v)); return picked(); } // several chords, kept in key order
-  const n = /^\d+$/.test(v) ? +v : v; if (n !== A[s.id] && s.id !== 'min') { A.i = 0; if (s.id === 'sec' || s.id === 'key') A.picks = []; } A[s.id] = n; at++; at < live().length ? draw() : finish();
+  const n = /^\d+$/.test(v) ? +v : v; if (n !== A[s.id] && s.id !== 'min') { A.i = 0; if (s.id === 'sec' || s.id === 'key') A.picks = []; } A[s.id] = n; at++; at < live().length && !swap ? draw() : finish();
 });
 async function granted() { try { return (await navigator.permissions.query({ name: 'microphone' })).state === 'granted'; } catch (e) { return false; } }
 async function pickMic(v) {
+  await opening; // still connecting by itself
   if (v === 'none') { closeMic(); nomic = nomicNow = true; which = false; kind = v; micMsg = ''; return; }
   nomicNow = false; try { sessionStorage.setItem(LS, JSON.stringify(A)); } catch (e) {} // some browsers reload the page after Allow: come back to this question
   if (v.startsWith('d:')) { if (await openMic(v.slice(2))) { which = false; kind = 'box'; } return; }
@@ -4101,7 +4124,7 @@ return { start() { stop(); $('tool').classList.add('mem'); H.max = .9; intro('Pr
 function popUp() { stop(); $('pop').innerHTML = `<h3>${which ? 'Which interface?' : 'Input'}</h3>` + micOpts(26).map(([v, l, d, pic]) => `<button type="button" data-v="${esc(v)}" class="${v === micWas() ? 'was' : ''}">${pic}<span>${esc(l)}</span></button>`).join('') + (stream && !which ? '<button type="button" class="resync">Sync again</button>' : '') + (micMsg ? `<p class="msg" style="margin-top:16px">${micMsg}</p>` : ''); $('pop').hidden = false; $('ico').classList.add('on'); }
 function popDown() { if ($('pop').hidden) return; $('pop').hidden = true; $('ico').classList.remove('on'); which = false; if (!stream && !nomicNow) { ask('mic'); A.done = true; return; } if (!nomicNow && !fxOff) { ask('fx'); A.done = true; return; } start(); }
 $('ico').onclick = async e => { e.stopPropagation(); if (!$('pop').hidden) return popDown(); which = false; if (stream) await findDevs(); popUp(); };
-$('pop').addEventListener('click', async e => { if (e.target.closest('.resync')) { $('pop').hidden = true; $('ico').classList.remove('on'); return sync(true); } const b = e.target.closest('[data-v]'); if (!b || busy) return; busy = true; const was = nomicNow; await pickMic(b.dataset.v); busy = false; if (nomicNow && P.mode === 'record') P.mode = 'practice';
+$('pop').addEventListener('click', async e => { if (e.target.closest('.resync')) { $('pop').hidden = true; $('ico').classList.remove('on'); return sync(true); } const b = e.target.closest('[data-v]'); if (!b || busy) return; busy = true; const was = nomicNow; await pickMic(b.dataset.v); busy = false; keepInput(); if (nomicNow && P.mode === 'record') P.mode = 'practice';
   if (!stream && !nomicNow) { nomicNow = was; return popUp(); } try { sessionStorage.removeItem(LS); } catch (x) {} remember(); popDown(); });
 document.addEventListener('pointerdown', e => { if (!$('pop').hidden && !$('pop').contains(e.target) && !$('ico').contains(e.target)) popDown(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') popDown(); if (e.code === 'Space' && !e.target.closest('button,select,input')) { e.preventDefault(); if ($('tool').hidden || e.repeat || !$('pop').hidden) return; if (!$('fin').hidden) { const g = $('fin').querySelector('.go'); if (g) g.click(); } else pause(); } }); // Space never scrolls
@@ -4111,6 +4134,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') popDown(); i
   kind = lastKind; spellKey(P.key); if (await granted()) await findDevs();
   let back = null; try { back = JSON.parse(sessionStorage.getItem(LS) || 'null'); } catch (e) {}
   ask('sec'); if (back && back.sec) { Object.assign(A, back); at = Math.max(0, live().findIndex(s => s.id === 'mic')); draw(); }
+  opening = reconnect();
 })();
 
 })();
