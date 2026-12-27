@@ -2137,7 +2137,7 @@ function graph(w) {
 function dashboard(x) {
   if (API && !x.snap) return ''; // still on its way
   const s = box(x.snap), d = box(s.dash), sc = box(s.scores), st = box(d.steps), five = [box(d.overall), ...[1, 2, 3, 4].map(i => s.dash ? box(st[i]) : { now: sc[i] })].map(q => ({ now: num(q.now), was: num(q.was), plays: arr(q.plays).slice(0, 7).map(num) })), show = [0, 1, 2, 3, 4].filter(i => five[i].now != null);
-  if (!show.length) return '<section class="card"><h3>Diamonds Dashboard</h3><p style="color:var(--soft)">No dashboard scores came with this recording.</p></section>';
+  if (!show.length) return '<section class="card"><h3>Diamonds Dashboard</h3><p style="color:var(--soft)">' + (s.dash ? 'No dashboard scores yet when they sent this.' : 'No dashboard scores came with this recording.') + '</p></section>';
   const weeks = arr(d.weeks).filter(p => p && num(p.v) != null).slice(-9).map(p => ({ d: String(p.d || '').slice(0, 10), v: num(p.v) })), keys = arr(d.keys).filter(k => k && typeof k.key === 'string').slice(0, 24), mem = five[4].now != null || keys.some(k => num(box(k.steps)[4]) != null), cols = mem ? [1, 2, 3, 4] : [1, 2, 3], cell = v => (v = num(v)) == null ? '<td class="no">\u2013</td>' : `<td>${pct(v)}</td>`;
   const low = k => { const c = chordScores(k.chords).sort((a, b) => a.v - b.v)[0]; return c ? `<b>${chordName(c.n)}</b> ${pct(c.v)}${c.w ? `<span>${esc(c.w)}</span>` : ''}` : '\u2013'; }, plays = [3, 4].filter(i => five[i].plays.some(v => v != null)), nx = STEPS[box(d.next).step - 1];
   return `<section class="card"><h3>Diamonds Dashboard</h3><p class="asof">As it was when they sent this${nx ? `. It tells them to work on ${nx} next.` : ''}</p>
