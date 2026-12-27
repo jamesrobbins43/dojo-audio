@@ -60,6 +60,8 @@ table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}th
 #test{max-width:1160px;margin:0 auto;padding:22px clamp(20px,4vw,40px) 44px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 14px;font:15px var(--body);color:var(--muted)}#test button{background:#1c1c1c;border-radius:999px;padding:9px 18px;min-height:40px;font-weight:600;color:var(--soft)}#test button:hover{background:#2e2e2e}#test button.yes{background:#e8c548;color:#1a1400}
 #in{min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}#in p{margin:0 0 12px;font:20px/1.5 var(--body);color:var(--soft)}
 #sign{min-height:calc(100dvh - 74px);display:grid}
+.lkd{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:52px;min-height:44px;padding:8px 14px;border-radius:12px;background:#181818;font-size:19px;font-weight:600;color:#9a9186;text-decoration:none}.lkd:hover{background:#2e2e2e;color:var(--fg)}
+.more{margin:34px 0 44px;padding:30px 24px;border-radius:18px;background:var(--card);text-align:center}.more h2{margin:0}.more .lkd{background:#2a2a2a;color:var(--soft)}.more .lkd:hover{background:#383838}.more .go{margin-top:26px}
 #err{font:17px/1.5 var(--body);color:#e8c548;text-align:center;margin:0 0 24px}
 @media(max-width:760px){.row4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.top{grid-template-columns:1fr auto;gap:4px 12px}.top h1{font-size:20px;line-height:1.15;min-height:36px;display:flex;align-items:center}#tabs{grid-row:2;grid-column:1/-1}.cup{grid-row:1;grid-column:2;width:44px;height:36px}}
@@ -127,7 +129,9 @@ table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}th
    dguSignin.out()                -> signs this device out.
    dguSignin.token()              -> the text to send to our own servers as "Authorization: Bearer <token>" (dgu-coach checks it with dgu-mail). Never show or log it.
    dguSignin.link({el, onDone})   -> for "I joined with another email": the same two questions, then both emails open the same dashboard. onDone(me).
-   dguSignin.open({el, onDone})   -> draws the two questions (email, code) into el, then onDone(me). A new email is first asked "Have you been here with another email?". Signing in also sets 'dgu-student', so dguSave saves to that student. */
+   me.confirmed = false: a free student (key of G) whose email nobody checked yet. Fine for the free pages. Paid pages, coaching: call open({el, onDone, email: me.email}) first; the student and all scores stay the same.
+   dguSignin.open({el, onDone, free: true}) -> the free sign-up: one question (email), no code, then onDone(me). An email that is already in use gets the code step.
+   dguSignin.open({el, onDone, email?})   -> draws the two questions (email, code) into el, then onDone(me). A new email is first asked "Have you been here with another email?". Signing in also sets 'dgu-student', so dguSave saves to that student. */
 (function () {
   if (window.dguSignin) return;
   const API = 'https://dgu-mail.corban-robbe.workers.dev', TK = 'dgu-token';
@@ -141,7 +145,7 @@ table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}th
   async function me() { if (!get(TK)) return null; try { return keep((await call('/me')).me); } catch (e) { if (e !== 'signin') throw e; put(TK, null); put('dgu-student', null); return null; } }
   const save = async x => keep((await call('/me', { ...x, dev: get('dgu-board-dev') })).me); // dev: this device's Daily Audition scores count as this student's
   async function out() { try { await call('/signout', {}); } catch (e) {} put(TK, null); put('dgu-student', null); }
-  const SAY = { both: 'Both emails already have their own scores, so they can\u2019t be joined here.', email: 'Please check your email address.', closed: 'Sign-in isn\u2019t open yet.', wait: 'We just sent you a code. Give it a minute, then try again.', many: 'That\u2019s a lot of codes for one day. Please try again tomorrow.', full: 'We\u2019ve reached today\u2019s limit for sign-in emails. Please try again tomorrow.', send: 'The email didn\u2019t go out. Please try again in a minute.', code: 'That code didn\u2019t work. Check the newest email, or get a new code.' };
+  const SAY = { both: 'Both emails already have their own scores, so they can\u2019t be joined here.', email: 'Please check your email address.', closed: 'Sign-in isn\u2019t open yet.', wait: 'We just sent you a code. Give it a minute, then try again.', many: 'That\u2019s a lot of codes for one day. Please try again tomorrow.', full: 'We\u2019ve reached today\u2019s limit for sign-in emails. Please try again tomorrow.', busy: 'Too many people signed up from this internet connection today. Please try again tomorrow.', gone: 'That one can\u2019t be brought along anymore.', send: 'The email didn\u2019t go out. Please try again in a minute.', code: 'That code didn\u2019t work. Check the newest email, or get a new code.' };
   const CSS = `
 .dgs{--b:"avenir-next-lt-pro","Avenir Next",Avenir,"Nunito Sans",sans-serif;box-sizing:border-box;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#f1ebe2;font:16px/1.45 Outfit,sans-serif}
 .dgs *{box-sizing:border-box}.dgs form{width:100%;max-width:460px;display:flex;flex-direction:column;align-items:center}
@@ -153,28 +157,34 @@ table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}th
 .dgs .s-l{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin-top:20px}.dgs .s-l button{background:none;border:0;color:#b3a99c;font:16px var(--b);padding:10px 12px;min-height:44px;cursor:pointer}.dgs .s-l button:hover{color:#f1ebe2}
 .dgs button:focus-visible{outline:3px solid #18CEFB;outline-offset:3px}`;
   const open = o => run(o, false), link = o => run(o, true);
-  function run({ el, onDone }, join) {
+  function run({ el, onDone, free, email: given }, join) {
     if (!document.getElementById('dgs-css')) { const s = document.createElement('style'); s.id = 'dgs-css'; s.textContent = CSS; document.head.appendChild(s); }
-    el.innerHTML = '<div class="dgs"></div>'; const box = el.firstChild; let email = '', step = 'email', busy = false;
+    el.innerHTML = '<div class="dgs"></div>'; const box = el.firstChild; let email = given || '', step = 'email', busy = false;
     const say = (t, bad) => { box.querySelector('.s-m').textContent = t; const i = box.querySelector('input'); if (!i) return; i.toggleAttribute('aria-invalid', false); if (bad) { i.setAttribute('aria-invalid', 'true'); i.focus(); } };
     const draw = () => {
       box.innerHTML = step === 'email'
-        ? `<form novalidate><h2>${join ? 'What is your other email?' : 'What is your email?'}</h2><p>${join ? 'We\u2019ll send a code to that one too. Then both emails open the same dashboard.' : 'We\u2019ll send you a code to sign in. No password needed.'}</p><input type="email" aria-label="Your email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="120" value="${esc(email)}"><p class="s-m" role="alert"></p><button class="s-go">Send my code</button></form>`
-        : `<form novalidate><h2>Type your code</h2><p>We sent 6 numbers to ${esc(email)}.</p><input class="s-c" type="text" inputmode="numeric" autocomplete="one-time-code" aria-label="Your code" maxlength="7"><p class="s-m" role="alert"></p><button class="s-go">Sign in</button><div class="s-l"><button type="button" data-a="new">Get a new code</button><button type="button" data-a="back">Use another email</button></div></form>`;
+        ? `<form novalidate><h2>${join ? 'What is your other email?' : 'What is your email?'}</h2><p>${join ? 'We\u2019ll send a code to that one too. Then both emails open the same dashboard.' : free ? 'No password needed.' : 'We\u2019ll send you a code to sign in. No password needed.'}</p><input type="email" aria-label="Your email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="120" value="${esc(email)}"><p class="s-m" role="alert"></p><button class="s-go">${free && !join ? 'Continue' : 'Send my code'}</button></form>`
+        : `<form novalidate><h2>${known ? 'You\u2019ve been here before' : 'Type your code'}</h2><p>We sent 6 numbers to ${esc(email)}.</p><input class="s-c" type="text" inputmode="numeric" autocomplete="one-time-code" aria-label="Your code" maxlength="7"><p class="s-m" role="alert"></p><button class="s-go">Sign in</button><div class="s-l"><button type="button" data-a="new">Get a new code</button><button type="button" data-a="back">Use another email</button></div></form>`;
       box.querySelector('input').focus({ preventScroll: true });
     };
     const work = async f => { if (busy) return; busy = true; const b = box.querySelector('.s-go'); b.disabled = true; try { await f(); } catch (e) { say(SAY[e] || 'No connection. Please try again.', e === 'email' || e === 'code'); } busy = false; b.disabled = false; };
     // a new email: maybe the same person under another one (bought Diamonds with one email, joined the Dojo with another)
     const asked = m => { step = 'new'; box.innerHTML = `<form novalidate><h2>Have you been here with another email?</h2><p>If you have, we\u2019ll bring your scores along.</p><p class="s-m" role="alert"></p><button class="s-go">No, I\u2019m new</button><div class="s-l"><button type="button" data-a="old">Yes, use my other email</button></div></form>`; mine = m; };
-    let mine = null; const send = () => call('/signin', { email });
-    box.addEventListener('submit', e => { e.preventDefault(); const v = step === 'new' ? '' : box.querySelector('input').value.trim(); work(async () => {
+    // free scores that may be theirs. Asked, because someone else may have typed this email.
+    const offer = r => { step = 'found'; got = r; mine = r.me; const f = r.found; box.innerHTML = `<form novalidate><h2>${f.nick ? `Are you ${esc(f.nick)}?` : 'Is this yours?'}</h2><p>${f.here ? 'Someone used the free program on this device' : 'Someone started the free program with this email'} on ${new Date(f.at).toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}. If that was you, we\u2019ll bring your scores along.</p><p class="s-m" role="alert"></p><button class="s-go">Yes, that\u2019s me</button><div class="s-l"><button type="button" data-a="not">No, that\u2019s not me</button></div></form>`; };
+    const after = async (r, was) => { if (r.found) { from = r.found.here ? was : ''; return offer(r); } if (r.fresh) return asked(r.me); if (onDone) await onDone(r.me); };
+    let got = null, from = '', known = false, mine = null; const send = () => call('/signin', { email });
+    box.addEventListener('submit', e => { e.preventDefault(); const v = step === 'new' || step === 'found' ? '' : box.querySelector('input').value.trim(); work(async () => {
+      if (step === 'found') { const j = await call('/claim', { u: got.found.u, yes: true, ...(from ? { from } : {}) }); keep(j.me); if (onDone) await onDone(j.me); return; }
       if (step === 'new') { if (onDone) await onDone(mine); return; }
-      if (step === 'email') { email = v; if (!/^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$/.test(v)) throw 'email'; await send(); step = 'code'; return draw(); }
+      if (step === 'email') { email = v; if (!/^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$/.test(v)) throw 'email';
+        if (free && !join) { try { const j = await call('/start', { email }); put(TK, j.token); keep(j.me); if (onDone) await onDone(j.me); return; } catch (e) { if (e !== 'code') throw e; known = true; } }
+        await send(); step = 'code'; return draw(); }
       if (v.replace(/\D/g, '').length !== 6) throw 'code';
-      const r = await call('/verify', { email, code: v, ...(join ? { link: true } : {}) }); if (r.token) put(TK, r.token); keep(r.me); if (r.fresh) return asked(r.me); if (onDone) await onDone(r.me);
+      const was = get(TK), r = await call('/verify', { email, code: v, ...(join ? { link: true } : {}) }); if (r.token) put(TK, r.token); keep(r.me); await after(r, was);
     }); });
     box.addEventListener('input', () => { say(''); const i = box.querySelector('.s-c'); if (i && i.value.replace(/\D/g, '').length === 6) box.querySelector('form').requestSubmit(); });
-    box.addEventListener('click', e => { const a = e.target.dataset && e.target.dataset.a; if (!a || busy) return; if (a === 'old') { join = true; email = ''; step = 'email'; return draw(); } if (a === 'back') { step = 'email'; return draw(); } work(async () => { await send(); say('A new code is on its way.'); }); });
+    box.addEventListener('click', e => { const a = e.target.dataset && e.target.dataset.a; if (!a || busy) return; if (a === 'old') { join = true; known = false; email = ''; step = 'email'; return draw(); } if (a === 'back') { step = 'email'; known = false; return draw(); } if (a === 'not') return work(async () => { await call('/claim', { u: got.found.u, yes: false }); await after({ ...got, found: null }); }); work(async () => { await send(); say('A new code is on its way.'); }); });
     draw();
   }
   window.dguSignin = { me, save, out, open, link, token: () => get(TK) };
@@ -184,6 +194,7 @@ table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}th
    dguIntake.open({el, profile, onDone, onCancel}) draws into el. No profile = first visit, one question per screen. With a profile = every answer on one page, to change.
    account: {email, name, nick, notify} = the student is signed in with an emailed code: the email is not asked, the notification checkbox sits with the nickname, nothing is written to
    'dgu-contact', and onDone(profile, {name, notify}) gets the private answers. Rejecting with 'nick' goes back to the nickname.
+   free: ['G','C'] (only with account) = the free version: these keys are always picked, no notification checkbox, and onDone(profile, {name}) leaves an earlier choice alone.
    Without account (the test page), onDone(profile) gets {nick, status:'band'|'audition', keys:['G','C'], at}. It never gets the name, email or email permission: /profile can be read by anyone,
    so those stay on this device (localStorage 'dgu-contact') until students have a private sign-in. onDone may return a promise; a rejected one shows a retry message. */
 (function () {
@@ -208,7 +219,7 @@ table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}th
 .dgi .in-two{display:grid;grid-template-columns:repeat(2,minmax(0,210px));gap:14px;justify-content:center;width:100%}
 .dgi .in-o{background:rgba(255,255,255,.055);border:0;border-radius:12px;color:inherit;font:600 17px/1.25 Outfit,sans-serif;cursor:pointer;transition:background .15s}
 .dgi .in-two .in-o{display:flex;flex-direction:column;align-items:center;gap:14px;padding:22px 12px 18px;text-wrap:balance}
-.dgi .in-o:hover{background:rgba(255,255,255,.13)}.dgi .in-o[aria-pressed=true]{background:rgba(24,206,251,.24)}
+.dgi .in-o:disabled{cursor:default}.dgi .in-o:hover{background:rgba(255,255,255,.13)}.dgi .in-o[aria-pressed=true]{background:rgba(24,206,251,.24)}
 .dgi .in-ks{display:grid;grid-template-columns:repeat(6,minmax(0,92px));gap:8px;justify-content:center;width:100%}
 .dgi .in-ks .in-o{min-height:70px;padding:9px 2px 8px;font-size:24px;display:flex;flex-direction:column;align-items:center;justify-content:center}.dgi .in-ks small{font:14px/1.3 var(--b);color:#c9c0b4;white-space:nowrap}.dgi .in-ks small:empty{display:none}
 .dgi .in-acc{font-size:.62em;position:relative;top:-.42em;margin-left:-.02em}
@@ -220,19 +231,21 @@ table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}th
 .dgi .in-ds{display:flex;gap:9px;margin-top:30px}.dgi .in-ds i{width:8px;height:8px;border-radius:50%;background:#3a3a3a}.dgi .in-ds .in-on{background:#18CEFB}
 .dgi.in-all{justify-content:flex-start}.dgi.in-all h1{margin:0;font-size:28px;line-height:1.2;font-weight:700}.dgi.in-all h2{font-size:20px}.dgi.in-all .in-sub{font-size:16px;margin-top:4px}.dgi.in-all .in-f{margin-top:12px}.dgi.in-all section{width:100%;margin-top:34px}.dgi.in-all .in-ck{margin-top:12px}
 @media(max-width:560px){.dgi .in-ks{grid-template-columns:repeat(4,minmax(0,1fr))}.dgi .in-ks small{font-size:13px}}`;
+  const letter = k => k[0] + (k[1] ? '<span class="in-acc">\u266d</span>' : '');
+  const list = l => l.length < 3 ? l.join(' and ') : l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1];
   const NOTIFY = a => `<label class="in-ck"><input type="checkbox" data-k="notify"${a.notify ? ' checked' : ''}>Email me leaderboard notifications</label>`;
   const Q = {
     name: { q: () => 'What is your name?', f: a => `<input type="text" data-k="name" aria-label="Your name" autocomplete="name" maxlength="80" value="${esc(a.name)}">`, bad: a => tidy(a.name) ? '' : 'Please type your name.' },
     email: { q: () => 'What is your email?', f: a => `<input type="email" data-k="email" aria-label="Your email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="120" value="${esc(a.email)}">${NOTIFY(a)}`, bad: a => /^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$/.test(tidy(a.email)) ? '' : 'Please check your email address.' },
-    nick: { q: () => 'Pick a nickname', sub: () => 'This is the name everyone sees on the site.', f: a => `<input type="text" data-k="nick" aria-label="Your nickname" autocomplete="off" maxlength="20" value="${esc(a.nick)}">${a.signed ? NOTIFY(a) : ''}`, bad: a => tidy(a.nick).length > 1 && /[\p{L}\p{N}]/u.test(a.nick) ? '' : 'Please pick a nickname with at least 2 letters.' },
+    nick: { q: () => 'Pick a nickname', sub: () => 'This is the name everyone sees on the site.', f: a => `<input type="text" data-k="nick" aria-label="Your nickname" autocomplete="off" maxlength="20" value="${esc(a.nick)}">${a.signed && !a.free.length ? NOTIFY(a) : ''}`, bad: a => tidy(a.nick).length > 1 && /[\p{L}\p{N}]/u.test(a.nick) ? '' : 'Please pick a nickname with at least 2 letters.' },
     status: { q: () => 'Are you in a band?', f: a => `<div class="in-two">${[['band', 'I\u2019m in a band', BAND], ['audition', 'I\u2019m auditioning for a band', AUD]].map(([v, t, i]) => `<button type="button" class="in-o" data-s="${v}" aria-pressed="${a.status === v}">${i}<span>${t}</span></button>`).join('')}</div>`, bad: a => a.status ? '' : 'Please pick one.' },
-    keys: { q: a => a.status === 'audition' ? 'Which keys does the band play in?' : 'Which keys does your band play in?', sub: () => 'You\u2019ll practice and be scored in these keys. You can change them anytime.', f: a => `<div class="in-ks">${KEYS.map(([k, c]) => `<button type="button" class="in-o" data-key="${k}" aria-pressed="${a.keys.includes(k)}"><span>${k[0]}${k[1] ? '<span class="in-acc">\u266d</span>' : ''}</span><small>${c}</small></button>`).join('')}</div>`, bad: a => a.keys.length ? '' : 'Pick at least one key.' }
+    keys: { q: a => a.status === 'audition' ? 'Which keys does the band play in?' : 'Which keys does your band play in?', sub: a => a.free.length ? `Start free in ${list(a.free.map(letter))}. Your other keys open when you get Diamonds.` : 'You\u2019ll practice and be scored in these keys. You can change them anytime.', f: a => `<div class="in-ks">${KEYS.map(([k, c]) => `<button type="button" class="in-o" data-key="${k}" aria-pressed="${a.keys.includes(k)}"${a.free.includes(k) ? ' disabled' : ''}><span>${letter(k)}</span><small>${a.free.includes(k) ? 'Free' : c}</small></button>`).join('')}</div>`, bad: a => a.keys.length ? '' : 'Pick at least one key.' }
   }, ALL = Object.keys(Q);
   const contact = id => { const c = D.get(CK); return c && c.id === id ? c : null; };
-  function open({ el, profile, account, onDone, onCancel }) {
+  function open({ el, profile, account, free, onDone, onCancel }) {
     const ORDER = account ? ALL.filter(k => k !== 'email') : ALL, tell = o => Object.fromEntries(Object.entries(o || {}).filter(([, v]) => v != null && v !== ''));
-    const id = (D.who() || {}).id, c = account ? null : contact(id), edit = !!profile, a = { name: '', email: '', notify: false, nick: '', status: '', keys: [], ...(c || {}), ...tell(account), ...tell(profile), signed: !!account };
-    a.keys = (Array.isArray(a.keys) ? a.keys : []).filter(k => NAMES.includes(k));
+    const id = (D.who() || {}).id, c = account ? null : contact(id), edit = !!profile, a = { name: '', email: '', notify: false, nick: '', status: '', keys: [], ...(c || {}), ...tell(account), ...tell(profile), signed: !!account, free: account ? [].concat(free || []).filter((k, i, l) => NAMES.includes(k) && l.indexOf(k) === i) : [] };
+    a.keys = (Array.isArray(a.keys) ? a.keys : []).filter(k => NAMES.includes(k)); a.free.forEach(k => a.keys.includes(k) || a.keys.push(k));
     // changing answers on another device: name and email were never sent there, so leaving both empty is fine
     const bad = k => edit && !c && !account && (k === 'name' || k === 'email') && !tidy(a.name) && !tidy(a.email) ? '' : Q[k].bad(a);
     let at = 0, saving = false;
@@ -255,7 +268,7 @@ table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}th
       const p = { nick: tidy(a.nick), status: a.status, keys: NAMES.filter(k => a.keys.includes(k)), at: new Date().toISOString() }, b = box.querySelector('.in-nx');
       if (!account && (tidy(a.email) || c)) D.put(CK, { id, name: tidy(a.name), email: tidy(a.email), notify: !!a.notify, at: p.at });
       saving = true; b.disabled = true;
-      try { await (account ? onDone(p, { name: tidy(a.name), notify: !!a.notify }) : onDone(p)); } catch (e) {
+      try { await (account ? onDone(p, a.free.length ? { name: tidy(a.name) } : { name: tidy(a.name), notify: !!a.notify }) : onDone(p)); } catch (e) {
         if (account && (e === 'nick' || (e && e.message === 'nick'))) { if (!edit) { at = ORDER.indexOf('nick'); draw(); } say('That nickname can\u2019t be used. Please pick another.', 'nick'); }
         else say('That did not save. Check your connection and try again.');
       }
@@ -529,7 +542,7 @@ table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}th
     { el: '.dg>.p3', side: 'right', h: 'Timing', t: 'Step 3. How well you change chords right on the beat, playing along with a band.' },
     { el: '.dg>.p4', side: 'left', h: 'Memory', t: 'Step 4. How well you play along with no chord diagrams to look at.' },
     { el: '#tabs [data-view=growth]', side: 'below', h: 'Growth', t: 'This is the page you\u2019re on. After your first auditions, a graph here shows how far you\u2019ve come since day one.' },
-    { el: '#tabs [data-view=keys]', side: 'below', h: 'Keys', t: 'Your scores in each key your band plays in, down to every single chord.' },
+    { el: '#tabs [data-view=keys]', side: 'below', h: 'Keys', t: 'Your scores in each key your band plays in, down to every single chord.', free: 'Your scores in each key that\u2019s open to you, down to every single chord.' },
     { el: '#tabs [data-view=notes]', side: 'below', h: 'Notes', t: 'Your practice journal. Write down what you worked on and what to come back to.' },
     { el: '#tabs [data-view=coach]', side: 'below', h: 'Coaching', t: 'Weekly coaching with CJ. Send a clip of your playing and find out what to do next.' },
     { el: '.top .cup', side: 'below', h: 'Leaderboards', t: 'See the top 10 for today and this week, and who is growing the fastest this month.' },
@@ -585,7 +598,7 @@ html.touring{background:#0a0a0a}@media(min-width:1270px){.touring .dia{max-width
   function show(n) {
     i = n; const s = list[i], last = i === list.length - 1, c = box.querySelector('.tg-c'); shape(s.grow);
     c.classList.remove('in'); void c.offsetWidth; c.classList.add('in');
-    c.innerHTML = `<h2 id="tg-h">${s.h}</h2><p id="tg-t">${s.t}</p><div class="tg-b"><span>${i + 1} of ${list.length}</span>${last ? '' : '<button class="q" data-t="skip">Skip</button>'}${i ? '<button class="q" data-t="back">Back</button>' : ''}<button class="go" data-t="next">${last ? 'Done' : 'Next'}</button></div>`;
+    c.innerHTML = `<h2 id="tg-h">${s.h}</h2><p id="tg-t">${window.DGU_LAUNCH && window.DGU_FREE && s.free || s.t}</p><div class="tg-b"><span>${i + 1} of ${list.length}</span>${last ? '' : '<button class="q" data-t="skip">Skip</button>'}${i ? '<button class="q" data-t="back">Back</button>' : ''}<button class="go" data-t="next">${last ? 'Done' : 'Next'}</button></div>`;
     place(true); c.querySelector('.go').focus({ preventScroll: true });
   }
   function stop() {
@@ -610,7 +623,10 @@ html.touring{background:#0a0a0a}@media(min-width:1270px){.touring .dia{max-width
 (function(){
 'use strict';
 // The launch copy sets window.DGU_LAUNCH = true before this code: students sign in with an emailed code (signin.js) and every test button is gone. Without it this is CJ's test page with the shared Test Student.
-const LIVE=window.DGU_LAUNCH===true,G=window.dguSignin;let ME=null; // ME = the signed-in account {id, email, name, nick, notify}
+const LIVE=window.DGU_LAUNCH===true,G=window.dguSignin;
+// The free launch pages also set window.DGU_FREE = ['G','C'] (CJ Dec 27: the entire program is free in those keys, $49 or the Dojo opens the rest). Same student and same saved scores: only what is shown changes.
+const FREE=LIVE&&Array.isArray(window.DGU_FREE)&&window.DGU_FREE.length?window.DGU_FREE.filter(k=>window.dguStudent.NOTES[k]):null,PROMO='/diamonds';
+let ME=null; // ME = the signed-in account {id, email, name, nick, notify}
 const D=window.dguStudent,$=s=>document.querySelector(s),DAY=864e5;
 const STEPS=['Pitch','Speed','Timing','Memory'],LINK=['/diamonds-pitch-test','/diamonds-speed-test','/numbers-play-along-rhythm','/diamonds-memory-test'];
 const NOTES=D.NOTES,PLAYS=D.PLAYS;
@@ -623,7 +639,7 @@ const one=t=>acc(t)+(/m$/.test(t)?'<span class="m">m</span>':'');
 const chord=t=>{t=String(t).slice(0,14);const p=t.split(' ');if(p[1])return one(p[0])+`<span class="two">${one(p[1])}</span>`;const s=t.split('/');return one(s[0])+(s[1]?`<span class="sl">/</span><span class="bs">${acc(s[1])}</span>`:'')};
 const pct=v=>`<span class="v" style="color:${col(v)}">${v}<small>%</small></span>`;
 const V={view:'growth',mix:'',gk:'',step:0,kind:'open',key:''};
-let S=null,H=null,ALL=[],AA=[],A=[],PF=null,form=false,err=''; // AA = every audition, A = only the student's chosen keys (PF = answers from the intake form)
+let S=null,H=null,ALL=[],AA=[],A=[],PF=null,OWN=null,form=false,err=''; // AA = every audition, A = only the student's chosen keys (PF = answers from the intake form; OWN = the same with every key they picked, which PF does not have on the free pages)
 const clean=x=>x&&x.step>=1&&x.step<=4&&NOTES[x.key]&&isFinite(x.total)&&!isNaN(Date.parse(x.at))?{...x,t:Date.parse(x.at),total:Math.max(0,Math.min(100,R(+x.total))),kind:x.kind==='triad'?'triad':'open',part:D.partOf(x),chords:(Array.isArray(x.chords)?x.chords:[]).filter(c=>Array.isArray(c)&&isFinite(c[1])),parts:x.step===1?{...x.parts,memory:undefined}:x.parts||{}}:null; // Memory was briefly part of Step 1; it is Step 4 now
 const cid=x=>[x.step,x.kind,x.key,x.step>2?'':x.shape||''].join('|');
 // Growth compares like with like: each key counts from its own first score, so starting a new key never looks like a step back.
@@ -655,12 +671,16 @@ function diamond(){
 // CJ Dec 26: the old Then and Now sliders sit under each category: ring = the score you compare with, dot = now
 const slider=(p,q)=>`<span class="sl0" aria-hidden="true"><span class="t"></span>${p==null?'':`<span class="f" style="left:${Math.min(p,q)}%;width:${Math.abs(q-p)}%;background:${col(q)}"></span>${Math.abs(q-p)>2?`<span class="o" style="left:${p}%"></span>`:''}<span class="w" style="left:${p}%">${p}</span>`}${q==null?'':`<span class="p" style="left:${q}%;background:${col(q)}"></span>`}</span>`;
 function cards(){return `<section class="row4" aria-label="Your scores">${[1,2,3,4].map(s=>{const k=of(s),nm=STEPS[s-1];if(!k.length)return `<a class="card" target="_top" href="${LINK[s-1]}" title="Open Step ${s}: ${nm}"><span class="n">${nm}</span><span class="v" style="color:#8a8176">\u2013</span><span class="c" style="font-weight:400;color:var(--muted)">Not yet</span>${slider()}</a>`;const v=level(k,Infinity),q=ref(k),p=q==null?null:level(k,q);return `<button class="card" data-step="${s}" aria-pressed="${s===V.step}"><span class="n">${nm}</span>${pct(v)}<span class="c">${p==null?'First score':sign(v-p)}</span>${slider(p,v)}${s>2?`<span class="dn">${(d=>`<i>${d.n} of ${d.all}</i> <i>play-alongs</i>`)(doneOf(k))}</span>`:''}</button>`}).join('')}</section>`}
+// free pages: the keys that open with Diamonds, each with a small lock
+const LOCK='<svg class="lk" viewBox="0 0 16 18" width="13" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4.500 8V5a3.500 3.500 0 0 1 7 0v3"/><rect x="2" y="8" width="12" height="8.500" rx="2" fill="currentColor" stroke="none"/></svg>';
+const said=k=>k[0]+(k[1]==='b'?' flat':''),locked=(l,c)=>l.map(k=>`<a class="${c}" href="${PROMO}" target="_top" title="Get Diamonds to open ${said(k)}" aria-label="${said(k)}, locked. Get Diamonds to open it"><span>${acc(k)}</span>${LOCK}</a>`).join('');
+const notFree=l=>FREE?l.filter(k=>!FREE.includes(k)):[];
 function growth(){
   if(!A.length)return `${diamond()}<div class="empty" style="background:none;padding-top:28px"><p style="margin:0 0 24px">${AA.length?'No auditions in your keys yet. The next one starts filling your diamond.':'Your first audition starts filling your diamond.'}</p><a class="go" style="white-space:nowrap;padding-left:26px;padding-right:26px;letter-spacing:.01em" target="_top" href="${LINK[0]}">Start with Step 1: Pitch</a></div><section id="place"></section>`;
   // CJ Dec 26: the tabs under the graph show all keys together or one key's own progress
   const K=PF?PF.keys:[...new Set(A.map(x=>x.key))];if(!K.includes(V.gk))V.gk='';
   let l=of(V.step);if(!l.length){V.step=0;l=of(0)}if(V.gk)l=l.filter(x=>x.key===V.gk);
-  const kt=K.length<2?'':`<div class="kt" role="group" aria-label="Keys in the graph">${['',...K].map(k=>`<button data-gk="${k}" aria-pressed="${k===V.gk}">${k?acc(k):'All Keys'}</button>`).join('')}</div>`,mix=`<div class="mid"><div class="tog" role="group" aria-label="Chord kind">${[['','Both'],['open','Open Chords'],['triad','Triads']].map(([k,t])=>`<button data-mix="${k}" aria-pressed="${k===V.mix}">${t}</button>`).join('')}</div></div>`,title=(V.step?STEPS[V.step-1]:'Overall')+(V.gk?' in '+acc(V.gk):'');
+  const more=notFree(OWN?OWN.keys:[]),kt=K.length+more.length<2?'':`<div class="kt" role="group" aria-label="Keys in the graph">${['',...K].map(k=>`<button data-gk="${k}" aria-pressed="${k===V.gk}">${k?acc(k):'All Keys'}</button>`).join('')}${locked(more,'lkd')}</div>`,mix=`<div class="mid"><div class="tog" role="group" aria-label="Chord kind">${[['','Both'],['open','Open Chords'],['triad','Triads']].map(([k,t])=>`<button data-mix="${k}" aria-pressed="${k===V.mix}">${t}</button>`).join('')}</div></div>`,title=(V.step?STEPS[V.step-1]:'Overall')+(V.gk?' in '+acc(V.gk):'');
   if(!l.length)return `<section class="hero">${diamond()}<div class="side">${mix}<div class="sel"><h2>${title}</h2><p>No score yet</p></div><div class="plot"><div class="area">${[90,70,50].map(g=>`<div class="gl" style="top:${(100-g)/.6}%"><span>${g}</span></div>`).join('')}</div><div class="xs"></div></div>${kt}</div></section>${cards()}${nextUp()}<section id="place"></section>`;
   const now=level(l,Infinity),r=ref(l),was=r==null?null:level(l,r),ch=was==null?null:now-was,P=points(l),n=P.p.length,lo=Math.min(40,...P.p.map(p=>p.v-6)),y=v=>(100-v)/(100-lo)*100,x=i=>n<2?50:i/(n-1)*100;
   const last=pick(combos(l).find(c=>c.includes(l[l.length-1])),Infinity),parts=V.step&&V.step<3?Object.entries(last.parts).filter(([k,v])=>PART[k]&&isFinite(v)):[];
@@ -687,6 +707,7 @@ function keys(){
   return `<div class="mid"><div class="tog" role="group" aria-label="Chord kind">${[['open','Open Chords'],['triad','Triads']].map(([k,t])=>`<button data-kind="${k}" aria-pressed="${k===V.kind}">${t}</button>`).join('')}</div></div>
   <table class="keys"><thead><tr><th scope="col" style="width:15%">Key</th>${[...STEPS,'Overall'].map(s=>`<th scope="col" style="width:17%">${s}</th>`).join('')}</tr></thead><tbody>${show.map(k=>`<tr><th scope="row"><button class="kb" data-key="${k}" aria-pressed="${k===V.key}">${acc(k)}</button></th>${keyCells(k)}</tr>`).join('')}</tbody></table>
   <p class="note">The small number is your change since your first score.</p>
+  ${FREE?`<section class="more"><h2>Open the other ${12-FREE.length} keys</h2><div class="kt">${locked(notFree(['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B']),'lkd')}</div><a class="go" href="${PROMO}" target="_top">Get Diamonds</a></section>`:''}
   <h2>${V.kind==='open'?'Open Chords':'Triads'} in ${acc(V.key)}</h2>${C.length?`<div class="line" style="--c:${L.length}">${L.map(c=>`<div class="card"><div class="d">${(V.kind==='open'?NUM:TNUM)[c.i]}</div><div class="nm">${chord(c.n)}</div>${c.v==null?'<span class="v" style="color:#8a8176">\u2013</span>':`${pct(c.v)}<span class="c">${c.many?sign(c.v-c.f):'New'}</span><div class="w">${esc(String(c.w||(c.v>=90?'Clean and in tune':'')).slice(0,60))}</div>`}</div>`).join('')}</div>`:'<div class="empty">No scores yet. Your first audition in this key will show up here.</div>'}`}
 // the journal (CJ Dec 26). Kept on this device only, like name and email: the place scores are saved is not private.
 // On the launch page each account has its own, so two people on one computer never overwrite each other.
@@ -707,6 +728,7 @@ function noteClick(n,id){const v=i=>(($(i)||{}).value||'').trim();let ok=true;
 const alertNote=()=>{const e=document.querySelector('.new .nb span');e.textContent='That did not save. This browser is not letting the page keep notes.';e.style.color='#e8c548'};
 document.addEventListener('input',e=>{if(e.target.id==='note')D.put(DK(),{id:S.id,t:e.target.value})}); // a half-written note survives leaving the page
 // the Coaching tab (coaching.js, thread "Build weekly coaching with CJ"); close() stops its microphone before anything is redrawn
+const COACH=!FREE&&!!window.dguCoach;
 const closeCoach=()=>{if(window.dguCoach)dguCoach.close()};
 function openCoach(){const lv=s=>{const l=A.filter(x=>x.step===s);return l.length?level(l,Infinity):null};
   dguCoach.open($('#coach'),{info:dash,id:S.id,name:S.name,keys:PF?PF.keys:[],kinds:['open','triad'].filter(k=>A.some(x=>x.kind===k)),scores:{1:lv(1),2:lv(2),3:lv(3),4:lv(4)},last:A.slice(-5).reverse().map(x=>({at:x.at,step:x.step,key:x.key,kind:x.kind,total:x.total}))})}
@@ -719,15 +741,15 @@ async function dash(){const id=S.id;try{await D.flush().catch(()=>{});const h=aw
       return {key,kind,steps:steps(s=>{const q=l.filter(x=>x.step===s);return q.length?level(q,Infinity):null}),...two(l),chords:C.sort((a,b)=>o(a)-o(b)).map(c=>[c.n.slice(0,14),c.v,String(c.w||'').slice(0,n)])}}).filter(Boolean)),next:(({s,why})=>({step:s,why}))(nextPick())});
     let d=make(60);if(JSON.stringify(d).length>24000)d=make(0);return d}finally{V.mix=mix}}
 // CJ Dec 26: the trophy opens the leaderboards page; a notice shows only while the student is in a top 10 (places.js, thread "Build Diamonds leaderboards page")
-const BOARDS='/diamonds-leaderboard-test',CUP='<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5.5H3.8c0 3.4 1.2 5 3.6 5.3M17 5.5h3.2c0 3.4-1.2 5-3.6 5.3M12 14v4M8.5 20.5h7M9.5 20.5c0-1.6 1-2.5 2.5-2.5s2.5.9 2.5 2.5"/></svg>';
+const BOARDS=FREE?'':'/diamonds-leaderboard-test',CUP='<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5.5H3.8c0 3.4 1.2 5 3.6 5.3M17 5.5h3.2c0 3.4-1.2 5-3.6 5.3M12 14v4M8.5 20.5h7M9.5 20.5c0-1.6 1-2.5 2.5-2.5s2.5.9 2.5 2.5"/></svg>';
 // CJ Dec 27: the mentions sit at the bottom, one per board they are on (today, this week, fastest growth this month); nothing shows when they are on none
 let PL=[];const WHERE={day:'Today',week:'This Week',growth:'This Month'},EXPL=[{board:'day',place:3,of:'Open Chords'},{board:'week',place:7,of:'Open Chords'},{board:'growth',place:2,of:'Triads'}];
-async function findPlaces(){const id=S&&S.id;if(!window.dguPlaces||!id){PL=[];return}let l=[];try{l=await window.dguPlaces(id)}catch(e){}if(!S||S.id!==id)return;PL=(Array.isArray(l)?l:[]).filter(x=>x&&WHERE[x.board]&&x.place>=1&&x.place<=10);showPlace()}
+async function findPlaces(){const id=S&&S.id;if(!BOARDS||!window.dguPlaces||!id){PL=[];return}let l=[];try{l=await window.dguPlaces(id)}catch(e){}if(!S||S.id!==id)return;PL=(Array.isArray(l)?l:[]).filter(x=>x&&WHERE[x.board]&&x.place>=1&&x.place<=10);showPlace()}
 function showPlace(){const e=$('#place');if(!e)return;const ex=!PL.length&&ALL.length&&ALL.every(x=>/^ex\d/.test(x.id)),L=ex?EXPL:PL; // the example scores come with example places
   e.innerHTML=L.length?`<a href="${BOARDS}" target="_top"><h2>${CUP}<span>You made the leaderboard${ex?' <small>Example</small>':''}</span></h2><div class="won">${Object.keys(WHERE).map(b=>{const l=L.filter(x=>x.board===b);return l.length?`<div><i>${WHERE[b]}</i><div class="two2">${l.map(x=>`<p><b>#${+x.place}</b>${b==='growth'?'Fastest growth<br>':''}${esc(x.of||'')}</p>`).join('')}</div></div>`:''}).join('')}</div></a>`:''}
 function draw(){
-  closeCoach();if(V.view==='coach'&&!window.dguCoach)V.view='growth';
-  $('#app').innerHTML=S?`<header class="top"><h1>Diamonds Dashboard</h1><nav id="tabs" aria-label="Dashboard">${[['growth','Growth'],['keys','Keys'],['notes','Notes'],...(window.dguCoach?[['coach','Coaching']]:[])].map(([k,t])=>`<button data-view="${k}" aria-pressed="${k===V.view}">${t}</button>`).join('')}</nav>${BOARDS?`<a class="cup" href="${BOARDS}" target="_top" aria-label="Leaderboards" title="Leaderboards">${CUP}</a>`:''}</header>${err?`<p id="err">${err}</p>`:''}<div>${({growth,keys,notes,coach:()=>'<div id="coach"></div>'})[V.view]()}</div>`
+  closeCoach();if(V.view==='coach'&&!COACH)V.view='growth';
+  $('#app').innerHTML=S?`<header class="top"><h1>Diamonds Dashboard</h1><nav id="tabs" aria-label="Dashboard">${[['growth','Growth'],['keys','Keys'],['notes','Notes'],...(COACH?[['coach','Coaching']]:[])].map(([k,t])=>`<button data-view="${k}" aria-pressed="${k===V.view}">${t}</button>`).join('')}</nav>${BOARDS?`<a class="cup" href="${BOARDS}" target="_top" aria-label="Leaderboards" title="Leaderboards">${CUP}</a>`:''}</header>${err?`<p id="err">${err}</p>`:''}<div>${({growth,keys,notes,coach:()=>'<div id="coach"></div>'})[V.view]()}</div>`
     :`<div id="in"><h1 style="margin:0">Diamonds Dashboard</h1><p>Use Diamonds as a student. Your scores are saved as you play.</p><button class="go" data-in>Test Student</button></div>`;
   foot();showPlace();if(S&&V.view==='coach')openCoach()}
 function foot(){
@@ -737,19 +759,21 @@ const sift=()=>{AA=ALL.map(clean).filter(x=>x&&x.mode==='audition').sort((a,b)=>
 // the emailed sign-in. false = nothing to show yet: the sign-in, or a retry when there is no connection and nobody is known here
 async function signedIn(){if(!LIVE){S=D.who();return true}
   try{ME=await G.me();S=ME&&D.who()}catch(e){S=D.who();if(ME&&(!S||S.id!==ME.id))ME=null;if(!S){PF=null;ALL=[];sift();$('#test').hidden=true;$('#app').innerHTML='<div id="in"><p>No connection. Check your internet and try again.</p><button class="go" data-again>Try again</button></div>';return false}}
-  if(S)return true;PF=null;PL=[];ALL=[];sift();form=true;$('#test').hidden=true;closeCoach();$('#app').innerHTML='<div id="sign"></div>';
-  G.open({el:$('#sign'),onDone:async()=>{form=false;V.view='growth';window.scrollTo(0,0);await load()}});return false}
+  const check=!FREE&&S&&ME&&ME.confirmed===false; // signed up free without a code: the paid pages confirm that email once, same student and scores
+  if(S&&!check)return true;PF=null;PL=[];ALL=[];sift();form=true;$('#test').hidden=true;closeCoach();$('#app').innerHTML='<div id="sign"></div>';
+  G.open({el:$('#sign'),...(FREE?{free:true}:check?{email:ME.email}:{}),onDone:async()=>{form=false;V.view='growth';window.scrollTo(0,0);await load()}});return false}
 async function load(){if(!await signedIn())return;if(!S){PF=null;draw();return}
   const q=()=>(D.get('dgu-save-queue')||[]).filter(x=>x.who===S.id).map(x=>x.x);
-  try{await D.flush().catch(()=>{});H=await D.head(S);PF=okPF(H.profile);ALL=await D.rounds(S,H);err='';D.put('dgu-dash-copy',{id:S.id,g:H.g,r:ALL,pf:PF})}
-  catch(e){const c=D.get('dgu-dash-copy');ALL=c&&c.id===S.id?c.r:q();PF=c&&c.id===S.id?okPF(c.pf):null;err='Your newest scores could not load. Showing the ones saved on this device.'}
+  try{await D.flush().catch(()=>{});H=await D.head(S);PF=okPF(H.profile);OWN=PF;ALL=await D.rounds(S,H);err='';D.put('dgu-dash-copy',{id:S.id,g:H.g,r:ALL,pf:PF})}
+  catch(e){const c=D.get('dgu-dash-copy');ALL=c&&c.id===S.id?c.r:q();PF=OWN=c&&c.id===S.id?okPF(c.pf):null;err='Your newest scores could not load. Showing the ones saved on this device.'}
+  if(FREE&&PF)PF={...PF,keys:FREE}; // the free pages count only the free keys; the saved answers and scores stay whole for when they buy
   sift();
-  findPlaces();if(PF){S={id:S.id,name:PF.nick,keys:PF.keys};D.put('dgu-student',S)}else if(!err&&(!LIVE||ME))return info();else if(!err)err='Your account could not load. Check your connection and reload the page.';
+  findPlaces();if(PF){S={id:S.id,name:PF.nick,keys:OWN.keys};D.put('dgu-student',S)}else if(!err&&(!LIVE||ME))return info();else if(!err)err='Your account could not load. Check your connection and reload the page.';
   draw();const due=D.get(TK);if(PF&&due&&due.id===S.id&&V.view==='growth')tour()}
 const okPF=p=>p&&p.nick&&Array.isArray(p.keys)&&p.keys.filter(k=>NOTES[k]).length?{...p,keys:p.keys.filter(k=>NOTES[k])}:null;
 // the intake form (intake.js, CJ Dec 26): opens by itself for a student with no answers yet, and from "Your info" to change them
 function info(){closeCoach();form=true;$('#test').hidden=true;const back=()=>{form=false;window.scrollTo(0,0);return load()};
-  window.dguIntake.open({el:$('#app'),profile:PF||undefined,...(LIVE&&ME?{account:ME}:{}),onCancel:back,onDone:async(p,own)=>{const first=!PF;if(LIVE)try{ME=await G.save({...own,nick:p.nick})}catch(e){if(e==='signin'){await back();return}throw e}
+  window.dguIntake.open({el:$('#app'),profile:OWN||undefined,...(LIVE&&ME?{account:ME}:{}),...(FREE?{free:FREE}:{}),onCancel:back,onDone:async(p,own)=>{const first=!PF;if(LIVE)try{ME=await G.save({...own,nick:p.nick})}catch(e){if(e==='signin'){await back();return}throw e}
     await D.lock(async()=>{const h=await D.head(S);h.profile=p;h.name=p.nick;await D.store(D.addr(S.id),h)});V.key='';if(first){D.put(TK,{id:S.id});V.view='growth'}await back()}})}
 // CJ Dec 27: the walkthrough (tour.js) opens once, right after a new student's intake form; it stays due until they finish or skip it. The footer button shows it again.
 const TK='dgu-tour',tour=()=>{if(!window.dguTour||dguTour.on())return;if(V.view!=='growth'||V.mix||V.gk||V.step){V.view='growth';V.mix=V.gk='';V.step=0;draw()}dguTour.start(()=>D.put(TK,null))};
