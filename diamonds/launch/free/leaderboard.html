@@ -19,9 +19,9 @@ h1{margin:0;font-size:24px;line-height:1.2;font-weight:700}
 /* CJ Dec 27: four boards in two groups, the Daily Audition and the overall score */
 .boards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,1.9vw,24px);align-items:stretch}#play{grid-column:span 2}
 .hd{margin:0 0 20px;text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.75),0 0 10px rgba(0,0,0,.45)}.hd h2{margin:0;font-size:28px;line-height:1.2;font-weight:700}.hd p{margin:6px 0 0;font:18px/1.5 var(--body);color:var(--soft);text-wrap:balance}#tot{margin-top:46px}
-/* CJ Dec 27: 90% was too dark, 50% too see-through, so 70%; the small words are lighter and have a soft shadow so they stay easy to read */
+/* CJ Dec 27: 90%, then 50%, then 70% dark, then "way less transparent": 93%, the photo barely shows through */
 .bd,#play,#res{--muted:#d8d0c4;text-shadow:0 1px 3px rgba(0,0,0,.75),0 0 10px rgba(0,0,0,.45)}.go,.tog,.bars{text-shadow:none}
-.bd,#play{background:rgba(17,17,17,.7);border-radius:18px;padding:18px 14px;min-width:0}
+.bd,#play{background:rgba(17,17,17,.93);border-radius:18px;padding:18px 14px;min-width:0}
 .bd .ttl{display:grid;place-items:center;height:48px;margin:0;text-align:center;font-size:24px;line-height:1.2;font-weight:700}.bd .d{margin:6px 0 20px;text-align:center;font:16px/1.4 var(--body);color:var(--muted)}
 ol{list-style:none;margin:0;padding:0}
 li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:58px;padding:8px 14px 8px 10px;border-radius:12px}
@@ -37,7 +37,7 @@ li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center
 /* CJ Dec 27: the audition fills the whole screen, like the play-alongs. The boards come back when it is over */
 #full{position:fixed;inset:0;z-index:9;background:#111}#full iframe{display:block;width:100%;height:100%;border:0}#full.off{visibility:hidden;pointer-events:none}html.playing{overflow:hidden;scrollbar-gutter:auto}
 #full p{position:absolute;inset:0;margin:0;display:grid;place-content:center;font:20px/1.5 var(--body);color:var(--soft)}#full iframe{position:relative}
-#res{margin-bottom:clamp(14px,1.9vw,24px);padding:24px 20px;text-align:center;background:rgba(17,17,17,.7);border-radius:18px}#res .lk{margin-top:14px;padding:8px 14px;min-height:40px;font:600 17px var(--body);color:var(--soft)}#res .lk:hover{color:var(--fg)}#res h2{margin:0;font-size:28px;line-height:1.25;font-weight:700;text-wrap:balance}#res p{margin:8px 0 0;font:18px/1.5 var(--body);color:var(--soft)}
+#res{margin-bottom:clamp(14px,1.9vw,24px);padding:24px 20px;text-align:center;background:rgba(17,17,17,.93);border-radius:18px}#res .lk{margin-top:14px;padding:8px 14px;min-height:40px;font:600 17px var(--body);color:var(--soft)}#res .lk:hover{color:var(--fg)}#res h2{margin:0;font-size:28px;line-height:1.25;font-weight:700;text-wrap:balance}#res p{margin:8px 0 0;font:18px/1.5 var(--body);color:var(--soft)}
 #res form{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:20px}#res input{width:min(230px,100%);height:48px;border:1px solid #444;border-radius:12px;background:#1f1f1f;color:var(--fg);font:18px var(--body);padding:0 16px;text-align:center}#res input:focus{outline:none;border-color:var(--brand)}#res .bad{color:#ff8a8a}
 .go{display:inline-block;background:var(--brand);color:#001218;border-radius:999px;padding:13px 34px;font-size:18px;font-weight:700;letter-spacing:.04em;text-decoration:none}.go:hover{background:#6fe0fd}
 .get{display:inline-block;margin-top:22px;padding:11px 22px;border:2px solid var(--brand);border-radius:999px;color:var(--brand);font-size:17px;font-weight:600;line-height:1.3;text-decoration:none;text-wrap:balance}.get:hover{background:rgba(24,206,251,.16)}
@@ -104,10 +104,10 @@ function example(){const N=['StringTheory','Capo Kid','JoyfulNoise','Reverb Rae'
   const mk=(top,step,o,you,loc)=>{const list=N.map((_,i)=>{const j=(i*3+o)%10;return {rank:i+1,name:N[j],loc:loc&&L[j]||null,score:Math.round(top-i*step)}});let me=null;if(you<=10){list[you-1]={...list[you-1],name:nick,loc:null};me=list[you-1]}else me={rank:you,name:nick,score:Math.round(top-you*step)};return {list,me}};
   return {day:iso(0),aud:live&&live.aud,daily:{open:mk(94,3.1,0,3,1),triads:mk(92,3.1,2,6,1)},overall:mk(87,3.4,4,5),open:mk(91,3.4,0,3),triads:mk(83,3.4,8,13),growth:mk(31,2.3,6,2)}}
 let live=null;
-// ---------- the photo: one a day, the same for everyone, from the steps' own set ----------
+// ---------- the photo: the next one at every visit, taking turns with the steps (same photos, same counter; CJ Dec 27: "alternate as well") ----------
 const PHOTOS=[["01-blue-les-paul.jpg", 0.126], ["02-stage-guitarist-and-crowd.jpg", 0.138, "0% 50%"], ["03-church-aisle.jpg", 0.2], ["04-stage-singer-and-crowd.jpg", 0.34, "100% 50%"], ["05-light-beam-and-hands.jpg", 0.4], ["06-purple-auditorium.jpg", 0.32], ["08-stage-raised-hand.jpg", 0.3, "0% 50%"], ["09-cross-and-hands.jpg", 0.18], ["10-strat-purple-room.jpg", 0.34], ["11-gold-lights.jpg", 0.24], ["12-stage-band-in-the-dark.jpg", 0.34, "0% 50%"], ["13-crowd-by-the-wall.jpg", 0.18], ["14-tele-and-pedals.jpg", 0.17, "0% 50%"], ["15-worship-hands.jpg", 0.2]];
-function photo(day){const n=Math.round(Date.parse(day+'T00:00:00Z')/864e5)%PHOTOS.length,[f,s,pos]=PHOTOS[n],i=$('#bg i'),u='https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/ece82ec758ac8d43482b31ddcda95c72fcfb1c6a/diamonds/simple/bg/'+f;if(i.dataset.f===f)return;i.dataset.f=f;i.style.opacity=0;const m=new Image();m.onload=()=>{if(i.dataset.f!==f)return;i.style.backgroundImage=`url(${u})`;i.style.backgroundPosition=pos||'50% 50%';i.style.opacity=Math.min(.85,s*2.6)};m.src=u}
-photo(new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()));
+const pic=(()=>{const l=parseInt(get('dgu-s1-photo',''),10),n=(isNaN(l)?Math.floor(Math.random()*PHOTOS.length):l+1)%PHOTOS.length;put('dgu-s1-photo',n);return n})();
+{const [f,s,pos]=PHOTOS[pic],i=$('#bg i'),u='https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/ece82ec758ac8d43482b31ddcda95c72fcfb1c6a/diamonds/simple/bg/'+f,m=new Image();m.onload=()=>{i.style.backgroundImage=`url(${u})`;i.style.backgroundPosition=pos||'50% 50%';i.style.opacity=Math.min(.85,s*2.6)};m.src=u}
 // ---------- the day's audition, right here (CJ Dec 26) ----------
 const API='https://dgu-board.corban-robbe.workers.dev',NOTES={C:'C Dm Em F G Am C/E G/B',Db:'Db Ebm Fm Gb Ab Bbm Db/F Ab/C',D:'D Em F#m G A Bm D/F# A/C#',Eb:'Eb Fm Gm Ab Bb Cm Eb/G Bb/D',E:'E F#m G#m A B C#m E/G# B/D#',F:'F Gm Am Bb C Dm F/A C/E',Gb:'Gb Abm Bbm Cb Db Ebm Gb/Bb Db/F',G:'G Am Bm C D Em G/B D/F#',Ab:'Ab Bbm Cm Db Eb Fm Ab/C Eb/G',A:'A Bm C#m D E F#m A/C# E/G#',Bb:'Bb Cm Dm Eb F Gm Bb/D F/A',B:'B C#m D#m E F# G#m B/D# F#/A#'},NUM=['1','2m','3m','4','5','6m','1/3','5/7'];
 const acc=t=>esc(t[0])+(/[b#]/.test(t[1]||'')?`<span class="acc${t[0]==='A'?' a':''}">${t[1]==='b'?'\u266d':'\u266f'}</span>`:''),chord=t=>{const s=t.split('/');return acc(s[0])+(/m$/.test(s[0])?'<span class="m">m</span>':'')+(s[1]?`<span class="sl">/</span><span class="bs">${acc(s[1])}</span>`:'')};
@@ -124,7 +124,7 @@ function full(on){const w=$('#full');if(w)w.classList.toggle('off',!on);document
 function shut(){land=null;clearTimeout(auto);takes++;if($('#full'))$('#full').remove();F=null;open=null;full(false)}
 async function start(){const a=live&&live.aud;if(!a||(F&&!$('#full').classList.contains('off')))return;shut();const k=V.kind,w=document.createElement('div'),me=open={ids:{open:a.open.id,triads:a.triads.id}};w.id='full';w.innerHTML='<p>Loading the band</p>';document.body.append(w);RES.hidden=true;full(true);
   try{const t=await getPage();if(open!==me)return;const f=document.createElement('iframe');f.title='Today\u2019s audition';f.setAttribute('allow','microphone; autoplay');
-    f.srcdoc=t.replace('/*DAILY*/',()=>'window.DGU_DAILY='+JSON.stringify({ids:open.ids,board:k,key:a.key,section:a.section,prog:a.prog,photo:Math.round(Date.parse(live.day+'T00:00:00Z')/864e5)}));F=f;f.addEventListener('load',()=>f.contentWindow.focus());w.append(f)}
+    f.srcdoc=t.replace('/*DAILY*/',()=>'window.DGU_DAILY='+JSON.stringify({ids:open.ids,board:k,key:a.key,section:a.section,prog:a.prog,photo:pic}));F=f;f.addEventListener('load',()=>f.contentWindow.focus());w.append(f)}
   catch(e){shut();$('#play').innerHTML='<div class="idle"><p>The audition did not load. Check your internet, then try again.</p><button type="button" class="go" data-start style="margin-top:22px">Try again</button></div>'}}
 function close(){shut();draw();$('#play').scrollIntoView({block:'nearest'});const b=$('#play [data-start]');if(b)b.focus({preventScroll:true})}
 const dev=()=>{let d=get('dgu-board-dev','');if(!d){d=Math.random().toString(36).slice(2)+Date.now().toString(36);put('dgu-board-dev',d)}return d};
@@ -175,7 +175,7 @@ function draw(){D=V.ex?example():live;
   <div class="boards">${TOT.map(([b,t,d,none])=>board(b,t||sw('tk',V.tk,'Overall score of one chord kind'),d,D&&D[b==='chords'?V.tk:b],none,V.t===b)).join('')}</div></section>`;
   $('#slot').replaceWith(RES);idle();
   $('#test').innerHTML=LAUNCH?'':`${V.ex?'<span>These names and scores are made up.</span>':''}<button data-ex>${V.ex?'Show the real leaderboards':'Show example names'}</button>`}
-async function load(){try{live=await window.dguBoards(who&&who.id);err=false;photo(live.day)}catch(e){err=!live}draw()}
+async function load(){try{live=await window.dguBoards(who&&who.id);err=false}catch(e){err=!live}draw()}
 window.addEventListener('dgu-daily',e=>{const d=e.detail;if(!F||!open||!Object.values(open.ids).includes(d.aud))return;told(d)});
 document.addEventListener('pointerdown',()=>document.documentElement.classList.add('mouse'),true);document.addEventListener('keydown',()=>document.documentElement.classList.remove('mouse'),true);
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.kind){V.kind=d.kind;put('dgu-board-tab',d.kind)}else if(d.tk)V.tk=d.tk;else if(d.t)V.t=d.t;else if('ex' in d)V.ex=!V.ex;else if('start' in d)return start();else if('look' in d)return F?full(true):0;else return;
