@@ -241,6 +241,7 @@ html body{font-family:var(--font)!important}html body *{font-family:inherit!impo
 /* CJ Dec 27: the key beside the interface icon; on phones a row of its own */
 #tool:is(.sync,.fromq) .keyis{visibility:hidden}
 @media (max-width:600px){#tool .top .keyis{display:flex!important}#tool:not(.mem):has(#fin[hidden]) .top{row-gap:6px}}
+#tool:has(#nums[aria-pressed=true]) .keyis{visibility:hidden} /* Numbers: the big key is there already, until "Removing key" */
 
 #bg{position:fixed;inset:0;z-index:0;background:#111;overflow:hidden}#bg i{position:absolute;inset:0;background-position:50% 50%;background-size:cover}
 /* CJ: the center must never be bright, high in contrast or busy: behind the tool the photo is blurred and darker, the outside stays sharp */
@@ -403,7 +404,7 @@ const PARTS = [
    progs:[
      {s:'1|4|1|4', clip:'play-intro', bpm:63, dur:68.895, dia:'1', first:true},
      {s:'1|4|5|4', clip:'play-A', bpm:63, dur:70.04, keyOff:12, dia:'1'},
-     {s:'1|4|1|5', clip:'play-B', bpm:72, dur:61.925, keyOff:8, countOff:10, msgs:{8:'Removing count',9:'Removing count',12:'Removing beats',13:'Removing beats'}, dia:'1'}]},
+     {s:'1|4|1|5', clip:'play-B', bpm:72, dur:61.925, keyOff:8, countOff:10, msgs:{8:'Removing count',9:'Removing count'}, dia:'1'}]},
   {label:'+ 6m', flash:{clip:'flash-2', dur:88.2, keyOff:6,
      cards:['1','6m','5','6m','5','4','6m','1','5','6m','5','1','4','6m','5','1','5','6m'],
      hits:[3.2,8.99,14.89,20.62,26.53,32.27,37.09,41.82,46.26,50.86,55.19,59.51,63.59,67.38,71.53,75.57,80.0,84.6]},
