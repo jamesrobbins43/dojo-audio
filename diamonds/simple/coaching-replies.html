@@ -32,6 +32,7 @@ main{max-width:1160px;margin:0 auto;padding:24px clamp(20px,4vw,40px) 60px}
 .fx{display:flex;flex-wrap:wrap;gap:16px 44px;margin:24px 0 0;padding-top:22px;border-top:1px solid #3a3a3a}.fx dt{color:var(--soft);font-size:16px}.fx dd{margin:2px 0 0;font:700 25px/1.25 Outfit,sans-serif}.fx small{font-size:.68em;font-weight:500;color:var(--soft)}
 .up{display:flex;align-items:center;justify-content:center;gap:30px;height:178px;margin:24px 0 16px}.up svg{height:164px;width:auto;flex:none}.up svg text{font-family:Outfit,sans-serif}.up>div{min-width:190px}.up .cn{font:700 58px/1.1 Outfit,sans-serif;white-space:nowrap}.up p{margin-top:8px;font-size:19px;min-height:58px}.up p b{font-size:23px;margin-right:12px}
 .cl{position:relative;display:flex;flex-wrap:wrap;gap:8px;max-height:290px;overflow-y:auto;margin-bottom:26px;padding:3px}.cl button{min-width:74px;padding:8px 12px;border-radius:12px;background:#2a2a2a;border:2px solid transparent;text-align:center}.cl button:hover:enabled{background:#383838}.cl button:disabled{opacity:1}.cl b{display:block;font-size:19px;line-height:1.3;white-space:nowrap}.cl button>span{font-size:16px;color:var(--soft)}.cl .bad>span{color:var(--red)}.cl [aria-current]{border-color:var(--brand)}
+.wk{display:grid;gap:8px}.wk button{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.6fr) 60px 90px;gap:14px;align-items:center;text-align:left;padding:14px 18px;border-radius:14px;background:#2a2a2a}.wk button:hover:enabled{background:#383838}.wk b{font-weight:600}.wk span,.wk em{color:var(--soft);font-style:normal}.wk i{font-style:normal}.wk em{text-align:right}
 .five{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:20px 12px;text-align:center}.five span{display:block;text-wrap:balance;color:var(--soft);font-size:16px}.five .big{font-size:38px}
 .gr{margin-top:28px}.gr svg{display:block;width:100%;height:auto}.gr text{fill:var(--muted);font:15px var(--body);text-anchor:middle}.gr .v{fill:var(--fg);font-weight:600;font-size:16px}
 .kw{overflow-x:auto;margin-top:26px;border-top:1px solid #3a3a3a}.ks{width:100%;border-collapse:collapse}.ks th,.ks td{padding:14px 8px;text-align:center;font-weight:400}.ks thead th{color:var(--soft);font-size:16px}.ks tbody tr{border-top:1px solid #333}.ks th:first-child{text-align:left;padding-left:0}.ks tbody th b{font-size:21px}.ks tbody th>span,.ks .lo>span{display:block;color:var(--muted);font-size:16px}.ks .no{color:#8a8176}.ks .lo{text-align:left}.ks thead th.lo{text-align:left}
@@ -46,7 +47,7 @@ textarea{display:block;width:100%;min-height:90px;margin-top:22px;resize:vertica
 .none{text-align:center;padding:60px 30px}.none h2{font-size:28px;margin-bottom:12px}.none p{color:var(--soft);margin-bottom:26px}
 .login{max-width:420px;margin:12vh auto 0;text-align:center}.login input{width:100%;padding:14px 18px;margin:26px 0 20px;border-radius:14px;border:1px solid #444;background:#1a1a1a;color:var(--fg);font:20px var(--body)}
 .foot{margin-top:34px;text-align:center;color:var(--muted);font-size:16px}
-@media(max-width:820px){.up{gap:12px}.up svg{height:120px}.up>div{min-width:0}.up .cn{font-size:40px}.cols{grid-template-columns:minmax(0,1fr)}.card{padding:24px 20px}.pl{grid-template-columns:54px minmax(0,1fr) auto auto}.pl input{grid-column:1/-1;grid-row:2}.if span{max-width:120px}}
+@media(max-width:820px){.wk button{grid-template-columns:minmax(0,1fr) auto}.up{gap:12px}.up svg{height:120px}.up>div{min-width:0}.up .cn{font-size:40px}.cols{grid-template-columns:minmax(0,1fr)}.card{padding:24px 20px}.pl{grid-template-columns:54px minmax(0,1fr) auto auto}.pl input{grid-column:1/-1;grid-row:2}.if span{max-width:120px}}
 </style></head><body>
 <i id="tool"></i><!-- tells the page to hide the site header -->
 <main id="app"></main>
@@ -1999,10 +2000,12 @@ const server = {
   async call(path, opt = {}) { const r = await fetch(API + path, { cache: 'no-store', ...opt, headers: { ...(opt.headers || {}), Authorization: 'Bearer ' + (get(TK) || '') } }); if (r.status === 401) { put(TK, null); throw Object.assign(new Error('login'), { login: true }); } if (!r.ok) throw new Error('server ' + r.status); return r; },
   async login(password) { const r = await fetch(API + '/cj/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password }) }); if (r.status === 429) return 'Too many tries. Wait an hour, then try again.'; if (!r.ok) return 'That password is not right.'; put(TK, (await r.json()).token); return ''; },
   async list() { return (await (await this.call('/cj/items')).json()).items; },
+  async full(id) { return (await this.call('/cj/item/' + id)).json(); },
   async audio(id, kind) { return (await this.call(`/cj/item/${id}/${kind}`)).blob(); },
   async reply(id, blob, r) { const f = new FormData(); f.set('reply', JSON.stringify(r)); f.set('audio', blob, 'reply'); return (await (await this.call(`/cj/item/${id}/reply`, { method: 'POST', body: f })).json()).reply; }
 };
-const src = API ? server : local;
+const src = API ? server : local, fulls = new Map(); // the list is light; what one recording holds comes when it is opened
+const whole = q => fulls.has(q.id) ? { ...q, ...fulls.get(q.id) } : q;
 // downloaded once, then played from this computer
 async function fetchAudio(x, kind) {
   if (!API) return src.audio(x.id, kind);
@@ -2116,6 +2119,7 @@ async function play(k, from) {
 /* ---------- screen ---------- */
 let items = [], sel = '', pop = false, say = '', busy = false, note = false, redo = '', state = 'load';
 const cur = () => items.find(x => x.id === sel), waiting = () => items.filter(x => !x.reply).sort((a, b) => a.at - b.at), answered = () => items.filter(x => x.reply).sort((a, b) => b.reply.at - a.reply.at);
+const whoIs = x => (x.student && x.student.id) || nameOf(x); // the same student, week after week
 const nameOf = x => (x.student && x.student.name) || (x.snap && x.snap.name) || 'Student';
 const row = (k, label, dur, del) => `<div class="pl" data-k="${esc(k)}" data-dur="${+dur || 0}" data-l="${esc(label)}"><button class="pp" data-c="play" aria-label="Play ${esc(label)}" ${R ? 'disabled' : ''}>${PLAY}</button><b>${esc(label)}</b><input type="range" min="0" max="${+dur || 0}" step="0.05" value="0" aria-label="Place in ${esc(label)}" ${R ? 'disabled' : ''}><span class="t">${two(+dur)}</span>${del && !R ? `<button class="x" data-c="del" aria-label="Delete ${esc(label)}">${X}</button>` : '<i></i>'}</div>`;
 function partsOf(x) { const p = (x.what || {}).parts; if (!p || typeof p !== 'object') return []; return (Array.isArray(p) ? p.map(q => Array.isArray(q) ? q : [q.name || q.n || q.l, q.score == null ? q.v : q.score]) : Object.entries(p)).map(([n, v]) => [n === 'clean' ? 'Clarity' : n && String(n)[0].toUpperCase() + String(n).slice(1), num(v)]).filter(([n, v]) => n && v != null); }
@@ -2131,6 +2135,7 @@ function graph(w) {
 }
 /* dash = {overall:{now,was}, steps:{1..4:{now,was, 3+4: done,all,plays[7]}}, weeks:[{d,v}], keys:[{key,kind,steps:{1..4},chords:[[name,score,why]]}], next:{step}}; was = day one, null = no score */
 function dashboard(x) {
+  if (API && !x.snap) return ''; // still on its way
   const s = box(x.snap), d = box(s.dash), sc = box(s.scores), st = box(d.steps), five = [box(d.overall), ...[1, 2, 3, 4].map(i => s.dash ? box(st[i]) : { now: sc[i] })].map(q => ({ now: num(q.now), was: num(q.was), plays: arr(q.plays).slice(0, 7).map(num) })), show = [0, 1, 2, 3, 4].filter(i => five[i].now != null);
   if (!show.length) return '<section class="card"><h3>Diamonds Dashboard</h3><p style="color:var(--soft)">No dashboard scores came with this recording.</p></section>';
   const weeks = arr(d.weeks).filter(p => p && num(p.v) != null).slice(-9).map(p => ({ d: String(p.d || '').slice(0, 10), v: num(p.v) })), keys = arr(d.keys).filter(k => k && typeof k.key === 'string').slice(0, 24), mem = five[4].now != null || keys.some(k => num(box(k.steps)[4]) != null), cols = mem ? [1, 2, 3, 4] : [1, 2, 3], cell = v => (v = num(v)) == null ? '<td class="no">\u2013</td>' : `<td>${pct(v)}</td>`;
@@ -2182,6 +2187,10 @@ function recorder(x) {
   ${T.length && !R ? `${note || D.t ? `<textarea aria-label="Written note" maxlength="4000" placeholder="Written note">${esc(D.t)}</textarea>` : ''}<div class="end">${note || D.t ? '' : '<button class="q" data-c="note">Add a written note</button>'}<button class="go" data-c="up" ${busy ? 'disabled' : ''}>${busy ? 'UPLOADING' : 'UPLOAD'}</button>${redo ? '<button class="q" data-c="keep">Keep the old one</button>' : ''}</div>` : redo && !R ? '<div class="end"><button class="q" data-c="keep">Keep the old one</button></div>' : ''}</section>`;
 }
 function sentCard(x) { const n = waiting()[0]; return `<section class="card done"><h3>Reply uploaded</h3><p>${esc(nameOf(x))} can hear it in the Coaching tab.</p>${row('reply', 'Your reply', x.reply.dur)}${x.reply.t ? `<p style="margin-top:22px;text-align:left;white-space:pre-wrap">${esc(x.reply.t)}</p>` : ''}<div class="end"><button class="q" data-c="redo">Replace this reply</button>${n ? '<button class="go" data-c="next">NEXT STUDENT</button>' : ''}</div></section>`; }
+function weeksOf(x) { // all recordings are kept (CJ Dec 27 2026): the same student's other weeks
+  const o = items.filter(q => q.id !== x.id && whoIs(q) === whoIs(x)).sort((a, b) => b.at - a.at); if (!o.length) return '';
+  return `<section class="card"><h3>Other weeks</h3><div class="wk">${o.map(q => { const w = box(q.what), t = num(w.total); return `<button data-c="sel" data-id="${esc(q.id)}" ${R || busy ? 'disabled' : ''}><b>${day(q.at)}</b><span>${[w.key && 'Key of ' + keyName(w.key), w.kind && (w.kind === 'triad' ? 'Triads' : 'Open Chords'), w.part && esc(w.part)].filter(Boolean).join(' &nbsp;·&nbsp; ')}</span><i>${t == null ? '' : pct(t)}</i><em>${q.reply ? 'Answered' : 'Waiting'}</em></button>`; }).join('')}</div></section>`;
+}
 function popup() {
   if (!pop) return ''; const ch = live ? picked() : [];
   return `<div class="pop" role="dialog" aria-label="Interface"><h2>Interface</h2>${ioMsg ? `<p class="warn" style="margin-bottom:22px">${ioMsg}</p>` : ''}${devs.some(d => d.label) ? `<select aria-label="Interface" data-s="dev">${live ? '' : '<option value="">Choose</option>'}${devs.map(d => `<option value="${esc(d.deviceId)}" ${live && d.deviceId === live.id ? 'selected' : ''}>${esc(clean(d.label))}</option>`).join('')}</select>` : ''}
@@ -2192,10 +2201,10 @@ function draw() {
   hush(); const app = $('#app');
   if (state === 'load') { app.innerHTML = ''; return; }
   if (state === 'login') { app.innerHTML = `<form class="login"><h1>Coaching Replies</h1><input type="password" aria-label="Password" placeholder="Password" autocomplete="current-password" required><button class="go">OPEN</button><p class="warn" role="status" style="margin-top:18px">${say}</p></form>`; $('input').focus(); return; }
-  const x = cur(), w = waiting(), a = answered(), btn = q => `<button class="st" data-c="sel" data-id="${esc(q.id)}" aria-current="${q.id === sel}" ${R || busy ? 'disabled' : ''}><b>${esc(nameOf(q))}</b><span>${q.reply ? day(q.at) : Date.now() > q.at + 48 * 36e5 ? 'Reply is overdue' : 'Reply by ' + due(q.at)}</span></button>`;
+  const x = cur(), w = waiting(), a = answered().filter((q, i, all) => all.findIndex(z => whoIs(z) === whoIs(q)) === i), btn = q => `<button class="st" data-c="sel" data-id="${esc(q.id)}" aria-current="${q.id === sel || !!(q.reply && x && x.reply && whoIs(x) === whoIs(q))}" ${R || busy ? 'disabled' : ''}><b>${esc(nameOf(q))}</b><span>${q.reply ? day(q.at) : Date.now() > q.at + 48 * 36e5 ? 'Reply is overdue' : 'Reply by ' + due(q.at)}</span></button>`;
   app.innerHTML = `<div class="top"><h1>Coaching Replies</h1><button class="if ${live ? '' : 'off'}" data-c="pop" aria-expanded="${pop}" ${R ? 'disabled' : ''}>${IFACE}<span>${live ? esc(live.name) + ' &nbsp;·&nbsp; ' + (picked().length > 1 ? 'Inputs ' : 'Input ') + picked().map(i => i + 1).join(' + ') : 'Connect interface'}</span></button>${popup()}</div>
   ${state === 'off' ? '<section class="card none"><h2>Could not reach the recordings</h2><p>Check your internet, then try again.</p><button class="go" data-c="again">TRY AGAIN</button></section>' : !items.length ? `<section class="card none"><h2>No recordings yet</h2><p>When a student sends one, it shows up here.</p>${API ? '' : '<button class="go" data-c="ex">SHOW AN EXAMPLE STUDENT</button>'}</section>`
-    : `<div class="cols"><nav class="list" aria-label="Students">${w.length ? `<h3>Waiting for you</h3>${w.map(btn).join('')}` : ''}${a.length ? `<h3>Answered</h3>${a.map(btn).join('')}` : ''}</nav><div>${x ? person(x) + (x.reply && redo !== x.id ? sentCard(x) : recorder(x)) : '<section class="card none"><h2>All caught up</h2></section>'}</div></div>`}
+    : `<div class="cols"><nav class="list" aria-label="Students">${w.length ? `<h3>Waiting for you</h3>${w.map(btn).join('')}` : ''}${a.length ? `<h3>Answered</h3>${a.map(btn).join('')}` : ''}</nav><div>${x ? person(x) + (x.reply && redo !== x.id ? sentCard(x) : recorder(x)) + weeksOf(x) : '<section class="card none"><h2>All caught up</h2></section>'}</div></div>`}
   ${API ? '' : `<p class="foot">Test version. Nothing leaves this computer, and no emails go out.${items.some(q => q.id === EX) ? ' <button class="q" data-c="unex">Remove the example student</button>' : ''}</p>`}`;
 }
 let last = 0;
@@ -2209,11 +2218,14 @@ const needLogin = () => { state = 'login'; say = ''; draw(); };
 let linked = ''; const asked = () => { let h = ''; try { h = parent.location.hash; } catch (e) {} const id = (h.match(/^#r=([\w-]{1,80})$/) || [])[1] || ''; return id === linked ? '' : id; };
 async function load(first) {
   if (R || busy) return; let l; try { l = await src.list(); } catch (e) { if (e.login) return needLogin(); if (first) { state = 'off'; draw(); } return; }
-  if (R || busy) return; l = l.filter(q => q && q.id); const same = JSON.stringify(l) === JSON.stringify(items); if (same && !first && state === 'on') return;
+  if (R || busy) return; l = l.filter(q => q && q.id).map(whole); const same = JSON.stringify(l) === JSON.stringify(items); if (same && !first && state === 'on') return;
   items = l; state = 'on'; const ask = asked(); if (ask && items.some(q => q.id === ask)) { sel = ask; linked = ask; freeUrls(); redo = ''; } if (!cur()) { sel = (waiting()[0] || answered()[0] || {}).id || ''; freeUrls(); redo = ''; }
   if (first || !(P || document.activeElement && document.activeElement.tagName === 'TEXTAREA')) draw(); warm();
 }
-function warm() { const x = cur(); if (!x) return; urlFor('audio').catch(() => {}); if (x.ask) urlFor('ask').catch(() => {}); }
+function warm() {
+  const x = cur(); if (!x) return;
+  if (API && !fulls.has(x.id)) src.full(x.id).then(d => { fulls.set(x.id, { what: d.what || {}, snap: d.snap || {} }); items = items.map(whole); if (sel === x.id && !R && !busy && !P) draw(); }, () => {});
+  urlFor('audio').catch(() => {}); if (x.ask) urlFor('ask').catch(() => {}); }
 function pick(id) { sel = id; say = ''; note = false; redo = ''; hush(); freeUrls(); draw(); warm(); window.scrollTo(0, 0); }
 async function upload() {
   const x = cur(), D = draftOf(sel); if (!x || !D.takes.length || busy || R) return; busy = true; say = ''; draw(); let b, r;
