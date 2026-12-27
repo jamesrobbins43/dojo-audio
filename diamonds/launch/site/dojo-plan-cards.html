@@ -1,0 +1,16 @@
+<!-- DGU DOJO plan cards, no empty space on top (CJ Dec 27 2026): the 1 / 3 payments switch sits under the price, where the Lifetime card's sentence was. Delete from here to "end DGU DOJO plan cards" to undo. -->
+<style>
+html body .pricing-plan-block{container-type:inline-size}
+html body .pricing-plan-block:not(:has(.pricing-plan-pricing-toggle-wrapper))::before{display:none!important}
+html body .pricing-plan-block .pricing-plan-title{margin-top:0!important;font-size:min(40px,12.4cqw)!important;white-space:nowrap}
+html body .pricing-plan-block .product-price{margin-bottom:22px!important}
+html body .pricing-plan-block:has(.pricing-plan-pricing-toggle-wrapper){display:flex;flex-direction:column}
+html body .pricing-plan-block:has(.pricing-plan-pricing-toggle-wrapper) :is(.product-block,.productDetails){display:contents}
+html body .pricing-plan-block:has(.pricing-plan-pricing-toggle-wrapper) :is(.pricing-plan-title,.product-price){order:-2;text-align:center}
+html body .pricing-plan-block .pricing-plan-pricing-toggle-wrapper{order:-1}
+html body .pricing-plan-block:has(.pricing-plan-pricing-toggle-wrapper) .pricing-plan-description{display:none!important}
+html body .pricing-plan-block .pricing-plan-pricing-toggle-wrapper,html body .pricing-plan-block .pricing-plan-description{display:flex;align-items:center;justify-content:center;height:60px;min-height:60px!important;margin:0 0 36px!important}
+html body .pricing-plan-block .pricing-plan-pricing-option-button{white-space:nowrap!important;padding:11px min(20px,5cqw)!important;font-size:min(15px,4.6cqw)!important;line-height:1.2!important}
+html body .pricing-plan-block:has(.pricing-plan-pricing-toggle-wrapper) .pricing-plan-join-button-wrapper{text-align:center}
+</style>
+<!-- end DGU DOJO plan cards -->
