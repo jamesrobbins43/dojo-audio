@@ -1237,10 +1237,10 @@ function block(d) {
   let s = 0; for (let i = 0; i < d.length; i++) s += d[i] * d[i];
   const rms = Math.sqrt(s / d.length), sr = ac.sampleRate, low = H.prev.length ? Math.min(...H.prev) : rms;
   H.rms = rms; pulse(rms); H.prev.push(rms); if (H.prev.length > 2) H.prev.shift();
-  const duo = STEP === 1 && P.mode === 'record'; // Audition: the second strum may come while the first still rings, so its bright attack counts
+  const duo = STEP === 1 && P.mode === 'record'; // Audition: after a wrong chord the next strum may come while the first still rings, so its bright attack counts
   const hi = duo || H.one || false ? highs(d) : 0, hiLow = H.hi.length ? Math.min(...H.hi) : hi; H.hi.push(hi); if (H.hi.length > 2) H.hi.shift();
   if (H.cal < 6) { H.floor = H.cal ? Math.min(H.floor, rms) : rms; H.cal++; keepPre(d); return; }
-  const again2 = duo && got.length + (H.rec ? 1 : 0) > 0 && hi > hiLow * 2.2, base = again2 ? low * .5 : low, hit = rms > Math.max(H.floor * 6, 0.004) && (rms > low * 1.8 || (rms > low * (duo ? .85 : 1.03) && (H.one ? hi > hiLow * 1.7 : duo ? (got.length || (H.rec && H.sure && H.len > sr * .8)) && hi > hiLow * 2.2 : false && !H.rec && hi > hiLow * 3))), t = H.len / sr, long = H.one ? PLONG : H.max || LONG, short = H.one ? PSHORT : duo ? .8 : SHORT; // two strums in a row, not too far apart, both count
+  const again2 = duo && bad + (H.rec ? 1 : 0) > 0 && hi > hiLow * 2.2, base = again2 ? low * .5 : low, hit = rms > Math.max(H.floor * 6, 0.004) && (rms > low * 1.8 || (rms > low * (duo ? .85 : 1.03) && (H.one ? hi > hiLow * 1.7 : duo ? (bad || (H.rec && H.sure && H.len > sr * .8)) && hi > hiLow * 2.2 : false && !H.rec && hi > hiLow * 3))), t = H.len / sr, long = H.one ? PLONG : H.max || LONG, short = H.one ? PSHORT : duo ? .8 : SHORT; // two strums in a row, not too far apart, both count
   if (!H.on) { H.rec = null; H.live = false; }
   else if (H.rec) {
     H.top = Math.max(H.top, rms);
