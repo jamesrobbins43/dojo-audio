@@ -18,10 +18,10 @@
       x.addEventListener('click',function(){d.close();b[1]&&b[1]()});d.append(x)});
     d.addEventListener('close',function(){d.remove()});document.body.append(d);d.showModal();
   }
-  function included(){box('You already have Diamonds','It\u2019s included in your DOJO membership, so there\u2019s nothing to buy.',[['Open my dashboard',function(){location.href='/diamonds-dashboard'}],['Close']])}
+  function included(){box('You already have The Diamonds Test','It\u2019s included in your DOJO membership, so there\u2019s nothing to buy.',[['Open my dashboard',function(){location.href='/diamonds-dashboard'}],['Close']])}
   function buy(btn){
     if(!signedIn()){
-      return box('Are you a DOJO member?','Diamonds is included in your membership. Log in and it opens, with nothing to buy.',[
+      return box('Are you a DOJO member?','The Diamonds Test is included in your membership. Log in and it opens, with nothing to buy.',[
         ['Yes, log me in',function(){forget();screen(false)}],
         ['No, I want to buy it',function(){try{sessionStorage.setItem(KEY,'1')}catch(e){}screen(true)}]]);
     }
