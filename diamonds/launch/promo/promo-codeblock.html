@@ -22,7 +22,7 @@
 #dgu-ds .hero:after{content:"";position:absolute;inset:auto 0 0;height:160px;background:linear-gradient(#0000,#000);pointer-events:none}
 #dgu-ds .hero .w{position:relative;z-index:1;display:grid;grid-template-columns:1.14fr 1fr;gap:48px;align-items:center;padding-block:56px 40px}
 #dgu-ds h1{font-size:clamp(42px,5.1vw,66px);line-height:1}
-#dgu-ds .lg{display:flex;align-items:center;gap:14px;margin:-14px 0 40px;color:#fff;font:700 28px/1 var(--h);letter-spacing:.02em}#dgu-ds .lg svg{width:42px;height:48px;flex:none}
+#dgu-ds .lg{display:flex;align-items:center;justify-content:center;min-width:max-content;gap:14px;margin:-14px 0 40px;color:#fff;font:700 28px/1 var(--h);letter-spacing:.02em}#dgu-ds .lg svg{width:42px;height:48px;flex:none}
 /* the red LIVE sign from the homepage's Dojo part (CJ Dec 27) */
 #dgu-ds .cjw{position:relative}#dgu-ds .cjw img{width:100%}#dgu-ds .live{position:absolute;right:16px;top:16px;padding:7px 14px 7px 30px;border-radius:999px;background:#e0322b;color:#fff;font:800 15px/1 var(--h);letter-spacing:1.5px}
 #dgu-ds .live:before{content:"";position:absolute;left:13px;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;background:#fff;animation:dsLive 1.4s ease-in-out infinite}@keyframes dsLive{50%{opacity:.25}}
@@ -56,7 +56,7 @@
 #dgu-ds .sp{display:grid;grid-template-columns:350px 1fr;gap:clamp(32px,6vw,88px);align-items:center}
 #dgu-ds .sp.r{grid-template-columns:1fr 350px}
 #dgu-ds .cj{border-radius:14px}
-#dgu-ds .big{display:block;height:230px;max-width:350px}@media(max-width:900px){#dgu-ds .big{width:auto;height:170px}}
+#dgu-ds .pan.mid{display:flex;flex-direction:column;align-items:center;gap:30px;text-align:center}#dgu-ds .big{display:block;width:auto;height:150px;max-width:none}#dgu-ds .pan.mid h2+p{max-width:27em;margin-inline:auto;font-size:1.18em;text-wrap:balance}@media(max-width:900px){#dgu-ds .big{height:120px}}
 #dgu-ds .pan h2+p{margin-top:20px;max-width:34em}
 #dgu-ds .get{padding-block:76px 40px}
 #dgu-ds .get h2{text-align:center}#dgu-ds-get,#dgu-ds-free{scroll-margin-top:130px}
@@ -113,7 +113,7 @@
 <div><svg viewBox="0 0 48 48" width="56" height="56" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6h12l7 36H11zM14 31h20"/><path d="M24 31 35 11" stroke="#18CEFB"/></svg><h3>Tighter rhythm</h3><p>Play along with a track and land every chord on the beat.</p></div>
 <div><svg viewBox="0 0 48 48" width="56" height="56" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="8" width="28" height="32" rx="4"/><path d="M19.5 20a4.5 4.5 0 1 1 6.5 4c-1.5.8-2 1.700-2 3.2M24 32.5v.2" stroke="#18CEFB"/></svg><h3>Memorize easily</h3><p>Play the same tracks with the chord diagrams hidden.</p></div>
 </div>
-<div class="pan sp"><svg viewBox="-427.55 -490.09 855.09 980.19" class="v big" role="img" aria-label="Diamonds logo"><path fill="#18CEFB" d="M-15.12 -479.19A20 20 0 0 1 15.12 -479.19L188.67 -278.74A20 20 0 0 1 188.67 -252.56L15.12 -52.11A20 20 0 0 1 -15.12 -52.11L-188.67 -252.56A20 20 0 0 1 -188.67 -278.74Z"/><path fill="#0F8FBC" d="M214.88 -213.54A20 20 0 0 1 245.12 -213.54L418.67 -13.09A20 20 0 0 1 418.67 13.09L245.12 213.54A20 20 0 0 1 214.88 213.54L41.33 13.09A20 20 0 0 1 41.33 -13.09Z"/><path fill="#0B6A92" d="M-15.12 52.11A20 20 0 0 1 15.12 52.11L188.67 252.56A20 20 0 0 1 188.67 278.74L15.12 479.19A20 20 0 0 1 -15.12 479.19L-188.67 278.74A20 20 0 0 1 -188.67 252.56Z"/><path fill="#13AEDB" d="M-245.12 -213.54A20 20 0 0 1 -214.88 -213.54L-41.33 -13.09A20 20 0 0 1 -41.33 13.09L-214.88 213.54A20 20 0 0 1 -245.12 213.54L-418.67 13.09A20 20 0 0 1 -418.67 -13.09Z"/></svg><div><h2>The Diamonds Test</h2><p>A robust, streamlined approach to learning modern worship’s most popular chords.</p></div></div>
+<div class="pan mid"><svg viewBox="-427.55 -490.09 855.09 980.19" class="v big" role="img" aria-label="Diamonds logo"><path fill="#18CEFB" d="M-15.12 -479.19A20 20 0 0 1 15.12 -479.19L188.67 -278.74A20 20 0 0 1 188.67 -252.56L15.12 -52.11A20 20 0 0 1 -15.12 -52.11L-188.67 -252.56A20 20 0 0 1 -188.67 -278.74Z"/><path fill="#0F8FBC" d="M214.88 -213.54A20 20 0 0 1 245.12 -213.54L418.67 -13.09A20 20 0 0 1 418.67 13.09L245.12 213.54A20 20 0 0 1 214.88 213.54L41.33 13.09A20 20 0 0 1 41.33 -13.09Z"/><path fill="#0B6A92" d="M-15.12 52.11A20 20 0 0 1 15.12 52.11L188.67 252.56A20 20 0 0 1 188.67 278.74L15.12 479.19A20 20 0 0 1 -15.12 479.19L-188.67 278.74A20 20 0 0 1 -188.67 252.56Z"/><path fill="#13AEDB" d="M-245.12 -213.54A20 20 0 0 1 -214.88 -213.54L-41.33 -13.09A20 20 0 0 1 -41.33 13.09L-214.88 213.54A20 20 0 0 1 -245.12 213.54L-418.67 13.09A20 20 0 0 1 -418.67 -13.09Z"/></svg><div><h2>The Diamonds Test</h2><p>A robust, streamlined approach to learning modern worship’s most popular chords.</p></div></div>
 <div class="pan sp r"><div><h2>Know exactly what to fix</h2><p>Plug in your electric guitar and play. Diamonds listens to each chord, gives it a score, and tells you what to work on next.</p></div><div class="v tile rows" role="img" aria-label="Example scores: G 98%, C 95%, D 84% with the tip find it faster"><div><i>G</i><span>Fast and clean</span><u>98%</u></div><div><i>C</i><span>Fast and clean</span><u>95%</u></div><div><i>D</i><span>Find it faster</span><u class="g">84%</u></div></div></div>
 <div class="pan sp"><div class="v tile gr"><svg viewBox="0 0 300 150" role="img" aria-label="Example growth: from 35 on day one to 77 today"><path d="M10 122C60 116 80 100 120 84S200 44 286 34" fill="none" stroke="#18cefb" stroke-width="4" stroke-linecap="round"/><circle cx="10" cy="122" r="7" fill="#0d1417" stroke="#fff" stroke-width="3"/><circle cx="286" cy="34" r="8" fill="#18cefb"/><text class="n" x="0" y="98">35</text><text class="n" x="286" y="14" style="text-anchor:end">77</text><text x="0" y="149">Day one</text><text x="296" y="149" style="text-anchor:end">Today</text></svg></div><div><h2>See how far you’ve come</h2><p>Every score is saved to your own page. It shows your pitch, speed, timing and memory, and how much you’ve improved since day one.</p></div></div>
 <div class="pan sp r"><div><h2>Talk with CJ every month</h2><p>Join CJ, your teacher, in the Diamonds Roundtable, a group Zoom call on the last Tuesday of every month. Ask your questions, share how it’s going, and hear how other players are doing.</p></div><div class="v cjw"><img class="cj" src="https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/46fe29bb74a7b3c86305e3920d88587d7afd1079/diamonds/launch/promo/cj.jpg" width="1000" height="625" alt="CJ talking to the camera with a guitar"><span class="live">LIVE</span></div></div>
@@ -133,6 +133,12 @@
 <details><summary>Can I use more than one computer?</summary><p>Yes. Your scores are saved to your email, so they’re there wherever you sign in.</p></details>
 </div>
 </div><script>
+/* the logo and name stand centered over the title's own width (CJ Dec 27); on phones the name is wider than the title, so both start at the left */
+(function(){
+  var lg=document.querySelector('#dgu-ds .lg'),h=document.querySelector('#dgu-ds h1');if(!lg||!h)return;
+  function mid(){var r=document.createRange();r.selectNodeContents(h);lg.style.width=Math.round(r.getBoundingClientRect().width)+'px'}
+  mid();addEventListener('load',mid);addEventListener('resize',mid);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(mid);if(window.ResizeObserver)new ResizeObserver(mid).observe(h);
+})();
 /* the header's diamond counts up like the score screens in the steps (0.8 s, fast then slow), through three scores: yellow, green, blue (CJ Dec 27) */
 (function(){
   var box=document.querySelector('#dgu-ds .dt svg');if(!box||!window.IntersectionObserver||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
