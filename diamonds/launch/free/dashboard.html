@@ -1,0 +1,803 @@
+<!doctype html><script>window.DGU_LAUNCH=true;window.DGU_FREE=["G", "C"]</script>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Diamonds Dashboard</title>
+<link rel="stylesheet" href="https://use.typekit.net/jtg0qjy.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&family=Outfit:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#111;--card:#1f1f1f;--fg:#f1ebe2;--soft:#d8d0c4;--muted:#b3a99c;--line:#333;--brand:#18CEFB;--body:"avenir-next-lt-pro","Avenir Next",Avenir,"Nunito Sans",sans-serif;--gap:clamp(12px,1.9vw,24px)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{scrollbar-gutter:stable}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 Outfit,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,a:focus-visible{outline:3px solid var(--brand);outline-offset:3px}.mouse :focus-visible{outline:none!important} /* the blue ring is for keyboard use only */
+main{max-width:1160px;margin:0 auto;padding:14px clamp(20px,4vw,40px) 60px}
+h1{margin:0 0 22px;font-size:30px;font-weight:700;text-align:center}
+h2{margin:0 0 18px;font-size:26px;font-weight:600}
+.b{font-family:var(--body)}
+/* CJ Dec 26: title top left on the same line as the tabs, tabs at the very top */
+.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:0 20px;margin-bottom:28px}.top h1{margin:0;font-size:24px;text-align:left}
+#tabs{display:flex;justify-content:center}
+.cup{justify-self:end;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;color:var(--soft)}.cup:hover{color:var(--brand);background:var(--card)}
+#place:empty{display:none}#place{margin-top:var(--gap)}#place a{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:20px 44px;background:var(--card);border-radius:18px;padding:24px 28px;color:inherit;text-decoration:none}#place a:hover{background:#2a2a2a}#place h2{display:flex;align-items:center;gap:14px;margin:0;line-height:1.25}#place svg{flex:none;color:var(--brand)}#place h2 small{margin-left:8px;font:16px var(--body);color:var(--muted)}.won{display:flex;flex-wrap:wrap;gap:18px 44px}.won>div{text-align:center}.won i{display:block;font:600 17px/1.4 var(--body);color:var(--soft)}.won p{margin:4px 0 0;font:17px/1.4 var(--body);color:var(--soft)}.won b{display:block;font:700 34px/1.15 Outfit,sans-serif;color:var(--brand)}.won .two2{display:flex;gap:24px}@media(max-width:760px){#place a{grid-template-columns:minmax(0,1fr)}}
+#tabs button{min-height:52px;padding:10px 30px;font-size:20px;font-weight:600;white-space:nowrap;color:var(--soft);border:1px solid transparent;border-bottom-color:#6b6359;border-radius:12px 12px 0 0}
+#tabs button:hover{color:var(--brand)}#tabs [aria-pressed=true]{color:var(--brand);border-color:#6b6359 #6b6359 var(--bg)}
+.tog{display:flex;border:1px solid #3a3a3a;border-radius:999px;padding:3px}
+.tog button{border-radius:999px;padding:8px 18px;min-height:40px;font-weight:600;color:var(--muted)}.tog [aria-pressed=true]{background:var(--brand);color:#001218}
+.mid{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 14px;margin-bottom:36px}.mid>span{font-family:var(--body);color:var(--muted)}
+.hero{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,1fr);align-items:center;gap:36px clamp(28px,4vw,56px);margin-bottom:44px}
+.dia{container-type:inline-size;width:100%;max-width:clamp(400px,66vh,560px);margin:0 auto}.dg{display:grid;grid-template-columns:minmax(76px,1fr) minmax(0,60cqw) minmax(76px,1fr);align-items:center;justify-items:center;gap:6px}
+.dg>.p1{grid-area:3/2}.dg>.p2{grid-area:2/3}.dg>.p3{grid-area:1/2}.dg>.p4{grid-area:2/1}.dg .sq{grid-area:2/2;position:relative;width:100%;aspect-ratio:1}.sq svg{display:block;width:100%;height:100%;overflow:visible}
+.pn{border-radius:16px;padding:6px 10px 8px;min-width:76px;text-align:center}a.pn{color:inherit;text-decoration:none}a.pn:hover .n{color:var(--brand)}a.pn:hover,button.pn:hover{background:#1f1f1f}a.pn.on{background:#2a2a2a}button.pn[aria-pressed=true]{background:#2a2a2a}
+.pn .n{display:block;font-size:clamp(17px,4cqw,21px);line-height:1.25;font-weight:600;color:var(--soft)}.pn .v{display:block;font-size:clamp(31px,8.4cqw,46px);line-height:1.1;font-weight:700}.pn .v small{font-size:.5em;font-weight:500}
+.sq .all0{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:none!important}.all0 .v{font-size:clamp(42px,14cqw,78px);line-height:1}.all0:hover .n,.all0[aria-pressed=true] .n{color:var(--fg)}
+.sel{text-align:center}.sel h2{margin:0;font-size:30px;line-height:1.2}.sel p{margin:6px 0 24px;font:20px/1.5 var(--body);color:var(--soft)}.side{min-width:0}.side .mid{margin-bottom:22px}
+@container(max-width:430px){.dg{grid-template-columns:64px minmax(0,1fr) 64px;gap:2px}.pn{min-width:64px;padding:6px 2px 8px}.all0 .n{font-size:15px}.all0 .v{font-size:38px}}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}}
+.plot{min-width:0;container-type:inline-size}@container(max-width:490px){.xs .h{display:none}}.area{position:relative;height:230px;margin:0 26px 0 58px}.area svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.gl{position:absolute;left:-58px;right:-26px;border-top:1px solid #2c2c2c}.gl span{position:absolute;left:0;top:3px;font:13px var(--body);color:#a0978b}
+.pt{position:absolute;width:40px;height:44px;margin:-22px 0 0 -20px;padding:0}.pt i{position:absolute;left:50%;top:50%;width:10px;height:10px;transform:translate(-50%,-50%);border-radius:50%;background:var(--brand);box-shadow:0 0 0 3px var(--bg)}.pt.now i{width:18px;height:18px}.pt.ref i{width:16px;height:16px;background:var(--bg);border:3px solid var(--fg)}
+.pt b{position:absolute;left:50%;bottom:38px;transform:translateX(-50%);font-size:22px;background:var(--bg);padding:0 5px;border-radius:6px;opacity:0;white-space:nowrap}.pt.now b,.pt.ref b,.pt:hover b,.pt:focus-visible b{opacity:1}.pt:hover,.pt:focus-visible{z-index:3}
+.xs{position:relative;height:26px;margin:12px 26px 0 58px}.xs span{position:absolute;transform:translateX(-50%);white-space:nowrap;font:15px var(--body);color:#a0978b}.xs .k{color:var(--fg)}
+.card{background:var(--card);border-radius:18px;padding:20px 12px 22px;text-align:center;min-width:0}a.card{color:inherit;text-decoration:none}a.card:hover,button.card:hover{background:#2a2a2a}button.card[aria-pressed=true]{background:#303030}
+.card .n{display:block;font-size:19px;font-weight:600;color:var(--soft)}.card .v{display:block;font-size:46px;line-height:1.2;font-weight:700}.card .v small{font-size:.48em;font-weight:500}.card .c{display:block;font:600 18px/1.4 var(--body)}
+.row4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap);margin-bottom:var(--gap)}
+.row4 .card{padding:20px 16px 18px;width:100%;align-items:stretch}.sl0{position:relative;display:block;height:50px;margin:18px 11px 0}.sl0>*{position:absolute}.sl0 .t{left:-11px;right:-11px;top:9px;height:4px;border-radius:2px;background:#3b3b3b}.sl0 .f{top:8px;height:6px}.sl0 .o{top:2px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:#1f1f1f;border:3px solid var(--muted)}.sl0 .p{top:0;width:22px;height:22px;margin-left:-11px;border-radius:50%;box-shadow:0 0 0 3px #1f1f1f}.sl0 .w{top:26px;transform:translateX(-50%);font-size:17px;font-weight:600;color:var(--muted)}
+.row4 .card{display:flex;flex-direction:column;justify-content:flex-start}.dn i{font-style:normal;white-space:nowrap}.card .dn{display:block;margin-top:6px;font:16px/1.4 var(--body);color:var(--muted)}.pls{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px 4px;margin:26px 0 0;text-align:center}.pls span{display:block;height:24px;font:17px/24px var(--body);color:var(--soft);white-space:nowrap}.pls b{display:block;height:33px;font-size:25px;line-height:33px}.pls small{font-size:.6em;font-weight:500}@container(max-width:430px){.pls{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.kt{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:18px}.kt button{min-width:52px;min-height:44px;padding:8px 14px;border-radius:12px;background:var(--card);font-size:19px;font-weight:600;color:var(--soft)}.kt button:hover{background:#2e2e2e}.kt [aria-pressed=true]{background:var(--brand);color:#001218}
+.wkn{margin:14px 0 0;text-align:center;font:16px/1.5 var(--body);color:var(--muted)}
+.parts{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 44px;margin:26px 0 0;text-align:center}.parts b{display:block;font-size:30px;line-height:1.2}.parts span{font:17px var(--body);color:var(--soft)}
+.next{background:var(--card);border-radius:18px;padding:24px 28px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px 32px}.next>div{flex:1 1 260px}.next h2{margin:0;line-height:1.25}.next p{margin:6px 0 0;font:18px/1.5 var(--body);color:var(--soft)}
+.go{display:inline-block;background:var(--brand);color:#001218;border-radius:999px;padding:13px 34px;font-size:18px;font-weight:700;letter-spacing:.04em;text-decoration:none}.go:hover{background:#6fe0fd}
+table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}th,td{padding:10px 6px;border-bottom:1px solid var(--line);text-align:center}thead th{font:600 15px var(--body);color:var(--muted)}th:first-child{text-align:left}tbody tr:last-child>*{border-bottom:0}
+.keys td b{display:block;font-size:clamp(23px,3.4vw,34px);line-height:1.15}.keys td span{display:block;font:16px/1.4 var(--body);color:var(--soft)}.keys .no{color:#8a8176}
+.kb{width:100%;max-width:92px;min-height:60px;border-radius:14px;background:var(--card);font-size:30px;font-weight:700}.kb:hover{background:#2a2a2a}.kb[aria-pressed=true]{background:var(--brand);color:#001218}
+.note{font:16px/1.5 var(--body);color:var(--muted);margin:14px 0 40px}
+.line{display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));gap:clamp(9px,1.4vw,18px)}.line .card{border-radius:16px;padding:16px 6px 18px}.line .d{font-size:16px;font-weight:600;color:var(--brand);white-space:pre}.line .nm{font-size:28px;line-height:1.3;font-weight:600;white-space:nowrap}.line .v{font-size:34px}.line .c{font-size:16px}.line .w{font:16px/1.4 var(--body);color:var(--soft);margin-top:12px;text-wrap:balance}
+.acc{font-size:.62em;position:relative;top:-.42em;margin-left:-.02em}.m{font-size:.72em}.sl{font-weight:400}.bs{font-size:.87em}.two{margin-left:.7em}
+.empty{background:var(--card);border-radius:18px;padding:34px 28px;font:19px/1.5 var(--body);color:var(--soft);text-align:center}
+.notes{max-width:760px;margin:0 auto}.notes h2{margin:34px 0 12px;font-size:20px;color:var(--soft)}.notes .card{text-align:left;padding:20px 24px 14px;margin-bottom:14px}.notes .card p{margin:0;font:18px/1.6 var(--body);white-space:pre-wrap;overflow-wrap:anywhere}
+.notes textarea{display:block;width:100%;min-height:130px;resize:vertical;border:1px solid #3a3a3a;border-radius:14px;background:var(--card);color:var(--fg);font:18px/1.6 var(--body);padding:16px 20px;field-sizing:content}.notes textarea::placeholder{color:#a0978b}.notes textarea:focus{outline:none;border-color:var(--brand)}
+.nb{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px 10px;margin-top:12px;font:16px var(--body);color:var(--muted)}.nb>span:first-child{margin-right:auto}.nb .q{min-height:40px;padding:8px 14px;border-radius:999px;font-weight:600;color:var(--muted)}.nb .q:hover{color:var(--fg);background:#2e2e2e}.nb .yes{color:#ff8a8a}.nb .ask{color:var(--fg)}
+#test{max-width:1160px;margin:0 auto;padding:22px clamp(20px,4vw,40px) 44px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 14px;font:15px var(--body);color:var(--muted)}#test button{background:#1c1c1c;border-radius:999px;padding:9px 18px;min-height:40px;font-weight:600;color:var(--soft)}#test button:hover{background:#2e2e2e}#test button.yes{background:#e8c548;color:#1a1400}
+#in{min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}#in p{margin:0 0 12px;font:20px/1.5 var(--body);color:var(--soft)}
+#sign{min-height:calc(100dvh - 74px);display:grid}
+ /* CJ Dec 27: the label of an icon shows at once on hover; the browser's own (title) waits about a second. Same look as the labels in the steps */
+[data-tip]{position:relative}@media(hover:hover){[data-tip]::after{content:attr(data-tip);position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);white-space:nowrap;background:#1f1f1f;border:1px solid var(--line);border-radius:8px;padding:7px 12px;font:15px/1.4 var(--body);color:var(--fg);opacity:0;pointer-events:none;z-index:5}.cup[data-tip]::after{left:auto;right:0;transform:none}[data-tip]:hover::after,[data-tip]:focus-visible::after{opacity:1}.mouse [data-tip]:not(:hover)::after{opacity:0}}
+.lkd{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:52px;min-height:44px;padding:8px 14px;border-radius:12px;background:#181818;font-size:19px;font-weight:600;color:#9a9186;text-decoration:none}.lkd:hover{background:#2e2e2e;color:var(--fg)}
+.more{margin:34px 0 44px;padding:30px 24px;border-radius:18px;background:var(--card);text-align:center}.more h2{margin:0}.more .lkd{background:#2a2a2a;color:var(--soft)}.more .lkd:hover{background:#383838}.more .go{margin-top:26px}
+#err{font:17px/1.5 var(--body);color:#e8c548;text-align:center;margin:0 0 24px}
+@media(max-width:760px){.row4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.top{grid-template-columns:1fr auto;gap:4px 12px}.top h1{font-size:20px;line-height:1.15;min-height:36px;display:flex;align-items:center}#tabs{grid-row:2;grid-column:1/-1}.cup{grid-row:1;grid-column:2;width:44px;height:36px}}
+@media(max-width:620px){#tabs button{flex:1 1 auto;padding:10px 4px;font-size:16px}.line{grid-template-columns:repeat(2,minmax(0,1fr))}.keys th,.keys td{padding-left:2px;padding-right:2px}.kb{font-size:24px}.tog button{padding:8px 13px;white-space:nowrap}}
+</style></head><body>
+<main id="app"><div class="empty" style="margin-top:20vh;background:none">Loading your scores</div></main><footer id="test" hidden></footer>
+<script>/* DIAMONDS: saves a finished round to the signed-in student's account (localStorage 'dgu-student' = {id, name}).
+   No student signed in = does nothing. Owned by the "Design Diamonds progress dashboard" thread. Inline it in each tool. */
+(function () {
+  if (window.dguSave) return;
+  const API = 'https://dgu-board.corban-robbe.workers.dev/profile', HOST = '@students.dontgiveup.pro', Q = 'dgu-save-queue', MAX = 18000;
+  const get = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
+  const put = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  const who = () => { const s = get('dgu-student'); return s && /^[a-z0-9-]{3,30}$/.test(s.id || '') ? s : null; };
+  const addr = (id, g, n) => id + (g == null ? '' : '.' + g + '.' + n) + HOST;
+  async function load(a) { const r = await fetch(API + '?email=' + encodeURIComponent(a), { cache: 'no-store' }); if (r.status === 404) return null; if (!r.ok) throw r.status; return (await r.json()).data; }
+  async function store(a, data) { const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: a, data }) }); if (!r.ok) throw r.status; }
+  const lock = f => navigator.locks ? navigator.locks.request('dgu-save', f) : f();
+  // head = {name, g: which set of scores, n: last page}; each page = {r: [rounds]}
+  async function head(s) { return await load(addr(s.id)) || { name: s.name, g: 1, n: 0 }; }
+  async function append(s, h, list) {
+    let page = await load(addr(s.id, h.g, h.n)) || { r: [] };
+    for (const x of list) {
+      if (page.r.some(y => y.id === x.id)) continue;
+      if (JSON.stringify(page).length + JSON.stringify(x).length > MAX) { await store(addr(s.id, h.g, h.n), page); h.n++; page = { r: [] }; }
+      page.r.push(x);
+    }
+    await store(addr(s.id, h.g, h.n), page); await store(addr(s.id), h);
+  }
+  const flush = () => lock(async () => {
+    const s = who(), all = get(Q) || []; if (!s) return; const mine = all.filter(q => q.who === s.id); if (!mine.length) return;
+    await append(s, await head(s), mine.map(q => q.x)); const sent = new Set(mine.map(q => q.x.id));
+    put(Q, (get(Q) || []).filter(q => !sent.has(q.x.id)));
+  });
+  // returns true when a student is signed in (the round is kept on the device and retried until it is saved)
+  window.dguSave = x => { const s = who(); if (!s) return false; const q = get(Q) || [];
+    q.push({ who: s.id, x: { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), at: new Date().toISOString(), ...x } }); put(Q, q.slice(-200));
+    flush().catch(() => setTimeout(() => flush().catch(() => {}), 5000)); return true; };
+  // The play-alongs of Steps 3 and 4 (CJ Dec 27 2026): each one has its own score, and the step's total is all 7 together, 0 for any not done yet.
+  const NOTES = { C: 'C Dm Em F G Am C/E G/B', Db: 'Db Ebm Fm Gb Ab Bbm Db/F Ab/C', D: 'D Em F#m G A Bm D/F# A/C#', Eb: 'Eb Fm Gm Ab Bb Cm Eb/G Bb/D', E: 'E F#m G#m A B C#m E/G# B/D#', F: 'F Gm Am Bb C Dm F/A C/E', Gb: 'Gb Abm Bbm Cb Db Ebm Gb/Bb Db/F', G: 'G Am Bm C D Em G/B D/F#', Ab: 'Ab Bbm Cm Db Eb Fm Ab/C Eb/G', A: 'A Bm C#m D E F#m A/C# E/G#', Bb: 'Bb Cm Dm Eb F Gm Bb/D F/A', B: 'B C#m D#m E F# G#m B/D# F#/A#' };
+  const PLAYS = ['1 4', '1 4 5', '+ 6m', '+ 2m', '+ 3m', '+ 1/3', '+ 5/7'];
+  // which play-along a round was; rounds saved before Dec 27 did not say, so it is read from their chords
+  const partOf = x => { if (!x || x.step < 3) return null; if (PLAYS.includes(x.part)) return x.part; const ex = /^ex(\d)/.exec(x.id || ''); if (ex) return PLAYS[ex[1] % 7];
+    const N = (NOTES[x.key] || '').split(' '), T = [[0, 5], [3, 1], [4, 2]].map(p => p.map(i => N[i]).join(' ')), O = [0, 3, 4, 0, 1, 2, 5, 6];
+    return PLAYS[Math.max(0, ...(x.chords || []).map(c => { const n = String(c && c[0]); return x.kind === 'triad' ? (T.indexOf(n) === 2 ? 1 : 0) : N.includes(n) ? O[N.indexOf(n)] : 0; }))]; };
+  const week = t => { const d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - d.getDay()); return +d; };
+  // the score that counts: the best one of the latest week (l = [{t, total}], oldest first)
+  const bestOf = l => { const w = week(l[l.length - 1].t); return l.filter(x => x.t >= w).reduce((a, b) => b.total >= a.total ? b : a); };
+  async function rounds(s, h) {
+    const pages = await Promise.all(Array.from({ length: Math.min(h.n, 60) + 1 }, (_, n) => load(addr(s.id, h.g, n)))), ids = new Set();
+    return [...pages.flatMap(p => p && Array.isArray(p.r) ? p.r : []), ...(get(Q) || []).filter(q => q.who === s.id).map(q => q.x)].filter(x => x && !ids.has(x.id) && ids.add(x.id));
+  }
+  // {'1 4': 92, '+ 6m': 80}: the score of each play-along done in this step, chord kind and key; null = nobody signed in
+  async function plays(step, kind, key) { const s = who(); if (!s) return null; const by = {};
+    (await rounds(s, await head(s))).map(x => ({ ...x, t: Date.parse(x.at) })).filter(x => x.step === step && x.mode === 'audition' && (x.kind === 'triad' ? 'triad' : 'open') === kind && x.key === key && isFinite(x.total) && !isNaN(x.t)).sort((a, b) => a.t - b.t).forEach(x => (by[partOf(x)] = by[partOf(x)] || []).push(x));
+    return Object.fromEntries(Object.entries(by).map(([p, l]) => [p, Math.max(0, Math.min(100, Math.round(bestOf(l).total)))])); }
+  window.dguStudent = { who, get, put, load, store, addr, head, append, flush, lock, NOTES, PLAYS, partOf, week, bestOf, rounds, plays };
+  flush().catch(() => {});
+})();
+</script>
+<script>/* DIAMONDS: students' private sign-in with an emailed code (CJ Dec 26 2026). Owned by the "Build Diamonds leaderboards page" thread. Server: dgu-mail (project files mail/).
+   Inline it after save.js. While the server is in testing only the addresses on its test list can sign in.
+   dguSignin.me()                 -> promise of {id, email, name, nick, notify, coach}, or null when nobody is signed in on this device. Throws when offline.
+   dguSignin.save({name, nick, notify, coach}) -> changes any of those, promise of the new me. Rejects with 'nick' for a nickname that can't be used.
+   dguSignin.out()                -> signs this device out.
+   dguSignin.token()              -> the text to send to our own servers as "Authorization: Bearer <token>" (dgu-coach checks it with dgu-mail). Never show or log it.
+   dguSignin.link({el, onDone})   -> for "I joined with another email": the same two questions, then both emails open the same dashboard. onDone(me).
+   me.confirmed = false: a free student (key of G) whose email nobody checked yet. Fine for the free pages. Paid pages, coaching: call open({el, onDone, email: me.email}) first; the student and all scores stay the same.
+   dguSignin.open({el, onDone, free: true}) -> the free sign-up: one question (email), no code, then onDone(me). An email that is already in use gets the code step.
+   dguSignin.open({el, onDone, email?})   -> draws the two questions (email, code) into el, then onDone(me). A new email is first asked "Have you been here with another email?". Signing in also sets 'dgu-student', so dguSave saves to that student. */
+(function () {
+  if (window.dguSignin) return;
+  const API = 'https://dgu-mail.corban-robbe.workers.dev', TK = 'dgu-token';
+  const get = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }, put = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
+  const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+  async function call(path, body) {
+    const t = get(TK), r = await fetch(API + path, { method: body ? 'POST' : 'GET', cache: 'no-store', headers: { ...(body ? { 'Content-Type': 'application/json' } : {}), ...(t ? { Authorization: 'Bearer ' + t } : {}) }, body: body && JSON.stringify(body) });
+    const j = await r.json(); if (!j.ok) throw j.error || 'bad'; return j;
+  }
+  const keep = me => { put('dgu-student', JSON.stringify({ id: me.id, name: me.nick || me.name || 'Student' })); return me; };
+  async function me() { if (!get(TK)) return null; try { return keep((await call('/me')).me); } catch (e) { if (e !== 'signin') throw e; put(TK, null); put('dgu-student', null); return null; } }
+  const save = async x => keep((await call('/me', { ...x, dev: get('dgu-board-dev') })).me); // dev: this device's Daily Audition scores count as this student's
+  async function out() { try { await call('/signout', {}); } catch (e) {} put(TK, null); put('dgu-student', null); }
+  const SAY = { both: 'Both emails already have their own scores, so they can\u2019t be joined here.', email: 'Please check your email address.', closed: 'Sign-in isn\u2019t open yet.', wait: 'We just sent you a code. Give it a minute, then try again.', many: 'That\u2019s a lot of codes for one day. Please try again tomorrow.', full: 'We\u2019ve reached today\u2019s limit for sign-in emails. Please try again tomorrow.', busy: 'Too many people signed up from this internet connection today. Please try again tomorrow.', gone: 'That one can\u2019t be brought along anymore.', send: 'The email didn\u2019t go out. Please try again in a minute.', code: 'That code didn\u2019t work. Check the newest email, or get a new code.' };
+  const CSS = `
+.dgs{--b:"avenir-next-lt-pro","Avenir Next",Avenir,"Nunito Sans",sans-serif;box-sizing:border-box;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#f1ebe2;font:16px/1.45 Outfit,sans-serif}
+.dgs *{box-sizing:border-box}.dgs form{width:100%;max-width:460px;display:flex;flex-direction:column;align-items:center}
+.dgs h2{margin:0;font-size:28px;line-height:1.2;font-weight:700;text-wrap:balance}.dgs p{margin:10px 0 0;font:17px/1.5 var(--b);color:#d8d0c4;text-wrap:balance}
+.dgs input{width:min(360px,100%);height:56px;margin-top:30px;border:1px solid #3a3a3a;border-radius:12px;background:#1f1f1f;color:#f1ebe2;font:19px var(--b);padding:0 18px;text-align:center;outline:none}
+.dgs input:focus{border-color:#18CEFB}.dgs input[aria-invalid=true]{border-color:#e8c548}.dgs input.s-c{font-size:30px;letter-spacing:.3em;padding-left:calc(18px + .3em)}
+.dgs p.s-m{min-height:26px;margin-top:14px;color:#e8c548}
+.dgs .s-go{margin-top:12px;background:#18CEFB;color:#001218;border:0;border-radius:999px;padding:13px 38px;font:700 17px Outfit,sans-serif;cursor:pointer}.dgs .s-go:hover{background:#6fe0fd}.dgs .s-go:disabled{opacity:.35;cursor:default}
+.dgs .s-l{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin-top:20px}.dgs .s-l button{background:none;border:0;color:#b3a99c;font:16px var(--b);padding:10px 12px;min-height:44px;cursor:pointer}.dgs .s-l button:hover{color:#f1ebe2}
+.dgs button:focus-visible{outline:3px solid #18CEFB;outline-offset:3px}`;
+  const open = o => run(o, false), link = o => run(o, true);
+  function run({ el, onDone, free, email: given }, join) {
+    if (!document.getElementById('dgs-css')) { const s = document.createElement('style'); s.id = 'dgs-css'; s.textContent = CSS; document.head.appendChild(s); }
+    el.innerHTML = '<div class="dgs"></div>'; const box = el.firstChild; let email = given || '', step = 'email', busy = false;
+    const say = (t, bad) => { box.querySelector('.s-m').textContent = t; const i = box.querySelector('input'); if (!i) return; i.toggleAttribute('aria-invalid', false); if (bad) { i.setAttribute('aria-invalid', 'true'); i.focus(); } };
+    const draw = () => {
+      box.innerHTML = step === 'email'
+        ? `<form novalidate><h2>${join ? 'What is your other email?' : 'What is your email?'}</h2><p>${join ? 'We\u2019ll send a code to that one too. Then both emails open the same dashboard.' : free ? 'No password needed.' : 'We\u2019ll send you a code to sign in. No password needed.'}</p><input type="email" aria-label="Your email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="120" value="${esc(email)}"><p class="s-m" role="alert"></p><button class="s-go">${free && !join ? 'Continue' : 'Send my code'}</button></form>`
+        : `<form novalidate><h2>${known ? 'You\u2019ve been here before' : 'Type your code'}</h2><p>We sent 6 numbers to ${esc(email)}.</p><input class="s-c" type="text" inputmode="numeric" autocomplete="one-time-code" aria-label="Your code" maxlength="7"><p class="s-m" role="alert"></p><button class="s-go">Sign in</button><div class="s-l"><button type="button" data-a="new">Get a new code</button><button type="button" data-a="back">Use another email</button></div></form>`;
+      box.querySelector('input').focus({ preventScroll: true });
+    };
+    const work = async f => { if (busy) return; busy = true; const b = box.querySelector('.s-go'); b.disabled = true; try { await f(); } catch (e) { say(SAY[e] || 'No connection. Please try again.', e === 'email' || e === 'code'); } busy = false; b.disabled = false; };
+    // a new email: maybe the same person under another one (bought Diamonds with one email, joined the Dojo with another)
+    const asked = m => { step = 'new'; box.innerHTML = `<form novalidate><h2>Have you been here with another email?</h2><p>If you have, we\u2019ll bring your scores along.</p><p class="s-m" role="alert"></p><button class="s-go">No, I\u2019m new</button><div class="s-l"><button type="button" data-a="old">Yes, use my other email</button></div></form>`; mine = m; };
+    // free scores that may be theirs. Asked, because someone else may have typed this email.
+    const offer = r => { step = 'found'; got = r; mine = r.me; const f = r.found; box.innerHTML = `<form novalidate><h2>${f.nick ? `Are you ${esc(f.nick)}?` : 'Is this yours?'}</h2><p>${f.here ? 'Someone used the free program on this device' : 'Someone started the free program with this email'} on ${new Date(f.at).toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}. If that was you, we\u2019ll bring your scores along.</p><p class="s-m" role="alert"></p><button class="s-go">Yes, that\u2019s me</button><div class="s-l"><button type="button" data-a="not">No, that\u2019s not me</button></div></form>`; };
+    const after = async (r, was) => { if (r.found) { from = r.found.here ? was : ''; return offer(r); } if (r.fresh) return asked(r.me); if (onDone) await onDone(r.me); };
+    let got = null, from = '', known = false, mine = null; const send = () => call('/signin', { email });
+    box.addEventListener('submit', e => { e.preventDefault(); const v = step === 'new' || step === 'found' ? '' : box.querySelector('input').value.trim(); work(async () => {
+      if (step === 'found') { const j = await call('/claim', { u: got.found.u, yes: true, ...(from ? { from } : {}) }); keep(j.me); if (onDone) await onDone(j.me); return; }
+      if (step === 'new') { if (onDone) await onDone(mine); return; }
+      if (step === 'email') { email = v; if (!/^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$/.test(v)) throw 'email';
+        if (free && !join) { try { const j = await call('/start', { email }); put(TK, j.token); keep(j.me); if (onDone) await onDone(j.me); return; } catch (e) { if (e !== 'code') throw e; known = true; } }
+        await send(); step = 'code'; return draw(); }
+      if (v.replace(/\D/g, '').length !== 6) throw 'code';
+      const was = get(TK), r = await call('/verify', { email, code: v, ...(join ? { link: true } : {}) }); if (r.token) put(TK, r.token); keep(r.me); await after(r, was);
+    }); });
+    box.addEventListener('input', () => { say(''); const i = box.querySelector('.s-c'); if (i && i.value.replace(/\D/g, '').length === 6) box.querySelector('form').requestSubmit(); });
+    box.addEventListener('click', e => { const a = e.target.dataset && e.target.dataset.a; if (!a || busy) return; if (a === 'old') { join = true; known = false; email = ''; step = 'email'; return draw(); } if (a === 'back') { step = 'email'; known = false; return draw(); } if (a === 'not') return work(async () => { await call('/claim', { u: got.found.u, yes: false }); await after({ ...got, found: null }); }); work(async () => { await send(); say('A new code is on its way.'); }); });
+    draw();
+  }
+  window.dguSignin = { me, save, out, open, link, token: () => get(TK) };
+})();
+</script>
+<script>/* DIAMONDS: the intake form (CJ Dec 26 2026). Owned by the "Build Diamonds intake form" thread. Needs save.js (dguStudent).
+   dguIntake.open({el, profile, onDone, onCancel}) draws into el. No profile = first visit, one question per screen. With a profile = every answer on one page, to change.
+   account: {email, name, nick, notify} = the student is signed in with an emailed code: the email is not asked, the notification checkbox sits with the nickname, nothing is written to
+   'dgu-contact', and onDone(profile, {name, notify}) gets the private answers. Rejecting with 'nick' goes back to the nickname.
+   free: ['G','C'] (only with account) = the free version: these keys are always picked, no notification checkbox, and onDone(profile, {name}) leaves an earlier choice alone.
+   Without account (the test page), onDone(profile) gets {nick, status:'band'|'audition', keys:['G','C'], at}. It never gets the name, email or email permission: /profile can be read by anyone,
+   so those stay on this device (localStorage 'dgu-contact') until students have a private sign-in. onDone may return a promise; a rejected one shows a retry message. */
+(function () {
+  if (window.dguIntake) return;
+  const D = window.dguStudent, CK = 'dgu-contact';
+  const KEYS = [['A', 'G capo 2'], ['Bb', 'G capo 3'], ['B', 'G capo 4'], ['C', ''], ['Db', 'C capo 1'], ['D', ''], ['Eb', 'D capo 1'], ['E', ''], ['F', 'E capo 1'], ['Gb', 'E capo 2'], ['G', ''], ['Ab', 'G capo 1']], NAMES = KEYS.map(k => k[0]);
+  const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'), tidy = t => String(t || '').replace(/\s+/g, ' ').trim();
+  const person = (x, y, s) => `<circle cx="${x}" cy="${y}" r="${5.5 * s}"/><path d="M${x - 10 * s} ${y + 23 * s}v${-5 * s}a${10 * s} ${10 * s} 0 0 1 ${20 * s} 0v${5 * s}"/>`;
+  const svg = i => `<svg viewBox="0 0 84 54" width="84" height="54" aria-hidden="true" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${i}</svg>`;
+  const BAND = svg(`<g stroke="#8a8178">${person(15, 19, .95)}${person(69, 19, .95)}</g><g stroke="#18CEFB">${person(42, 17, 1.25)}</g>`);
+  const AUD = svg(`<path d="M34 3 17 50h50L50 3z" fill="#fff" fill-opacity=".09" stroke="none"/><path d="M35 3h14" stroke="#8a8178"/><g stroke="#18CEFB">${person(42, 20, 1.15)}</g>`);
+  const CSS = `
+.dgi{--b:"avenir-next-lt-pro","Avenir Next",Avenir,"Nunito Sans",sans-serif;box-sizing:border-box;min-height:calc(100dvh / var(--z,1));zoom:var(--z,1);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;text-align:center;color:#f1ebe2;font:16px/1.45 Outfit,sans-serif}
+.dgi *{box-sizing:border-box}.dgi form{width:100%;max-width:640px;display:flex;flex-direction:column;align-items:center}
+.dgi h2{margin:0;font-size:26px;line-height:1.2;font-weight:600;text-wrap:balance}.dgi .in-sub{margin:8px 0 0;font:17px/1.45 var(--b);color:#d8d0c4;text-wrap:balance}
+.dgi .in-f{width:100%;display:flex;flex-direction:column;align-items:center;margin-top:30px}
+.dgi input[type=text],.dgi input[type=email]{width:min(360px,100%);height:54px;border:1px solid #3a3a3a;border-radius:12px;background:#1f1f1f;color:#f1ebe2;font:19px var(--b);padding:0 18px;text-align:center;outline:none}
+.dgi input[type=text]:focus,.dgi input[type=email]:focus{border-color:#18CEFB}.dgi input[aria-invalid=true]{border-color:#e8c548}
+.dgi .in-ck{display:flex;align-items:center;gap:12px;margin-top:22px;min-height:44px;cursor:pointer;font:17px/1.4 var(--b);color:#f1ebe2;text-align:left}
+.dgi .in-ck input{appearance:none;-webkit-appearance:none;flex:none;width:26px;height:26px;margin:0;border:2px solid #8a8178;border-radius:7px;cursor:pointer;display:grid;place-items:center}
+.dgi .in-ck input:checked{background:#18CEFB;border-color:#18CEFB}.dgi .in-ck input:checked::before{content:"";width:7px;height:13px;margin-top:-3px;border:solid #001218;border-width:0 3px 3px 0;transform:rotate(42deg)}
+.dgi .in-two{display:grid;grid-template-columns:repeat(2,minmax(0,210px));gap:14px;justify-content:center;width:100%}
+.dgi .in-o{background:rgba(255,255,255,.055);border:0;border-radius:12px;color:inherit;font:600 17px/1.25 Outfit,sans-serif;cursor:pointer;transition:background .15s}
+.dgi .in-two .in-o{display:flex;flex-direction:column;align-items:center;gap:14px;padding:22px 12px 18px;text-wrap:balance}
+.dgi .in-o:disabled{cursor:default}.dgi .in-o:hover{background:rgba(255,255,255,.13)}.dgi .in-o[aria-pressed=true]{background:rgba(24,206,251,.24)}
+.dgi .in-ks{display:grid;grid-template-columns:repeat(6,minmax(0,92px));gap:8px;justify-content:center;width:100%}
+.dgi .in-ks .in-o{min-height:70px;padding:9px 2px 8px;font-size:24px;display:flex;flex-direction:column;align-items:center;justify-content:center}.dgi .in-ks small{font:14px/1.3 var(--b);color:#c9c0b4;white-space:nowrap}.dgi .in-ks small:empty{display:none}
+.dgi .in-acc{font-size:.62em;position:relative;top:-.42em;margin-left:-.02em}
+.dgi .in-msg{min-height:26px;margin:14px 0 0;font:17px/1.5 var(--b);color:#e8c548}
+.dgi .in-ends{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px}
+.dgi .in-nx{background:#18CEFB;color:#001218;border:0;border-radius:999px;padding:13px 36px;font:700 17px Outfit,sans-serif;cursor:pointer}.dgi .in-nx:hover{background:#6fe0fd}.dgi .in-nx:disabled{opacity:.35;cursor:default}
+.dgi .in-bk{background:none;border:0;border-radius:999px;color:#b3a99c;font:16px var(--b);padding:12px 18px;min-height:44px;cursor:pointer}.dgi .in-bk:hover{color:#f1ebe2}
+.dgi button:focus-visible,.dgi .in-ck input:focus-visible{outline:3px solid #18CEFB;outline-offset:3px}
+.dgi .in-ds{display:flex;gap:9px;margin-top:30px}.dgi .in-ds i{width:8px;height:8px;border-radius:50%;background:#3a3a3a}.dgi .in-ds .in-on{background:#18CEFB}
+.dgi.in-all{justify-content:flex-start}.dgi.in-all h1{margin:0;font-size:28px;line-height:1.2;font-weight:700}.dgi.in-all h2{font-size:20px}.dgi.in-all .in-sub{font-size:16px;margin-top:4px}.dgi.in-all .in-f{margin-top:12px}.dgi.in-all section{width:100%;margin-top:34px}.dgi.in-all .in-ck{margin-top:12px}
+@media(max-width:560px){.dgi .in-ks{grid-template-columns:repeat(4,minmax(0,1fr))}.dgi .in-ks small{font-size:13px}}`;
+  const letter = k => k[0] + (k[1] ? '<span class="in-acc">\u266d</span>' : '');
+  const list = l => l.length < 3 ? l.join(' and ') : l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1];
+  const NOTIFY = a => `<label class="in-ck"><input type="checkbox" data-k="notify"${a.notify ? ' checked' : ''}>Email me leaderboard notifications</label>`;
+  const Q = {
+    name: { q: () => 'What is your name?', f: a => `<input type="text" data-k="name" aria-label="Your name" autocomplete="name" maxlength="80" value="${esc(a.name)}">`, bad: a => tidy(a.name) ? '' : 'Please type your name.' },
+    email: { q: () => 'What is your email?', f: a => `<input type="email" data-k="email" aria-label="Your email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="120" value="${esc(a.email)}">${NOTIFY(a)}`, bad: a => /^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$/.test(tidy(a.email)) ? '' : 'Please check your email address.' },
+    nick: { q: () => 'Pick a nickname', sub: () => 'This is the name everyone sees on the site.', f: a => `<input type="text" data-k="nick" aria-label="Your nickname" autocomplete="off" maxlength="20" value="${esc(a.nick)}">${a.signed && !a.free.length ? NOTIFY(a) : ''}`, bad: a => tidy(a.nick).length > 1 && /[\p{L}\p{N}]/u.test(a.nick) ? '' : 'Please pick a nickname with at least 2 letters.' },
+    status: { q: () => 'Are you in a band?', f: a => `<div class="in-two">${[['band', 'I\u2019m in a band', BAND], ['audition', 'I\u2019m auditioning for a band', AUD]].map(([v, t, i]) => `<button type="button" class="in-o" data-s="${v}" aria-pressed="${a.status === v}">${i}<span>${t}</span></button>`).join('')}</div>`, bad: a => a.status ? '' : 'Please pick one.' },
+    keys: { q: a => a.status === 'audition' ? 'Which keys does the band play in?' : 'Which keys does your band play in?', sub: a => a.free.length ? `Start free in ${list(a.free.map(letter))}. Your other keys open when you get Diamonds.` : 'You\u2019ll practice and be scored in these keys. You can change them anytime.', f: a => `<div class="in-ks">${KEYS.map(([k, c]) => `<button type="button" class="in-o" data-key="${k}" aria-pressed="${a.keys.includes(k)}"${a.free.includes(k) ? ' disabled' : ''}><span>${letter(k)}</span><small>${a.free.includes(k) ? 'Free' : c}</small></button>`).join('')}</div>`, bad: a => a.keys.length ? '' : 'Pick at least one key.' }
+  }, ALL = Object.keys(Q);
+  const contact = id => { const c = D.get(CK); return c && c.id === id ? c : null; };
+  function open({ el, profile, account, free, onDone, onCancel }) {
+    const ORDER = account ? ALL.filter(k => k !== 'email') : ALL, tell = o => Object.fromEntries(Object.entries(o || {}).filter(([, v]) => v != null && v !== ''));
+    const id = (D.who() || {}).id, c = account ? null : contact(id), edit = !!profile, a = { name: '', email: '', notify: false, nick: '', status: '', keys: [], ...(c || {}), ...tell(account), ...tell(profile), signed: !!account, free: account ? [].concat(free || []).filter((k, i, l) => NAMES.includes(k) && l.indexOf(k) === i) : [] };
+    a.keys = (Array.isArray(a.keys) ? a.keys : []).filter(k => NAMES.includes(k)); a.free.forEach(k => a.keys.includes(k) || a.keys.push(k));
+    // changing answers on another device: name and email were never sent there, so leaving both empty is fine
+    const bad = k => edit && !c && !account && (k === 'name' || k === 'email') && !tidy(a.name) && !tidy(a.email) ? '' : Q[k].bad(a);
+    let at = 0, saving = false;
+    if (!document.getElementById('dgi-css')) { const s = document.createElement('style'); s.id = 'dgi-css'; s.textContent = CSS; document.head.appendChild(s); }
+    el.innerHTML = ''; const box = document.createElement('div'); box.className = 'dgi' + (edit ? ' in-all' : ''); el.appendChild(box);
+    const size = () => { if (!box.isConnected) return removeEventListener('resize', size); const z = edit ? 1 : Math.max(1, Math.min(1.6, innerWidth / 800, innerHeight / 560)), s = getComputedStyle(el); box.style.setProperty('--z', z.toFixed(3)); box.style.minHeight = Math.floor((innerHeight - parseFloat(s.paddingTop) - parseFloat(s.paddingBottom)) / z) + 'px'; }; // one question fills the window exactly, inside the page's own margins
+    addEventListener('resize', size); size();
+    const q = (k, h) => `<h${h} id="dgi-${k}">${Q[k].q(a)}</h${h}>${Q[k].sub ? `<p class="in-sub">${Q[k].sub(a)}</p>` : ''}<div class="in-f" role="group" aria-labelledby="dgi-${k}">${Q[k].f(a)}</div>`;
+    const draw = () => {
+      box.innerHTML = edit
+        ? `<form novalidate><h1>Your info</h1>${ORDER.map(k => `<section>${q(k, 2)}</section>`).join('')}<p class="in-msg" role="alert"></p><div class="in-ends"><button type="button" class="in-bk">Cancel</button><button class="in-nx">Save</button></div></form>`
+        : `<form novalidate>${q(ORDER[at], 2)}<p class="in-msg" role="alert"></p><div class="in-ends">${at ? '<button type="button" class="in-bk">\u2039 Back</button>' : ''}<button class="in-nx">${at === ORDER.length - 1 ? 'Done' : 'Next'}</button></div><div class="in-ds" role="img" aria-label="Question ${at + 1} of ${ORDER.length}">${ORDER.map((_, i) => `<i${i <= at ? ' class="in-on"' : ''}></i>`).join('')}</div></form>`;
+      scrollTo(0, 0); if (!edit) { const i = box.querySelector('input'); if (i) i.focus({ preventScroll: true }); }
+    };
+    const say = (t, k) => { box.querySelector('.in-msg').textContent = t; const i = k && box.querySelector(`input[data-k=${k}]`); if (i) { i.setAttribute('aria-invalid', 'true'); i.focus(); } };
+    const next = async () => {
+      if (saving) return;
+      for (const k of edit ? ORDER : [ORDER[at]]) { const m = bad(k); if (m) return say(m, k); }
+      if (!edit && at < ORDER.length - 1) { at++; return draw(); }
+      const p = { nick: tidy(a.nick), status: a.status, keys: NAMES.filter(k => a.keys.includes(k)), at: new Date().toISOString() }, b = box.querySelector('.in-nx');
+      if (!account && (tidy(a.email) || c)) D.put(CK, { id, name: tidy(a.name), email: tidy(a.email), notify: !!a.notify, at: p.at });
+      saving = true; b.disabled = true;
+      try { await (account ? onDone(p, a.free.length ? { name: tidy(a.name) } : { name: tidy(a.name), notify: !!a.notify }) : onDone(p)); } catch (e) {
+        if (account && (e === 'nick' || (e && e.message === 'nick'))) { if (!edit) { at = ORDER.indexOf('nick'); draw(); } say('That nickname can\u2019t be used. Please pick another.', 'nick'); }
+        else say('That did not save. Check your connection and try again.');
+      }
+      saving = false; b.disabled = false;
+    };
+    box.addEventListener('submit', e => { e.preventDefault(); next(); });
+    box.addEventListener('input', e => { const i = e.target, k = i.dataset.k; if (!k) return; a[k] = i.type === 'checkbox' ? i.checked : i.value; i.removeAttribute('aria-invalid'); say(''); });
+    box.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b || saving) return;
+      if (b.classList.contains('in-bk')) { if (edit) { if (onCancel) onCancel(); } else { at--; draw(); } return; }
+      if (b.dataset.s) { a.status = b.dataset.s; box.querySelectorAll('[data-s]').forEach(x => x.setAttribute('aria-pressed', x === b)); const h = box.querySelector('#dgi-keys'); if (h) h.textContent = Q.keys.q(a); say(''); if (!edit) { at++; draw(); } }
+      if (b.dataset.key) { const k = b.dataset.key, on = !a.keys.includes(k); a.keys = on ? [...a.keys, k] : a.keys.filter(x => x !== k); b.setAttribute('aria-pressed', on); say(''); }
+    });
+    draw();
+  }
+  window.dguIntake = { open, contact };
+})();
+</script>
+<script>/* DIAMONDS: the Coaching tab (CJ Dec 26 2026). Owned by the "Build weekly coaching with CJ" thread; build-app.py joins it into the dashboard.
+   dguCoach.open(el, {id, name, keys, kinds, scores:{1..4}, last:[{at, step, key, kind, total}]}) draws the tab, close() lets go of the mic, reset(id) clears a student.
+   A student who has joined picks one of three auditions, Pitch, Speed or Timing (CJ Dec 27: not Memory); it opens over the page (coach1-3.html, made from the live steps by coaching/mkcoach.py) and hands its recording back through dguCoach.from().
+   TEST VERSION: nothing is uploaded and nothing is for sale. Recordings (IndexedDB 'dgu-coach'), test replies and the pretend "joined" switch stay on this device. */
+(function () {
+  if (window.dguCoach) return;
+  const D = window.dguStudent, SK = 'dgu-coach', ASK = 60, REPLY = 300, PRICE = '$40', STEPS = ['Pitch', 'Speed', 'Timing', 'Memory'], BASE = 'https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/e957824895ea27bac22d44ad11690b99346a58bd/diamonds/simple/', TESTERS = ['test-student', 'claude-check'];
+  const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+  const key = k => esc(k[0]) + (k[1] === 'b' || k[1] === '#' ? `<span class="acc">${k[1] === 'b' ? '\u266d' : '\u266f'}</span>` : '');
+  const col = s => s >= 90 ? '#18CEFB' : s >= 70 ? '#4ade80' : s >= 50 ? '#e8c548' : '#ff5c5c', two = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+  const long = t => new Date(t).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+  // CJ Dec 26: again 7 days after the last one (the server's own answer, next, wins). CJ Dec 27: a simple date without a clock time, so it opens when that day begins
+  const opens = x => new Date(x.next || x.at + 7 * 864e5).setHours(0, 0, 0, 0);
+  const ic = p => `<svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" fill="none" stroke="#18CEFB" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+  const MIC = ic('<rect x="18" y="6" width="12" height="22" rx="6"/><path d="M11 23a13 13 0 0 0 26 0M24 36v6M17 42h14"/>'), PLAYING = ic('<path d="M41 7 27 21M37 5l6 6"/><path d="M27 21c-3-3-7-3-9 0-1.500 2.200-3 2.600-5 3-6 1.200-8.500 8-4 13s12 3 13.500-3c.5-2 1-3.500 3-5 3-2.200 3.500-5.500 1.500-8z"/><circle cx="19" cy="30" r="3.200"/>'), CHAT = ic('<path d="M7 10h34v23H22l-9 8v-8H7z"/><path d="M15 19h18M15 25h11"/>');
+  // the auditions they can record. CJ Dec 27: Memory isn't of any help here, only steps 1, 2 and 3
+  const s4 = p => `<svg viewBox="0 0 48 48" width="52" height="52" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+  const CSS = `
+.dgc{max-width:860px;margin:0 auto;--b:var(--body)}.dgc h2{margin:0;font-size:32px;line-height:1.2;text-align:center}.dgc p{margin:0}
+.dgc .lead{max-width:620px;margin:14px auto 0;font:20px/1.55 var(--b);color:var(--soft);text-align:center;text-wrap:balance}
+.dgc-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin:36px 0 40px;text-align:center}.dgc-3 b{display:block;margin:12px 0 6px;font-size:21px;font-weight:600}.dgc-3 span{display:block;font:17px/1.5 var(--b);color:var(--soft);text-wrap:balance}
+.dgc-3 .plus{position:relative}.dgc-3 .plus:before{content:"+";position:absolute;left:-12px;top:2px;transform:translateX(-50%);font-size:34px;line-height:1.2;font-weight:600;color:var(--fg)}.dgc-n{display:inline-grid;place-items:center;width:30px;height:30px;margin-right:12px;border-radius:50%;background:var(--brand);color:#001218;font-size:18px;font-weight:700;line-height:1;vertical-align:3px}
+.dgc-box{background:var(--card);border-radius:18px;padding:30px 28px;margin-top:22px;text-align:center}.dgc-box h3{margin:0;font-size:23px;font-weight:600}
+.dgc .sub{margin-top:8px;font:17px/1.5 var(--b);color:var(--muted);text-wrap:balance}.dgc .warn{color:#e8c548}
+.dgc-rec{width:92px;height:92px;margin:24px auto 0;border-radius:50%;border:3px solid #6b6359!important;display:grid;place-items:center}.dgc-rec i{width:62px;height:62px;border-radius:50%;background:#ff5c5c;transition:.15s}.dgc-rec:hover{border-color:var(--fg)!important}.dgc-rec.on i{width:34px;height:34px;border-radius:8px}.dgc-rec:disabled{opacity:.32;cursor:default;border-color:#6b6359!important}
+.dgc-rl{margin-top:12px;font-size:18px;font-weight:700;letter-spacing:.06em}.dgc-voice{position:relative;padding-bottom:34px}.dgc-voice h3 small{margin-left:6px;font:17px var(--b);color:var(--muted)}.dgc-voice .dgc-rec{margin-top:26px}.dgc-rec:disabled+.dgc-rl{opacity:.5}.dgc-send{margin-top:34px}.dgc-send .go{font-size:20px;padding:15px 40px}
+.dgc-ic{position:absolute;top:22px;right:22px;padding:9px 7px;border-radius:9px;color:var(--brand)}.dgc-ic:hover,.dgc-ic[aria-expanded=true]{background:rgba(24,206,251,.12)}.dgc-pop{position:absolute;z-index:5;top:70px;right:22px;width:min(340px,calc(100% - 44px));padding:22px 20px;border-radius:14px;background:#262626;box-shadow:0 14px 44px rgba(0,0,0,.75);text-align:left}.dgc-pop h3{margin:0 0 12px;font-size:19px}.dgc-pop button{display:block;width:100%;min-height:46px;padding:10px 14px;border-radius:10px;font:17px/1.4 var(--b);color:var(--soft);text-align:left;overflow-wrap:anywhere}.dgc-pop button:hover{background:#333}.dgc-pop button[aria-pressed=true]{color:var(--brand);font-weight:600}
+.dgc-ok{padding:44px 24px 46px;text-align:center}.dgc-ok>i{display:grid;place-items:center;width:84px;height:84px;margin:0 auto;border-radius:50%;background:var(--brand)}.dgc-ok h3{margin:22px 0 0;font-size:36px}.dgc-ok p{margin:12px 0 0;font:21px/1.5 var(--b);color:var(--fg)}.dgc-ok .to{margin-top:30px}.dgc-ok .to span{display:block;font:17px var(--b);color:var(--muted)}.dgc-ok .to b{display:block;margin-top:6px;font:600 24px/1.35 var(--b);color:var(--brand);overflow-wrap:anywhere}
+.dgc-t{margin-top:14px;font-size:26px;font-weight:600;font-variant-numeric:tabular-nums}.dgc-lv{width:220px;max-width:100%;height:6px;margin:12px auto 0;border-radius:3px;background:#3b3b3b;overflow:hidden}.dgc-lv i{display:block;height:100%;width:0;background:var(--brand)}
+.dgc-pl{display:flex;align-items:center;gap:16px;max-width:520px;margin:22px auto 0}.dgc-pl button{flex:none;width:54px;height:54px;border-radius:50%;background:#333;display:grid;place-items:center}.dgc-pl button:hover{background:#444}.dgc-pl svg{fill:var(--fg)}.dgc-pl .bar{flex:1;height:6px;border-radius:3px;background:#3b3b3b;overflow:hidden}.dgc-pl .bar i{display:block;height:100%;width:0;background:var(--brand)}.dgc-pl span{flex:none;min-width:42px;font:17px var(--b);color:var(--soft);font-variant-numeric:tabular-nums}
+.dgc-ends{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px 16px;margin-top:26px}.dgc .go{border:0;letter-spacing:.02em}.dgc .q{min-height:44px;padding:10px 20px;border-radius:999px;font:600 17px var(--b);color:var(--soft)}.dgc .q:hover{background:#2e2e2e;color:var(--fg)}
+.dgc-hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px 26px}.dgc-hd .pr{font-size:32px;line-height:1.2;font-weight:700;color:var(--brand);white-space:nowrap}.dgc-hd .pr small{font-size:.62em;font-weight:500;color:var(--soft)}.dgc-hd .go{padding:11px 28px}
+.dgc-cj{text-align:left;padding:30px 34px}.dgc-cj .fr{font-size:18px;font-weight:600;color:var(--brand)}.dgc-cj .fr span{float:right;font:16px var(--b);color:var(--muted)}.dgc-cj .m{margin-top:16px;font:20px/1.6 var(--b);white-space:pre-wrap;overflow-wrap:anywhere}.dgc-nx{margin-top:24px;padding-top:20px;border-top:1px solid #3a3a3a}.dgc-nx b{display:block;font-size:18px;font-weight:600;color:var(--brand)}.dgc-nx p{margin-top:6px;font:20px/1.55 var(--b);white-space:pre-wrap;overflow-wrap:anywhere}
+.dgc h4{margin:44px 0 0;font-size:20px;font-weight:600;color:var(--soft)}
+.dgc label{display:block;margin-top:24px;font-size:18px;font-weight:600;text-align:left}.dgc textarea{display:block;width:100%;min-height:110px;margin-top:10px;resize:vertical;border:1px solid #3a3a3a;border-radius:14px;background:#161616;color:var(--fg);font:18px/1.6 var(--b);padding:14px 18px;field-sizing:content}.dgc textarea.s{min-height:62px}.dgc textarea::placeholder{color:#a0978b}.dgc textarea:focus{outline:none;border-color:var(--brand)}
+.dgc-sc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:24px;text-align:center}.dgc-sc span{display:block;font:16px var(--b);color:var(--soft)}.dgc-sc b{font-size:32px;line-height:1.25}
+.dgc-test{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 14px;margin-top:52px;font:15px var(--b);color:var(--muted)}.dgc-test .tog button{padding:7px 15px;min-height:38px;font:600 15px var(--b)}
+.dgc-tr{margin-top:26px;text-align:center;font:19px/1.5 var(--b);color:var(--soft)}.dgc-tr b{display:block;margin-top:4px;font-size:34px;line-height:1.3;font-weight:700;color:var(--fg)}.dgc-tr .yes{color:var(--brand);font-size:24px}
+.dgc-wk{margin-top:12px;border-radius:14px;background:#1f1f1f;text-align:center}.dgc-wk summary{display:flex;align-items:center;gap:14px;padding:18px 24px;cursor:pointer;list-style:none;font:18px/1.4 var(--b);color:var(--fg);border-radius:14px}.dgc-wk summary::-webkit-details-marker{display:none}.dgc-wk summary:hover{background:#292929}.dgc-wk summary span{flex:1;text-align:left}.dgc-wk summary b{font-weight:600}.dgc-wk summary svg{width:16px;height:16px;color:var(--muted);transition:transform .15s}.dgc-wk[open] summary svg{transform:rotate(180deg)}.dgc-wk>div{padding:4px 24px 30px}.dgc-wk .dgc-cj{margin-top:28px;background:#2a2a2a;text-align:left}
+.dgc-tot{margin-top:12px;font-size:52px;line-height:1.1;font-weight:700}.dgc-tot small{font-size:.5em;font-weight:500}.dgc-ask{position:relative;margin-top:30px;padding-top:26px;border-top:1px solid #3a3a3a}
+.dgc .out{background:#333;color:var(--fg);border-radius:999px;padding:12px 26px;min-height:48px;font:600 17px var(--b);margin-top:18px}.dgc .out:hover{background:#444}.dgc-full{position:fixed;inset:0;z-index:50;background:#111;display:grid;place-items:center;text-align:center;font:19px/1.5 var(--body);color:var(--soft)}.dgc-full iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#111}
+@media(max-width:620px){.dgc-3{grid-template-columns:minmax(0,1fr);gap:26px}.dgc-3 .plus{padding-top:44px}.dgc-3 .plus:before{left:50%;top:-12px}.dgc-box,.dgc-cj{padding:24px 20px}.dgc h2{font-size:27px}.dgc-cj .fr span{float:none;display:block;margin-top:2px}}`;
+
+  // recordings live in IndexedDB; if the browser refuses, they stay in memory until the page closes
+  const mem = {}; let dbp;
+  const db = () => dbp || (dbp = new Promise((ok, no) => { const r = indexedDB.open('dgu-coach', 1); r.onupgradeneeded = () => r.result.createObjectStore('takes'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }));
+  const tx = async (mode, f) => { const d = await db(); return new Promise((ok, no) => { const t = d.transaction('takes', mode), r = f(t.objectStore('takes')); t.oncomplete = () => ok(r && r.result); t.onerror = t.onabort = () => no(t.error); }); };
+  const keep = async (k, v) => { mem[k] = v; try { await tx('readwrite', s => s.put(v, k)); } catch (e) {} }, take = async k => { if (mem[k]) return mem[k]; try { return await tx('readonly', s => s.get(k)); } catch (e) { return null; } }, drop = async k => { delete mem[k]; try { await tx('readwrite', s => s.delete(k)); } catch (e) {} };
+
+  let el = null, I = null, T = null, rec = null, msg = '', nudge = false, starting = 0, player = null, url = '';
+  const fresh = id => ({ id, joined: false, side: 'me', draft: null, list: [] });
+  const read = id => { const s = D.get(SK); return s && s.id === id && Array.isArray(s.list) ? s : fresh(id); }, newer = (a, b) => b && (!a || b.at > a.at), save = () => { const s = D.get(SK); // CJ's tool may have answered while this tab was open: never write over a newer reply
+    if (s && s.id === T.id && Array.isArray(s.list)) s.list.forEach(x => { const m = T.list.find(q => q.id === x.id); if (m && newer(m.reply, x.reply)) { m.reply = x.reply; delete m.dr; delete mem[x.id + '-reply']; } }); D.put(SK, T); }, tester = () => TESTERS.includes(I.id);
+  const dk = () => I.id + '-draft', KIND = { open: 'Open Chords', triad: 'Triads' };
+  const about = w => [KIND[w.kind], w.shape, 'Key of ' + key(w.key), w.part && 'Play-along ' + esc(w.part.replace('+ ', 'with '))].filter(Boolean).join(' \u00b7 ');
+  const score = w => `<div class="dgc-tot" style="color:${col(w.total)}">${w.total}<small>%</small></div>`;
+
+  const PLAY = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>', PAUSE = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
+  const playerUI = (k, dur) => `<div class="dgc-pl" data-k="${esc(k)}" data-dur="${dur}"><button data-c="play" aria-label="Play the recording">${PLAY}</button><div class="bar"><i></i></div><span>${two(dur)}</span></div>`;
+  function hush() { if (player) { player.a.pause(); player.a.removeAttribute('src'); const b = player.box; if (b.isConnected) { b.querySelector('button').innerHTML = PLAY; b.querySelector('button').setAttribute('aria-label', 'Play the recording'); b.querySelector('.bar i').style.width = 0; b.querySelector('span').textContent = two(+b.dataset.dur); } player = null; } if (url) { URL.revokeObjectURL(url); url = ''; } }
+  async function play(box) {
+    const b = box.querySelector('button'), face = on => { b.innerHTML = on ? PAUSE : PLAY; b.setAttribute('aria-label', on ? 'Pause' : 'Play the recording'); };
+    if (player && player.box === box) { if (player.a.paused) { player.a.play().then(() => face(true)).catch(() => {}); } else { player.a.pause(); face(false); } return; }
+    hush(); const x = await take(box.dataset.k); if (!box.isConnected) return;
+    if (!x) { box.querySelector('span').textContent = 'Not on this device'; return; }
+    url = URL.createObjectURL(x.blob); const a = new Audio(url), me = player = { a, box }, dur = +box.dataset.dur;
+    const tick = () => { if (player !== me) return; box.querySelector('.bar i').style.width = Math.min(100, a.currentTime / dur * 100) + '%'; box.querySelector('span').textContent = two(a.currentTime); if (!a.ended) requestAnimationFrame(tick); };
+    a.onended = () => { if (player === me) hush(); }; a.play().then(() => { face(true); tick(); }).catch(() => { if (player === me) { hush(); box.querySelector('span').textContent = 'Could not play'; } });
+  }
+
+  // the voice question (student, up to a minute) and the test version of CJ's reply
+  let where = null, devs = []; // where = 'ask' or 'reply:<id>'
+  const roleMax = () => where === 'ask' ? ASK : REPLY, VOICE = /built-?in|macbook|imac|internal|webcam|camera|microphone array|iphone|airpods|headset|\bmic/i;
+  const findDevs = async () => { try { devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput' && d.label && d.deviceId && d.deviceId !== 'default' && d.deviceId !== 'communications'); } catch (e) { devs = []; } };
+  const picked = () => { const w = D.get('dgu-coach-mic'); return devs.find(d => d.deviceId === w) || (T.side === 'cj' ? null : devs.find(d => VOICE.test(d.label))) || null; }; // a question is spoken, so it starts on the computer's own mic, not on the guitar's input
+  const IFACE = '<svg viewBox="0 0 32 24" width="30" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="1.500" y="4.500" width="29" height="15" rx="3.500"/><circle cx="9" cy="12" r="3.600"/><circle cx="19.500" cy="12" r="3.600"/><line x1="26.500" y1="9" x2="26.500" y2="15"/></svg>', tidy = l => esc(l.replace(/\s*\([0-9a-f]{4}:[0-9a-f]{4}\)$/i, ''));
+  let pop = false; // CJ Dec 27: the voice part was too cluttered, so the input is only an icon in the corner
+  const inputs = () => { if (devs.length < 2) return ''; const p = picked() || devs[0]; return `<button class="dgc-ic" data-c="pop" aria-expanded="${pop}" aria-label="Input: ${tidy(p.label)}" title="Input: ${tidy(p.label)}">${IFACE}</button>${pop ? `<div class="dgc-pop" role="dialog" aria-label="Input"><h3>Input</h3>${devs.map(d => `<button data-c="mic" data-id="${esc(d.deviceId)}" aria-pressed="${d === p}">${tidy(d.label)}</button>`).join('')}</div>` : ''}`; };
+  async function start(role) {
+    pop = false; if (rec || starting || (T.side !== 'cj' && !(T.joined && T.draft))) return; hush(); msg = ''; nudge = false; where = role; const go = starting = Date.now() + Math.random(), base = { echoCancellation: false, noiseSuppression: role === 'ask', autoGainControl: role === 'ask' }; let s = null;
+    await findDevs(); const want = picked() && picked().deviceId;
+    try { try { s = await navigator.mediaDevices.getUserMedia({ audio: want ? { deviceId: { exact: want }, ...base } : base }); } catch (e) { if (!want || e.name === 'NotAllowedError') throw e; s = await navigator.mediaDevices.getUserMedia({ audio: base }); } }
+    catch (e) { if (starting !== go) return; starting = 0; msg = e && e.name === 'NotAllowedError' ? 'Your browser is blocking the microphone. Allow it for this page, then press record again.' : 'No microphone or interface was found. Plug it in, then press record again.'; draw(); return; }
+    findDevs().then(() => { if (el && !rec) draw(); });
+    if (starting !== go) { s.getTracks().forEach(t => t.stop()); return; } // the tab was closed while the browser was asking
+    let c;
+    try {
+      c = new (window.AudioContext || window.webkitAudioContext)(); c.resume().catch(() => {});
+      // an interface often has the guitar on one side only: record both sides as one, at full level
+      const src = c.createMediaStreamSource(s), sp = c.createChannelSplitter(2), out = c.createMediaStreamDestination(); out.channelCount = 1; src.channelCount = 2; src.channelCountMode = 'explicit'; src.connect(sp);
+      const ch = [0, 1].map(i => { const g = c.createGain(), an = c.createAnalyser(); an.fftSize = 1024; sp.connect(an, i); sp.connect(g, i); g.connect(out); return { g, an, top: 0, d: new Float32Array(1024) }; });
+      const type = ['audio/mp4;codecs=mp4a.40.2', 'audio/webm;codecs=opus', 'audio/mp4'].find(t => MediaRecorder.isTypeSupported(t)) || '', m = new MediaRecorder(out.stream, { ...(type ? { mimeType: type } : {}), audioBitsPerSecond: 128000 }), parts = [];
+      const r = rec = { m, s, c, t0: performance.now(), loud: 0, id: I.id, role, max: roleMax() };
+      m.ondataavailable = e => e.data.size && parts.push(e.data);
+      m.onstop = async () => {
+        const dur = Math.min(r.max, (r.t1 - r.t0) / 1000); s.getTracks().forEach(t => t.stop()); c.close().catch(() => {}); if (rec === r) rec = null;
+        const blob = new Blob(parts, { type: m.mimeType || type }), same = I && I.id === r.id; if (r.void || !same) return;
+        if (dur < 1 || !blob.size) msg = 'That was too short. Please record it again.';
+        else { const k = role === 'ask' ? r.id + '-draft-ask' : role.slice(6) + '-reply'; await keep(k, { blob }); if (!I || I.id !== r.id || r.void) return; T = read(r.id); if (role === 'ask') { if (T.draft) T.draft.ask = { dur }; } else { const x = T.list.find(q => q.id === role.slice(6)); if (x) (x.dr = x.dr || {}).dur = dur; } save(); msg = r.loud < .004 ? 'That recording is almost silent. Check your input, then record it again.' : ''; }
+        if (el) draw();
+      };
+      s.getAudioTracks()[0].onended = () => stop(); m.start(1000); starting = 0; draw();
+      const tick = () => { if (rec !== r || r.t1) return; const t = (performance.now() - r.t0) / 1000; let lv = 0;
+        ch.forEach(q => { q.an.getFloatTimeDomainData(q.d); let p = 0; for (const v of q.d) p = Math.max(p, Math.abs(v)); q.top = Math.max(q.top, p); lv = Math.max(lv, p); }); r.loud = Math.max(r.loud, lv);
+        const both = Math.min(ch[0].top, ch[1].top) > .1 * Math.max(ch[0].top, ch[1].top), g = both ? .5 : 1; if (g !== r.g) { r.g = g; ch.forEach(q => q.g.gain.setTargetAtTime(g, c.currentTime, .02)); }
+        const a = el && el.querySelector('.dgc-t'), b = el && el.querySelector('.dgc-lv i'); if (a) a.textContent = two(t); if (b) b.style.width = Math.min(100, Math.sqrt(lv) * 100) + '%'; if (t >= r.max) stop(); };
+      r.iv = setInterval(tick, 60);
+    } catch (e) { s.getTracks().forEach(t => t.stop()); if (c) c.close().catch(() => {}); rec = null; starting = 0; msg = 'This browser could not start a recording. Try Chrome, Edge or Safari.'; draw(); }
+  }
+  function stop(discard) { starting = 0; const r = rec; if (!r || r.t1) return; r.t1 = performance.now(); r.void = !!discard; clearInterval(r.iv); try { r.m.stop(); } catch (e) { r.s.getTracks().forEach(t => t.stop()); rec = null; } }
+
+  const sent = () => [...T.list].sort((a, b) => b.at - a.at), now = () => { const x = sent()[0]; return x && Date.now() < opens(x) ? x : null; };
+  const recording = (say, max) => `<button class="dgc-rec on" data-c="stop" aria-label="Stop recording" style="margin-top:20px"><i></i></button><div class="dgc-t">0:00</div><div class="dgc-lv"><i></i></div><p class="sub">${say} Up to ${max / 60} minute${max > 60 ? 's' : ''}.</p>`;
+  const isRec = role => rec && !rec.t1 && rec.role === role, warn = () => msg ? `<p class="sub warn" role="status">${msg}</p>` : '';
+  const num = (n, t) => `<i class="dgc-n" style="font-style:normal">${n}</i>${t}`, VOICE2 = num(2, 'Your voice') + ' <small>optional</small>', VSAY = 'Ask a question, or tell me what you\u2019re stuck on.', recB = (a, t = 'voice', m = '1 minute') => `<button class="dgc-rec" ${a} aria-label="Record your ${t}"><i></i></button><div class="dgc-rl">RECORD</div><p class="sub" style="margin-top:4px">Up to ${m}</p>`; // CJ Dec 27: it must be clear they can send two things, a playing clip and a voice clip with it
+  function question() { // CJ Dec 26: up to a minute of their voice, to ask something or describe a problem
+    const q = T.draft.ask, on = isRec('ask');
+    return `<section class="dgc-box dgc-voice"><h3>${VOICE2}</h3>${on ? recording('Press the red button when you are done.', ASK) : q ? `${playerUI(dk() + '-ask', q.dur)}${warn()}<button class="q" data-c="unask" style="margin-top:12px">Remove</button>` : `<p class="sub">${VSAY}</p>${warn()}${recB('data-c="ask"')}${inputs()}`}</section>`;
+  }
+  function recorder() {
+    if (T.joined && now()) return '';
+    if (T.joined && T.draft && T.draft.what) { const w = T.draft.what, busy = isRec('ask'); return `<section class="dgc-box"><h3>${num(1, 'Your playing')}</h3><p class="sub">${STEPS[w.step - 1]} \u00b7 ${about(w)}</p>${score(w)}${playerUI(dk(), T.draft.dur)}</section>${question()}${busy ? '' : '<div class="dgc-ends dgc-send"><button class="q" data-c="again">Start over</button><button class="go" data-c="send">Send to CJ</button></div><p class="sub" style="text-align:center">Your score and dashboard go with it.</p>'}`; }
+    // CJ Dec 27: only Step 3's audition: they choose the key and the play-along in it. Before joining nothing here does anything
+    return `<section class="dgc-box dgc-voice"><h3>${num(1, 'Your playing')}</h3><p class="sub">Choose a key and a play-along, then record it.</p>${warn()}${recB('data-c="pick" data-au="3"' + (T.joined ? '' : ' disabled'), 'playing', '2 minutes')}</section><section class="dgc-box dgc-voice"><h3>${VOICE2}</h3><p class="sub">${VSAY}</p>${recB('disabled')}</section>`;
+  }
+  // the audition itself, over the whole page
+  let full = null, page = {};
+  async function pick(n) {
+    if (!T.joined || now() || full) return; hush(); const f = full = document.createElement('div'); f.className = 'dgc-full'; f.innerHTML = '<p>Loading</p>'; document.body.append(f); document.documentElement.style.overflow = 'hidden';
+    try { const u = (window.DGU_COACH_BASE || BASE) + 'coach' + n + '.html', t = page[n] || (page[n] = await fetch(u, { cache: 'no-cache' }).then(r => { if (!r.ok) throw r.status; return r.text(); })); if (full !== f) return;
+      const i = document.createElement('iframe'); i.title = STEPS[n - 1] + ' audition'; i.setAttribute('allow', 'microphone; autoplay'); i.srcdoc = t; i.onload = () => { try { i.contentWindow.focus(); } catch (e) {} }; f.innerHTML = ''; f.append(i); }
+    catch (e) { if (full !== f) return; shut(); msg = 'The audition did not load. Check your internet, then try again.'; draw(); }
+  }
+  const shut = () => { if (full) full.remove(); full = null; document.documentElement.style.overflow = ''; };
+  async function wav(x, sr) { // one level for every guitar, small enough to send, and it plays everywhere
+    let top = 0; for (const v of x) top = Math.max(top, Math.abs(v)); const R = 32000, c = new OfflineAudioContext(1, Math.max(1, Math.round(x.length / sr * R)), R), b = c.createBuffer(1, x.length, sr), s = c.createBufferSource(), g = c.createGain(); b.copyToChannel(Float32Array.from(x), 0); s.buffer = b; g.gain.value = top > 0 ? Math.min(12, .85 / top) : 1; s.connect(g).connect(c.destination); s.start();
+    const y = (await c.startRendering()).getChannelData(0), v = new DataView(new ArrayBuffer(44 + y.length * 2)), w = (o, t) => [...t].forEach((k, i) => v.setUint8(o + i, k.charCodeAt(0)));
+    w(0, 'RIFF'); v.setUint32(4, 36 + y.length * 2, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, R, true); v.setUint32(28, R * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, y.length * 2, true);
+    for (let i = 0; i < y.length; i++) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, y[i])) * 32767, true); return { blob: new Blob([v.buffer], { type: 'audio/wav' }), dur: y.length / R, top };
+  }
+  async function from(what, o) { // called by the audition
+    if (!full || !el) return; if (what === 'close') { shut(); return draw(); } if (what !== 'done') return;
+    const id = I.id, a = await wav(o.x, o.sr), w = JSON.parse(JSON.stringify(o.what)); await drop(id + '-draft-ask'); await keep(id + '-draft', { blob: a.blob }); if (!full || !el || !I || I.id !== id) return;
+    T.draft = { dur: a.dur, at: Date.now(), what: w }; msg = ''; save(); await findDevs(); shut(); draw(0);
+  }
+  const track = () => { const x = sent()[0]; return !x ? '' : now() ? `<div class="dgc-tr">You can send your next one<b>${long(opens(x))}</b></div>` : '<div class="dgc-tr"><b class="yes">You can send your next one now</b></div>'; };
+  const reply = x => `<section class="dgc-box dgc-cj"><p class="fr">From CJ<span>${long(x.reply.at)}</span></p>${x.reply.dur ? playerUI(x.id + '-reply', x.reply.dur) : ''}${x.reply.t ? `<p class="m">${esc(x.reply.t)}</p>` : ''}</section>`;
+  const theirs = x => `${x.what ? `<p class="sub">${STEPS[x.what.step - 1]} \u00b7 ${about(x.what)} \u00b7 <b style="color:${col(x.what.total)}">${x.what.total}%</b></p>` : ''}${playerUI(x.id, x.dur)}${x.ask ? `<p class="sub" style="margin-top:22px">Voice</p>${playerUI(x.id + '-ask', x.ask.dur)}` : ''}`;
+  // CJ Dec 26 17:55 ET: the price sits next to the title, and Record does nothing until they have joined
+  const head = () => T.joined ? '<h2>Weekly Coaching with CJ</h2>' : `<div class="dgc-hd"><h2>Weekly Coaching with CJ</h2><span class="pr">${PRICE} <small>a month</small></span><button class="go" data-c="join">JOIN</button></div>${nudge ? '<p class="sub" role="status" style="text-align:center">Not open yet. This is a preview, and nothing is for sale.</p>' : ''}`;
+  const CHECK = '<svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="#001218" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.500l4.700 4.700L19 7.500"/></svg>';
+  const wks = new Set(); document.addEventListener('toggle', e => { const w = e.target.dataset && e.target.dataset.w; if (w) e.target.open ? wks.add(w) : wks.delete(w); }, true);
+  let mail = ''; // the signed-in email, the same one the server writes to; until sign-in is on: the one from the student's own form. Only shown, never sent along
+  async function findMail() { let m = ''; try { const u = window.dguSignin && await window.dguSignin.me(); m = u && u.email || ''; } catch (e) {} if (!m && I) { const c = D.get('dgu-contact'); if (c && c.id === I.id) m = c.email || ''; } if (m !== mail) { mail = m; if (now() && !rec) draw(); } }
+  function me() {
+    const L = sent(), cur = now(), answered = L.find(x => x.reply);
+    const intro = T.joined ? '' : `<p class="lead">Every week, send me two things: a clip of you playing, and a voice clip with it. I\u2019ll send you encouragement and tell you what to do next, based on where you\u2019re at.</p><div class="dgc-3"><div>${PLAYING}<b>Your Playing</b><span>Choose a key and a play-along, and record it, up to 2 minutes.</span></div><div class="plus">${MIC}<b>Your Voice</b><span>Ask a question or tell me what you\u2019re stuck on, up to 1 minute.</span></div><div>${CHAT}<b>Hear from CJ</b><span>You\u2019ll get my encouragement and your next step.</span></div></div>`;
+    // CJ Dec 27: after sending no recordings anymore, only "Sent to CJ", the reply within 48 hours by email (CJ's own promise) and the address it goes to, not changeable here
+    const waiting = T.joined && cur && !cur.reply ? `<section class="dgc-box dgc-ok" role="status"><i>${CHECK}</i><h3>Sent to CJ</h3><p>You\u2019ll get my reply by email within 48 hours.</p>${mail ? `<div class="to"><span>My reply goes to</span><b>${esc(mail)}</b></div>` : '<p class="sub">It goes to the email you signed in with.</p>'}</section>` : '';
+    // CJ Dec 27: every recording is kept: past weeks in a list of their own, closed until clicked, never the one just sent
+    const past = L.filter(x => x !== cur || x.reply), week = x => `<details class="dgc-wk" data-w="${x.id}"${wks.has(x.id) ? ' open' : ''}><summary><span>${long(x.at)}</span>${x.what ? `<b style="color:${col(x.what.total)}">${x.what.total}%</b>` : ''}<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></summary><div>${theirs(x)}${x.reply && x !== answered ? reply(x) : ''}</div></details>`;
+    return `${head()}${intro}${T.joined ? waiting + (answered ? reply(answered) : '') + track() + recorder() : recorder()}${T.joined && past.length ? `<h4>Past weeks</h4>${past.map(week).join('')}` : ''}`;
+  }
+  // what CJ would see: the recording, where the student is at, and room to write back
+  function cj() {
+    const L = sent(), card = x => { const s = x.snap || {}, d = s.dash, sc = d && d.steps ? Object.fromEntries([1, 2, 3, 4].map(i => [i, d.steps[i] ? d.steps[i].now : null])) : s.scores || {}, has = [1, 2, 3, 4].filter(i => sc[i] != null), low = has.length > 1 ? has.reduce((a, b) => sc[b] < sc[a] ? b : a) : 0;
+      return `<section class="dgc-box"><h3>${esc(s.name || 'Student')}</h3><p class="sub">${long(x.at)}</p>${theirs(x)}<div class="dgc-sc">${STEPS.map((n, i) => `<div><span>${n}</span><b style="color:${sc[i + 1] == null ? '#8a8176' : col(sc[i + 1])}">${sc[i + 1] == null ? '\u2013' : sc[i + 1] + '%'}</b></div>`).join('')}</div><p class="sub">${low ? `Lowest right now: ${STEPS[low - 1]}. ` : ''}${s.keys && s.keys.length ? 'Keys: ' + s.keys.map(key).join(', ') : ''}</p>
+      ${x.reply ? `<div style="text-align:left">${reply(x).replace('dgc-box dgc-cj', 'dgc-cj').replace('<section class="', '<section style="padding:26px 0 0" class="')}</div>` : isRec('reply:' + x.id) ? recording('Talk, or play a guitar part.', REPLY) : `<div class="dgc-ask"><h3>Your reply</h3>${(x.dr || {}).dur ? playerUI(x.id + '-reply', x.dr.dur) : ''}${where === 'reply:' + x.id ? warn() : ''}<button class="out" data-c="answer" data-id="${x.id}">${(x.dr || {}).dur ? 'Record again' : 'Record your reply'}</button>${inputs()}<label>Note<textarea class="s" data-r="t" data-id="${x.id}" maxlength="4000" placeholder="If you want to add something in writing">${esc((x.dr || {}).t)}</textarea></label>${x.bad ? '<p class="sub warn" role="status">Record a reply or write a note first.</p>' : ''}<div class="dgc-ends"><button class="go" data-c="reply" data-id="${x.id}">Send reply</button></div></div>`}</section>`; };
+    return `<h2>Recordings for you</h2>${L.length ? L.map(card).join('') : '<p class="lead">Nothing here yet. Switch to Joined, record an audition and press Send to CJ.</p>'}`;
+  }
+  const strip = () => !tester() ? '' : `<div class="dgc-test"><span>See it as</span><div class="tog" role="group" aria-label="See it as">${[['new', 'Not joined'], ['in', 'Joined'], ['cj', 'CJ']].map(([k, t]) => `<button data-c="as" data-as="${k}" aria-pressed="${k === (T.side === 'cj' ? 'cj' : T.joined ? 'in' : 'new')}">${t}</button>`).join('')}</div><button class="q" data-c="clear">Clear this test</button><span>Nothing leaves this device.</span></div>`;
+  function draw(to) { if (!el || !el.isConnected) return; hush(); const y = window.scrollY; el.innerHTML = `<div class="dgc">${T.side === 'cj' && tester() ? cj() : me()}${strip()}</div>`; window.scrollTo(0, to == null ? y : to); }
+
+  // CJ Dec 27: "I need their Diamonds dashboard info sent as well as the score for that particular recording". info() is the dashboard's own numbers, loaded again so this audition is in them; without a connection the recording still goes
+  const dash = async () => { try { const d = I.info && await Promise.race([I.info(), new Promise(ok => setTimeout(ok, 8000))]); return d && JSON.stringify(d).length < 30000 ? d : null; } catch (e) { return null; } };
+  async function click(e) {
+    if (pop && el && !e.target.closest('.dgc-pop,[data-c=pop]')) { pop = false; const w = e.target.closest('[data-c]'); if (!w) return draw(); }
+    const b = e.target.closest('[data-c]'); if (!b || !el || !el.contains(b)) return; const c = b.dataset.c, focus = q => { const f = el && el.querySelector(q); if (f) f.focus({ preventScroll: true }); };
+    if (c === 'play') return play(b.closest('.dgc-pl'));
+    if (c === 'pop') { pop = !pop; draw(); return focus(pop ? '.dgc-pop [aria-pressed=true]' : '[data-c=pop]'); }
+    if (c === 'mic') { D.put('dgu-coach-mic', b.dataset.id); pop = false; draw(); return focus('[data-c=pop]'); }
+    if (c === 'pick') return pick(+b.dataset.au);
+    if (c === 'ask' || c === 'answer') { b.disabled = true; await start(c === 'ask' ? 'ask' : 'reply:' + b.dataset.id); return focus('.dgc-rec,[data-c=' + c + ']'); }
+    if (c === 'unask') { delete T.draft.ask; msg = ''; save(); await drop(dk() + '-ask'); draw(); return focus('[data-c=ask]'); }
+    if (c === 'stop') { b.disabled = true; return stop(); }
+    if (c === 'again') { T.draft = null; msg = ''; nudge = false; save(); await Promise.all([dk(), dk() + '-ask'].map(drop)); draw(); return focus('[data-c=pick]'); }
+    if (c === 'join') { nudge = true; draw(); return focus('[data-c=join]'); }
+    if (c === 'send') {
+      if (!T.joined || !T.draft || now()) return; b.disabled = true; const x = await take(dk()); if (!x) { T.draft = null; msg = 'That recording is gone from this device. Please record it again.'; save(); return draw(); }
+      b.textContent = 'Sending'; const me = I.id, full = await dash(); if (!I || I.id !== me || !T.draft || now()) return; const id = I.id + '-' + Date.now().toString(36); const q = T.draft.ask && await take(dk() + '-ask'); await keep(id, x); if (q) await keep(id + '-ask', q); T.list.push({ id, at: Date.now(), tz: new Date().getTimezoneOffset(), zone: Intl.DateTimeFormat().resolvedOptions().timeZone, dur: T.draft.dur, what: T.draft.what, ask: q ? T.draft.ask : null, snap: { name: I.name, keys: I.keys, kinds: I.kinds, scores: I.scores, last: I.last, dash: full } }); T.draft = null; msg = ''; save(); await Promise.all([dk(), dk() + '-ask'].map(drop)); return draw(0);
+    }
+    if (c === 'reply') { const x = T.list.find(q => q.id === b.dataset.id); if (!x || x.reply) return; const t = ((x.dr || {}).t || '').trim(), dur = (x.dr || {}).dur || 0; x.bad = !t && !dur; if (!x.bad) { x.reply = { t, dur, at: Date.now() }; delete x.dr; delete x.bad; } save(); draw(); return; }
+    if (c === 'as') { stop(); await findDevs(); const k = b.dataset.as; T.side = k === 'cj' ? 'cj' : 'me'; if (k !== 'cj') T.joined = k === 'in'; nudge = false; msg = ''; save(); draw(0); return focus(`[data-as=${k}]`); }
+    if (c === 'clear') { const s = T.side, j = T.joined; await reset(I.id); T = { ...fresh(I.id), side: s, joined: j }; save(); draw(0); }
+  }
+  document.addEventListener('click', click); document.addEventListener('keydown', e => { if (e.key === 'Escape' && pop && el) { pop = false; draw(); } });
+  document.addEventListener('input', e => { const d = e.target.dataset; if (!el || !d || !d.r || !el.contains(e.target)) return; const x = T.list.find(q => q.id === d.id); if (x) { x.dr = { ...(x.dr || {}), [d.r]: e.target.value }; save(); } }); // a half-written reply survives leaving the tab
+
+  function sync() { // a reply that came in from CJ's tool shows up by itself
+    if (!el || !T) return; const s = D.get(SK); if (!s || s.id !== T.id || !Array.isArray(s.list)) return; let hit = false;
+    s.list.forEach(x => { const m = T.list.find(q => q.id === x.id); if (m && newer(m.reply, x.reply)) { m.reply = x.reply; delete m.dr; delete mem[x.id + '-reply']; hit = true; } }); if (hit && !rec && !full && !starting) draw();
+  }
+  window.addEventListener('storage', e => { if (e.key === SK) sync(); }); document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
+  function open(box, info) { close(); if (!document.getElementById('dgc-css')) { const s = document.createElement('style'); s.id = 'dgc-css'; s.textContent = CSS; document.head.appendChild(s); } el = box; I = { keys: [], kinds: [], scores: {}, last: [], ...info }; T = read(I.id); if (T.draft && (!T.draft.what || T.draft.what.step !== 3)) T.draft = null; msg = ''; nudge = false; mail = ''; draw(); findMail(); findDevs().then(() => { if (el === box && devs.length > 1 && T.draft && !rec) draw(); }); }
+  // leaving the tab in the middle of a recording keeps what was played so far
+  function close() { hush(); stop(); shut(); el = null; }
+  async function reset(id) { stop(true); hush(); const s = D.get(SK); if (s && s.id === id) { D.put(SK, null); await Promise.all([id + '-draft', id + '-draft-ask', ...s.list.flatMap(x => [x.id, x.id + '-ask', x.id + '-reply'])].map(drop)); } msg = ''; nudge = false; if (I && I.id === id) T = fresh(id); }
+  window.dguCoach = { open, close, reset, from };
+})();
+</script>
+<script>/* DIAMONDS: where a student stands on the leaderboards (CJ Dec 26 2026). Owned by the "Build Diamonds leaderboards page" thread. Inline it in each page that needs it.
+   dguPlaces(id) -> promise of the Top 10 places, best first: [{board:'day'|'week'|'growth', place, of:'Open Chords'|'Triads', score}] ([] when there are none, or on any error).
+     day / week = the Daily Audition Top 10s, score in %. growth = points gained in the last 30 days in Steps 1-4.
+   dguBoards(id) -> everything the leaderboards page shows, including a place below the Top 10. */
+(function () {
+  if (window.dguPlaces) return;
+  const API = 'https://dgu-board.corban-robbe.workers.dev', KIND = { open: 'Open Chords', triads: 'Triads' };
+  const ls = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
+  const get = async p => { const r = await fetch(API + p, { cache: 'no-store' }); if (!r.ok) throw r.status; return r.json(); };
+  // {day, aud, open:{day:{list, me}, week:{list, me}, growth:{list, me}|null}, triads:{...}}; list = [{rank, name, loc, score, day}], me = {rank, score}
+  window.dguBoards = async id => {
+    const dev = ls('dgu-board-dev'), soft = p => p.catch(() => null); // Daily Audition scores are known by device, growth by student
+    const [top, mine, grow] = await Promise.all([get('/top'), dev ? soft(get('/mine?dev=' + encodeURIComponent(dev))) : null, soft(get('/growth' + (id ? '?id=' + encodeURIComponent(id) : '')))]);
+    // until the server knows /mine: the scores the leaderboards page kept on this device ('dgu-board-mine'), found again in the Top 10s
+    let kept = []; if (!mine) try { kept = JSON.parse(ls('dgu-board-mine')) || []; } catch (e) {}
+    const name = ls('dgu-board-name'), find = (l, k, week) => { const x = kept.filter(q => q.of === k && (week || q.day === top.audition.day)).flatMap(q => l.filter(e => e.score === q.score && (e.name || '') === name && (!week || e.day === q.day))).sort((a, b) => a.rank - b.rank)[0]; return x ? { rank: x.rank, score: x.score } : null; };
+    const out = { day: top.audition.day, aud: top.audition };
+    for (const k of ['open', 'triads']) {
+      const b = top.boards[k], m = mine && mine.boards[k], g = grow && grow.boards[k];
+      out[k] = { day: { list: b.entries, me: m ? m.day : find(b.entries, k) }, week: { list: b.weekEntries, me: m ? m.week : find(b.weekEntries, k, 1) }, growth: g ? { list: g.entries, me: g.me } : null };
+    }
+    return out;
+  };
+  window.dguPlaces = async id => {
+    try {
+      const B = await window.dguBoards(id), out = [];
+      for (const k of ['open', 'triads']) for (const board of ['day', 'week', 'growth']) { const m = B[k][board] && B[k][board].me; if (m && m.rank <= 10) out.push({ board, place: m.rank, of: KIND[k], score: m.score }); }
+      const o = ['day', 'week', 'growth']; return out.sort((a, b) => a.place - b.place || o.indexOf(a.board) - o.indexOf(b.board));
+    } catch (e) { return []; }
+  };
+})();
+</script>
+<script>/* DIAMONDS: the walkthrough of the dashboard (CJ Dec 27 2026): opens right after a new student's intake form. One element at a time, everything else grayed out, an arrow from the words to the element, Next to go on.
+   dguTour.start(onEnd) runs it over the page as it stands; dguTour.on() tells whether it is open. */
+(function () {
+  if (window.dguTour) return;
+  const $ = s => document.querySelector(s), NS = 'http://www.w3.org/2000/svg';
+  // el = what is lit, side = where the words go if there is room
+  const STEPS = [
+    { el: '.dia', side: 'right', h: 'This is your diamond', t: 'Each point is one of the four skills you\u2019re building. As your scores go up, the blue shape grows to fill the diamond. Click any point to go work on it.', grow: true },
+    { el: '.dg>.p1', side: 'right', h: 'Pitch', t: 'Step 1. How in tune and clean each chord sounds.' },
+    { el: '.dg>.p2', side: 'right', h: 'Speed', t: 'Step 2. How fast you can find a chord and play it.' },
+    { el: '.dg>.p3', side: 'right', h: 'Timing', t: 'Step 3. How well you change chords right on the beat, playing along with a band.' },
+    { el: '.dg>.p4', side: 'left', h: 'Memory', t: 'Step 4. How well you play along with no chord diagrams to look at.' },
+    { el: '#tabs [data-view=growth]', side: 'below', h: 'Growth', t: 'This is the page you\u2019re on. After your first auditions, a graph here shows how far you\u2019ve come since day one.' },
+    { el: '#tabs [data-view=keys]', side: 'below', h: 'Keys', t: 'Your scores in each key your band plays in, down to every single chord.', free: 'Your scores in each key that\u2019s open to you, down to every single chord.' },
+    { el: '#tabs [data-view=notes]', side: 'below', h: 'Notes', t: 'Your practice journal. Write down what you worked on and what to come back to.' },
+    { el: '#tabs [data-view=coach]', side: 'below', h: 'Coaching', t: 'Weekly coaching with CJ. Send a clip of your playing and find out what to do next.' },
+    { el: '.top .cup', side: 'below', h: 'Leaderboards', t: 'See the top 10 for today and this week, and who is growing the fastest this month.' },
+    { el: '#app .go', side: 'right', h: 'Start here', t: 'Press this when you\u2019re ready to play. Every audition you do fills in more of your diamond.', live: true }
+  ];
+  const CSS = `
+.tg{position:fixed;inset:0;z-index:40;overflow:hidden}.tg-hole{position:absolute;border-radius:18px;box-shadow:0 0 0 200vmax rgba(8,8,8,.8);transition:left .45s cubic-bezier(.3,.8,.3,1),top .45s cubic-bezier(.3,.8,.3,1),width .45s cubic-bezier(.3,.8,.3,1),height .45s cubic-bezier(.3,.8,.3,1)}
+.tg-hole.live{cursor:pointer}
+.tg svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}.tg svg path{fill:none;stroke:var(--brand);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.tg-c{position:absolute;width:min(340px,calc(100vw - 32px));background:#262626;border-radius:20px;padding:22px 24px 18px;box-shadow:0 14px 50px rgba(0,0,0,.6)}
+.tg-c h2{margin:0;font-size:26px;line-height:1.2;color:var(--fg);outline:none}.tg-c p{margin:8px 0 0;font:19px/1.5 var(--body);color:var(--soft)}
+.tg-b{display:flex;align-items:center;gap:6px;margin-top:18px}.tg-b span{margin-right:auto;font:15px var(--body);color:var(--muted)}.tg-b .q{min-height:44px;padding:8px 14px;border-radius:999px;font:600 16px var(--body);color:var(--muted)}.tg-b .q:hover{color:var(--fg);background:#363636}.tg-b .go{padding:11px 26px;letter-spacing:0}
+.tg-ex{fill:#18CEFB;fill-opacity:.24;stroke:#18CEFB;stroke-width:3;stroke-linejoin:round;vector-effect:non-scaling-stroke;transform-origin:50px 50px}
+html.touring{background:#0a0a0a}@media(min-width:1270px){.touring .dia{max-width:min(clamp(400px,66vh,560px),34vw)}}
+@media(max-width:699px){.touring .dia{max-width:clamp(220px,100vh - 395px,480px)}}
+@media(min-width:700px) and (max-width:1269px){.touring .dia{margin-left:0;max-width:clamp(226px,min(100vw - 470px,100vh - 150px),480px)}}
+@media(max-width:1150px) and (max-height:620px){.tg-c{padding:16px 20px 12px}.tg-c h2{font-size:22px}.tg-c p{font-size:17px;line-height:1.4;margin-top:4px}.tg-b{margin-top:8px}}
+@media(prefers-reduced-motion:no-preference){.tg{animation:tgi .35s both}.tg-c.in{animation:tgc .4s .12s both}.tg .ln{stroke-dasharray:1;animation:tgl .45s .3s ease-out both}.tg .hd{animation:tgi .15s .68s both}.tg .bob{animation:tgb 1.1s .9s ease-in-out infinite alternate}.tg-ex{animation:tgx 2.6s .5s cubic-bezier(.3,.7,.3,1) infinite alternate both}}
+@media(prefers-reduced-motion:reduce){.tg-hole{transition:none}}
+@keyframes tgi{from{opacity:0}}@keyframes tgc{from{opacity:0;transform:translateY(10px)}}@keyframes tgl{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes tgb{to{transform:translate(var(--dx),var(--dy))}}@keyframes tgx{from{transform:scale(.12)}to{transform:scale(1)}}`;
+  let box = null, i = 0, list = [], end = null, ro = null, raf = 0;
+  const clamp = (v, a, b) => Math.max(a, Math.min(Math.max(a, b), v));
+
+  function place(fresh) {
+    if (!box) return; const s = list[i], e = $(s.el); if (!e) return stop();
+    const W = box.clientWidth, H = box.clientHeight, c = box.querySelector('.tg-c'), cw = c.offsetWidth, ch = c.offsetHeight, M = 16, GAP = 74, NEAR = 42, P = s.el === '.dia' ? 10 : 6;
+    let r = e.getBoundingClientRect(); const y0 = window.scrollY;
+    // bring the element (and room for the words) into view first
+    const fits = r.right + P + NEAR + cw + M <= W && s.side === 'right' || r.left - P - NEAR - cw - M >= 0 && s.side === 'left', need = fits ? 24 : GAP + ch + M;
+    let y = y0; if (r.top < M) y += r.top - 24; else if (r.bottom + need > H && r.top - need < 0 || r.bottom + 24 > H) y += Math.min(r.top - 24, r.bottom + need - H); if (s.el.startsWith('#tabs') || s.el === '.top .cup') y = 0;
+    window.scrollTo(0, Math.max(0, y)); r = e.getBoundingClientRect();
+    const b = { l: r.left - P, t: r.top - P, r: r.right + P, b: r.bottom + P }, cx = (b.l + b.r) / 2, cy = (b.t + b.b) / 2;
+    const room = { right: W - b.r - GAP - cw - M, left: b.l - GAP - cw - M, below: H - b.b - GAP - ch - M, above: b.t - GAP - ch - M };
+    let side = [s.side, 'right', 'left', 'below', 'above'].find(k => room[k] >= NEAR - GAP), g = side ? Math.min(GAP, GAP + room[side]) : GAP;
+    if (!side) { side = room.below >= room.above ? 'below' : 'above'; g = Math.max(34, GAP + room[side]); }
+    let x, t, a, z, q; // a = where the arrow starts (the words), z = its tip (the element), q = its bend
+    if (side === 'right' || side === 'left') {
+      const d = side === 'right' ? 1 : -1; x = d > 0 ? b.r + g : b.l - g - cw; t = clamp(cy - ch / 2 + (cy > H / 2 ? -46 : 46), M, H - ch - M);
+      a = [d > 0 ? x - 8 : x + cw + 8, clamp(t + ch / 2, t + 30, t + ch - 30)]; z = [d > 0 ? b.r + 8 : b.l - 8, cy]; q = [(a[0] * .35 + z[0] * .65), a[1] + (a[1] > z[1] ? 14 : -14)];
+      if (Math.abs(a[1] - z[1]) < 16) q[1] = z[1] - 22;
+    } else {
+      const d = side === 'below' ? 1 : -1; x = clamp(cx - cw / 2 + (cx > W / 2 ? -50 : 50), M, W - cw - M); t = d > 0 ? b.b + g : b.t - g - ch; t = clamp(t, M, H - ch - M);
+      a = [clamp(cx + (cx > W / 2 ? -46 : 46), x + 34, x + cw - 34), d > 0 ? t - 8 : t + ch + 8]; z = [cx, d > 0 ? b.b + 8 : b.t - 8]; q = [a[0] + (a[0] > z[0] ? 12 : -12), a[1] * .35 + z[1] * .65];
+    }
+    const h = box.querySelector('.tg-hole'); Object.assign(h.style, { left: b.l + 'px', top: b.t + 'px', width: b.r - b.l + 'px', height: b.b - b.t + 'px' }); h.className = 'tg-hole' + (s.live ? ' live' : '');
+    c.style.left = x + 'px'; c.style.top = t + 'px';
+    const n = Math.atan2(z[1] - q[1], z[0] - q[0]), tip = k => [z[0] - 17 * Math.cos(n + k), z[1] - 17 * Math.sin(n + k)].map(v => v.toFixed(1)).join(' '), old = box.querySelector('svg'), v = document.createElementNS(NS, 'svg');
+    v.setAttribute('aria-hidden', 'true'); v.innerHTML = `<g class="bob" style="--dx:${(-6 * Math.cos(n)).toFixed(1)}px;--dy:${(-6 * Math.sin(n)).toFixed(1)}px"><path class="ln" pathLength="1" d="M${a.map(k => k.toFixed(1)).join(' ')}Q${q.map(k => k.toFixed(1)).join(' ')} ${z.map(k => k.toFixed(1)).join(' ')}"/><path class="hd" d="M${tip(.55)}L${z.map(k => k.toFixed(1)).join(' ')}L${tip(-.55)}"/></g>`;
+    if (!fresh) v.querySelectorAll('*').forEach(k => k.style.animation = 'none'); // only moved by a resize: do not draw the arrow again
+    old.replaceWith(v);
+  }
+  const shape = on => { document.querySelectorAll('.tg-ex').forEach(x => x.remove()); const v = on && $('.sq svg'); if (v && !v.querySelector('circle')) { const p = document.createElementNS(NS, 'path'); p.setAttribute('class', 'tg-ex'); p.setAttribute('d', 'M50 91L86 50L50 13L18 50Z'); v.append(p); } }; // an empty diamond shows how it fills
+  function show(n) {
+    i = n; const s = list[i], last = i === list.length - 1, c = box.querySelector('.tg-c'); shape(s.grow);
+    c.classList.remove('in'); void c.offsetWidth; c.classList.add('in');
+    c.innerHTML = `<h2 id="tg-h">${s.h}</h2><p id="tg-t">${window.DGU_LAUNCH && window.DGU_FREE && s.free || s.t}</p><div class="tg-b"><span>${i + 1} of ${list.length}</span>${last ? '' : '<button class="q" data-t="skip">Skip</button>'}${i ? '<button class="q" data-t="back">Back</button>' : ''}<button class="go" data-t="next">${last ? 'Done' : 'Next'}</button></div>`;
+    place(true); c.querySelector('.go').focus({ preventScroll: true });
+  }
+  function stop() {
+    if (!box) return; shape(false); ro.disconnect(); window.removeEventListener('resize', later); document.removeEventListener('keydown', key, true); box.remove(); box = null;
+    document.documentElement.classList.remove('touring'); document.documentElement.style.overflow = ''; [$('#app'), $('#test')].forEach(x => x && (x.inert = false)); window.scrollTo(0, 0); const f = end; end = null; if (f) f();
+  }
+  const later = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => place(false)); };
+  const key = e => { if (e.key === 'Escape') { e.preventDefault(); stop(); } };
+  function start(onEnd) {
+    if (box) return; if (!$('#tg-css')) { const s = document.createElement('style'); s.id = 'tg-css'; s.textContent = CSS; document.head.append(s); }
+    list = STEPS.filter(s => $(s.el)); if (!list.length) return onEnd && onEnd(); end = onEnd;
+    document.documentElement.classList.add('touring'); document.documentElement.style.overflow = 'hidden'; [$('#app'), $('#test')].forEach(x => x && (x.inert = true));
+    box = document.createElement('div'); box.className = 'tg'; box.innerHTML = '<div class="tg-hole"></div><svg></svg><div class="tg-c" role="dialog" aria-modal="true" aria-labelledby="tg-h" aria-describedby="tg-t"></div>'; document.body.append(box);
+    box.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('[data-t]'), k = b && b.dataset.t; if (k === 'next') i < list.length - 1 ? show(i + 1) : stop(); else if (k === 'back') show(i - 1); else if (k === 'skip') stop(); else if (e.target.classList.contains('live')) { const g = $(list[i].el); stop(); g.click(); } });
+    window.addEventListener('resize', later); document.addEventListener('keydown', key, true); ro = new ResizeObserver(later); ro.observe($('#app')); show(0);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(later);
+  }
+  window.dguTour = { start, on: () => !!box };
+})();
+</script>
+<script>
+(function(){
+'use strict';
+// The launch copy sets window.DGU_LAUNCH = true before this code: students sign in with an emailed code (signin.js) and every test button is gone. Without it this is CJ's test page with the shared Test Student.
+const LIVE=window.DGU_LAUNCH===true,G=window.dguSignin;
+// The free launch pages also set window.DGU_FREE = ['G','C'] (CJ Dec 27: the entire program is free in those keys, $49 or the Dojo opens the rest). Same student and same saved scores: only what is shown changes.
+const FREE=LIVE&&Array.isArray(window.DGU_FREE)&&window.DGU_FREE.length?window.DGU_FREE.filter(k=>window.dguStudent.NOTES[k]):null,PROMO='/diamonds';
+let ME=null; // ME = the signed-in account {id, email, name, nick, notify}
+const D=window.dguStudent,$=s=>document.querySelector(s),DAY=864e5;
+const STEPS=['Pitch','Speed','Timing','Memory'],LINK=['/diamonds-free-pitch','/diamonds-free-speed','/diamonds-free-timing','/diamonds-free-memory'];
+const NOTES=D.NOTES,PLAYS=D.PLAYS;
+const NUM=['1','2m','3m','4','5','6m','1/3','5/7'],TNUM=['1   6m','4   2m','5   3m'],PART={pitch:'Pitch',notes:'Right notes',clean:'Clean sound',memory:'Memory',speed:'Speed',timing:'Timing',sustain:'Sustain'};
+const col=s=>s>=90?'#18CEFB':s>=70?'#4ade80':s>=50?'#e8c548':'#ff5c5c',R=Math.round,mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const sign=n=>n>0?'+'+n:n<0?'\u2212'+-n:'Same';
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const acc=t=>esc(t[0])+(t[1]==='b'||t[1]==='#'?`<span class="acc">${t[1]==='b'?'\u266d':'\u266f'}</span>`:'');
+const one=t=>acc(t)+(/m$/.test(t)?'<span class="m">m</span>':'');
+const chord=t=>{t=String(t).slice(0,14);const p=t.split(' ');if(p[1])return one(p[0])+`<span class="two">${one(p[1])}</span>`;const s=t.split('/');return one(s[0])+(s[1]?`<span class="sl">/</span><span class="bs">${acc(s[1])}</span>`:'')};
+const pct=v=>`<span class="v" style="color:${col(v)}">${v}<small>%</small></span>`;
+const V={view:'growth',mix:'',gk:'',step:0,kind:'open',key:''};
+let S=null,H=null,ALL=[],AA=[],A=[],PF=null,OWN=null,form=false,err=''; // AA = every audition, A = only the student's chosen keys (PF = answers from the intake form; OWN = the same with every key they picked, which PF does not have on the free pages)
+const clean=x=>x&&x.step>=1&&x.step<=4&&NOTES[x.key]&&isFinite(x.total)&&!isNaN(Date.parse(x.at))?{...x,t:Date.parse(x.at),total:Math.max(0,Math.min(100,R(+x.total))),kind:x.kind==='triad'?'triad':'open',part:D.partOf(x),chords:(Array.isArray(x.chords)?x.chords:[]).filter(c=>Array.isArray(c)&&isFinite(c[1])),parts:x.step===1?{...x.parts,memory:undefined}:x.parts||{}}:null; // Memory was briefly part of Step 1; it is Step 4 now
+const cid=x=>[x.step,x.kind,x.key,x.step>2?'':x.shape||''].join('|');
+// Growth compares like with like: each key counts from its own first score, so starting a new key never looks like a step back.
+function combos(l){const m={};l.forEach(x=>(m[cid(x)]=m[cid(x)]||[]).push(x));return Object.values(m)}
+// CJ Dec 26: the score of a week (Sunday to Saturday) is the BEST audition of that week; a week without one keeps the earlier score.
+// Before a key's first week the answer is its very first audition, which is also what "since day one" counts from (t = 0).
+const wk=D.week,top=(a,f)=>a.reduce((x,y)=>f(y)>=f(x)?y:x);
+const pick=(c,t)=>{const u=c.filter(x=>x.t<=t);return u.length?D.bestOf(u):c[0]};
+// CJ Dec 27: Timing and Memory are all 7 play-alongs together, and one they haven't done counts as 0. played = each play-along's score at that moment (null = not done)
+const played=(c,t)=>{const u=c.filter(x=>x.t<=t),l=u.length?u:[c[0]];return PLAYS.map(p=>{const q=l.filter(x=>x.part===p);return q.length?D.bestOf(q).total:null})};
+const at=(c,t)=>c[0].step>2?played(c,t).reduce((a,b)=>a+(b||0),0)/PLAYS.length:pick(c,t).total;
+const doneOf=l=>{const g=combos(l).map(c=>played(c,Infinity));return {g,n:g.flat().filter(v=>v!=null).length,all:g.length*PLAYS.length}};
+function level(l,t){const by={};combos(l).forEach(c=>(by[c[0].step]=by[c[0].step]||[]).push(at(c,t)));const s=Object.values(by).map(mean);return s.length?R(mean(s)):null}
+const grown=()=>V.mix?A.filter(x=>x.kind===V.mix):A,of=s=>s?grown().filter(x=>x.step===s):grown(); // the Growth tab: both chord kinds, or one (CJ Dec 26)
+const again=l=>combos(l).some(c=>c.length>1);
+const ref=l=>again(l)?0:null; // growth always counts from day one (CJ Dec 26: no Compare with; hovering a point shows its score)
+const day=t=>new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric'}),clock=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+function points(l){ // day one, then one point per week
+  const by={};l.forEach(x=>by[wk(x.t)]=x.t);let t=Object.values(by);if(!again(l))return {p:[{v:level(l,Infinity),d:day(l[l.length-1].t)}],i:-1};
+  if(t.length<2||level(l,t[0])!==level(l,0))t=[0,...t]; // when the first week's best is day one's score, they are one point
+  const N=9;if(t.length>N){const keep=new Set([0,t.length-1]);for(let k=1;k<N-1;k++)keep.add(R(k*(t.length-1)/(N-1)));t=[...keep].sort((a,b)=>a-b).map(k=>t[k])}
+  return {p:t.map(x=>({v:level(l,x),d:x?day(x):'Day one'})),i:0}}
+// CJ Dec 26: a diamond with the four scores at its points; Pitch at the bottom, then Speed right, Timing top, Memory left; the shape inside grows with the scores. 
+function diamond(){
+  const D4=[[0,1],[1,0],[0,-1],[-1,0]],v=[1,2,3,4].map(s=>of(s).length?level(of(s),Infinity):null),xy=v.map((q,i)=>D4[i].map(c=>+(50+c*(q||0)*.5).toFixed(1))),full=v.every(q=>q!=null);
+  const pn=(s,c)=>{const k=of(s),nm=s?STEPS[s-1]:'Overall',v=k.length?pct(level(k,Infinity)):'<span class="v" style="color:#8a8176">\u2013</span>';if(s)return `<a class="pn ${c}${s===V.step?' on':''}" target="_top" href="${LINK[s-1]}" title="Open Step ${s}: ${nm}"><span class="n">${nm}</span>${v}</a>`;if(!k.length)return `<div class="pn ${c}"><span class="n">${nm}</span>${v}</div>`;return `<button class="pn ${c}" data-step="${s}" aria-pressed="${s===V.step}"><span class="n">${nm}</span>${v}</button>`}; // CJ Dec 27: each of the four points opens its tool; the cards below still choose the graph
+  const seg=v.map((q,i)=>{const j=(i+1)%4;return q!=null&&v[j]!=null?`M${xy[i]}L${xy[j]}`:''}).join('');
+  return `<section class="dia" aria-label="Your four scores"><div class="dg">${[1,2,3,4].map(s=>pn(s,'p'+s)).join('')}<div class="sq"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 0L100 50L50 100L0 50Z" fill="#262626"/><path d="M${xy.join('L')}Z" fill="#18CEFB" fill-opacity=".2"/><path d="${seg}" fill="none" stroke="#18CEFB" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>${v.map((q,i)=>q==null?'':`<circle cx="${xy[i][0]}" cy="${xy[i][1]}" r="2.4" fill="${col(q)}" stroke="#111" stroke-width="2" vector-effect="non-scaling-stroke"/>`).join('')}</svg>${pn(0,'all0')}</div></div></section>`}
+// CJ Dec 26: the old Then and Now sliders sit under each category: ring = the score you compare with, dot = now
+const slider=(p,q)=>`<span class="sl0" aria-hidden="true"><span class="t"></span>${p==null?'':`<span class="f" style="left:${Math.min(p,q)}%;width:${Math.abs(q-p)}%;background:${col(q)}"></span>${Math.abs(q-p)>2?`<span class="o" style="left:${p}%"></span>`:''}<span class="w" style="left:${p}%">${p}</span>`}${q==null?'':`<span class="p" style="left:${q}%;background:${col(q)}"></span>`}</span>`;
+function cards(){return `<section class="row4" aria-label="Your scores">${[1,2,3,4].map(s=>{const k=of(s),nm=STEPS[s-1];if(!k.length)return `<a class="card" target="_top" href="${LINK[s-1]}" title="Open Step ${s}: ${nm}"><span class="n">${nm}</span><span class="v" style="color:#8a8176">\u2013</span><span class="c" style="font-weight:400;color:var(--muted)">Not yet</span>${slider()}</a>`;const v=level(k,Infinity),q=ref(k),p=q==null?null:level(k,q);return `<button class="card" data-step="${s}" aria-pressed="${s===V.step}"><span class="n">${nm}</span>${pct(v)}<span class="c">${p==null?'First score':sign(v-p)}</span>${slider(p,v)}${s>2?`<span class="dn">${(d=>`<i>${d.n} of ${d.all}</i> <i>play-alongs</i>`)(doneOf(k))}</span>`:''}</button>`}).join('')}</section>`}
+// free pages: the keys that open with Diamonds, each with a small lock
+const LOCK='<svg class="lk" viewBox="0 0 16 18" width="13" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4.500 8V5a3.500 3.500 0 0 1 7 0v3"/><rect x="2" y="8" width="12" height="8.500" rx="2" fill="currentColor" stroke="none"/></svg>';
+const said=k=>k[0]+(k[1]==='b'?' flat':''),locked=(l,c)=>l.map(k=>`<a class="${c}" href="${PROMO}" target="_top" data-tip="Get Diamonds to open" aria-label="${said(k)}, locked. Get Diamonds to open it"><span>${acc(k)}</span>${LOCK}</a>`).join('');
+const notFree=l=>FREE?l.filter(k=>!FREE.includes(k)):[];
+function growth(){
+  if(!A.length)return `${diamond()}<div class="empty" style="background:none;padding-top:28px"><p style="margin:0 0 24px">${AA.length?'No auditions in your keys yet. The next one starts filling your diamond.':'Your first audition starts filling your diamond.'}</p><a class="go" style="white-space:nowrap;padding-left:26px;padding-right:26px;letter-spacing:.01em" target="_top" href="${LINK[0]}">Start with Step 1: Pitch</a></div><section id="place"></section>`;
+  // CJ Dec 26: the tabs under the graph show all keys together or one key's own progress
+  const K=PF?PF.keys:[...new Set(A.map(x=>x.key))];if(!K.includes(V.gk))V.gk='';
+  let l=of(V.step);if(!l.length){V.step=0;l=of(0)}if(V.gk)l=l.filter(x=>x.key===V.gk);
+  const more=notFree(OWN?OWN.keys:[]),kt=K.length+more.length<2?'':`<div class="kt" role="group" aria-label="Keys in the graph">${['',...K].map(k=>`<button data-gk="${k}" aria-pressed="${k===V.gk}">${k?acc(k):'All Keys'}</button>`).join('')}${locked(more,'lkd')}</div>`,mix=`<div class="mid"><div class="tog" role="group" aria-label="Chord kind">${[['','Both'],['open','Open Chords'],['triad','Triads']].map(([k,t])=>`<button data-mix="${k}" aria-pressed="${k===V.mix}">${t}</button>`).join('')}</div></div>`,title=(V.step?STEPS[V.step-1]:'Overall')+(V.gk?' in '+acc(V.gk):'');
+  if(!l.length)return `<section class="hero">${diamond()}<div class="side">${mix}<div class="sel"><h2>${title}</h2><p>No score yet</p></div><div class="plot"><div class="area">${[90,70,50].map(g=>`<div class="gl" style="top:${(100-g)/.6}%"><span>${g}</span></div>`).join('')}</div><div class="xs"></div></div>${kt}</div></section>${cards()}${nextUp()}<section id="place"></section>`;
+  const now=level(l,Infinity),r=ref(l),was=r==null?null:level(l,r),ch=was==null?null:now-was,P=points(l),n=P.p.length,lo=Math.min(40,...P.p.map(p=>p.v-6)),y=v=>(100-v)/(100-lo)*100,x=i=>n<2?50:i/(n-1)*100;
+  const last=pick(combos(l).find(c=>c.includes(l[l.length-1])),Infinity),parts=V.step&&V.step<3?Object.entries(last.parts).filter(([k,v])=>PART[k]&&isFinite(v)):[];
+  return `<section class="hero">${diamond()}<div class="side">${mix}<div class="sel"><h2>${title}</h2><p>${ch==null?(l.length>1?'Your first scores':'Your first score'):(ch?Math.abs(ch)+(Math.abs(ch)===1?' point ':' points ')+(ch>0?'higher':'lower'):'Holding steady')+' since day one'}</p></div>
+  <div class="plot"><div class="area">${[90,70,50].map(g=>`<div class="gl" style="top:${y(g)}%"><span>${g}</span></div>`).join('')}<svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="${P.p.map((p,i)=>(i?'L':'M')+x(i).toFixed(2)+' '+y(p.v).toFixed(2)).join(' ')}" fill="none" stroke="#18CEFB" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>${P.p.map((p,i)=>`<button class="pt${i===n-1?' now':i===P.i?' ref':''}" style="left:${x(i)}%;top:${y(p.v)}%" aria-label="${p.d}: ${p.v}%"><i></i><b>${p.v}</b></button>`).join('')}</div>
+  <div class="xs">${P.p.map((p,i)=>{const k=i===n-1||i===P.i;return `<span class="${k?'k':(n-1-i)%2||(P.i>=0&&Math.abs(i-P.i)<2)?'h':''}" style="left:${x(i)}%">${p.d}</span>`}).join('')}</div></div>
+  ${kt}${n>1?'<p class="wkn">Each point is your best score of the week.</p>':''}${parts.length?`<div class="parts">${parts.map(([k,v])=>`<div><b style="color:${col(v)}">${R(v)}</b><span>${PART[k]}</span></div>`).join('')}</div>`:''}${V.step>2?playList(l):''}
+  </div></section>${cards()}${nextUp()}<section id="place"></section>`}
+// the 7 play-alongs under the graph of Timing or Memory; their average is the total above
+function playList(l){const {g,n,all}=doneOf(l);return `<div style="container-type:inline-size"><div class="pls">${PLAYS.map((p,i)=>{const v=g.map(q=>q[i]),done=v.some(x=>x!=null),a=R(mean(v.map(x=>x||0)));return `<div><span>${p}</span>${done?`<b style="color:${col(a)}">${a}<small>%</small></b>`:'<b style="color:#8a8176">\u2013</b>'}</div>`}).join('')}</div></div>${n<all?'<p class="wkn">Play-alongs you haven\u2019t done yet count as 0.</p>':''}`}
+function nextPick(){const h=[1,2,3,4].filter(s=>of(s).length),miss=[1,2,3,4].find(s=>!of(s).length);let s,why;
+  if(miss){s=miss;why='You have no score here yet.'}else{s=h.sort((a,b)=>level(of(a),Infinity)-level(of(b),Infinity))[0];const d=s>2&&doneOf(of(s));why=d&&d.n<d.all?`You have ${d.all-d.n} play-along${d.all-d.n===1?'':'s'} left to do. Each one counts as 0 until you play it.`:'It is your lowest step right now.'}
+  return {s,why}}
+function nextUp(){const {s,why}=nextPick();
+  return `<section class="next"><div><h2>Work on ${STEPS[s-1]} next</h2><p>${why}</p></div><a class="go" target="_top" href="${LINK[s-1]}">START</a></section>`}
+function keyCells(k){const l=A.filter(x=>x.key===k&&x.kind===V.kind),cell=q=>{if(!q.length)return '<td><b class="no">\u2013</b></td>';const v=level(q,Infinity);return `<td><b style="color:${col(v)}">${v}</b><span>${!again(q)?'New':sign(v-level(q,0))}</span></td>`};
+  return [1,2,3,4].map(s=>cell(l.filter(x=>x.step===s))).join('')+cell(l)}
+// each chord: this week's best from every step that scored it, averaged
+function chordsFor(k,kind){const m={};A.filter(x=>x.key===k&&x.kind===kind).forEach(x=>x.chords.forEach(c=>{const n=String(c[0]);(m[n]=m[n]||{});(m[n][x.step]=m[n][x.step]||[]).push({v:+c[1],w:c[4]||'',t:x.t})}));
+  return Object.entries(m).map(([n,s])=>{const a=Object.values(s),L=a.map(q=>{const w=wk(q[q.length-1].t);return top(q.filter(x=>x.t>=w),x=>x.v)}),F=a.map(q=>q[0]),v=R(mean(L.map(q=>q.v))),f=R(mean(F.map(q=>q.v))),w=[...L].sort((p,q)=>p.v-q.v)[0].w;return {n,v,f,many:a.some(q=>q.length>1),w}})}
+function keys(){
+  const has=[...new Set(A.map(x=>x.key))],show=PF?PF.keys:[...['G','C','D','E','A'],...has.filter(k=>!'GCDEA'.includes(k)||k.length>1)];if(!show.includes(V.key))V.key=has.length?A[A.length-1].key:show[0];
+  const order=NOTES[V.key].split(' '),pair=[[0,5],[3,1],[4,2]].map(p=>p.map(i=>order[i]).join(' ')),want=V.kind==='open'?order:pair,C=chordsFor(V.key,V.kind),L=want.map((n,i)=>({i,...C.find(c=>c.n===n)||{n}}));
+  return `<div class="mid"><div class="tog" role="group" aria-label="Chord kind">${[['open','Open Chords'],['triad','Triads']].map(([k,t])=>`<button data-kind="${k}" aria-pressed="${k===V.kind}">${t}</button>`).join('')}</div></div>
+  <table class="keys"><thead><tr><th scope="col" style="width:15%">Key</th>${[...STEPS,'Overall'].map(s=>`<th scope="col" style="width:17%">${s}</th>`).join('')}</tr></thead><tbody>${show.map(k=>`<tr><th scope="row"><button class="kb" data-key="${k}" aria-pressed="${k===V.key}">${acc(k)}</button></th>${keyCells(k)}</tr>`).join('')}</tbody></table>
+  <p class="note">The small number is your change since your first score.</p>
+  ${FREE?`<section class="more"><h2>Open the other ${12-FREE.length} keys</h2><div class="kt">${locked(notFree(['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B']),'lkd')}</div><a class="go" href="${PROMO}" target="_top">Get Diamonds</a></section>`:''}
+  <h2>${V.kind==='open'?'Open Chords':'Triads'} in ${acc(V.key)}</h2>${C.length?`<div class="line" style="--c:${L.length}">${L.map(c=>`<div class="card"><div class="d">${(V.kind==='open'?NUM:TNUM)[c.i]}</div><div class="nm">${chord(c.n)}</div>${c.v==null?'<span class="v" style="color:#8a8176">\u2013</span>':`${pct(c.v)}<span class="c">${c.many?sign(c.v-c.f):'New'}</span><div class="w">${esc(String(c.w||(c.v>=90?'Clean and in tune':'')).slice(0,60))}</div>`}</div>`).join('')}</div>`:'<div class="empty">No scores yet. Your first audition in this key will show up here.</div>'}`}
+// the journal (CJ Dec 26). Kept on this device only, like name and email: the place scores are saved is not private.
+// On the launch page each account has its own, so two people on one computer never overwrite each other.
+const NK=()=>'dgu-notes'+(LIVE?'.'+S.id:''),DK=()=>'dgu-notes-draft'+(LIVE?'.'+S.id:''),mine=k=>{const n=D.get(k);return n&&n.id===S.id?n:null},noteList=()=>(mine(NK())||{list:[]}).list;
+const keepNotes=list=>{D.put(NK(),{id:S.id,list});return JSON.stringify(noteList())===JSON.stringify(list)};
+function notes(){const L=[...noteList()].sort((a,b)=>b.at-a.at),long=t=>new Date(t).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',...(new Date(t).getFullYear()===new Date().getFullYear()?{}:{year:'numeric'})});let last='';
+  const area=(id,v,l)=>`<textarea id="${id}" aria-label="${l}" maxlength="5000" placeholder="What did you work on today?">${esc(v)}</textarea>`;
+  return `<div class="notes"><section class="new">${area('note',(mine(DK())||{}).t||'','New note')}<div class="nb"><span>Your notes stay on this device.</span><button class="go" data-n="add">Save</button></div></section>
+  ${L.map(x=>{const d=long(x.at),h=d===last?'':`<h2>${d}</h2>`;last=d;return h+`<article class="card">${V.edit===x.id?`${area('edit',x.t,'Change note')}<div class="nb"><button class="q" data-n="cancel">Cancel</button><button class="go" data-n="save">Save</button></div>`
+    :`<p>${esc(x.t)}</p><div class="nb"><span>${clock(x.at)}</span>${V.del===x.id?`<span class="ask">Delete this note?</span><button class="q yes" data-n="gone" data-id="${x.id}">Delete</button><button class="q" data-n="cancel">Cancel</button>`:`<button class="q" data-n="edit" data-id="${x.id}">Edit</button><button class="q" data-n="del" data-id="${x.id}">Delete</button>`}</div>`}</article>`}).join('')}</div>`}
+function noteClick(n,id){const v=i=>(($(i)||{}).value||'').trim();let ok=true;
+  if(n==='add'){const t=v('#note');if(!t){$('#note').focus();return}ok=keepNotes([...noteList(),{id:Date.now().toString(36),at:Date.now(),t}]);if(ok)D.put(DK(),null)}
+  else if(n==='save'){const t=v('#edit');if(!t){$('#edit').focus();return}ok=keepNotes(noteList().map(x=>x.id===V.edit?{...x,t}:x));if(ok)V.edit=''}
+  else if(n==='gone'){ok=keepNotes(noteList().filter(x=>x.id!==id));V.del=''}
+  else if(n==='edit'){V.edit=id;V.del=''}else if(n==='del'){V.del=id;V.edit=''}else V.edit=V.del='';
+  if(!ok){alertNote();return}
+  const y=window.scrollY;draw();window.scrollTo(0,y);const f=V.edit?$('#edit'):n==='add'?$('#note'):null;if(f){f.focus({preventScroll:true});f.setSelectionRange(f.value.length,f.value.length)}}
+const alertNote=()=>{const e=document.querySelector('.new .nb span');e.textContent='That did not save. This browser is not letting the page keep notes.';e.style.color='#e8c548'};
+document.addEventListener('input',e=>{if(e.target.id==='note')D.put(DK(),{id:S.id,t:e.target.value})}); // a half-written note survives leaving the page
+// the Coaching tab (coaching.js, thread "Build weekly coaching with CJ"); close() stops its microphone before anything is redrawn
+const COACH=!FREE&&!!window.dguCoach;
+const closeCoach=()=>{if(window.dguCoach)dguCoach.close()};
+function openCoach(){const lv=s=>{const l=A.filter(x=>x.step===s);return l.length?level(l,Infinity):null};
+  dguCoach.open($('#coach'),{info:dash,id:S.id,name:S.name,keys:PF?PF.keys:[],kinds:['open','triad'].filter(k=>A.some(x=>x.kind===k)),scores:{1:lv(1),2:lv(2),3:lv(3),4:lv(4)},last:A.slice(-5).reverse().map(x=>({at:x.at,step:x.step,key:x.key,kind:x.kind,total:x.total}))})}
+// CJ Dec 27: the student's dashboard numbers go to CJ with each coaching recording. Fresh scores first, both chord kinds, no notes, name or email.
+async function dash(){const id=S.id;try{await D.flush().catch(()=>{});const h=await D.head(S),l=await D.rounds(S,h);if(S&&S.id===id){H=h;ALL=l;sift()}}catch(e){} // no connection: the scores already here
+  const mix=V.mix;V.mix='';try{
+    const two=l=>l.length?{now:level(l,Infinity),was:again(l)?level(l,0):null}:null,step=s=>{const l=of(s),t=two(l);if(!t||s<3)return t;const {g,n,all}=doneOf(l);return {...t,done:n,all,plays:PLAYS.map((p,i)=>{const v=g.map(q=>q[i]);return v.some(x=>x!=null)?R(mean(v.map(x=>x||0))):null})}};
+    const steps=f=>Object.fromEntries([1,2,3,4].map(s=>[s,f(s)])),ks=PF?PF.keys:[...new Set(A.map(x=>x.key))];
+    const make=n=>({overall:two(A),steps:steps(step),weeks:A.length?points(A).p:[],keys:ks.flatMap(key=>['open','triad'].map(kind=>{const l=A.filter(x=>x.key===key&&x.kind===kind);if(!l.length)return null;const C=chordsFor(key,kind),N=NOTES[key].split(' '),o=c=>N.indexOf(c.n.split(' ')[0]);
+      return {key,kind,steps:steps(s=>{const q=l.filter(x=>x.step===s);return q.length?level(q,Infinity):null}),...two(l),chords:C.sort((a,b)=>o(a)-o(b)).map(c=>[c.n.slice(0,14),c.v,String(c.w||'').slice(0,n)])}}).filter(Boolean)),next:(({s,why})=>({step:s,why}))(nextPick())});
+    let d=make(60);if(JSON.stringify(d).length>24000)d=make(0);return d}finally{V.mix=mix}}
+// CJ Dec 26: the trophy opens the leaderboards page; a notice shows only while the student is in a top 10 (places.js, thread "Build Diamonds leaderboards page")
+const BOARDS=FREE?'':'/diamonds-free-leaderboard',CUP='<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5.5H3.8c0 3.4 1.2 5 3.6 5.3M17 5.5h3.2c0 3.4-1.2 5-3.6 5.3M12 14v4M8.5 20.5h7M9.5 20.5c0-1.6 1-2.5 2.5-2.5s2.5.9 2.5 2.5"/></svg>';
+// CJ Dec 27: the mentions sit at the bottom, one per board they are on (today, this week, fastest growth this month); nothing shows when they are on none
+let PL=[];const WHERE={day:'Today',week:'This Week',growth:'This Month'},EXPL=[{board:'day',place:3,of:'Open Chords'},{board:'week',place:7,of:'Open Chords'},{board:'growth',place:2,of:'Triads'}];
+async function findPlaces(){const id=S&&S.id;if(!BOARDS||!window.dguPlaces||!id){PL=[];return}let l=[];try{l=await window.dguPlaces(id)}catch(e){}if(!S||S.id!==id)return;PL=(Array.isArray(l)?l:[]).filter(x=>x&&WHERE[x.board]&&x.place>=1&&x.place<=10);showPlace()}
+function showPlace(){const e=$('#place');if(!e)return;const ex=!PL.length&&ALL.length&&ALL.every(x=>/^ex\d/.test(x.id)),L=ex?EXPL:PL; // the example scores come with example places
+  e.innerHTML=L.length?`<a href="${BOARDS}" target="_top"><h2>${CUP}<span>You made the leaderboard${ex?' <small>Example</small>':''}</span></h2><div class="won">${Object.keys(WHERE).map(b=>{const l=L.filter(x=>x.board===b);return l.length?`<div><i>${WHERE[b]}</i><div class="two2">${l.map(x=>`<p><b>#${+x.place}</b>${b==='growth'?'Fastest growth<br>':''}${esc(x.of||'')}</p>`).join('')}</div></div>`:''}).join('')}</div></a>`:''}
+function draw(){
+  closeCoach();if(V.view==='coach'&&!COACH)V.view='growth';
+  $('#app').innerHTML=S?`<header class="top"><h1>Diamonds Dashboard</h1><nav id="tabs" aria-label="Dashboard">${[['growth','Growth'],['keys','Keys'],['notes','Notes'],...(COACH?[['coach','Coaching']]:[])].map(([k,t])=>`<button data-view="${k}" aria-pressed="${k===V.view}">${t}</button>`).join('')}</nav>${BOARDS?`<a class="cup" href="${BOARDS}" target="_top" aria-label="Leaderboards" data-tip="Leaderboards">${CUP}</a>`:''}</header>${err?`<p id="err">${err}</p>`:''}<div>${({growth,keys,notes,coach:()=>'<div id="coach"></div>'})[V.view]()}</div>`
+    :`<div id="in"><h1 style="margin:0">Diamonds Dashboard</h1><p>Use Diamonds as a student. Your scores are saved as you play.</p><button class="go" data-in>Test Student</button></div>`;
+  foot();showPlace();if(S&&V.view==='coach')openCoach()}
+function foot(){
+  $('#test').hidden=!S;if(S)$('#test').innerHTML=ask?`<span>${ask==='empty'?'Clear every score and note, and start as a new student?':'Replace the scores with seven weeks of example scores?'}</span><button class="yes" data-yes>Yes</button><button data-no>Cancel</button>`:busy?'<span>Saving</span>':`<span>Signed in as ${esc(S.name)}</span>${PF&&(!LIVE||ME)?'<button data-info>Your info</button>':''}${PF&&window.dguTour?'<button data-tour>Walkthrough</button>':''}${LIVE?'':'<button data-ask="empty">Start as a new student</button><button data-ask="demo">Fill with example scores</button>'}<button data-out>Sign out</button>`}
+let ask='',busy=false;
+const sift=()=>{AA=ALL.map(clean).filter(x=>x&&x.mode==='audition').sort((a,b)=>a.t-b.t);A=PF?AA.filter(x=>PF.keys.includes(x.key)):AA};
+// the emailed sign-in. false = nothing to show yet: the sign-in, or a retry when there is no connection and nobody is known here
+async function signedIn(){if(!LIVE){S=D.who();return true}
+  try{ME=await G.me();S=ME&&D.who()}catch(e){S=D.who();if(ME&&(!S||S.id!==ME.id))ME=null;if(!S){PF=null;ALL=[];sift();$('#test').hidden=true;$('#app').innerHTML='<div id="in"><p>No connection. Check your internet and try again.</p><button class="go" data-again>Try again</button></div>';return false}}
+  const check=!FREE&&S&&ME&&ME.confirmed===false; // signed up free without a code: the paid pages confirm that email once, same student and scores
+  if(S&&!check)return true;PF=null;PL=[];ALL=[];sift();form=true;$('#test').hidden=true;closeCoach();$('#app').innerHTML='<div id="sign"></div>';
+  G.open({el:$('#sign'),...(FREE?{free:true}:check?{email:ME.email}:{}),onDone:async()=>{form=false;V.view='growth';window.scrollTo(0,0);await load()}});return false}
+async function load(){if(!await signedIn())return;if(!S){PF=null;draw();return}
+  const q=()=>(D.get('dgu-save-queue')||[]).filter(x=>x.who===S.id).map(x=>x.x);
+  try{await D.flush().catch(()=>{});H=await D.head(S);PF=okPF(H.profile);OWN=PF;ALL=await D.rounds(S,H);err='';D.put('dgu-dash-copy',{id:S.id,g:H.g,r:ALL,pf:PF})}
+  catch(e){const c=D.get('dgu-dash-copy');ALL=c&&c.id===S.id?c.r:q();PF=OWN=c&&c.id===S.id?okPF(c.pf):null;err='Your newest scores could not load. Showing the ones saved on this device.'}
+  if(FREE&&PF)PF={...PF,keys:FREE}; // the free pages count only the free keys; the saved answers and scores stay whole for when they buy
+  sift();
+  findPlaces();if(PF){S={id:S.id,name:PF.nick,keys:OWN.keys};D.put('dgu-student',S)}else if(!err&&(!LIVE||ME))return info();else if(!err)err='Your account could not load. Check your connection and reload the page.';
+  draw();const due=D.get(TK);if(PF&&due&&due.id===S.id&&V.view==='growth')tour()}
+const okPF=p=>p&&p.nick&&Array.isArray(p.keys)&&p.keys.filter(k=>NOTES[k]).length?{...p,keys:p.keys.filter(k=>NOTES[k])}:null;
+// the intake form (intake.js, CJ Dec 26): opens by itself for a student with no answers yet, and from "Your info" to change them
+function info(){closeCoach();form=true;$('#test').hidden=true;const back=()=>{form=false;window.scrollTo(0,0);return load()};
+  window.dguIntake.open({el:$('#app'),profile:OWN||undefined,...(LIVE&&ME?{account:ME}:{}),...(FREE?{free:FREE}:{}),onCancel:back,onDone:async(p,own)=>{const first=!PF;if(LIVE)try{ME=await G.save({...own,nick:p.nick})}catch(e){if(e==='signin'){await back();return}throw e}
+    await D.lock(async()=>{const h=await D.head(S);h.profile=p;h.name=p.nick;await D.store(D.addr(S.id),h)});V.key='';if(first){D.put(TK,{id:S.id});V.view='growth'}await back()}})}
+// CJ Dec 27: the walkthrough (tour.js) opens once, right after a new student's intake form; it stays due until they finish or skip it. The footer button shows it again.
+const TK='dgu-tour',tour=()=>{if(!window.dguTour||dguTour.on())return;if(V.view!=='growth'||V.mix||V.gk||V.step){V.view='growth';V.mix=V.gk='';V.step=0;draw()}dguTour.start(()=>D.put(TK,null))};
+// a new set of scores; the old set stays stored, so nothing is destroyed
+async function fresh(list){busy=true;ask='';draw();D.put('dgu-save-queue',(D.get('dgu-save-queue')||[]).filter(x=>x.who!==S.id));try{await D.lock(async()=>{const h=await D.head(S);h.g++;h.n=0;if(!list.length){delete h.profile;h.name='Test Student';D.put('dgu-contact',null);D.put(NK(),null);D.put(DK(),null);if(window.dguCoach&&dguCoach.reset)dguCoach.reset(S.id);D.put('dgu-student',{id:S.id,name:h.name})}if(list.length)await D.append(S,h,list);else{await D.store(D.addr(S.id,h.g,0),{r:[]});await D.store(D.addr(S.id),h)}});V.step=0;V.key=V.gk=V.mix='';V.view='growth';busy=false;await load()}catch(e){busy=false;err='That did not save. Check your connection and try again.';draw()}}
+function demo(){const out=[],W=[[64,70,73,79,82,85,90,93],[41,48,55,58,66,70,71,78],[58,61,60,68,72,79,81,84],[52,55,63,62,66,64,70,69]],K=PF?PF.keys.slice(0,4):['G','C','D','E'],OFF=[6,2,-7,4,1,3,-3,-6],WHY=['B string a little sharp','Find it faster','Mute the A string','G string a little flat'],LATE=['A little late','A little early','Wrong note, then fixed','Late on the change'];const lim=v=>Math.max(5,Math.min(100,R(v)));
+  const pairs=n=>[[0,5],[3,1],[4,2]].map(p=>p.map(i=>n[i]).join(' ')),PT=[['pitch','notes','clean'],['speed','pitch','notes','clean'],['timing','notes','pitch','sustain','clean'],['timing','memory','pitch','sustain','clean']],PO=[-4,3,5,1,-2];
+  for(let w=0;w<8;w++)K.forEach((k,ki)=>['open','triad'].forEach((kind,q)=>{if(w<ki+q*2||q&&ki>1)return;W.forEach((s,si)=>{const n=NOTES[k].split(' ');(si<2?[0]:[0,1]).forEach(z=>{const j=w-ki-q*2,pt=si<2?null:PLAYS[(j*2+z)%7];const v=lim(s[w]+4-ki*3-q*7+(z?-4:0));out.push({id:'ex'+w+k+si+q+(z||''),...(pt?{part:pt}:{}),at:new Date(Date.now()-(7-w)*7*DAY-(4-ki)*36e5+si*6e5+q*18e5).toISOString(),step:si+1,mode:'audition',kind,key:k,shape:q?'A':null,total:v,sec:si===1?+(4.6-v*.041).toFixed(2):null,parts:Object.fromEntries(PT[si].map((p,i)=>[p,lim(v+PO[i])])),chords:(q?pairs(n):n).map((c,i)=>{const z=lim(v+OFF[(i+ki*3)%8]*(2-w/7));return [c,z,null,null,z>=90?'':(si<2?WHY:LATE)[(i+ki)%4]]})})})})}));return out}
+document.addEventListener('pointerdown',()=>document.documentElement.classList.add('mouse'),true);document.addEventListener('keydown',e=>{if(e.key==='Tab')document.documentElement.classList.remove('mouse')},true);
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||form)return;const d=b.dataset;
+  if('info' in d)return info();if('tour' in d)return tour();if(d.n)return noteClick(d.n,d.id);
+  if(d.view){V.view=d.view;V.edit=V.del='';window.scrollTo(0,0)}else if(d.mix!=null)V.mix=d.mix;else if(d.gk!=null)V.gk=d.gk;else if(d.step!=null)V.step=+d.step===V.step?0:+d.step; // pressing the open one again goes back to Overall
+  else if(d.kind)V.kind=d.kind;else if(d.key)V.key=d.key;
+  else if('in' in d){D.put('dgu-student',{id:'test-student',name:'Test Student'});return load()}
+  else if('again' in d)return load();
+  else if('out' in d){PL=[];if(!LIVE){D.put('dgu-student',null);return load()}b.disabled=true;return D.flush().catch(()=>{}).then(()=>G.out()).then(()=>{ME=null;D.put('dgu-dash-copy',null);return load()})}
+  else if(d.ask){ask=d.ask;return foot()}else if('no' in d){ask='';return foot()}else if('yes' in d)return fresh(ask==='demo'?demo():[]);else return;
+  const y=window.scrollY,sel=Object.entries(d).map(([k,v])=>`[data-${k}="${v}"]`).join('');draw();window.scrollTo(0,d.view?0:y);const f=sel&&document.querySelector(sel);if(f)f.focus({preventScroll:true})});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!busy&&!ask&&!form&&!(window.dguTour&&dguTour.on())&&V.view!=='notes'&&V.view!=='coach')load()});
+window.addEventListener('pageshow',e=>{if(e.persisted&&!form&&!(window.dguTour&&dguTour.on()))load()});
+load();
+// CJ Dec 26: no site header on the dashboard. The site page's loader hides it for data-dgu-full and refits the frame on resize.
+try{if(parent!==window&&parent.document.documentElement.hasAttribute('data-dgu-tool')){parent.document.documentElement.setAttribute('data-dgu-full','');parent.dispatchEvent(new Event('resize'))}}catch(e){}
+})();
+</script></body></html>
