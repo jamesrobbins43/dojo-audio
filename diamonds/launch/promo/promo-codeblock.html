@@ -85,6 +85,7 @@
 @media(min-width:1000px) and (max-width:1199px){#dgu-ds .four .btn{font-size:14px;letter-spacing:.02em;padding-inline:4px}}
 @media(max-width:999px){#dgu-ds .four{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){#dgu-ds .four{grid-template-columns:minmax(0,1fr)}#dgu-ds .four .card{padding:28px 24px}#dgu-ds .four .go,#dgu-ds .four .ds{min-height:0}}
+@media(min-width:601px){#dgu-ds .steps p{font-size:17px;line-height:1.5}}
 @media(max-width:900px){#dgu-ds .hero .w,#dgu-ds .sp,#dgu-ds .sp.r{grid-template-columns:1fr}#dgu-ds .steps{grid-template-columns:1fr 1fr}#dgu-ds .sp.r>.v{order:2}#dgu-ds .v{justify-self:start}}
 @media(max-width:600px){#dgu-ds{font-size:18px}#dgu-ds .w{padding-inline:18px}#dgu-ds .hero .w{padding-block:52px 64px}#dgu-ds .acts .btn{width:100%}#dgu-ds .pan{padding:36px 0}#dgu-ds .steps{gap:30px 24px;padding-bottom:72px}#dgu-ds .get{padding-block:56px 24px}}
 @media(max-width:380px){#dgu-ds .steps{column-gap:16px}#dgu-ds .steps h3{font-size:19px;letter-spacing:.01em}}
@@ -125,8 +126,8 @@
 </div>
 </div><script>
 /* LAUNCH SWITCH: false = the three buy buttons only say "Opens soon" (nothing can be bought here). Set to true on launch day. */
-(function(){/* /diamonds#plans opens right on the plans */
-if(location.hash==='#plans'){var toPlans=function(){var p=document.getElementById('dgu-ds-get');if(p)p.scrollIntoView()};addEventListener('load',function(){toPlans();setTimeout(toPlans,600)});if(document.readyState==='complete')setTimeout(toPlans,300)}
+(function(){/* /diamonds#pricing opens right on the plans */
+if(/^#(pricing|plans)$/.test(location.hash)){var toPlans=function(){var p=document.getElementById('dgu-ds-get');if(p)p.scrollIntoView()};addEventListener('load',function(){toPlans();setTimeout(toPlans,600)});if(document.readyState==='complete')setTimeout(toPlans,300)}
 var OPEN=false;if(!OPEN)document.querySelectorAll("#dgu-ds .card a.btn").forEach(function(a){a.addEventListener("click",function(e){e.preventDefault();if(a.previousElementSibling)return;var p=document.createElement("p");p.className="say";p.setAttribute("role","status");p.textContent="This opens soon.";a.before(p)})})})();
 /* The free sign-up box: asks the email server (dgu-mail) to send the set-up email. Nobody leaves the page. */
 (function(){
