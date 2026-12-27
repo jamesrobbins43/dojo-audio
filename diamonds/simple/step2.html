@@ -1124,7 +1124,7 @@ const STEPS = [
   { id: 'inv', q: 'Which shape?', when: tri, opts: () => INVS_W.map((t, i) => [i, t, '', diagram(pick0({ inv: i }), 0, 98)]) },
   { id: 'mic', q: 'Where is your guitar plugged in?', cls: 'big', when: () => !stream && !nomicNow, opts: () => micOpts(46) },
   // CJ Dec 26: Practice or Audition is chosen before the chords. Practice = pick the chords to work on, Audition = the whole key
-  { id: 'mode', q: 'Practice or Audition?', cls: 'big', when: () => !nomicNow, opts: () => [['practice', 'Practice', 'Work on your chords', PIC2.practice], ['record', 'Audition', '60 seconds, scored', PIC2.record]] },
+  { id: 'mode', q: 'Practice or Audition?', cls: 'big', when: () => !nomicNow, opts: () => [['practice', 'Practice', 'Work on your chords', PIC2.practice], ['record', 'Audition', 'Every chord twice, scored', PIC2.record]] },
   { id: 'min', q: 'How long do you want to practice?', cls: 'mins', when: () => nomicNow ? STEP === 2 : A.mode !== 'record', opts: () => MINS.map(m => [m, minTxt(m), '', PIE(m)]) }
 ];
 const PIC2 = { practice: `<svg viewBox="0 0 48 40" width="58" fill="none" stroke="#18CEFB" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M37 20a13 13 0 1 1-4-9.4M37 5v7h-7"/></svg>`,
@@ -1408,7 +1408,7 @@ function pulse(rms) { loud = !H.live || H.cal < 6 || rms < Math.max(H.floor * 4,
 function beat() { level += (loud - level) * (loud > level ? .35 : .07); const g = $('glow').style; g.opacity = .3 + .36 * level; g.transform = `scale(${1 + .1 * level})`; beating = level > .005 || loud ? requestAnimationFrame(beat) : 0; }
 // ================= Step 2: Speed =================
 /* A chord pops up and the stopwatch runs until it is strummed right. The rules are the live Step 2's: Practice = a timed round, chords keep coming in a random order;
-   Audition = as many chords as they can in 60 seconds, and longer if needed until every chord came up once (CJ Dec 27); a wrong chord keeps the clock running. Everything around it is the simple Step 1's. */
+   Audition = every chord twice in a random order, no time limit (CJ Dec 27: with a time limit the fast ones get more chords, so more chances for a mistake); a wrong chord keeps the clock running. Everything around it is the simple Step 1's. */
 const secs = t => t.toFixed(2);
 // 100 at one second or faster, then gently down, steeper further out, never below 10: 1.5 s 95, 2 s 89, 3 s 73, 4 s 45
 const SPEED = t => { if (t <= 1) return 100; if (t <= 2) return Math.floor(100 * (1 - (Math.exp((t - 1) / 2) - 1) / (Math.exp(2) - 1))); return Math.max(10, Math.floor(89.85 - 79.85 * Math.pow((t - 2) / 2.5, 1.1))); }; // CJ Dec 26: a greater drop once past 2 seconds: 2 s 89, 2.5 s 76 (was 82), 3 s 60 (73), 3.5 s 44 (60), 4 s 27 (45), 10 from 4.5 s (5)
@@ -1429,19 +1429,19 @@ function deal() { // every chord once in a random order, then again; never the s
 function start() {
   stop(); chrome(); $('fin').hidden = true; $('stage').hidden = false; $('board').innerHTML = ''; $('name').innerHTML = P.sec === 'triad' ? '<span class="two"><i>&nbsp;</i>&nbsp;</span>' : '&nbsp;'; $('capo').hidden = true; $('left').hidden = true; $('tap').hidden = true; watch(0, '#5d554b'); glow('var(--brand)'); say('');
   const rec = P.mode === 'record', how = nomicNow ? 'Tap or press Space as you strum.' : 'Strum it as fast as you can.';
-  $('intro').innerHTML = rec ? `<b>Audition</b><span>Chords keep coming for 60 seconds.<br>Strum each one as fast as you can.</span>` : `<b>Practice</b><span>A chord comes up. ${how}<br>How many can you play in ${minTxt(mins)}?</span>`;
+  $('intro').innerHTML = rec ? `<b>Audition</b><span>Every chord comes up twice.<br>Strum it as fast as you can.</span>` : `<b>Practice</b><span>A chord comes up. ${how}<br>How many can you play in ${minTxt(mins)}?</span>`;
   $('intro').className = rec ? 'rec' : ''; $('tool').classList.add('wait'); $('intro').hidden = false;
-  const T = rec ? 1 : mins; // minutes
-  introT = setTimeout(() => { $('intro').hidden = true; $('tool').classList.remove('wait'); R = { order: [], i: 0, res: [], rec, t1: performance.now(), end: performance.now() + T * 60000 }; deal(); R.all = rec ? R.order.length : 0; $('left').hidden = false; run(); nextChord(); }, 3000);
+  const T = rec ? 0 : mins; // minutes, 0 = no clock
+  introT = setTimeout(() => { $('intro').hidden = true; $('tool').classList.remove('wait'); R = { order: [], i: 0, res: [], rec, end: T ? performance.now() + T * 60000 : 0 }; deal(); if (rec) deal(); $('left').textContent = ''; $('left').hidden = false; run(); nextChord(); }, 3000);
 }
 function run() { // the stopwatch, and the time left in a Practice round
   cancelAnimationFrame(tick); const f = () => { if (!R) return; const now = performance.now();
     if (R.t0 != null) watch(((H.rec && H.sure ? H.at : now) - R.t0) / 1000, '#f1ebe2');
-    { const s = Math.max(0, Math.ceil((R.end - now) / 1000)), n = R.all - R.i, t = !s && n > 0 ? `${n} ${n === 1 ? 'chord' : 'chords'} left` : Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); if ($('left').textContent !== t) $('left').textContent = t; if (!s && n > 0) R.over = true; if (!s && n <= 0 && !(R.t0 != null && H.rec)) return finished(); } // a chord already strummed still counts
+    if (R.end) { const s = Math.max(0, Math.ceil((R.end - now) / 1000)), t = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); if ($('left').textContent !== t) $('left').textContent = t; if (!s && !(R.t0 != null && H.rec)) return finished(); } // a chord already strummed still counts
     tick = requestAnimationFrame(f); }; tick = requestAnimationFrame(f);
 }
 function nextChord() {
-  if (!R) return; if (R.i >= R.order.length) deal();
+  if (!R) return; if (R.i >= R.order.length) { if (R.rec) return finished(); deal(); } if (R.rec) $('left').textContent = `${R.i + 1} of ${R.order.length}`;
   const me = R; R.t0 = null; H.on = !nomicNow; H.cb = null; H.rec = null; $('board').innerHTML = ''; $('name').innerHTML = P.sec === 'triad' ? '<span class="two"><i>&nbsp;</i>&nbsp;</span>' : '&nbsp;'; $('capo').hidden = true; $('tap').hidden = true; watch(0, '#5d554b'); glow('var(--brand)');
   say(R.i ? '' : 'Get ready'); let quiet = 0, waited = 0;
   // CJ Dec 26: "as soon as they play it, jump to the next chord diagram with only a little bit of blank time in between", in the Audition too: a fifth of a second, half a second at most while the strings still ring
@@ -1474,7 +1474,7 @@ $('tap').onpointerdown = e => { e.preventDefault(); tapped(); };
 const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
 const pitchOf = c => c.p == null ? '' : `<span class="pp">Pitch <b style="color:${scol(c.p)}">${c.p}%</b></span>`; // labeled, so nobody takes it for something else (CJ Dec 26)
 function finished() {
-  const r = R.res, rec = R.rec, l = listFor(P.sec), took = R.over ? Math.max(61, Math.round((performance.now() - R.t1) / 1000)) : 60; stop(); $('left').hidden = true; $('stage').hidden = true; $('fin').hidden = false; const ends = b => `<div class="ends"><button type="button" class="go">Go again</button>${b || ''}</div>`;
+  const r = R.res, rec = R.rec, l = listFor(P.sec); stop(); $('left').hidden = true; $('stage').hidden = true; $('fin').hidden = false; const ends = b => `<div class="ends"><button type="button" class="go">Go again</button>${b || ''}</div>`;
   if (!r.length) { $('fin').innerHTML = `<div class="work">No chords this time. Strum each one as soon as it shows.</div>${ends()}`; return; }
   const by = {}; r.forEach(q => (by[q.i] = by[q.i] || []).push(q)); const avg = mean(r.map(q => q.t));
   const C = Object.keys(by).map(i => ({ i: +i, t: mean(by[i].map(q => q.t)), n: by[i].length, q: by[i][0] })).sort((a, b) => a.t - b.t), three = C.length < 5, nm = c => l[c.i].pair ? said(l[c.i]) : face(l[c.i]);
@@ -1483,7 +1483,7 @@ function finished() {
     const T = clamp(mean(C.map(c => c.T))), part = (n, v) => `<div><b style="color:${scol(v)}">${v}</b><span>${n}</span></div>`;
     const yay = praise(T), quick = C[0], last = C[C.length - 1], sum = [['Speed', C.map(c => c.s)], ['Pitch', C.map(c => c.k[1])], ['Right notes', C.map(c => c.k[0])], ['Clean sound', C.map(c => c.k[2])]];
     $('fin').innerHTML = `<div class="sum"><div class="tot" style="color:${scol(T)}">${T}<small>%</small></div><div class="tot sec">${secs(avg)}<small>sec average</small></div><div class="parts">${part('Speed', clamp(mean(C.map(c => c.s))))}${[['Pitch', 1], ['Right notes', 0], ['Clean sound', 2]].map(([n, k]) => part(n, clamp(mean(C.map(c => c.k[k]))))).join('')}${helpQ()}</div></div>
-      ${lineUp(C.sort((a, b) => a.i - b.i).map(c => [c.i, `<span class="tm">${secs(c.t)} s</span>${pitchOf(c)}<span class="why">${c.s < 90 && 100 - c.s >= 100 - c.o ? 'Find it faster' : c.q.why ? tight(c.q.why) : c.o < 90 ? 'Small tuning and buzz losses' : 'Fast and clean'}</span>`, C.length < 2 ? '' : c === quick ? 'Fastest' : c === last ? 'Slowest' : '', scol(c.s)]))}<div class="cnt"><b>${r.length}</b> chords in ${took} seconds</div>${ends(KEYBTN)}`;
+      ${lineUp(C.sort((a, b) => a.i - b.i).map(c => [c.i, `<span class="tm">${secs(c.t)} s</span>${pitchOf(c)}<span class="why">${c.s < 90 && 100 - c.s >= 100 - c.o ? 'Find it faster' : c.q.why ? tight(c.q.why) : c.o < 90 ? 'Small tuning and buzz losses' : 'Fast and clean'}</span>`, C.length < 2 ? '' : c === quick ? 'Fastest' : c === last ? 'Slowest' : '', scol(c.s)]))}${ends(KEYBTN)}`;
     keep({ total: T, sec: +avg.toFixed(2), parts: Object.fromEntries(sum.map(([n, v]) => [{ Speed: 'speed', Pitch: 'pitch', 'Right notes': 'notes', 'Clean sound': 'clean' }[n], clamp(mean(v))])), chords: C.map(c => [plainName(c.i), c.T, +c.t.toFixed(2), c.p, plain(c.q.why)]) }); celebrate(yay); return;
   }
   C.forEach(c => { const g = by[c.i].filter(q => q.g); c.p = g.length ? clamp(mean(g.map(q => q.g.parts[1]))) : null; const s = mean(by[c.i].map(q => q.s)); c.T = g.length ? (s + mean(g.map(q => q.g.O))) / 2 : s; }); // CJ Dec 26: pitch is measured in Practice too, the average of every strum of that chord
