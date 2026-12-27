@@ -59,6 +59,7 @@ table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}th
 .nb{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px 10px;margin-top:12px;font:16px var(--body);color:var(--muted)}.nb>span:first-child{margin-right:auto}.nb .q{min-height:40px;padding:8px 14px;border-radius:999px;font-weight:600;color:var(--muted)}.nb .q:hover{color:var(--fg);background:#2e2e2e}.nb .yes{color:#ff8a8a}.nb .ask{color:var(--fg)}
 #test{max-width:1160px;margin:0 auto;padding:22px clamp(20px,4vw,40px) 44px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 14px;font:15px var(--body);color:var(--muted)}#test button{background:#1c1c1c;border-radius:999px;padding:9px 18px;min-height:40px;font-weight:600;color:var(--soft)}#test button:hover{background:#2e2e2e}#test button.yes{background:#e8c548;color:#1a1400}
 #in{min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}#in p{margin:0 0 12px;font:20px/1.5 var(--body);color:var(--soft)}
+#sign{min-height:calc(100dvh - 74px);display:grid}
 #err{font:17px/1.5 var(--body);color:#e8c548;text-align:center;margin:0 0 24px}
 @media(max-width:760px){.row4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.top{grid-template-columns:1fr auto;gap:4px 12px}.top h1{font-size:20px;line-height:1.15;min-height:36px;display:flex;align-items:center}#tabs{grid-row:2;grid-column:1/-1}.cup{grid-row:1;grid-column:2;width:44px;height:36px}}
@@ -119,9 +120,71 @@ table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}th
   flush().catch(() => {});
 })();
 </script>
+<script>/* DIAMONDS: students' private sign-in with an emailed code (CJ Dec 26 2026). Owned by the "Build Diamonds leaderboards page" thread. Server: dgu-mail (project files mail/).
+   Inline it after save.js. While the server is in testing only the addresses on its test list can sign in.
+   dguSignin.me()                 -> promise of {id, email, name, nick, notify, coach}, or null when nobody is signed in on this device. Throws when offline.
+   dguSignin.save({name, nick, notify, coach}) -> changes any of those, promise of the new me. Rejects with 'nick' for a nickname that can't be used.
+   dguSignin.out()                -> signs this device out.
+   dguSignin.token()              -> the text to send to our own servers as "Authorization: Bearer <token>" (dgu-coach checks it with dgu-mail). Never show or log it.
+   dguSignin.link({el, onDone})   -> for "I joined with another email": the same two questions, then both emails open the same dashboard. onDone(me).
+   dguSignin.open({el, onDone})   -> draws the two questions (email, code) into el, then onDone(me). A new email is first asked "Have you been here with another email?". Signing in also sets 'dgu-student', so dguSave saves to that student. */
+(function () {
+  if (window.dguSignin) return;
+  const API = 'https://dgu-mail.corban-robbe.workers.dev', TK = 'dgu-token';
+  const get = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }, put = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
+  const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+  async function call(path, body) {
+    const t = get(TK), r = await fetch(API + path, { method: body ? 'POST' : 'GET', cache: 'no-store', headers: { ...(body ? { 'Content-Type': 'application/json' } : {}), ...(t ? { Authorization: 'Bearer ' + t } : {}) }, body: body && JSON.stringify(body) });
+    const j = await r.json(); if (!j.ok) throw j.error || 'bad'; return j;
+  }
+  const keep = me => { put('dgu-student', JSON.stringify({ id: me.id, name: me.nick || me.name || 'Student' })); return me; };
+  async function me() { if (!get(TK)) return null; try { return keep((await call('/me')).me); } catch (e) { if (e !== 'signin') throw e; put(TK, null); put('dgu-student', null); return null; } }
+  const save = async x => keep((await call('/me', { ...x, dev: get('dgu-board-dev') })).me); // dev: this device's Daily Audition scores count as this student's
+  async function out() { try { await call('/signout', {}); } catch (e) {} put(TK, null); put('dgu-student', null); }
+  const SAY = { both: 'Both emails already have their own scores, so they can\u2019t be joined here.', email: 'Please check your email address.', closed: 'Sign-in isn\u2019t open yet.', wait: 'We just sent you a code. Give it a minute, then try again.', many: 'That\u2019s a lot of codes for one day. Please try again tomorrow.', send: 'The email didn\u2019t go out. Please try again in a minute.', code: 'That code didn\u2019t work. Check the newest email, or get a new code.' };
+  const CSS = `
+.dgs{--b:"avenir-next-lt-pro","Avenir Next",Avenir,"Nunito Sans",sans-serif;box-sizing:border-box;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#f1ebe2;font:16px/1.45 Outfit,sans-serif}
+.dgs *{box-sizing:border-box}.dgs form{width:100%;max-width:460px;display:flex;flex-direction:column;align-items:center}
+.dgs h2{margin:0;font-size:28px;line-height:1.2;font-weight:700;text-wrap:balance}.dgs p{margin:10px 0 0;font:17px/1.5 var(--b);color:#d8d0c4;text-wrap:balance}
+.dgs input{width:min(360px,100%);height:56px;margin-top:30px;border:1px solid #3a3a3a;border-radius:12px;background:#1f1f1f;color:#f1ebe2;font:19px var(--b);padding:0 18px;text-align:center;outline:none}
+.dgs input:focus{border-color:#18CEFB}.dgs input[aria-invalid=true]{border-color:#e8c548}.dgs input.s-c{font-size:30px;letter-spacing:.3em;padding-left:calc(18px + .3em)}
+.dgs p.s-m{min-height:26px;margin-top:14px;color:#e8c548}
+.dgs .s-go{margin-top:12px;background:#18CEFB;color:#001218;border:0;border-radius:999px;padding:13px 38px;font:700 17px Outfit,sans-serif;cursor:pointer}.dgs .s-go:hover{background:#6fe0fd}.dgs .s-go:disabled{opacity:.35;cursor:default}
+.dgs .s-l{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin-top:20px}.dgs .s-l button{background:none;border:0;color:#b3a99c;font:16px var(--b);padding:10px 12px;min-height:44px;cursor:pointer}.dgs .s-l button:hover{color:#f1ebe2}
+.dgs button:focus-visible{outline:3px solid #18CEFB;outline-offset:3px}`;
+  const open = o => run(o, false), link = o => run(o, true);
+  function run({ el, onDone }, join) {
+    if (!document.getElementById('dgs-css')) { const s = document.createElement('style'); s.id = 'dgs-css'; s.textContent = CSS; document.head.appendChild(s); }
+    el.innerHTML = '<div class="dgs"></div>'; const box = el.firstChild; let email = '', step = 'email', busy = false;
+    const say = (t, bad) => { box.querySelector('.s-m').textContent = t; const i = box.querySelector('input'); if (!i) return; i.toggleAttribute('aria-invalid', false); if (bad) { i.setAttribute('aria-invalid', 'true'); i.focus(); } };
+    const draw = () => {
+      box.innerHTML = step === 'email'
+        ? `<form novalidate><h2>${join ? 'What is your other email?' : 'What is your email?'}</h2><p>${join ? 'We\u2019ll send a code to that one too. Then both emails open the same dashboard.' : 'We\u2019ll send you a code to sign in. No password needed.'}</p><input type="email" aria-label="Your email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="120" value="${esc(email)}"><p class="s-m" role="alert"></p><button class="s-go">Send my code</button></form>`
+        : `<form novalidate><h2>Type your code</h2><p>We sent 6 numbers to ${esc(email)}.</p><input class="s-c" type="text" inputmode="numeric" autocomplete="one-time-code" aria-label="Your code" maxlength="7"><p class="s-m" role="alert"></p><button class="s-go">Sign in</button><div class="s-l"><button type="button" data-a="new">Get a new code</button><button type="button" data-a="back">Use another email</button></div></form>`;
+      box.querySelector('input').focus({ preventScroll: true });
+    };
+    const work = async f => { if (busy) return; busy = true; const b = box.querySelector('.s-go'); b.disabled = true; try { await f(); } catch (e) { say(SAY[e] || 'No connection. Please try again.', e === 'email' || e === 'code'); } busy = false; b.disabled = false; };
+    // a new email: maybe the same person under another one (bought Diamonds with one email, joined the Dojo with another)
+    const asked = m => { step = 'new'; box.innerHTML = `<form novalidate><h2>Have you been here with another email?</h2><p>If you have, we\u2019ll bring your scores along.</p><p class="s-m" role="alert"></p><button class="s-go">No, I\u2019m new</button><div class="s-l"><button type="button" data-a="old">Yes, use my other email</button></div></form>`; mine = m; };
+    let mine = null; const send = () => call('/signin', { email });
+    box.addEventListener('submit', e => { e.preventDefault(); const v = step === 'new' ? '' : box.querySelector('input').value.trim(); work(async () => {
+      if (step === 'new') { if (onDone) await onDone(mine); return; }
+      if (step === 'email') { email = v; if (!/^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$/.test(v)) throw 'email'; await send(); step = 'code'; return draw(); }
+      if (v.replace(/\D/g, '').length !== 6) throw 'code';
+      const r = await call('/verify', { email, code: v, ...(join ? { link: true } : {}) }); if (r.token) put(TK, r.token); keep(r.me); if (r.fresh) return asked(r.me); if (onDone) await onDone(r.me);
+    }); });
+    box.addEventListener('input', () => { say(''); const i = box.querySelector('.s-c'); if (i && i.value.replace(/\D/g, '').length === 6) box.querySelector('form').requestSubmit(); });
+    box.addEventListener('click', e => { const a = e.target.dataset && e.target.dataset.a; if (!a || busy) return; if (a === 'old') { join = true; email = ''; step = 'email'; return draw(); } if (a === 'back') { step = 'email'; return draw(); } work(async () => { await send(); say('A new code is on its way.'); }); });
+    draw();
+  }
+  window.dguSignin = { me, save, out, open, link, token: () => get(TK) };
+})();
+</script>
 <script>/* DIAMONDS: the intake form (CJ Dec 26 2026). Owned by the "Build Diamonds intake form" thread. Needs save.js (dguStudent).
    dguIntake.open({el, profile, onDone, onCancel}) draws into el. No profile = first visit, one question per screen. With a profile = every answer on one page, to change.
-   onDone(profile) gets {nick, status:'band'|'audition', keys:['G','C'], at}. It never gets the name, email or email permission: /profile can be read by anyone,
+   account: {email, name, nick, notify} = the student is signed in with an emailed code: the email is not asked, the notification checkbox sits with the nickname, nothing is written to
+   'dgu-contact', and onDone(profile, {name, notify}) gets the private answers. Rejecting with 'nick' goes back to the nickname.
+   Without account (the test page), onDone(profile) gets {nick, status:'band'|'audition', keys:['G','C'], at}. It never gets the name, email or email permission: /profile can be read by anyone,
    so those stay on this device (localStorage 'dgu-contact') until students have a private sign-in. onDone may return a promise; a rejected one shows a retry message. */
 (function () {
   if (window.dguIntake) return;
@@ -157,19 +220,21 @@ table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}th
 .dgi .in-ds{display:flex;gap:9px;margin-top:30px}.dgi .in-ds i{width:8px;height:8px;border-radius:50%;background:#3a3a3a}.dgi .in-ds .in-on{background:#18CEFB}
 .dgi.in-all{justify-content:flex-start}.dgi.in-all h1{margin:0;font-size:28px;line-height:1.2;font-weight:700}.dgi.in-all h2{font-size:20px}.dgi.in-all .in-sub{font-size:16px;margin-top:4px}.dgi.in-all .in-f{margin-top:12px}.dgi.in-all section{width:100%;margin-top:34px}.dgi.in-all .in-ck{margin-top:12px}
 @media(max-width:560px){.dgi .in-ks{grid-template-columns:repeat(4,minmax(0,1fr))}.dgi .in-ks small{font-size:13px}}`;
+  const NOTIFY = a => `<label class="in-ck"><input type="checkbox" data-k="notify"${a.notify ? ' checked' : ''}>Email me leaderboard notifications</label>`;
   const Q = {
     name: { q: () => 'What is your name?', f: a => `<input type="text" data-k="name" aria-label="Your name" autocomplete="name" maxlength="80" value="${esc(a.name)}">`, bad: a => tidy(a.name) ? '' : 'Please type your name.' },
-    email: { q: () => 'What is your email?', f: a => `<input type="email" data-k="email" aria-label="Your email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="120" value="${esc(a.email)}"><label class="in-ck"><input type="checkbox" data-k="notify"${a.notify ? ' checked' : ''}>Email me leaderboard notifications</label>`, bad: a => /^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$/.test(tidy(a.email)) ? '' : 'Please check your email address.' },
-    nick: { q: () => 'Pick a nickname', sub: () => 'This is the name everyone sees on the site.', f: a => `<input type="text" data-k="nick" aria-label="Your nickname" autocomplete="off" maxlength="20" value="${esc(a.nick)}">`, bad: a => tidy(a.nick).length > 1 && /[\p{L}\p{N}]/u.test(a.nick) ? '' : 'Please pick a nickname with at least 2 letters.' },
+    email: { q: () => 'What is your email?', f: a => `<input type="email" data-k="email" aria-label="Your email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="120" value="${esc(a.email)}">${NOTIFY(a)}`, bad: a => /^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$/.test(tidy(a.email)) ? '' : 'Please check your email address.' },
+    nick: { q: () => 'Pick a nickname', sub: () => 'This is the name everyone sees on the site.', f: a => `<input type="text" data-k="nick" aria-label="Your nickname" autocomplete="off" maxlength="20" value="${esc(a.nick)}">${a.signed ? NOTIFY(a) : ''}`, bad: a => tidy(a.nick).length > 1 && /[\p{L}\p{N}]/u.test(a.nick) ? '' : 'Please pick a nickname with at least 2 letters.' },
     status: { q: () => 'Are you in a band?', f: a => `<div class="in-two">${[['band', 'I\u2019m in a band', BAND], ['audition', 'I\u2019m auditioning for a band', AUD]].map(([v, t, i]) => `<button type="button" class="in-o" data-s="${v}" aria-pressed="${a.status === v}">${i}<span>${t}</span></button>`).join('')}</div>`, bad: a => a.status ? '' : 'Please pick one.' },
     keys: { q: a => a.status === 'audition' ? 'Which keys does the band play in?' : 'Which keys does your band play in?', sub: () => 'You\u2019ll practice and be scored in these keys. You can change them anytime.', f: a => `<div class="in-ks">${KEYS.map(([k, c]) => `<button type="button" class="in-o" data-key="${k}" aria-pressed="${a.keys.includes(k)}"><span>${k[0]}${k[1] ? '<span class="in-acc">\u266d</span>' : ''}</span><small>${c}</small></button>`).join('')}</div>`, bad: a => a.keys.length ? '' : 'Pick at least one key.' }
-  }, ORDER = Object.keys(Q);
+  }, ALL = Object.keys(Q);
   const contact = id => { const c = D.get(CK); return c && c.id === id ? c : null; };
-  function open({ el, profile, onDone, onCancel }) {
-    const id = (D.who() || {}).id, c = contact(id), edit = !!profile, a = { name: '', email: '', notify: false, nick: '', status: '', keys: [], ...(c || {}), ...(profile || {}) };
+  function open({ el, profile, account, onDone, onCancel }) {
+    const ORDER = account ? ALL.filter(k => k !== 'email') : ALL, tell = o => Object.fromEntries(Object.entries(o || {}).filter(([, v]) => v != null && v !== ''));
+    const id = (D.who() || {}).id, c = account ? null : contact(id), edit = !!profile, a = { name: '', email: '', notify: false, nick: '', status: '', keys: [], ...(c || {}), ...tell(account), ...tell(profile), signed: !!account };
     a.keys = (Array.isArray(a.keys) ? a.keys : []).filter(k => NAMES.includes(k));
     // changing answers on another device: name and email were never sent there, so leaving both empty is fine
-    const bad = k => edit && !c && (k === 'name' || k === 'email') && !tidy(a.name) && !tidy(a.email) ? '' : Q[k].bad(a);
+    const bad = k => edit && !c && !account && (k === 'name' || k === 'email') && !tidy(a.name) && !tidy(a.email) ? '' : Q[k].bad(a);
     let at = 0, saving = false;
     if (!document.getElementById('dgi-css')) { const s = document.createElement('style'); s.id = 'dgi-css'; s.textContent = CSS; document.head.appendChild(s); }
     el.innerHTML = ''; const box = document.createElement('div'); box.className = 'dgi' + (edit ? ' in-all' : ''); el.appendChild(box);
@@ -188,9 +253,12 @@ table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}th
       for (const k of edit ? ORDER : [ORDER[at]]) { const m = bad(k); if (m) return say(m, k); }
       if (!edit && at < ORDER.length - 1) { at++; return draw(); }
       const p = { nick: tidy(a.nick), status: a.status, keys: NAMES.filter(k => a.keys.includes(k)), at: new Date().toISOString() }, b = box.querySelector('.in-nx');
-      if (tidy(a.email) || c) D.put(CK, { id, name: tidy(a.name), email: tidy(a.email), notify: !!a.notify, at: p.at });
+      if (!account && (tidy(a.email) || c)) D.put(CK, { id, name: tidy(a.name), email: tidy(a.email), notify: !!a.notify, at: p.at });
       saving = true; b.disabled = true;
-      try { await onDone(p); } catch (e) { say('That did not save. Check your connection and try again.'); }
+      try { await (account ? onDone(p, { name: tidy(a.name), notify: !!a.notify }) : onDone(p)); } catch (e) {
+        if (account && (e === 'nick' || (e && e.message === 'nick'))) { if (!edit) { at = ORDER.indexOf('nick'); draw(); } say('That nickname can\u2019t be used. Please pick another.', 'nick'); }
+        else say('That did not save. Check your connection and try again.');
+      }
       saving = false; b.disabled = false;
     };
     box.addEventListener('submit', e => { e.preventDefault(); next(); });
@@ -217,8 +285,8 @@ table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}th
   const key = k => esc(k[0]) + (k[1] === 'b' || k[1] === '#' ? `<span class="acc">${k[1] === 'b' ? '\u266d' : '\u266f'}</span>` : '');
   const col = s => s >= 90 ? '#18CEFB' : s >= 70 ? '#4ade80' : s >= 50 ? '#e8c548' : '#ff5c5c', two = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
   const long = t => new Date(t).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
-  const opens = x => x.next || x.at + 7 * 864e5; // CJ Dec 26: again 7 days after the last one; the server's own answer (next) wins
-  const longT = t => long(t) + ', ' + new Date(t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+  // CJ Dec 26: again 7 days after the last one (the server's own answer, next, wins). CJ Dec 27: a simple date without a clock time, so it opens when that day begins
+  const opens = x => new Date(x.next || x.at + 7 * 864e5).setHours(0, 0, 0, 0);
   const ic = p => `<svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" fill="none" stroke="#18CEFB" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
   const MIC = ic('<rect x="18" y="6" width="12" height="22" rx="6"/><path d="M11 23a13 13 0 0 0 26 0M24 36v6M17 42h14"/>'), PLAYING = ic('<path d="M41 7 27 21M37 5l6 6"/><path d="M27 21c-3-3-7-3-9 0-1.500 2.200-3 2.600-5 3-6 1.200-8.500 8-4 13s12 3 13.500-3c.5-2 1-3.500 3-5 3-2.200 3.500-5.500 1.500-8z"/><circle cx="19" cy="30" r="3.200"/>'), CHAT = ic('<path d="M7 10h34v23H22l-9 8v-8H7z"/><path d="M15 19h18M15 25h11"/>');
   // the auditions they can record. CJ Dec 27: Memory isn't of any help here, only steps 1, 2 and 3
@@ -243,7 +311,8 @@ table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}th
 .dgc label{display:block;margin-top:24px;font-size:18px;font-weight:600;text-align:left}.dgc textarea{display:block;width:100%;min-height:110px;margin-top:10px;resize:vertical;border:1px solid #3a3a3a;border-radius:14px;background:#161616;color:var(--fg);font:18px/1.6 var(--b);padding:14px 18px;field-sizing:content}.dgc textarea.s{min-height:62px}.dgc textarea::placeholder{color:#a0978b}.dgc textarea:focus{outline:none;border-color:var(--brand)}
 .dgc-sc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:24px;text-align:center}.dgc-sc span{display:block;font:16px var(--b);color:var(--soft)}.dgc-sc b{font-size:32px;line-height:1.25}
 .dgc-test{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 14px;margin-top:52px;font:15px var(--b);color:var(--muted)}.dgc-test .tog button{padding:7px 15px;min-height:38px;font:600 15px var(--b)}
-.dgc-tr{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 36px;margin-top:16px;font:18px/1.5 var(--b);color:var(--muted)}.dgc-tr b{color:var(--fg);font-weight:600}
+.dgc-tr{margin-top:26px;text-align:center;font:19px/1.5 var(--b);color:var(--soft)}.dgc-tr b{display:block;margin-top:4px;font-size:34px;line-height:1.3;font-weight:700;color:var(--fg)}.dgc-tr .yes{color:var(--brand);font-size:24px}
+.dgc-wk{margin-top:12px;border-radius:14px;background:#1f1f1f;text-align:center}.dgc-wk summary{display:flex;align-items:center;gap:14px;padding:18px 24px;cursor:pointer;list-style:none;font:18px/1.4 var(--b);color:var(--fg);border-radius:14px}.dgc-wk summary::-webkit-details-marker{display:none}.dgc-wk summary:hover{background:#292929}.dgc-wk summary span{flex:1;text-align:left}.dgc-wk summary b{font-weight:600}.dgc-wk summary svg{width:16px;height:16px;color:var(--muted);transition:transform .15s}.dgc-wk[open] summary svg{transform:rotate(180deg)}.dgc-wk>div{padding:4px 24px 30px}.dgc-wk .dgc-cj{margin-top:28px;background:#2a2a2a;text-align:left}
 .dgc-tot{margin-top:12px;font-size:52px;line-height:1.1;font-weight:700}.dgc-tot small{font-size:.5em;font-weight:500}.dgc-ask{position:relative;margin-top:30px;padding-top:26px;border-top:1px solid #3a3a3a}
 .dgc .out{background:#333;color:var(--fg);border-radius:999px;padding:12px 26px;min-height:48px;font:600 17px var(--b);margin-top:18px}.dgc .out:hover{background:#444}.dgc-full{position:fixed;inset:0;z-index:50;background:#111;display:grid;place-items:center;text-align:center;font:19px/1.5 var(--body);color:var(--soft)}.dgc-full iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#111}
 @media(max-width:620px){.dgc-3{grid-template-columns:minmax(0,1fr);gap:26px}.dgc-3 .plus{padding-top:44px}.dgc-3 .plus:before{left:50%;top:-12px}.dgc-box,.dgc-cj{padding:24px 20px}.dgc h2{font-size:27px}.dgc-cj .fr span{float:none;display:block;margin-top:2px}}`;
@@ -350,21 +419,23 @@ table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}th
     const id = I.id, a = await wav(o.x, o.sr), w = JSON.parse(JSON.stringify(o.what)); await drop(id + '-draft-ask'); await keep(id + '-draft', { blob: a.blob }); if (!full || !el || !I || I.id !== id) return;
     T.draft = { dur: a.dur, at: Date.now(), what: w }; msg = ''; save(); await findDevs(); shut(); draw(0);
   }
-  const track = () => { const x = sent()[0]; return x ? `<div class="dgc-tr"><span>Last sent <b>${long(x.at)}</b></span><span>${now() ? `Send again <b>${longT(opens(x))}</b>` : '<b style="color:var(--brand)">You can send again now</b>'}</span></div>` : ''; };
+  const track = () => { const x = sent()[0]; return !x ? '' : now() ? `<div class="dgc-tr">You can send your next one<b>${long(opens(x))}</b></div>` : '<div class="dgc-tr"><b class="yes">You can send your next one now</b></div>'; };
   const reply = x => `<section class="dgc-box dgc-cj"><p class="fr">From CJ<span>${long(x.reply.at)}</span></p>${x.reply.dur ? playerUI(x.id + '-reply', x.reply.dur) : ''}${x.reply.t ? `<p class="m">${esc(x.reply.t)}</p>` : ''}</section>`;
   const theirs = x => `${x.what ? `<p class="sub">${STEPS[x.what.step - 1]} \u00b7 ${about(x.what)} \u00b7 <b style="color:${col(x.what.total)}">${x.what.total}%</b></p>` : ''}${playerUI(x.id, x.dur)}${x.ask ? `<p class="sub" style="margin-top:22px">Voice</p>${playerUI(x.id + '-ask', x.ask.dur)}` : ''}`;
   // CJ Dec 26 17:55 ET: the price sits next to the title, and Record does nothing until they have joined
   const head = () => T.joined ? '<h2>Weekly Coaching with CJ</h2>' : `<div class="dgc-hd"><h2>Weekly Coaching with CJ</h2><span class="pr">${PRICE} <small>a month</small></span><button class="go" data-c="join">JOIN</button></div>${nudge ? '<p class="sub" role="status" style="text-align:center">Not open yet. This is a preview, and nothing is for sale.</p>' : ''}`;
   const CHECK = '<svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="#001218" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.500l4.700 4.700L19 7.500"/></svg>';
+  const wks = new Set(); document.addEventListener('toggle', e => { const w = e.target.dataset && e.target.dataset.w; if (w) e.target.open ? wks.add(w) : wks.delete(w); }, true);
   let mail = ''; // the signed-in email, the same one the server writes to; until sign-in is on: the one from the student's own form. Only shown, never sent along
   async function findMail() { let m = ''; try { const u = window.dguSignin && await window.dguSignin.me(); m = u && u.email || ''; } catch (e) {} if (!m && I) { const c = D.get('dgu-contact'); if (c && c.id === I.id) m = c.email || ''; } if (m !== mail) { mail = m; if (now() && !rec) draw(); } }
   function me() {
-    const L = sent(), cur = now(), old = L.filter(x => x !== cur), answered = L.find(x => x.reply);
+    const L = sent(), cur = now(), answered = L.find(x => x.reply);
     const intro = T.joined ? '' : `<p class="lead">Every week, send me two things: a clip of you playing, and a voice clip with it. I\u2019ll send you encouragement and tell you what to do next, based on where you\u2019re at.</p><div class="dgc-3"><div>${PLAYING}<b>Your Playing</b><span>Choose a key and a play-along, and record it, up to 2 minutes.</span></div><div class="plus">${MIC}<b>Your Voice</b><span>Ask a question or tell me what you\u2019re stuck on, up to 1 minute.</span></div><div>${CHAT}<b>Hear from CJ</b><span>You\u2019ll get my encouragement and your next step.</span></div></div>`;
     // CJ Dec 27: after sending no recordings anymore, only "Sent to CJ", the reply within 48 hours by email (CJ's own promise) and the address it goes to, not changeable here
     const waiting = T.joined && cur && !cur.reply ? `<section class="dgc-box dgc-ok" role="status"><i>${CHECK}</i><h3>Sent to CJ</h3><p>You\u2019ll get my reply by email within 48 hours.</p>${mail ? `<div class="to"><span>My reply goes to</span><b>${esc(mail)}</b></div>` : '<p class="sub">It goes to the email you signed in with.</p>'}</section>` : '';
-    const L2 = old.filter(x => x.reply && x !== answered);
-    return `${head()}${intro}${T.joined ? waiting + (answered ? reply(answered) : '') + track() + recorder() : recorder()}${T.joined && L2.length ? `<h4>Earlier weeks</h4>${L2.map(reply).join('')}` : ''}`;
+    // CJ Dec 27: every recording is kept: past weeks in a list of their own, closed until clicked, never the one just sent
+    const past = L.filter(x => x !== cur || x.reply), week = x => `<details class="dgc-wk" data-w="${x.id}"${wks.has(x.id) ? ' open' : ''}><summary><span>${long(x.at)}</span>${x.what ? `<b style="color:${col(x.what.total)}">${x.what.total}%</b>` : ''}<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></summary><div>${theirs(x)}${x.reply && x !== answered ? reply(x) : ''}</div></details>`;
+    return `${head()}${intro}${T.joined ? waiting + (answered ? reply(answered) : '') + track() + recorder() : recorder()}${T.joined && past.length ? `<h4>Past weeks</h4>${past.map(week).join('')}` : ''}`;
   }
   // what CJ would see: the recording, where the student is at, and room to write back
   function cj() {
@@ -392,7 +463,7 @@ table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}th
     if (c === 'join') { nudge = true; draw(); return focus('[data-c=join]'); }
     if (c === 'send') {
       if (!T.joined || !T.draft || now()) return; b.disabled = true; const x = await take(dk()); if (!x) { T.draft = null; msg = 'That recording is gone from this device. Please record it again.'; save(); return draw(); }
-      b.textContent = 'Sending'; const me = I.id, full = await dash(); if (!I || I.id !== me || !T.draft || now()) return; const id = I.id + '-' + Date.now().toString(36); const q = T.draft.ask && await take(dk() + '-ask'); await keep(id, x); if (q) await keep(id + '-ask', q); T.list.push({ id, at: Date.now(), dur: T.draft.dur, what: T.draft.what, ask: q ? T.draft.ask : null, snap: { name: I.name, keys: I.keys, kinds: I.kinds, scores: I.scores, last: I.last, dash: full } }); T.draft = null; msg = ''; save(); await Promise.all([dk(), dk() + '-ask'].map(drop)); return draw(0);
+      b.textContent = 'Sending'; const me = I.id, full = await dash(); if (!I || I.id !== me || !T.draft || now()) return; const id = I.id + '-' + Date.now().toString(36); const q = T.draft.ask && await take(dk() + '-ask'); await keep(id, x); if (q) await keep(id + '-ask', q); T.list.push({ id, at: Date.now(), tz: new Date().getTimezoneOffset(), zone: Intl.DateTimeFormat().resolvedOptions().timeZone, dur: T.draft.dur, what: T.draft.what, ask: q ? T.draft.ask : null, snap: { name: I.name, keys: I.keys, kinds: I.kinds, scores: I.scores, last: I.last, dash: full } }); T.draft = null; msg = ''; save(); await Promise.all([dk(), dk() + '-ask'].map(drop)); return draw(0);
     }
     if (c === 'reply') { const x = T.list.find(q => q.id === b.dataset.id); if (!x || x.reply) return; const t = ((x.dr || {}).t || '').trim(), dur = (x.dr || {}).dur || 0; x.bad = !t && !dur; if (!x.bad) { x.reply = { t, dur, at: Date.now() }; delete x.dr; delete x.bad; } save(); draw(); return; }
     if (c === 'as') { stop(); await findDevs(); const k = b.dataset.as; T.side = k === 'cj' ? 'cj' : 'me'; if (k !== 'cj') T.joined = k === 'in'; nudge = false; msg = ''; save(); draw(0); return focus(`[data-as=${k}]`); }
@@ -538,6 +609,8 @@ html.touring{background:#0a0a0a}@media(min-width:1270px){.touring .dia{max-width
 <script>
 (function(){
 'use strict';
+// The launch copy sets window.DGU_LAUNCH = true before this code: students sign in with an emailed code (signin.js) and every test button is gone. Without it this is CJ's test page with the shared Test Student.
+const LIVE=window.DGU_LAUNCH===true,G=window.dguSignin;let ME=null; // ME = the signed-in account {id, email, name, nick, notify}
 const D=window.dguStudent,$=s=>document.querySelector(s),DAY=864e5;
 const STEPS=['Pitch','Speed','Timing','Memory'],LINK=['/diamonds-pitch-test','/diamonds-speed-test','/numbers-play-along-rhythm','/diamonds-memory-test'];
 const NOTES=D.NOTES,PLAYS=D.PLAYS;
@@ -616,22 +689,23 @@ function keys(){
   <p class="note">The small number is your change since your first score.</p>
   <h2>${V.kind==='open'?'Open Chords':'Triads'} in ${acc(V.key)}</h2>${C.length?`<div class="line" style="--c:${L.length}">${L.map(c=>`<div class="card"><div class="d">${(V.kind==='open'?NUM:TNUM)[c.i]}</div><div class="nm">${chord(c.n)}</div>${c.v==null?'<span class="v" style="color:#8a8176">\u2013</span>':`${pct(c.v)}<span class="c">${c.many?sign(c.v-c.f):'New'}</span><div class="w">${esc(String(c.w||(c.v>=90?'Clean and in tune':'')).slice(0,60))}</div>`}</div>`).join('')}</div>`:'<div class="empty">No scores yet. Your first audition in this key will show up here.</div>'}`}
 // the journal (CJ Dec 26). Kept on this device only, like name and email: the place scores are saved is not private.
-const NK='dgu-notes',DK='dgu-notes-draft',mine=k=>{const n=D.get(k);return n&&n.id===S.id?n:null},noteList=()=>(mine(NK)||{list:[]}).list;
-const keepNotes=list=>{D.put(NK,{id:S.id,list});return JSON.stringify(noteList())===JSON.stringify(list)};
+// On the launch page each account has its own, so two people on one computer never overwrite each other.
+const NK=()=>'dgu-notes'+(LIVE?'.'+S.id:''),DK=()=>'dgu-notes-draft'+(LIVE?'.'+S.id:''),mine=k=>{const n=D.get(k);return n&&n.id===S.id?n:null},noteList=()=>(mine(NK())||{list:[]}).list;
+const keepNotes=list=>{D.put(NK(),{id:S.id,list});return JSON.stringify(noteList())===JSON.stringify(list)};
 function notes(){const L=[...noteList()].sort((a,b)=>b.at-a.at),long=t=>new Date(t).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',...(new Date(t).getFullYear()===new Date().getFullYear()?{}:{year:'numeric'})});let last='';
   const area=(id,v,l)=>`<textarea id="${id}" aria-label="${l}" maxlength="5000" placeholder="What did you work on today?">${esc(v)}</textarea>`;
-  return `<div class="notes"><section class="new">${area('note',(mine(DK)||{}).t||'','New note')}<div class="nb"><span>Your notes stay on this device.</span><button class="go" data-n="add">Save</button></div></section>
+  return `<div class="notes"><section class="new">${area('note',(mine(DK())||{}).t||'','New note')}<div class="nb"><span>Your notes stay on this device.</span><button class="go" data-n="add">Save</button></div></section>
   ${L.map(x=>{const d=long(x.at),h=d===last?'':`<h2>${d}</h2>`;last=d;return h+`<article class="card">${V.edit===x.id?`${area('edit',x.t,'Change note')}<div class="nb"><button class="q" data-n="cancel">Cancel</button><button class="go" data-n="save">Save</button></div>`
     :`<p>${esc(x.t)}</p><div class="nb"><span>${clock(x.at)}</span>${V.del===x.id?`<span class="ask">Delete this note?</span><button class="q yes" data-n="gone" data-id="${x.id}">Delete</button><button class="q" data-n="cancel">Cancel</button>`:`<button class="q" data-n="edit" data-id="${x.id}">Edit</button><button class="q" data-n="del" data-id="${x.id}">Delete</button>`}</div>`}</article>`}).join('')}</div>`}
 function noteClick(n,id){const v=i=>(($(i)||{}).value||'').trim();let ok=true;
-  if(n==='add'){const t=v('#note');if(!t){$('#note').focus();return}ok=keepNotes([...noteList(),{id:Date.now().toString(36),at:Date.now(),t}]);if(ok)D.put(DK,null)}
+  if(n==='add'){const t=v('#note');if(!t){$('#note').focus();return}ok=keepNotes([...noteList(),{id:Date.now().toString(36),at:Date.now(),t}]);if(ok)D.put(DK(),null)}
   else if(n==='save'){const t=v('#edit');if(!t){$('#edit').focus();return}ok=keepNotes(noteList().map(x=>x.id===V.edit?{...x,t}:x));if(ok)V.edit=''}
   else if(n==='gone'){ok=keepNotes(noteList().filter(x=>x.id!==id));V.del=''}
   else if(n==='edit'){V.edit=id;V.del=''}else if(n==='del'){V.del=id;V.edit=''}else V.edit=V.del='';
   if(!ok){alertNote();return}
   const y=window.scrollY;draw();window.scrollTo(0,y);const f=V.edit?$('#edit'):n==='add'?$('#note'):null;if(f){f.focus({preventScroll:true});f.setSelectionRange(f.value.length,f.value.length)}}
 const alertNote=()=>{const e=document.querySelector('.new .nb span');e.textContent='That did not save. This browser is not letting the page keep notes.';e.style.color='#e8c548'};
-document.addEventListener('input',e=>{if(e.target.id==='note')D.put(DK,{id:S.id,t:e.target.value})}); // a half-written note survives leaving the page
+document.addEventListener('input',e=>{if(e.target.id==='note')D.put(DK(),{id:S.id,t:e.target.value})}); // a half-written note survives leaving the page
 // the Coaching tab (coaching.js, thread "Build weekly coaching with CJ"); close() stops its microphone before anything is redrawn
 const closeCoach=()=>{if(window.dguCoach)dguCoach.close()};
 function openCoach(){const lv=s=>{const l=A.filter(x=>x.step===s);return l.length?level(l,Infinity):null};
@@ -657,24 +731,30 @@ function draw(){
     :`<div id="in"><h1 style="margin:0">Diamonds Dashboard</h1><p>Use Diamonds as a student. Your scores are saved as you play.</p><button class="go" data-in>Test Student</button></div>`;
   foot();showPlace();if(S&&V.view==='coach')openCoach()}
 function foot(){
-  $('#test').hidden=!S;if(S)$('#test').innerHTML=ask?`<span>${ask==='empty'?'Clear every score and note, and start as a new student?':'Replace the scores with seven weeks of example scores?'}</span><button class="yes" data-yes>Yes</button><button data-no>Cancel</button>`:busy?'<span>Saving</span>':`<span>Signed in as ${esc(S.name)}</span>${PF?'<button data-info>Your info</button>'+(window.dguTour?'<button data-tour>Walkthrough</button>':''):''}<button data-ask="empty">Start as a new student</button><button data-ask="demo">Fill with example scores</button><button data-out>Sign out</button>`}
+  $('#test').hidden=!S;if(S)$('#test').innerHTML=ask?`<span>${ask==='empty'?'Clear every score and note, and start as a new student?':'Replace the scores with seven weeks of example scores?'}</span><button class="yes" data-yes>Yes</button><button data-no>Cancel</button>`:busy?'<span>Saving</span>':`<span>Signed in as ${esc(S.name)}</span>${PF&&(!LIVE||ME)?'<button data-info>Your info</button>':''}${PF&&window.dguTour?'<button data-tour>Walkthrough</button>':''}${LIVE?'':'<button data-ask="empty">Start as a new student</button><button data-ask="demo">Fill with example scores</button>'}<button data-out>Sign out</button>`}
 let ask='',busy=false;
 const sift=()=>{AA=ALL.map(clean).filter(x=>x&&x.mode==='audition').sort((a,b)=>a.t-b.t);A=PF?AA.filter(x=>PF.keys.includes(x.key)):AA};
-async function load(){S=D.who();if(!S){PF=null;draw();return}
+// the emailed sign-in. false = nothing to show yet: the sign-in, or a retry when there is no connection and nobody is known here
+async function signedIn(){if(!LIVE){S=D.who();return true}
+  try{ME=await G.me();S=ME&&D.who()}catch(e){S=D.who();if(ME&&(!S||S.id!==ME.id))ME=null;if(!S){PF=null;ALL=[];sift();$('#test').hidden=true;$('#app').innerHTML='<div id="in"><p>No connection. Check your internet and try again.</p><button class="go" data-again>Try again</button></div>';return false}}
+  if(S)return true;PF=null;PL=[];ALL=[];sift();form=true;$('#test').hidden=true;closeCoach();$('#app').innerHTML='<div id="sign"></div>';
+  G.open({el:$('#sign'),onDone:async()=>{form=false;V.view='growth';window.scrollTo(0,0);await load()}});return false}
+async function load(){if(!await signedIn())return;if(!S){PF=null;draw();return}
   const q=()=>(D.get('dgu-save-queue')||[]).filter(x=>x.who===S.id).map(x=>x.x);
   try{await D.flush().catch(()=>{});H=await D.head(S);PF=okPF(H.profile);ALL=await D.rounds(S,H);err='';D.put('dgu-dash-copy',{id:S.id,g:H.g,r:ALL,pf:PF})}
   catch(e){const c=D.get('dgu-dash-copy');ALL=c&&c.id===S.id?c.r:q();PF=c&&c.id===S.id?okPF(c.pf):null;err='Your newest scores could not load. Showing the ones saved on this device.'}
   sift();
-  findPlaces();if(PF){S={id:S.id,name:PF.nick,keys:PF.keys};D.put('dgu-student',S)}else if(!err)return info();
+  findPlaces();if(PF){S={id:S.id,name:PF.nick,keys:PF.keys};D.put('dgu-student',S)}else if(!err&&(!LIVE||ME))return info();else if(!err)err='Your account could not load. Check your connection and reload the page.';
   draw();const due=D.get(TK);if(PF&&due&&due.id===S.id&&V.view==='growth')tour()}
 const okPF=p=>p&&p.nick&&Array.isArray(p.keys)&&p.keys.filter(k=>NOTES[k]).length?{...p,keys:p.keys.filter(k=>NOTES[k])}:null;
 // the intake form (intake.js, CJ Dec 26): opens by itself for a student with no answers yet, and from "Your info" to change them
 function info(){closeCoach();form=true;$('#test').hidden=true;const back=()=>{form=false;window.scrollTo(0,0);return load()};
-  window.dguIntake.open({el:$('#app'),profile:PF||undefined,onCancel:back,onDone:async p=>{const first=!PF;await D.lock(async()=>{const h=await D.head(S);h.profile=p;h.name=p.nick;await D.store(D.addr(S.id),h)});V.key='';if(first){D.put(TK,{id:S.id});V.view='growth'}await back()}})}
+  window.dguIntake.open({el:$('#app'),profile:PF||undefined,...(LIVE&&ME?{account:ME}:{}),onCancel:back,onDone:async(p,own)=>{const first=!PF;if(LIVE)try{ME=await G.save({...own,nick:p.nick})}catch(e){if(e==='signin'){await back();return}throw e}
+    await D.lock(async()=>{const h=await D.head(S);h.profile=p;h.name=p.nick;await D.store(D.addr(S.id),h)});V.key='';if(first){D.put(TK,{id:S.id});V.view='growth'}await back()}})}
 // CJ Dec 27: the walkthrough (tour.js) opens once, right after a new student's intake form; it stays due until they finish or skip it. The footer button shows it again.
 const TK='dgu-tour',tour=()=>{if(!window.dguTour||dguTour.on())return;if(V.view!=='growth'||V.mix||V.gk||V.step){V.view='growth';V.mix=V.gk='';V.step=0;draw()}dguTour.start(()=>D.put(TK,null))};
 // a new set of scores; the old set stays stored, so nothing is destroyed
-async function fresh(list){busy=true;ask='';draw();D.put('dgu-save-queue',(D.get('dgu-save-queue')||[]).filter(x=>x.who!==S.id));try{await D.lock(async()=>{const h=await D.head(S);h.g++;h.n=0;if(!list.length){delete h.profile;h.name='Test Student';D.put('dgu-contact',null);D.put(NK,null);D.put(DK,null);if(window.dguCoach&&dguCoach.reset)dguCoach.reset(S.id);D.put('dgu-student',{id:S.id,name:h.name})}if(list.length)await D.append(S,h,list);else{await D.store(D.addr(S.id,h.g,0),{r:[]});await D.store(D.addr(S.id),h)}});V.step=0;V.key=V.gk=V.mix='';V.view='growth';busy=false;await load()}catch(e){busy=false;err='That did not save. Check your connection and try again.';draw()}}
+async function fresh(list){busy=true;ask='';draw();D.put('dgu-save-queue',(D.get('dgu-save-queue')||[]).filter(x=>x.who!==S.id));try{await D.lock(async()=>{const h=await D.head(S);h.g++;h.n=0;if(!list.length){delete h.profile;h.name='Test Student';D.put('dgu-contact',null);D.put(NK(),null);D.put(DK(),null);if(window.dguCoach&&dguCoach.reset)dguCoach.reset(S.id);D.put('dgu-student',{id:S.id,name:h.name})}if(list.length)await D.append(S,h,list);else{await D.store(D.addr(S.id,h.g,0),{r:[]});await D.store(D.addr(S.id),h)}});V.step=0;V.key=V.gk=V.mix='';V.view='growth';busy=false;await load()}catch(e){busy=false;err='That did not save. Check your connection and try again.';draw()}}
 function demo(){const out=[],W=[[64,70,73,79,82,85,90,93],[41,48,55,58,66,70,71,78],[58,61,60,68,72,79,81,84],[52,55,63,62,66,64,70,69]],K=PF?PF.keys.slice(0,4):['G','C','D','E'],OFF=[6,2,-7,4,1,3,-3,-6],WHY=['B string a little sharp','Find it faster','Mute the A string','G string a little flat'],LATE=['A little late','A little early','Wrong note, then fixed','Late on the change'];const lim=v=>Math.max(5,Math.min(100,R(v)));
   const pairs=n=>[[0,5],[3,1],[4,2]].map(p=>p.map(i=>n[i]).join(' ')),PT=[['pitch','notes','clean'],['speed','pitch','notes','clean'],['timing','notes','pitch','sustain','clean'],['timing','memory','pitch','sustain','clean']],PO=[-4,3,5,1,-2];
   for(let w=0;w<8;w++)K.forEach((k,ki)=>['open','triad'].forEach((kind,q)=>{if(w<ki+q*2||q&&ki>1)return;W.forEach((s,si)=>{const n=NOTES[k].split(' ');(si<2?[0]:[0,1]).forEach(z=>{const j=w-ki-q*2,pt=si<2?null:PLAYS[(j*2+z)%7];const v=lim(s[w]+4-ki*3-q*7+(z?-4:0));out.push({id:'ex'+w+k+si+q+(z||''),...(pt?{part:pt}:{}),at:new Date(Date.now()-(7-w)*7*DAY-(4-ki)*36e5+si*6e5+q*18e5).toISOString(),step:si+1,mode:'audition',kind,key:k,shape:q?'A':null,total:v,sec:si===1?+(4.6-v*.041).toFixed(2):null,parts:Object.fromEntries(PT[si].map((p,i)=>[p,lim(v+PO[i])])),chords:(q?pairs(n):n).map((c,i)=>{const z=lim(v+OFF[(i+ki*3)%8]*(2-w/7));return [c,z,null,null,z>=90?'':(si<2?WHY:LATE)[(i+ki)%4]]})})})})}));return out}
@@ -684,7 +764,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
   if(d.view){V.view=d.view;V.edit=V.del='';window.scrollTo(0,0)}else if(d.mix!=null)V.mix=d.mix;else if(d.gk!=null)V.gk=d.gk;else if(d.step!=null)V.step=+d.step===V.step?0:+d.step; // pressing the open one again goes back to Overall
   else if(d.kind)V.kind=d.kind;else if(d.key)V.key=d.key;
   else if('in' in d){D.put('dgu-student',{id:'test-student',name:'Test Student'});return load()}
-  else if('out' in d){PL=[];D.put('dgu-student',null);return load()}
+  else if('again' in d)return load();
+  else if('out' in d){PL=[];if(!LIVE){D.put('dgu-student',null);return load()}b.disabled=true;return D.flush().catch(()=>{}).then(()=>G.out()).then(()=>{ME=null;D.put('dgu-dash-copy',null);return load()})}
   else if(d.ask){ask=d.ask;return foot()}else if('no' in d){ask='';return foot()}else if('yes' in d)return fresh(ask==='demo'?demo():[]);else return;
   const y=window.scrollY,sel=Object.entries(d).map(([k,v])=>`[data-${k}="${v}"]`).join('');draw();window.scrollTo(0,d.view?0:y);const f=sel&&document.querySelector(sel);if(f)f.focus({preventScroll:true})});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!busy&&!ask&&!form&&!(window.dguTour&&dguTour.on())&&V.view!=='notes'&&V.view!=='coach')load()});
