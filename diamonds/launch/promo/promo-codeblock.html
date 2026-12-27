@@ -65,7 +65,7 @@ html:has(#dgu-ds),body:has(#dgu-ds){background:#000!important}
 #dgu-ds .pan{padding:clamp(36px,4vw,56px) clamp(0px,4vw,56px)}
 #dgu-ds .sp{display:grid;grid-template-columns:350px 1fr;gap:clamp(32px,6vw,88px);align-items:center}
 #dgu-ds .sp.r{grid-template-columns:1fr 350px}
-@media(max-width:900px){#dgu-ds .kit{justify-self:center}}@media(max-width:600px){#dgu-ds .dsh{padding:12px 6px 18px}}
+@media(max-width:900px){#dgu-ds .sp.r>.kit{justify-self:center}}@media(max-width:600px){#dgu-ds .dsh{padding:12px 6px 18px}}
 /* the black above points down at the check marks: centered over them, not over the page (CJ Dec 27) */#dgu-ds .band:not(.dk){--pt:clamp(76px,5.8vw,88px);padding-top:var(--pt)}#dgu-ds .kb{position:relative;align-self:stretch;display:flex;flex-direction:column;justify-content:center}#dgu-ds .kb:before{content:"";position:absolute;top:calc(-1*var(--pt) - 1px);left:50%;transform:translateX(-50%);width:calc(var(--tip)*2.6);height:calc(var(--tip) + 1px);background:#000;clip-path:polygon(0 0,100% 0,100% 1px,50% 100%,0 1px)}
 /* small logo centered over the three check marks (CJ Dec 27) */#dgu-ds .kb{width:fit-content;max-width:100%;padding-bottom:60px}#dgu-ds .lg2{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:clamp(60px,5.4vw,76px);color:#fff;font:700 24px/1 var(--h);letter-spacing:.02em}#dgu-ds .lg2 svg{width:34px;height:39px;flex:none}@media(max-width:900px){#dgu-ds .kb{justify-self:center;padding-bottom:0}#dgu-ds .lg2{margin-bottom:44px}}
 /* links in the audio interface answer (CJ Dec 27) */#dgu-ds details p.gear{display:flex;flex-wrap:wrap;gap:14px 32px;margin-top:-12px}#dgu-ds .gear a{color:var(--blue);text-decoration:underline;text-underline-offset:4px}
