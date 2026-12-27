@@ -208,7 +208,7 @@ table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}th
 </script>
 <script>/* DIAMONDS: the Coaching tab (CJ Dec 26 2026). Owned by the "Build weekly coaching with CJ" thread; build-app.py joins it into the dashboard.
    dguCoach.open(el, {id, name, keys, kinds, scores:{1..4}, last:[{at, step, key, kind, total}]}) draws the tab, close() lets go of the mic, reset(id) clears a student.
-   A student who has joined picks one of the four auditions; it opens over the page (coach1-4.html, made from the live steps by coaching/mkcoach.py) and hands its recording back through dguCoach.from().
+   A student who has joined picks one of three auditions, Pitch, Speed or Timing (CJ Dec 27: not Memory); it opens over the page (coach1-3.html, made from the live steps by coaching/mkcoach.py) and hands its recording back through dguCoach.from().
    TEST VERSION: nothing is uploaded and nothing is for sale. Recordings (IndexedDB 'dgu-coach'), test replies and the pretend "joined" switch stay on this device. */
 (function () {
   if (window.dguCoach) return;
@@ -221,9 +221,9 @@ table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}th
   const longT = t => long(t) + ', ' + new Date(t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
   const ic = p => `<svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" fill="none" stroke="#18CEFB" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
   const MIC = ic('<rect x="18" y="6" width="12" height="22" rx="6"/><path d="M11 23a13 13 0 0 0 26 0M24 36v6M17 42h14"/>'), PLAYING = ic('<path d="M41 7 27 21M37 5l6 6"/><path d="M27 21c-3-3-7-3-9 0-1.500 2.200-3 2.600-5 3-6 1.200-8.500 8-4 13s12 3 13.500-3c.5-2 1-3.500 3-5 3-2.200 3.500-5.500 1.500-8z"/><circle cx="19" cy="30" r="3.200"/>'), CHAT = ic('<path d="M7 10h34v23H22l-9 8v-8H7z"/><path d="M15 19h18M15 25h11"/>');
-  // the four auditions
+  // the auditions they can record. CJ Dec 27: Memory isn't of any help here, only steps 1, 2 and 3
   const s4 = p => `<svg viewBox="0 0 48 48" width="52" height="52" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
-  const FOUR = [['Pitch', 'Strum each chord twice', s4('<path d="M17 5v15a7 7 0 0 0 14 0V5M24 27v16"/><path d="M9 9c-2.500 3-2.500 8 0 11M39 9c2.500 3 2.500 8 0 11" stroke="#18CEFB"/>')], ['Speed', 'Strum each chord as fast as you can', s4('<circle cx="24" cy="27" r="15"/><path d="M20 5h8M24 5v7"/><path d="M24 27l6-7" stroke="#18CEFB"/>')], ['Timing', 'Play along with the band', s4('<path d="M18 6h12l7 36H11zM14 31h20"/><path d="M24 31 35 11" stroke="#18CEFB"/>')], ['Memory', 'Play along without diagrams', s4('<rect x="10" y="8" width="28" height="32" rx="4"/><path d="M19.500 20a4.500 4.500 0 1 1 6.500 4c-1.500.8-2 1.700-2 3.200M24 32.500v.2" stroke="#18CEFB"/>')]];
+  const THREE = [['Pitch', 'Strum each chord twice', s4('<path d="M17 5v15a7 7 0 0 0 14 0V5M24 27v16"/><path d="M9 9c-2.500 3-2.500 8 0 11M39 9c2.500 3 2.500 8 0 11" stroke="#18CEFB"/>')], ['Speed', 'Strum each chord as fast as you can', s4('<circle cx="24" cy="27" r="15"/><path d="M20 5h8M24 5v7"/><path d="M24 27l6-7" stroke="#18CEFB"/>')], ['Timing', 'Play along with the band', s4('<path d="M18 6h12l7 36H11zM14 31h20"/><path d="M24 31 35 11" stroke="#18CEFB"/>')]];
   const CSS = `
 .dgc{max-width:860px;margin:0 auto;--b:var(--body)}.dgc h2{margin:0;font-size:32px;line-height:1.2;text-align:center}.dgc p{margin:0}
 .dgc .lead{max-width:620px;margin:14px auto 0;font:20px/1.55 var(--b);color:var(--soft);text-align:center;text-wrap:balance}
@@ -241,11 +241,11 @@ table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}th
 .dgc label{display:block;margin-top:24px;font-size:18px;font-weight:600;text-align:left}.dgc textarea{display:block;width:100%;min-height:110px;margin-top:10px;resize:vertical;border:1px solid #3a3a3a;border-radius:14px;background:#161616;color:var(--fg);font:18px/1.6 var(--b);padding:14px 18px;field-sizing:content}.dgc textarea.s{min-height:62px}.dgc textarea::placeholder{color:#a0978b}.dgc textarea:focus{outline:none;border-color:var(--brand)}
 .dgc-sc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:24px;text-align:center}.dgc-sc span{display:block;font:16px var(--b);color:var(--soft)}.dgc-sc b{font-size:32px;line-height:1.25}
 .dgc-test{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 14px;margin-top:52px;font:15px var(--b);color:var(--muted)}.dgc-test .tog button{padding:7px 15px;min-height:38px;font:600 15px var(--b)}
-.dgc-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:24px}.dgc-4 button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:22px 10px 20px;border-radius:14px;background:#2a2a2a;color:var(--soft)}.dgc-4 b{margin-top:8px;font-size:21px;font-weight:600;color:var(--fg)}.dgc-4 span{font:16px/1.4 var(--b);text-wrap:balance}.dgc-4 button:not(:disabled):hover{background:#363636}.dgc-4 button:disabled{opacity:.38;cursor:default}
+.dgc-4{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:24px}.dgc-4 button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:22px 10px 20px;border-radius:14px;background:#2a2a2a;color:var(--soft)}.dgc-4 b{margin-top:8px;font-size:21px;font-weight:600;color:var(--fg)}.dgc-4 span{font:16px/1.4 var(--b);text-wrap:balance}.dgc-4 button:not(:disabled):hover{background:#363636}.dgc-4 button:disabled{opacity:.38;cursor:default}
 .dgc-tr{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 36px;margin-top:16px;font:18px/1.5 var(--b);color:var(--muted)}.dgc-tr b{color:var(--fg);font-weight:600}
 .dgc-tot{margin-top:12px;font-size:52px;line-height:1.1;font-weight:700}.dgc-tot small{font-size:.5em;font-weight:500}.dgc-ask{margin-top:30px;padding-top:26px;border-top:1px solid #3a3a3a}.dgc label.dgc-in{display:flex;font-weight:400;text-align:center;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 12px;margin-top:16px;font:16px var(--b);color:var(--muted)}.dgc-in select{max-width:300px;min-height:44px;padding:8px 12px;border:1px solid #3a3a3a;border-radius:10px;background:#161616;color:var(--fg);font:16px var(--b)}
 .dgc .out{background:#333;color:var(--fg);border-radius:999px;padding:12px 26px;min-height:48px;font:600 17px var(--b);margin-top:18px}.dgc .out:hover{background:#444}.dgc-full{position:fixed;inset:0;z-index:50;background:#111;display:grid;place-items:center;text-align:center;font:19px/1.5 var(--body);color:var(--soft)}.dgc-full iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#111}
-@media(max-width:760px){.dgc-4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.dgc-4{gap:8px}.dgc-4 button{padding:18px 6px 16px}.dgc-4 b{font-size:18px}.dgc-4 span{font-size:15px}}
 @media(max-width:620px){.dgc-3{grid-template-columns:minmax(0,1fr);gap:26px}.dgc-3 .plus{padding-top:44px}.dgc-3 .plus:before{left:50%;top:-12px}.dgc-box,.dgc-cj{padding:24px 20px}.dgc h2{font-size:27px}.dgc-cj .fr span{float:none;display:block;margin-top:2px}}`;
 
   // recordings live in IndexedDB; if the browser refuses, they stay in memory until the page closes
@@ -324,9 +324,9 @@ table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}th
   }
   function recorder() {
     if (T.joined && now()) return '';
-    if (T.joined && T.draft && T.draft.what) { const w = T.draft.what, busy = isRec('ask'); return `<section class="dgc-box"><h3>${num(1, 'Your playing')}</h3><p class="sub">${STEPS[w.step - 1]} \u00b7 ${about(w)}</p>${score(w)}${playerUI(dk(), T.draft.dur)}${question()}${busy ? '' : '<div class="dgc-ends"><button class="q" data-c="again">Start over</button><button class="go" data-c="send">Send to CJ</button></div>'}</section>`; }
-    // CJ Dec 26: they choose one of the four auditions first. Before joining nothing here does anything
-    return `<section class="dgc-box"><h3>${num(1, 'Your playing')}</h3><p class="sub">Pick an audition and record it. Up to 2 minutes.</p>${warn()}<div class="dgc-4">${FOUR.map(([n, t, p], i) => `<button type="button" data-c="pick" data-au="${i + 1}"${T.joined ? '' : ' disabled'}>${p}<b>${n}</b><span>${t}</span></button>`).join('')}</div><div class="dgc-ask"><div><h3>${VOICE2}</h3><p class="sub">${VSAY}</p></div>${T.joined ? '<p class="sub">You\u2019ll record this right after your playing.</p>' : ''}</div></section>`;
+    if (T.joined && T.draft && T.draft.what) { const w = T.draft.what, busy = isRec('ask'); return `<section class="dgc-box"><h3>${num(1, 'Your playing')}</h3><p class="sub">${STEPS[w.step - 1]} \u00b7 ${about(w)}</p>${score(w)}${playerUI(dk(), T.draft.dur)}${question()}${busy ? '' : '<div class="dgc-ends"><button class="q" data-c="again">Start over</button><button class="go" data-c="send">Send to CJ</button></div><p class="sub">Your score and your dashboard go along with it. Your notes don\u2019t.</p>'}</section>`; }
+    // CJ Dec 26: they choose the audition first. Before joining nothing here does anything
+    return `<section class="dgc-box"><h3>${num(1, 'Your playing')}</h3><p class="sub">Pick an audition and record it. Up to 2 minutes.</p>${warn()}<div class="dgc-4">${THREE.map(([n, t, p], i) => `<button type="button" data-c="pick" data-au="${i + 1}"${T.joined ? '' : ' disabled'}>${p}<b>${n}</b><span>${t}</span></button>`).join('')}</div><div class="dgc-ask"><div><h3>${VOICE2}</h3><p class="sub">${VSAY}</p></div>${T.joined ? '<p class="sub">You\u2019ll record this right after your playing.</p>' : ''}</div></section>`;
   }
   // the audition itself, over the whole page
   let full = null, page = {};
@@ -355,14 +355,14 @@ table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}th
   const head = () => T.joined ? '<h2>Weekly Coaching with CJ</h2>' : `<div class="dgc-hd"><h2>Weekly Coaching with CJ</h2><span class="pr">${PRICE} <small>a month</small></span><button class="go" data-c="join">JOIN</button></div>${nudge ? '<p class="sub" role="status" style="text-align:center">Not open yet. This is a preview, and nothing is for sale.</p>' : ''}`;
   function me() {
     const L = sent(), cur = now(), old = L.filter(x => x !== cur), answered = L.find(x => x.reply);
-    const intro = T.joined ? '' : `<p class="lead">Every week, send me two things: a clip of you playing, and a voice clip with it. I\u2019ll send you encouragement and tell you what to do next, based on where you\u2019re at.</p><div class="dgc-3"><div>${PLAYING}<b>Your Playing</b><span>Record one of the four auditions, up to 2 minutes.</span></div><div class="plus">${MIC}<b>Your Voice</b><span>Ask a question or tell me what you\u2019re stuck on, up to 1 minute.</span></div><div>${CHAT}<b>Hear from CJ</b><span>You\u2019ll get my encouragement and your next step.</span></div></div>`;
+    const intro = T.joined ? '' : `<p class="lead">Every week, send me two things: a clip of you playing, and a voice clip with it. I\u2019ll send you encouragement and tell you what to do next, based on where you\u2019re at.</p><div class="dgc-3"><div>${PLAYING}<b>Your Playing</b><span>Record your Pitch, Speed or Timing audition, up to 2 minutes.</span></div><div class="plus">${MIC}<b>Your Voice</b><span>Ask a question or tell me what you\u2019re stuck on, up to 1 minute.</span></div><div>${CHAT}<b>Hear from CJ</b><span>You\u2019ll get my encouragement and your next step.</span></div></div>`;
     const waiting = T.joined && cur && !cur.reply ? `<section class="dgc-box"><h3>Sent to CJ</h3><p class="sub">My reply will show up right here.</p>${theirs(cur)}</section>` : '';
     const done = T.joined && cur && cur.reply ? `<section class="dgc-box"><h3>Your last recording</h3>${theirs(cur)}</section>` : '';
     return `${head()}${intro}${T.joined ? track() + waiting + (answered ? reply(answered) : '') + done + recorder() : recorder()}${T.joined && old.length ? `<h4>Earlier weeks</h4>${old.map(x => `${x.reply && x !== answered ? reply(x) : ''}<section class="dgc-box"><h3>${long(x.at)}</h3>${theirs(x)}</section>`).join('')}` : ''}`;
   }
   // what CJ would see: the recording, where the student is at, and room to write back
   function cj() {
-    const L = sent(), card = x => { const s = x.snap || {}, sc = s.scores || {}, has = [1, 2, 3, 4].filter(i => sc[i] != null), low = has.length > 1 ? has.reduce((a, b) => sc[b] < sc[a] ? b : a) : 0;
+    const L = sent(), card = x => { const s = x.snap || {}, d = s.dash, sc = d && d.steps ? Object.fromEntries([1, 2, 3, 4].map(i => [i, d.steps[i] ? d.steps[i].now : null])) : s.scores || {}, has = [1, 2, 3, 4].filter(i => sc[i] != null), low = has.length > 1 ? has.reduce((a, b) => sc[b] < sc[a] ? b : a) : 0;
       return `<section class="dgc-box"><h3>${esc(s.name || 'Student')}</h3><p class="sub">${long(x.at)}</p>${theirs(x)}<div class="dgc-sc">${STEPS.map((n, i) => `<div><span>${n}</span><b style="color:${sc[i + 1] == null ? '#8a8176' : col(sc[i + 1])}">${sc[i + 1] == null ? '\u2013' : sc[i + 1] + '%'}</b></div>`).join('')}</div><p class="sub">${low ? `Lowest right now: ${STEPS[low - 1]}. ` : ''}${s.keys && s.keys.length ? 'Keys: ' + s.keys.map(key).join(', ') : ''}</p>
       ${x.reply ? `<div style="text-align:left">${reply(x).replace('dgc-box dgc-cj', 'dgc-cj').replace('<section class="', '<section style="padding:26px 0 0" class="')}</div>` : isRec('reply:' + x.id) ? recording('Talk, or play a guitar part.', REPLY) : `<div class="dgc-ask"><h3>Your reply</h3>${(x.dr || {}).dur ? playerUI(x.id + '-reply', x.dr.dur) : ''}${where === 'reply:' + x.id ? warn() : ''}<button class="out" data-c="answer" data-id="${x.id}">${(x.dr || {}).dur ? 'Record again' : 'Record your reply'}</button>${inputs()}<label>Note<textarea class="s" data-r="t" data-id="${x.id}" maxlength="4000" placeholder="If you want to add something in writing">${esc((x.dr || {}).t)}</textarea></label>${x.bad ? '<p class="sub warn" role="status">Record a reply or write a note first.</p>' : ''}<div class="dgc-ends"><button class="go" data-c="reply" data-id="${x.id}">Send reply</button></div></div>`}</section>`; };
     return `<h2>Recordings for you</h2>${L.length ? L.map(card).join('') : '<p class="lead">Nothing here yet. Switch to Joined, record an audition and press Send to CJ.</p>'}`;
@@ -370,6 +370,8 @@ table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}th
   const strip = () => !tester() ? '' : `<div class="dgc-test"><span>See it as</span><div class="tog" role="group" aria-label="See it as">${[['new', 'Not joined'], ['in', 'Joined'], ['cj', 'CJ']].map(([k, t]) => `<button data-c="as" data-as="${k}" aria-pressed="${k === (T.side === 'cj' ? 'cj' : T.joined ? 'in' : 'new')}">${t}</button>`).join('')}</div><button class="q" data-c="clear">Clear this test</button><span>Nothing leaves this device.</span></div>`;
   function draw(to) { if (!el || !el.isConnected) return; hush(); const y = window.scrollY; el.innerHTML = `<div class="dgc">${T.side === 'cj' && tester() ? cj() : me()}${strip()}</div>`; window.scrollTo(0, to == null ? y : to); }
 
+  // CJ Dec 27: "I need their Diamonds dashboard info sent as well as the score for that particular recording". info() is the dashboard's own numbers, loaded again so this audition is in them; without a connection the recording still goes
+  const dash = async () => { try { const d = I.info && await Promise.race([I.info(), new Promise(ok => setTimeout(ok, 8000))]); return d && JSON.stringify(d).length < 30000 ? d : null; } catch (e) { return null; } };
   async function click(e) {
     const b = e.target.closest('[data-c]'); if (!b || !el || !el.contains(b)) return; const c = b.dataset.c, focus = q => { const f = el && el.querySelector(q); if (f) f.focus({ preventScroll: true }); };
     if (c === 'play') return play(b.closest('.dgc-pl'));
@@ -381,7 +383,7 @@ table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}th
     if (c === 'join') { nudge = true; draw(); return focus('[data-c=join]'); }
     if (c === 'send') {
       if (!T.joined || !T.draft || now()) return; b.disabled = true; const x = await take(dk()); if (!x) { T.draft = null; msg = 'That recording is gone from this device. Please record it again.'; save(); return draw(); }
-      const id = I.id + '-' + Date.now().toString(36); const q = T.draft.ask && await take(dk() + '-ask'); await keep(id, x); if (q) await keep(id + '-ask', q); T.list.push({ id, at: Date.now(), dur: T.draft.dur, what: T.draft.what, ask: q ? T.draft.ask : null, snap: { name: I.name, keys: I.keys, kinds: I.kinds, scores: I.scores, last: I.last } }); T.draft = null; msg = ''; save(); await Promise.all([dk(), dk() + '-ask'].map(drop)); return draw(0);
+      b.textContent = 'Sending'; const me = I.id, full = await dash(); if (!I || I.id !== me || !T.draft || now()) return; const id = I.id + '-' + Date.now().toString(36); const q = T.draft.ask && await take(dk() + '-ask'); await keep(id, x); if (q) await keep(id + '-ask', q); T.list.push({ id, at: Date.now(), dur: T.draft.dur, what: T.draft.what, ask: q ? T.draft.ask : null, snap: { name: I.name, keys: I.keys, kinds: I.kinds, scores: I.scores, last: I.last, dash: full } }); T.draft = null; msg = ''; save(); await Promise.all([dk(), dk() + '-ask'].map(drop)); return draw(0);
     }
     if (c === 'reply') { const x = T.list.find(q => q.id === b.dataset.id); if (!x || x.reply) return; const t = ((x.dr || {}).t || '').trim(), dur = (x.dr || {}).dur || 0; x.bad = !t && !dur; if (!x.bad) { x.reply = { t, dur, at: Date.now() }; delete x.dr; delete x.bad; } save(); draw(); return; }
     if (c === 'as') { stop(); await findDevs(); const k = b.dataset.as; T.side = k === 'cj' ? 'cj' : 'me'; if (k !== 'cj') T.joined = k === 'in'; nudge = false; msg = ''; save(); draw(0); return focus(`[data-as=${k}]`); }
@@ -395,7 +397,7 @@ table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}th
     s.list.forEach(x => { const m = T.list.find(q => q.id === x.id); if (m && newer(m.reply, x.reply)) { m.reply = x.reply; delete m.dr; delete mem[x.id + '-reply']; hit = true; } }); if (hit && !rec && !full && !starting) draw();
   }
   window.addEventListener('storage', e => { if (e.key === SK) sync(); }); document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
-  function open(box, info) { close(); if (!document.getElementById('dgc-css')) { const s = document.createElement('style'); s.id = 'dgc-css'; s.textContent = CSS; document.head.appendChild(s); } el = box; I = { keys: [], kinds: [], scores: {}, last: [], ...info }; T = read(I.id); if (T.draft && !T.draft.what) T.draft = null; msg = ''; nudge = false; draw(); findDevs().then(() => { if (el === box && devs.length > 1 && T.draft && !rec) draw(); }); }
+  function open(box, info) { close(); if (!document.getElementById('dgc-css')) { const s = document.createElement('style'); s.id = 'dgc-css'; s.textContent = CSS; document.head.appendChild(s); } el = box; I = { keys: [], kinds: [], scores: {}, last: [], ...info }; T = read(I.id); if (T.draft && (!T.draft.what || T.draft.what.step > 3)) T.draft = null; msg = ''; nudge = false; draw(); findDevs().then(() => { if (el === box && devs.length > 1 && T.draft && !rec) draw(); }); }
   // leaving the tab in the middle of a recording keeps what was played so far
   function close() { hush(); stop(); shut(); el = null; }
   async function reset(id) { stop(true); hush(); const s = D.get(SK); if (s && s.id === id) { D.put(SK, null); await Promise.all([id + '-draft', id + '-draft-ask', ...s.list.flatMap(x => [x.id, x.id + '-ask', x.id + '-reply'])].map(drop)); } msg = ''; nudge = false; if (I && I.id === id) T = fresh(id); }
@@ -415,10 +417,13 @@ table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}th
   window.dguBoards = async id => {
     const dev = ls('dgu-board-dev'), soft = p => p.catch(() => null); // Daily Audition scores are known by device, growth by student
     const [top, mine, grow] = await Promise.all([get('/top'), dev ? soft(get('/mine?dev=' + encodeURIComponent(dev))) : null, soft(get('/growth' + (id ? '?id=' + encodeURIComponent(id) : '')))]);
+    // until the server knows /mine: the scores the leaderboards page kept on this device ('dgu-board-mine'), found again in the Top 10s
+    let kept = []; if (!mine) try { kept = JSON.parse(ls('dgu-board-mine')) || []; } catch (e) {}
+    const name = ls('dgu-board-name'), find = (l, k, week) => { const x = kept.filter(q => q.of === k && (week || q.day === top.audition.day)).flatMap(q => l.filter(e => e.score === q.score && (e.name || '') === name && (!week || e.day === q.day))).sort((a, b) => a.rank - b.rank)[0]; return x ? { rank: x.rank, score: x.score } : null; };
     const out = { day: top.audition.day, aud: top.audition };
     for (const k of ['open', 'triads']) {
       const b = top.boards[k], m = mine && mine.boards[k], g = grow && grow.boards[k];
-      out[k] = { day: { list: b.entries, me: m ? m.day : null }, week: { list: b.weekEntries, me: m ? m.week : null }, growth: g ? { list: g.entries, me: g.me } : null };
+      out[k] = { day: { list: b.entries, me: m ? m.day : find(b.entries, k) }, week: { list: b.weekEntries, me: m ? m.week : find(b.weekEntries, k, 1) }, growth: g ? { list: g.entries, me: g.me } : null };
     }
     return out;
   };
@@ -584,8 +589,10 @@ function growth(){
   </div></section>${cards()}${nextUp()}<section id="place"></section>`}
 // the 7 play-alongs under the graph of Timing or Memory; their average is the total above
 function playList(l){const {g,n,all}=doneOf(l);return `<div style="container-type:inline-size"><div class="pls">${PLAYS.map((p,i)=>{const v=g.map(q=>q[i]),done=v.some(x=>x!=null),a=R(mean(v.map(x=>x||0)));return `<div><span>${p}</span>${done?`<b style="color:${col(a)}">${a}<small>%</small></b>`:'<b style="color:#8a8176">\u2013</b>'}</div>`}).join('')}</div></div>${n<all?'<p class="wkn">Play-alongs you haven\u2019t done yet count as 0.</p>':''}`}
-function nextUp(){const h=[1,2,3,4].filter(s=>of(s).length),miss=[1,2,3,4].find(s=>!of(s).length);let s,why;
+function nextPick(){const h=[1,2,3,4].filter(s=>of(s).length),miss=[1,2,3,4].find(s=>!of(s).length);let s,why;
   if(miss){s=miss;why='You have no score here yet.'}else{s=h.sort((a,b)=>level(of(a),Infinity)-level(of(b),Infinity))[0];const d=s>2&&doneOf(of(s));why=d&&d.n<d.all?`You have ${d.all-d.n} play-along${d.all-d.n===1?'':'s'} left to do. Each one counts as 0 until you play it.`:'It is your lowest step right now.'}
+  return {s,why}}
+function nextUp(){const {s,why}=nextPick();
   return `<section class="next"><div><h2>Work on ${STEPS[s-1]} next</h2><p>${why}</p></div><a class="go" target="_top" href="${LINK[s-1]}">START</a></section>`}
 function keyCells(k){const l=A.filter(x=>x.key===k&&x.kind===V.kind),cell=q=>{if(!q.length)return '<td><b class="no">\u2013</b></td>';const v=level(q,Infinity);return `<td><b style="color:${col(v)}">${v}</b><span>${!again(q)?'New':sign(v-level(q,0))}</span></td>`};
   return [1,2,3,4].map(s=>cell(l.filter(x=>x.step===s))).join('')+cell(l)}
@@ -619,7 +626,15 @@ document.addEventListener('input',e=>{if(e.target.id==='note')D.put(DK,{id:S.id,
 // the Coaching tab (coaching.js, thread "Build weekly coaching with CJ"); close() stops its microphone before anything is redrawn
 const closeCoach=()=>{if(window.dguCoach)dguCoach.close()};
 function openCoach(){const lv=s=>{const l=A.filter(x=>x.step===s);return l.length?level(l,Infinity):null};
-  dguCoach.open($('#coach'),{id:S.id,name:S.name,keys:PF?PF.keys:[],kinds:['open','triad'].filter(k=>A.some(x=>x.kind===k)),scores:{1:lv(1),2:lv(2),3:lv(3),4:lv(4)},last:A.slice(-5).reverse().map(x=>({at:x.at,step:x.step,key:x.key,kind:x.kind,total:x.total}))})}
+  dguCoach.open($('#coach'),{info:dash,id:S.id,name:S.name,keys:PF?PF.keys:[],kinds:['open','triad'].filter(k=>A.some(x=>x.kind===k)),scores:{1:lv(1),2:lv(2),3:lv(3),4:lv(4)},last:A.slice(-5).reverse().map(x=>({at:x.at,step:x.step,key:x.key,kind:x.kind,total:x.total}))})}
+// CJ Dec 27: the student's dashboard numbers go to CJ with each coaching recording. Fresh scores first, both chord kinds, no notes, name or email.
+async function dash(){const id=S.id;try{await D.flush().catch(()=>{});const h=await D.head(S),l=await D.rounds(S,h);if(S&&S.id===id){H=h;ALL=l;sift()}}catch(e){} // no connection: the scores already here
+  const mix=V.mix;V.mix='';try{
+    const two=l=>l.length?{now:level(l,Infinity),was:again(l)?level(l,0):null}:null,step=s=>{const l=of(s),t=two(l);if(!t||s<3)return t;const {g,n,all}=doneOf(l);return {...t,done:n,all,plays:PLAYS.map((p,i)=>{const v=g.map(q=>q[i]);return v.some(x=>x!=null)?R(mean(v.map(x=>x||0))):null})}};
+    const steps=f=>Object.fromEntries([1,2,3,4].map(s=>[s,f(s)])),ks=PF?PF.keys:[...new Set(A.map(x=>x.key))];
+    const make=n=>({overall:two(A),steps:steps(step),weeks:A.length?points(A).p:[],keys:ks.flatMap(key=>['open','triad'].map(kind=>{const l=A.filter(x=>x.key===key&&x.kind===kind);if(!l.length)return null;const C=chordsFor(key,kind),N=NOTES[key].split(' '),o=c=>N.indexOf(c.n.split(' ')[0]);
+      return {key,kind,steps:steps(s=>{const q=l.filter(x=>x.step===s);return q.length?level(q,Infinity):null}),...two(l),chords:C.sort((a,b)=>o(a)-o(b)).map(c=>[c.n.slice(0,14),c.v,String(c.w||'').slice(0,n)])}}).filter(Boolean)),next:(({s,why})=>({step:s,why}))(nextPick())});
+    let d=make(60);if(JSON.stringify(d).length>24000)d=make(0);return d}finally{V.mix=mix}}
 // CJ Dec 26: the trophy opens the leaderboards page; a notice shows only while the student is in a top 10 (places.js, thread "Build Diamonds leaderboards page")
 const BOARDS='/diamonds-leaderboard-test',CUP='<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5.5H3.8c0 3.4 1.2 5 3.6 5.3M17 5.5h3.2c0 3.4-1.2 5-3.6 5.3M12 14v4M8.5 20.5h7M9.5 20.5c0-1.6 1-2.5 2.5-2.5s2.5.9 2.5 2.5"/></svg>';
 // CJ Dec 27: the mentions sit at the bottom, one per board they are on (today, this week, fastest growth this month); nothing shows when they are on none
@@ -635,11 +650,12 @@ function draw(){
 function foot(){
   $('#test').hidden=!S;if(S)$('#test').innerHTML=ask?`<span>${ask==='empty'?'Clear every score and note, and start as a new student?':'Replace the scores with seven weeks of example scores?'}</span><button class="yes" data-yes>Yes</button><button data-no>Cancel</button>`:busy?'<span>Saving</span>':`<span>Signed in as ${esc(S.name)}</span>${PF?'<button data-info>Your info</button>'+(window.dguTour?'<button data-tour>Walkthrough</button>':''):''}<button data-ask="empty">Start as a new student</button><button data-ask="demo">Fill with example scores</button><button data-out>Sign out</button>`}
 let ask='',busy=false;
+const sift=()=>{AA=ALL.map(clean).filter(x=>x&&x.mode==='audition').sort((a,b)=>a.t-b.t);A=PF?AA.filter(x=>PF.keys.includes(x.key)):AA};
 async function load(){S=D.who();if(!S){PF=null;draw();return}
   const q=()=>(D.get('dgu-save-queue')||[]).filter(x=>x.who===S.id).map(x=>x.x);
   try{await D.flush().catch(()=>{});H=await D.head(S);PF=okPF(H.profile);ALL=await D.rounds(S,H);err='';D.put('dgu-dash-copy',{id:S.id,g:H.g,r:ALL,pf:PF})}
   catch(e){const c=D.get('dgu-dash-copy');ALL=c&&c.id===S.id?c.r:q();PF=c&&c.id===S.id?okPF(c.pf):null;err='Your newest scores could not load. Showing the ones saved on this device.'}
-  AA=ALL.map(clean).filter(x=>x&&x.mode==='audition').sort((a,b)=>a.t-b.t);A=PF?AA.filter(x=>PF.keys.includes(x.key)):AA;
+  sift();
   findPlaces();if(PF){S={id:S.id,name:PF.nick,keys:PF.keys};D.put('dgu-student',S)}else if(!err)return info();
   draw();const due=D.get(TK);if(PF&&due&&due.id===S.id&&V.view==='growth')tour()}
 const okPF=p=>p&&p.nick&&Array.isArray(p.keys)&&p.keys.filter(k=>NOTES[k]).length?{...p,keys:p.keys.filter(k=>NOTES[k])}:null;
