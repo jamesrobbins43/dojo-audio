@@ -339,7 +339,7 @@ var OPEN=false,D=document.getElementById('dgu-ds');
 var gs=D.querySelector('.gs');gs.hidden=!OPEN;gs.querySelector('a').addEventListener('click',function(e){e.preventDefault();document.getElementById('dgu-ds-get').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
 if(OPEN)D.querySelectorAll('.opens').forEach(function(x){x.remove()});
 /* before the opening the FREE and Diamonds Only cards say "Opens Thursday"; the DOJO cards stay open and say what comes on Thursday */
-else{D.classList.add('soon');D.querySelectorAll('.card .go').forEach(function(g){if(g.querySelector('a[href*="dgu-buy"]')){g.closest('.card').querySelector('li').textContent='The Diamonds Test (opens\u00a0Thursday)';return}var p=document.createElement('p');p.className='sn';p.textContent='Opens Thursday';if(g.tagName==='FORM'){var d=document.createElement('div');d.className='go';d.append(p);g.hidden=true;g.before(d)}else g.replaceChildren(p)});
+else{D.classList.add('soon');D.querySelectorAll('.card .go').forEach(function(g){if(g.querySelector('a[href*="dojo-preview"]')){g.closest('.card').querySelector('li').textContent='The Diamonds Test (opens\u00a0Thursday)';return}var p=document.createElement('p');p.className='sn';p.textContent='Opens Thursday';if(g.tagName==='FORM'){var d=document.createElement('div');d.className='go';d.append(p);g.hidden=true;g.before(d)}else g.replaceChildren(p)});
 D.querySelector('.opens').textContent='The Diamonds Test opens Thursday, December\u00a031';D.querySelector('.inc').textContent='No. The Diamonds Test comes with your DOJO membership at no extra cost. It opens Thursday, December\u00a031.';
 D.querySelector('#dgu-ds-free .ds').textContent='All you need is your email.'}
 })();
