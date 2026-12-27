@@ -1,0 +1,15 @@
+<!-- DGU plans landing (CJ Dec 27 2026: the DOJO plans can be bought from /diamonds). Links to /all-access open the plans, but the page gets shorter while it loads and people ended up below the prices. This puts them on "Choose your plan". Stops as soon as the visitor scrolls. Delete from here to "end DGU plans landing" to undo. -->
+<script>
+(function(){
+  if(location.hash!=='#pick-your-pass')return;
+  var last=-1,n=0,stop=false,ev=['wheel','touchstart','pointerdown','keydown'];
+  function end(){stop=true;clearInterval(t);ev.forEach(function(e){removeEventListener(e,end,true)})}
+  ev.forEach(function(e){addEventListener(e,end,{capture:true,passive:true})});
+  var t=setInterval(function(){
+    if(++n>32)return end();
+    var s=document.getElementById('pick-your-pass'),y=window.scrollY;if(!s||stop)return;
+    if(y===last&&document.readyState==='complete'&&Math.abs(s.getBoundingClientRect().top-(parseFloat(getComputedStyle(s).scrollMarginTop)||0)-(parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0))>30)s.scrollIntoView({behavior:'instant',block:'start'});
+    last=y},250);
+})();
+</script>
+<!-- end DGU plans landing -->
