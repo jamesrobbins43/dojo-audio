@@ -113,6 +113,7 @@
 @media(max-width:900px){#dgu-ds .hero .w>div:first-child{padding-bottom:0}#dgu-ds .lgw{margin-bottom:76px}}@media(max-width:600px){#dgu-ds h1{text-align:center}#dgu-ds .lgw{width:100%!important;min-width:0;margin:34px 0 72px}}@media(prefers-reduced-motion:reduce){#dgu-ds .nw path{animation:none!important}}
 /* no room left of the logo: arrow and NEW go below it (class set by the script) */#dgu-ds .under .nw{right:auto;left:7px;top:calc(100% + 9px);width:auto;display:flex;align-items:flex-end;gap:7px}#dgu-ds .under .lg .nw svg{width:47px;height:48px;margin:0;transform:rotate(-90deg)}
 @media(max-width:380px){#dgu-ds .steps{column-gap:16px}#dgu-ds .steps h3{font-size:19px;letter-spacing:.01em}}
+#dgu-ds.ms summary:focus,#dgu-ds.ms summary:focus-visible,#dgu-ds.ms details:focus,#dgu-ds.ms a:focus-visible{outline:none!important;box-shadow:none!important}
 </style>
 <div id="dgu-ds">
 <div class="hero"><div class="bgp"></div><div class="w">
@@ -145,7 +146,7 @@
 <div class="pan sp r"><div><h2>Worship style chords in one PDF</h2><p>You get full, open chords made for worship, plus triads: small three-note chords you play higher on the neck.</p></div><img class="v" src="https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/477d70811b4691e8e57ccf7d41fd6fd77de4124b/diamonds/launch/promo/pdf.webp" width="1200" height="750" alt="The Diamonds chord PDF: the cover and two key pages with chord diagrams"></div>
 </div>
 <div class="get" id="dgu-ds-get"><div class="w"><h2>Choose your plan</h2><div class="four">
-<div class="card" id="dgu-ds-free"><h3>FREE</h3><p class="pr">$0.00</p><p class="per">Keys of G and C</p><p class="ds">We’ll email you a link to set up your account.</p><form class="go" novalidate><input type="email" name="email" autocomplete="email" placeholder="Your email" aria-label="Your email" required><span class="hp" aria-hidden="true"><input name="web" tabindex="-1" autocomplete="off"></span><button class="btn" type="submit">Get started</button><p class="say" role="status"></p></form><ul><li>All four steps in G and&nbsp;C</li><li>A score for every chord</li><li>Your own progress page</li><li>Daily Audition Leaderboard</li></ul></div>
+<div class="card" id="dgu-ds-free"><h3>FREE</h3><p class="pr">$0.00</p><p class="per">Keys of G and C</p><p class="ds">We’ll email you a link to set up your dashboard.</p><form class="go" novalidate><input type="email" name="email" autocomplete="email" placeholder="Your email" aria-label="Your email" required><span class="hp" aria-hidden="true"><input name="web" tabindex="-1" autocomplete="off"></span><button class="btn" type="submit">Get started</button><p class="say" role="status"></p></form><ul><li>All four steps in G and&nbsp;C</li><li>A score for every chord</li><li>Your own progress page</li><li>Daily Audition Leaderboard</li></ul></div>
 <div class="card"><h3>Diamonds Only</h3><p class="pr">$49.00</p><p class="per">One time</p><p class="ds">The full worship chord program.</p><div class="go"><a class="btn" href="/diamonds-dashboard">Get Diamonds</a></div><ul><li>All four steps in 12&nbsp;keys</li><li>A score for every chord</li><li>Your own progress page</li><li>Monthly Zoom call with CJ</li><li>All Leaderboards</li></ul></div>
 <div class="card"><h3>DOJO One Year</h3><p class="pr">$97.00</p><p class="per">Every year</p><p class="ds">Renews yearly, cancel anytime.</p><div class="go"><a class="btn" href="https://www.dontgiveup.pro/all-access">Get One Year</a></div><ul><li>Everything in Diamonds</li><li>All 6 Courses</li><li>Every new course</li><li>Live Events with CJ</li><li>All Workout Tools</li><li>Weekly Melody Lab</li></ul></div>
 <div class="card"><h3>DOJO Lifetime</h3><p class="pr">$249.00</p><p class="per">One time</p><p class="ds">Or 3 easy payments of&nbsp;$83.</p><div class="go"><a class="btn" href="https://www.dontgiveup.pro/all-access">Get Lifetime</a></div><ul><li class="life">All access for&nbsp;life</li><li>Everything in Diamonds</li><li>All 6 Courses</li><li>Every new course, for&nbsp;life</li><li>Live Events with CJ</li><li>All Workout Tools</li><li>Weekly Melody Lab</li></ul></div>
@@ -186,7 +187,7 @@
   function run(ms,wait,step){setTimeout(function(){var t0=performance.now();(function f(t){var k=Math.min(1,Math.max(0,(t-t0)/ms));step(k);if(k<1)requestAnimationFrame(f)})(t0)},wait)}
   /* starts only when the picture itself is being looked at: its middle has reached the middle of the screen and stayed there a moment (CJ Dec 27) */
   function once(box,play){var wait=0;
-    function here(){var r=box.getBoundingClientRect(),m=(r.top+r.bottom)/2/innerHeight;return m>.1&&m<.56}
+    function here(){var r=box.getBoundingClientRect(),m=(r.top+r.bottom)/2/innerHeight;return m>.1&&m<.65}
     function look(){if(!here()){clearTimeout(wait);wait=0}else if(!wait)wait=setTimeout(function(){wait=0;if(!here())return;removeEventListener('scroll',look,true);removeEventListener('resize',look);play()},350)}
     addEventListener('scroll',look,{passive:true,capture:true});addEventListener('resize',look);look()}
   /* scores that count up: the four elements one after another around the diamond, the three chords row by row; the leaderboard has its own, below */
@@ -199,10 +200,11 @@
       setTimeout(function(){t.classList.add('go1')},200+n*650);run(1800,200+n*650,function(k){u.textContent=Math.round(to*ease(k))+'%'})})});
   /* leaderboard: "You" starts last at 76%, the score climbs and the row moves up past the others to 3rd place, then the trophy shows (CJ Dec 27) */
   var lb=document.querySelector('#dgu-ds .climb');if(lb){
-    var rs=[].slice.call(lb.children),me=rs[2],sc=me.querySelector('u'),h=function(){return me.offsetHeight},
-        put=function(place){[me,rs[3],rs[4]].forEach(function(x,i){var p=i?(i+2<place?i+2:i+3):place;x.querySelector('i').textContent=p;x.style.transform=p===i+3?'':'translateY('+(p-i-3)*h()+'px)'})},
+    var rs=[].slice.call(lb.children),me=rs[2],sc=me.querySelector('u'),
+        put=function(place){var o=place===5?[1,2,0]:place===4?[1,0,2]:[0,1,2],g=[me,rs[3],rs[4]],y=0;
+          o.forEach(function(n,k){var from=0;for(var q=0;q<n;q++)from+=g[q].offsetHeight;g[n].querySelector('i').textContent=k+3;g[n].style.transform=y===from?'':'translateY('+(y-from)+'px)';y+=g[n].offsetHeight})},
         at2=function(n){sc.textContent=n+'%';sc.className=n<90?'g':''},was=5;
-    lb.classList.add('low');put(5);at2(76);addEventListener('resize',function(){put(was)});
+    lb.classList.add('low');put(5);at2(76);if(window.ResizeObserver){var ro=new ResizeObserver(function(){put(was)});rs.forEach(function(x){ro.observe(x)})}else addEventListener('resize',function(){put(was)});
     once(lb,function(){lb.classList.add('up');run(4500,500,function(k){var n=Math.round(76+15*k),p=n>87?3:n>84?4:5;at2(n);if(p!==was){was=p;put(p)}if(k===1)lb.classList.remove('low')})})}
   /* the growth line draws itself from day one to today */
   var g=document.querySelector('#dgu-ds .gr svg');if(g){
@@ -212,6 +214,9 @@
       var C=[[248,113,113],[250,204,21],[74,222,128],[24,206,251]],f=Math.min(2.999,Math.max(0,(p.x-10)/276*3)),n=Math.floor(f);end.setAttribute('fill','rgb('+C[n].map(function(c,i){return Math.round(c+(C[n+1][i]-c)*(f-n))})+')')};
     at(0);once(g,function(){run(3000,200,function(k){at(k<1?ease(k):1);if(k===1)ln.style.strokeDasharray=ln.style.strokeDashoffset=''})})}
 })();
+
+/* the white focus frame is for people who move with the Tab key, never after a click (CJ Dec 27) */
+(function(){var d=document.getElementById('dgu-ds');if(!d)return;d.classList.add('ms');addEventListener('keydown',function(e){if(e.key==='Tab')d.classList.remove('ms')},true);addEventListener('pointerdown',function(){d.classList.add('ms')},true)})();
 
 /* LAUNCH SWITCH: false = the three buy buttons only say "Opens soon" (nothing can be bought here). Set to true on launch day. */
 (function(){/* /diamonds#pricing opens right on the plans */
@@ -223,17 +228,17 @@ var A='https://dgu-mail.corban-robbe.workers.dev',DASH='https://www.dontgiveup.p
 var say=f.querySelector('.say'),btn=f.querySelector('button');
 function call(p,b){return fetch(A+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json()})}
 function done(t,x,link){var d=document.createElement('div'),b=document.createElement('b'),p=document.createElement('p');d.className='go ok';d.setAttribute('role','status');d.tabIndex=-1;b.textContent=t;p.textContent=x;d.append(b,p);
-  if(link){var a=document.createElement('a');a.className='btn';a.href=DASH;a.textContent='Open my account';d.append(a)}f.replaceWith(d);d.focus({preventScroll:true})}
+  if(link){var a=document.createElement('a');a.className='btn';a.href=DASH;a.textContent='Open my dashboard';d.append(a)}f.replaceWith(d);d.focus({preventScroll:true})}
 f.addEventListener('submit',function(e){e.preventDefault();var m=f.email.value.trim();say.textContent='';
   if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(m)){say.textContent='Please check your email address.';f.email.focus();return}
   btn.disabled=true;
   call('/welcome',{email:m,web:f.web.value}).then(function(j){
-    if(j.ok)return done('Look in your inbox','The email has a button to set up your account. If you don\u2019t see it, check your spam folder.');
+    if(j.ok)return done('Look in your inbox','The email has a button to set up your dashboard. If you don\u2019t see it, check your spam folder.');
     if(j.error!=='full'&&j.error!=='busy')throw j.error;
     /* no emails left today: start without one, so nobody is turned away */
     return call('/start',{email:m}).then(function(k){
-      if(k.ok){try{localStorage.setItem('dgu-token',k.token);localStorage.setItem('dgu-student',JSON.stringify({id:k.me.id,name:k.me.nick||k.me.name||'Student'}))}catch(x){}return done('You\u2019re in','Your account is ready to set up.',true)}
-      if(k.error==='code')return done('Welcome back','You already have an account with this email.',true);
+      if(k.ok){try{localStorage.setItem('dgu-token',k.token);localStorage.setItem('dgu-student',JSON.stringify({id:k.me.id,name:k.me.nick||k.me.name||'Student'}))}catch(x){}return done('You\u2019re in','Your dashboard is ready to set up.',true)}
+      if(k.error==='code')return done('Welcome back','You already have a dashboard with this email.',true);
       throw k.error})
   }).catch(function(x){btn.disabled=false;say.textContent=x==='email'?'Please check your email address.':x==='send'?'The email didn\u2019t go out. Please try again in a minute.':'Sign-up isn\u2019t open yet. Please try again soon.'})
 })})();
