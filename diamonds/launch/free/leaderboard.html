@@ -106,14 +106,17 @@ const API='https://dgu-board.corban-robbe.workers.dev',NOTES={C:'C Dm Em F G Am 
 const acc=t=>esc(t[0])+(/[b#]/.test(t[1]||'')?`<span class="acc${t[0]==='A'?' a':''}">${t[1]==='b'?'\u266d':'\u266f'}</span>`:''),chord=t=>{const s=t.split('/');return acc(s[0])+(/m$/.test(s[0])?'<span class="m">m</span>':'')+(s[1]?`<span class="sl">/</span><span class="bs">${acc(s[1])}</span>`:'')};
 let F=null,open=null,mine={},fresh=false; // F = the open play-along; open = {id, board} it was opened for; mine = this visit's places, from the server's answers
 const own=b=>{const m=!V.ex&&mine[V.kind];return m&&live&&m.of===live.day?m[b]||null:null};
+// the free version (CJ Dec 27: everybody sees the leaderboards): window.DGU_FREE = ['G','C'], set by the page. Those students play the audition on days it is in one of these keys. Without it nothing changes.
+const FREE=(()=>{let l=null;try{l=window.DGU_FREE||parent.DGU_FREE}catch(e){}return Array.isArray(l)&&l.length?l:null})(),LAUNCH=(()=>{try{return !!(window.DGU_LAUNCH||parent.DGU_LAUNCH)}catch(e){return false}})(),shutKey=a=>!!(FREE&&a&&!FREE.includes(a.key));
 function idle(){const a=live&&live.aud,p=$('#play');if(!a){p.innerHTML=err?'':'<div class="idle"><p>Loading today\u2019s audition</p></div>';return}
+  if(shutKey(a)){const l=FREE.map(k=>`<span style="white-space:nowrap">${acc(k)}</span>`);p.innerHTML=`<div class="idle"><h2>Today\u2019s Audition</h2><p>Today it\u2019s in the key of ${acc(a.key)}. That key comes with the full course.</p><p>When it\u2019s in ${l.length>1?l.slice(0,-1).join(', ')+' or '+l.at(-1):l[0]}, you can play it and get your name on the board.</p><a class="go" href="/diamonds" target="_top" style="margin-top:26px">Get Diamonds</a></div>`;return}
   p.innerHTML=`<div class="idle"><h2>Today\u2019s Audition</h2><p>${V.kind==='open'?'Open Chords':'Triads'} in the key of ${acc(a.key)}</p><div class="bars">${a.chords.split(' | ').map(b=>`<span>${b.split(' ').map(n=>`<b style="font-weight:600">${chord(NOTES[a.key].split(' ')[NUM.indexOf(n)]||n)}</b>`).join('')}</span>`).join('')}</div><button type="button" class="go" data-start>START</button></div>`}
 let page=null;const getPage=()=>page=page||fetch('https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/claude/diamonds-launch/diamonds/launch/free/daily.html').then(r=>{if(!r.ok)throw r.status;return r.text()}).catch(e=>{page=null;throw e});
 const RES=document.createElement('div');RES.id='res';RES.hidden=true;RES.setAttribute('aria-live','polite'); // the last take's result, above the boards
 // #tool tells the page around this one to put the site's header away while the audition fills the screen
 function full(on){const w=$('#full');if(w)w.classList.toggle('off',!on);document.documentElement.classList.toggle('playing',on);$('#tool').hidden=!on;for(const q of ['#app','#aud','#test'])$(q).inert=on;if(on&&F&&F.contentWindow)F.contentWindow.focus()}
 function shut(){land=null;clearTimeout(auto);takes++;if($('#full'))$('#full').remove();F=null;open=null;full(false)}
-async function start(){const a=live&&live.aud;if(!a||(F&&!$('#full').classList.contains('off')))return;shut();const k=V.kind,w=document.createElement('div'),me=open={id:a[k].id,board:k};w.id='full';w.innerHTML='<p>Loading the band</p>';document.body.append(w);RES.hidden=true;full(true);
+async function start(){const a=live&&live.aud;if(!a||shutKey(a)||(F&&!$('#full').classList.contains('off')))return;shut();const k=V.kind,w=document.createElement('div'),me=open={id:a[k].id,board:k};w.id='full';w.innerHTML='<p>Loading the band</p>';document.body.append(w);RES.hidden=true;full(true);
   try{const t=await getPage();if(open!==me)return;const f=document.createElement('iframe');f.title='Today\u2019s audition';f.setAttribute('allow','microphone; autoplay');
     f.srcdoc=t.replace('/*DAILY*/',()=>'window.DGU_DAILY='+JSON.stringify({id:open.id,board:k,key:a.key,section:a.section,prog:a.prog,photo:Math.round(Date.parse(live.day+'T00:00:00Z')/864e5)}));F=f;f.addEventListener('load',()=>f.contentWindow.focus());w.append(f)}
   catch(e){shut();$('#play').innerHTML='<div class="idle"><p>The audition did not load. Check your internet, then try again.</p><button type="button" class="go" data-start style="margin-top:22px">Try again</button></div>'}}
@@ -163,7 +166,7 @@ function draw(){D=V.ex?example():live;
   <div class="pick"><div class="tog" role="group" aria-label="Leaderboard">${BD.map(([k,,t])=>`<button data-b="${k}" aria-pressed="${k===V.b}">${t}</button>`).join('')}</div></div>
   <div class="boards">${BD.map(board).join('')}</div>`;
   $('#slot').replaceWith(RES);idle();
-  $('#test').innerHTML=`${V.ex?'<span>These names and scores are made up.</span>':''}<button data-ex>${V.ex?'Show the real leaderboards':'Show example names'}</button>`}
+  $('#test').innerHTML=LAUNCH?'':`${V.ex?'<span>These names and scores are made up.</span>':''}<button data-ex>${V.ex?'Show the real leaderboards':'Show example names'}</button>`}
 async function load(){try{live=await window.dguBoards(who&&who.id);err=false;photo(live.day)}catch(e){err=!live}draw()}
 window.addEventListener('dgu-daily',e=>{const d=e.detail;if(!F||!open||d.aud!==open.id)return;told(d)});
 document.addEventListener('pointerdown',()=>document.documentElement.classList.add('mouse'),true);document.addEventListener('keydown',()=>document.documentElement.classList.remove('mouse'),true);
