@@ -1,7 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <script>/* the recording of an audition, never longer than 2 minutes (CJ Dec 26) */
-window.DGU_TAKE={MAX:120,on:false,p:[],n:0,sr:0,begin(){this.p=[];this.n=0;this.on=true},add(f,sr){this.sr=sr;if(!this.on)return;this.p.push(f);this.n+=f.length;if(this.n>=this.MAX*sr)this.on=false},
+window.DGU_TAKE={MAX:120,on:false,p:[],n:0,sr:0,line:[],begin(){this.p=[];this.n=0;this.line=[];this.on=true},
+ /* which chord was up at which second of the recording (CJ Dec 27: "what chords are they playing as the recording is being played") */
+ up(i){this.line.push({t:this.sr?this.n/this.sr:0,i,tries:[]})},last(){return this.line[this.line.length-1]||{tries:[]}},add(f,sr){this.sr=sr;if(!this.on)return;this.p.push(f);this.n+=f.length;if(this.n>=this.MAX*sr)this.on=false},
  end(){this.on=false;const x=new Float32Array(Math.min(this.n,Math.round(this.MAX*this.sr)));let o=0;for(const f of this.p){if(o>=x.length)break;x.set(f.subarray(0,x.length-o),o);o+=f.length}return this.n?{x,sr:this.sr}:null},
  tell(what,o){try{if(parent.dguCoach&&parent.dguCoach.from)parent.dguCoach.from(what,o)}catch(e){}}};</script><title>Step 2: Speed</title>
 <meta name="claude:search" content="Guitar practice tool on a dark page. Picture questions one at a time; then chords pop up and a stopwatch shows how fast each one is strummed. Practice is a timed round, Audition scores every chord in the key.">
@@ -1081,8 +1083,11 @@ const lineUp = cells => { const l = listFor(P.sec), t = !!l[0].pair; return `<ol
 const plain = h => { const d = document.createElement('i'); d.innerHTML = h || ''; return d.textContent.trim().replace(/♯/g, '#').replace(/♭/g, 'b'); };
 const plainName = i => { const c = listFor(P.sec)[i]; return (c.pair || [c.name]).map(plain).join(' '); };
 let takeP = null;
+const tried = m => m.wrong === 'chord' ? 'sounded like ' + plain(said(m.chord)) : m.wrong === 'tuning' ? 'every note was off by the same amount' : 'more than one note was off', first = l => l.tries.length ? 'First try: ' + tried(l.tries[0]) : '';
+const lineOf = () => ({ capo: P.sec === 'triad' ? 0 : st.capo, l: DGU_TAKE.line.map(l => { const q = l.q; return { t: l.t, n: plainName(l.i), s: q ? clamp((q.s + q.g.O) / 2) : null, r: q ? 'ok' : null, w: q ? [first(l), 'Found in ' + q.t.toFixed(1) + ' s', plain(q.why || '')].filter(Boolean).join('. ') : '', h: '', f: listFor(P.sec)[l.i].frets }; }) });
 function coachUse(o) {
   takeP = Promise.resolve(DGU_TAKE.end()).catch(() => null); const what = { step: STEP, kind: P.sec === 'triad' ? 'triad' : 'open', key: plain(KEYS[P.key]), shape: P.sec === 'triad' ? INVS_W[P.inv] : '', ...o }, p = takeP;
+  try { const L = lineOf(), two = v => Math.round(v * 100) / 100; what.capo = L.capo || 0; what.line = L.l.filter(e => e.t < DGU_TAKE.MAX).slice(0, 200).map(e => ({ ...e, t: Math.max(0, two(e.t)), f: e.f ? e.f.map(v => v == null || v < 0 ? null : v) : undefined })); } catch (e) { console.warn('chords by time', e); }
   const b = document.createElement('button'); b.type = 'button'; b.className = 'use'; b.textContent = 'Use this recording'; $('fin').querySelector('.ends').prepend(b);
   b.onclick = async e => { e.stopPropagation(); b.disabled = true; const t = await p; if (!t) { b.textContent = 'That did not record. Go again'; return; } if (window.DGU3) DGU3.quiet(); DGU_TAKE.tell('done', { what, ...t }); };
 }
@@ -1249,10 +1254,10 @@ function block(d) {
   let s = 0; for (let i = 0; i < d.length; i++) s += d[i] * d[i];
   const rms = Math.sqrt(s / d.length), sr = ac.sampleRate, low = H.prev.length ? Math.min(...H.prev) : rms;
   H.rms = rms; pulse(rms); H.prev.push(rms); if (H.prev.length > 2) H.prev.shift();
-  const duo = STEP === 1 && P.mode === 'record'; // Audition: the second strum may come while the first still rings, so its bright attack counts
+  const duo = STEP === 1 && P.mode === 'record'; // Audition: after a wrong chord the next strum may come while the first still rings, so its bright attack counts
   const hi = duo || H.one || false ? highs(d) : 0, hiLow = H.hi.length ? Math.min(...H.hi) : hi; H.hi.push(hi); if (H.hi.length > 2) H.hi.shift();
   if (H.cal < 6) { H.floor = H.cal ? Math.min(H.floor, rms) : rms; H.cal++; keepPre(d); return; }
-  const again2 = duo && got.length + (H.rec ? 1 : 0) > 0 && hi > hiLow * 2.2, base = again2 ? low * .5 : low, hit = rms > Math.max(H.floor * 6, 0.004) && (rms > low * 1.8 || (rms > low * (duo ? .85 : 1.03) && (H.one ? hi > hiLow * 1.7 : duo ? (got.length || (H.rec && H.sure && H.len > sr * .8)) && hi > hiLow * 2.2 : false && !H.rec && hi > hiLow * 3))), t = H.len / sr, long = H.one ? PLONG : H.max || LONG, short = H.one ? PSHORT : duo ? .8 : SHORT; // two strums in a row, not too far apart, both count
+  const again2 = duo && bad + (H.rec ? 1 : 0) > 0 && hi > hiLow * 2.2, base = again2 ? low * .5 : low, hit = rms > Math.max(H.floor * 6, 0.004) && (rms > low * 1.8 || (rms > low * (duo ? .85 : 1.03) && (H.one ? hi > hiLow * 1.7 : duo ? (bad || (H.rec && H.sure && H.len > sr * .8)) && hi > hiLow * 2.2 : false && !H.rec && hi > hiLow * 3))), t = H.len / sr, long = H.one ? PLONG : H.max || LONG, short = H.one ? PSHORT : duo ? .8 : SHORT; // two strums in a row, not too far apart, both count
   if (!H.on) { H.rec = null; H.live = false; }
   else if (H.rec) {
     H.top = Math.max(H.top, rms);
@@ -1463,7 +1468,7 @@ function nextChord() {
 }
 function up() { // the chord shows and the clock starts
   P.i = R.order[R.i]; CUR = listFor(P.sec)[P.i]; spellKey(P.key); $('name').innerHTML = bigName(CUR, P.i); $('capo').textContent = st.capo ? `Capo ${st.capo}` : ''; $('capo').hidden = !st.capo; setMarks({}); $('board').classList.remove('hit');
-  say(nomicNow ? '' : 'Strum it'); $('tap').hidden = !nomicNow; H.rec = null; H.cb = nomicNow ? null : strummed; H.on = !nomicNow; R.t0 = performance.now();
+  say(nomicNow ? '' : 'Strum it'); $('tap').hidden = !nomicNow; H.rec = null; H.cb = nomicNow ? null : strummed; H.on = !nomicNow; R.t0 = performance.now(); if (R.rec) DGU_TAKE.up(P.i);
 }
 function strummed(x, sr) {
   if (!R || R.t0 == null) return; const t = (H.at - R.t0) / 1000, g = grade(x, sr); if (!g) return; if (!g.wrong) learn(); // a bump: the clock just runs on
@@ -1471,12 +1476,12 @@ function strummed(x, sr) {
   const m = g.r.m, note = m && m.note && !m.note.open ? m.note : null;
   if (!m || m.wrong || note || m.ringing * 2 < m.of) { // one muted string still counts; a wrong chord or fret has to be fixed
     if (note) setMarks({ [note.s]: 'bad' });
-    return say(m && m.wrong ? tight(wrongSay(m)[0]) + '. Try again' : note ? `Check the ${sLabelAny(note.s)} string. Try again` : 'Try again');
+    return say(m && m.wrong && DGU_TAKE.last().tries.push(m) ? tight(wrongSay(m)[0]) + '. Try again' : note ? `Check the ${sLabelAny(note.s)} string. Try again` : 'Try again');
   }
   got1(t, g);
 }
 function got1(t, g) {
-  const me = R, s = SPEED(t); R.t0 = null; H.cb = null; H.rec = null; $('tap').hidden = true; R.res.push({ i: P.i, t, s, g, why: g ? advise([g]).why[0] : '' }); R.i++;
+  const me = R, s = SPEED(t); R.t0 = null; H.cb = null; H.rec = null; $('tap').hidden = true; R.res.push({ i: P.i, t, s, g, why: g ? advise([g]).why[0] : '' }); if (R.rec) DGU_TAKE.last().q = R.res[R.res.length - 1]; R.i++;
   watch(t, R.rec ? scol(s) : 'var(--brand)'); glow(R.rec ? scol(s) : 'var(--brand)'); say(''); again($('clock'), 'pop1');
   timer = setTimeout(() => { if (R === me) nextChord(); }, nomicNow ? 400 : 100); // the strum itself was already heard for .9 s (as reliable as 1.6 s on CJ's takes: len.js)
 }
