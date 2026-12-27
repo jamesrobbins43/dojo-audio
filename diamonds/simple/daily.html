@@ -104,7 +104,7 @@ html body{font-family:var(--font)!important}html body *{font-family:inherit!impo
 #step a:hover{color:var(--fg)}#step a:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 #step [aria-current]{color:var(--brand);font-weight:600;border-color:#6b6359 #6b6359 transparent;border-radius:9px 9px 0 0}#step b{color:var(--fg);font-weight:700;letter-spacing:.08em;margin-left:4px}#step small{font-size:10.5px;font-weight:700;letter-spacing:.08em;margin-left:5px;color:#ddd5ca;transition:color .15s}#step a:hover small{color:#fff}#step a:not([aria-current]){border-left-width:0;border-right-width:0} /* CJ Dec 26: every tab names its step, small when it isn't open; there the name is bold and bright, "Step 2" thin and dim */
 @media (max-width:600px){#step a{text-align:center;line-height:1.15!important;padding:4px 13px 4px!important}#step b,#step small{display:block;margin:1px 0 0;font-size:10px}#step b{font-size:11px}}
-#step .dash{position:relative;align-self:center;flex:none;padding:7px!important;margin:0 8px 0 -46px;border:0;color:#cfc7bc}/* as wide as its negative margin, so the tabs stay centered */#step .dash svg{display:block}@media (min-width:601px){#step .dash{margin:-6px 16px -6px -60px}#step .dash svg{width:30px;height:30px}}#step .dash:hover,#step .dash:focus-visible{color:var(--brand)}
+#step .dash{position:relative;align-self:center;flex:none;padding:7px!important;margin:0 8px 0 -46px;border:0;color:#cfc7bc}/* as wide as its negative margin, so the tabs stay centered */#step .dash svg{display:block}@media (min-width:601px){#step .dash{margin:-6px 16px -6px -60px}#step .dash svg{width:30px;height:30px}}@media (max-width:376px){#step .dash{margin:0;padding:7px 4px!important}}#step .dash:hover,#step .dash:focus-visible{color:var(--brand)}
 #step .dash span{position:absolute;left:0;top:calc(100% + 6px);background:#1f1f1f;border:1px solid var(--line);border-radius:8px;padding:6px 11px;font:15px var(--body)!important;color:var(--fg);opacity:0;pointer-events:none;transition:opacity .15s}#step .dash:hover span,#step .dash:focus-visible span{opacity:1}
 @media (min-width:601px) and (max-width:900px){.top:has(#row:not([hidden])){grid-template-columns:auto 1fr 74px}}
 /* CJ Dec 26: a guitar icon to hear the chord (left of the diagram); Settings bottom left, Next Chord bottom right */
@@ -211,6 +211,12 @@ html body{font-family:var(--font)!important}html body *{font-family:inherit!impo
 #mem #say{width:auto;margin-top:12px;color:#d8d0c4}#mbtn{height:44px;margin-top:14px;display:flex;gap:12px;justify-content:center}#mbtn .nxs{color:#c9c0b4}
 #left{top:auto;bottom:28px;right:30px}#fin .parts small{font-size:.6em;font-weight:500}
 @media (max-width:600px){#mem #name{font-size:72px}#left{left:auto;transform:none;right:16px;bottom:22px}}
+/* CJ Dec 27: done or not done, a percentage on each play-along, and the total of all 7 */
+.p7{display:flex;align-items:center;justify-content:center;gap:4px;height:22px;font-size:18px;font-weight:700;line-height:1}.p7 svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.p7.no{font:14px/1 var(--body)!important;color:#968d82}
+.t7{display:flex;align-items:baseline;justify-content:center;gap:8px;margin:0;height:32px;font:17px/32px var(--body)!important;color:#d8d0c4}.t7 b{font:700 26px/32px 'Outfit','DGU Acc',sans-serif}.t7 span{margin-left:14px;color:#b5aca0}.t7 span:first-child{margin-left:0}
+#qs:has(.t7){gap:18px;padding-bottom:14px}#qs:has(.t7) h2{margin:0}#qs:has(.t7) .t7{margin:-8px 0 4px}#qs:has(.t7) .opts.plays .qo{padding:13px 12px 11px!important;gap:8px}
+@media (max-width:600px){#qs:has(.t7){gap:10px;padding:56px 12px 10px}#qs:has(.t7) .t7{margin:-4px 0 0;height:28px;line-height:28px!important}#qs:has(.t7) .opts.plays .qo{padding:9px 6px 7px!important;gap:5px}#qs:has(.t7) .opts.plays .pic svg{height:18px}}
+@media (max-width:600px) and (max-height:760px){#qs:has(.t7){gap:7px;padding-top:54px}#qs:has(.t7) h2{font-size:20px}#qs:has(.t7) .t7 b{font-size:21px}#qs:has(.t7) .opts.plays{gap:7px!important}#qs:has(.t7) .opts.plays .qo{display:grid;grid-template-columns:1fr auto;align-items:center;padding:8px 12px 7px!important;gap:5px 6px}#qs:has(.t7) .plays .pic{grid-column:1/-1}#qs:has(.t7) .plays .t{text-align:left}#qs:has(.t7) .p7{font-size:16px;gap:2px}#qs:has(.t7) .p7.no{font-size:12px!important}}
 
 #bg{position:fixed;inset:0;z-index:0;background:#111;overflow:hidden}#bg i{position:absolute;inset:0;background-position:50% 50%;background-size:cover}
 /* CJ: the center must never be bright, high in contrast or busy: behind the tool the photo is blurred and darker, the outside stays sharp */
@@ -236,10 +242,14 @@ main{position:relative;z-index:1}#pop{z-index:20}.opts:not(.keys,.chords) .qo,.s
 @media (max-width:600px){#fin .sum{flex-direction:column;gap:14px}#fin ul{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-auto-flow:row;width:100%}}
 @media (max-width:480px){.opts:not(.keys,.chords,.big){flex-wrap:nowrap;gap:8px}.opts:not(.keys,.chords,.big) .qo{padding:16px 6px 13px;min-width:0;flex:1 1 0}}
 @media (prefers-reduced-motion:reduce){*,*::before{transition:none!important;animation:none!important}}
-html,body{background:none!important}#step,#tog{display:none!important}#qs{padding-top:40px}#tool{padding-top:22px!important}</style></head><body>
+#step,#tog{display:none!important}#lbx{position:fixed;z-index:4;left:18px;top:16px;display:flex;align-items:center;gap:10px;min-height:44px;padding:0 10px;background:none;border:0;color:#b5aca0;font:600 17px Outfit,sans-serif;cursor:pointer}#lbx:hover{color:#f1ebe2}#lbx:has(+#qs[hidden]){display:none}</style></head><body>
 <nav id="step" aria-label="Steps"></nav>
-
-<main id="qs"></main>
+<div id="bg" aria-hidden="true"><i></i></div>
+<script>
+{ const PHOTOS = [["01-blue-les-paul.jpg", 0.126], ["02-stage-guitarist-and-crowd.jpg", 0.138, "0% 50%"], ["03-church-aisle.jpg", 0.2], ["04-stage-singer-and-crowd.jpg", 0.34, "100% 50%"], ["05-light-beam-and-hands.jpg", 0.4], ["06-purple-auditorium.jpg", 0.32], ["08-stage-raised-hand.jpg", 0.3, "0% 50%"], ["09-cross-and-hands.jpg", 0.18], ["10-strat-purple-room.jpg", 0.34], ["11-gold-lights.jpg", 0.24], ["12-stage-band-in-the-dark.jpg", 0.34, "0% 50%"], ["13-crowd-by-the-wall.jpg", 0.18], ["14-tele-and-pedals.jpg", 0.17, "0% 50%"], ["15-worship-hands.jpg", 0.2]], KEY = 'dgu-s1-photo'; const n = (window.DGU_DAILY.photo || 0) % PHOTOS.length;
+  document.querySelectorAll('#bg i').forEach(i => { i.style.backgroundImage = `url(https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/ece82ec758ac8d43482b31ddcda95c72fcfb1c6a/diamonds/simple/bg/${PHOTOS[n][0]})`; i.style.opacity = Math.min(.62, PHOTOS[n][1] * 1.9); if (PHOTOS[n][2]) i.style.backgroundPosition = PHOTOS[n][2]; }); }
+</script>
+<button type="button" id="lbx"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m6-6-6 6 6 6"/></svg> Leaderboards</button><main id="qs"></main>
 <main id="tool" hidden><div id="glow" aria-hidden="true"></div>
  <div class="top"><div class="tl"><button type="button" id="ico" aria-label="Interface"></button><button type="button" id="hear" class="pl" aria-label="Hear the chords" aria-pressed="false"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m11.9 12.1 4.514-4.514M20.1 2.3a1 1 0 0 0-1.4 0l-1.114 1.114A2 2 0 0 0 17 4.828v1.344a2 2 0 0 1-.586 1.414A2 2 0 0 1 17.828 7h1.344a2 2 0 0 0 1.414-.586L21.7 5.3a1 1 0 0 0 0-1.4zM6 16l2 2M8.23 9.85A3 3 0 0 1 11 8a5 5 0 0 1 5 5 3 3 0 0 1-1.85 2.77l-.92.38A2 2 0 0 0 12 18a4 4 0 0 1-4 4 6 6 0 0 1-6-6 4 4 0 0 1 4-4 2 2 0 0 0 1.85-1.23z"/></svg><span class="tip">Hear the chords</span></button></div>
   <div class="tog" id="tog" role="group" aria-label="Mode"><button type="button" data-m="practice">Practice</button><button type="button" data-m="record">Audition</button></div><button type="button" id="over" aria-label="Start Over"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 1 0 1.8-4.1M2.2 1.6v3.2h3.2"/></svg><span>Start Over</span></button><div id="row" role="group" aria-label="Chords" hidden></div></div>
@@ -290,7 +300,25 @@ html,body{background:none!important}#step,#tog{display:none!important}#qs{paddin
   window.dguSave = x => { const s = who(); if (!s) return false; const q = get(Q) || [];
     q.push({ who: s.id, x: { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), at: new Date().toISOString(), ...x } }); put(Q, q.slice(-200));
     flush().catch(() => setTimeout(() => flush().catch(() => {}), 5000)); return true; };
-  window.dguStudent = { who, get, put, load, store, addr, head, append, flush, lock };
+  // The play-alongs of Steps 3 and 4 (CJ Dec 27 2026): each one has its own score, and the step's total is all 7 together, 0 for any not done yet.
+  const NOTES = { C: 'C Dm Em F G Am C/E G/B', Db: 'Db Ebm Fm Gb Ab Bbm Db/F Ab/C', D: 'D Em F#m G A Bm D/F# A/C#', Eb: 'Eb Fm Gm Ab Bb Cm Eb/G Bb/D', E: 'E F#m G#m A B C#m E/G# B/D#', F: 'F Gm Am Bb C Dm F/A C/E', Gb: 'Gb Abm Bbm Cb Db Ebm Gb/Bb Db/F', G: 'G Am Bm C D Em G/B D/F#', Ab: 'Ab Bbm Cm Db Eb Fm Ab/C Eb/G', A: 'A Bm C#m D E F#m A/C# E/G#', Bb: 'Bb Cm Dm Eb F Gm Bb/D F/A', B: 'B C#m D#m E F# G#m B/D# F#/A#' };
+  const PLAYS = ['1 4', '1 4 5', '+ 6m', '+ 2m', '+ 3m', '+ 1/3', '+ 5/7'];
+  // which play-along a round was; rounds saved before Dec 27 did not say, so it is read from their chords
+  const partOf = x => { if (!x || x.step < 3) return null; if (PLAYS.includes(x.part)) return x.part; const ex = /^ex(\d)/.exec(x.id || ''); if (ex) return PLAYS[ex[1] % 7];
+    const N = (NOTES[x.key] || '').split(' '), T = [[0, 5], [3, 1], [4, 2]].map(p => p.map(i => N[i]).join(' ')), O = [0, 3, 4, 0, 1, 2, 5, 6];
+    return PLAYS[Math.max(0, ...(x.chords || []).map(c => { const n = String(c && c[0]); return x.kind === 'triad' ? (T.indexOf(n) === 2 ? 1 : 0) : N.includes(n) ? O[N.indexOf(n)] : 0; }))]; };
+  const week = t => { const d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - d.getDay()); return +d; };
+  // the score that counts: the best one of the latest week (l = [{t, total}], oldest first)
+  const bestOf = l => { const w = week(l[l.length - 1].t); return l.filter(x => x.t >= w).reduce((a, b) => b.total >= a.total ? b : a); };
+  async function rounds(s, h) {
+    const pages = await Promise.all(Array.from({ length: Math.min(h.n, 60) + 1 }, (_, n) => load(addr(s.id, h.g, n)))), ids = new Set();
+    return [...pages.flatMap(p => p && Array.isArray(p.r) ? p.r : []), ...(get(Q) || []).filter(q => q.who === s.id).map(q => q.x)].filter(x => x && !ids.has(x.id) && ids.add(x.id));
+  }
+  // {'1 4': 92, '+ 6m': 80}: the score of each play-along done in this step, chord kind and key; null = nobody signed in
+  async function plays(step, kind, key) { const s = who(); if (!s) return null; const by = {};
+    (await rounds(s, await head(s))).map(x => ({ ...x, t: Date.parse(x.at) })).filter(x => x.step === step && x.mode === 'audition' && (x.kind === 'triad' ? 'triad' : 'open') === kind && x.key === key && isFinite(x.total) && !isNaN(x.t)).sort((a, b) => a.t - b.t).forEach(x => (by[partOf(x)] = by[partOf(x)] || []).push(x));
+    return Object.fromEntries(Object.entries(by).map(([p, l]) => [p, Math.max(0, Math.min(100, Math.round(bestOf(l).total)))])); }
+  window.dguStudent = { who, get, put, load, store, addr, head, append, flush, lock, NOTES, PLAYS, partOf, week, bestOf, rounds, plays };
   flush().catch(() => {});
 })();
 
@@ -459,6 +487,7 @@ const clips={}, ready={};
 function loadClip(clip){
   const name=keyId(settings.key)+'/'+clip;   // cache per key
   if(clips[name]) return clips[name];
+  if(clip.startsWith('click')) return clips[name]=Promise.resolve(ready[name]=clickTrack(+clip.split('-')[1],+clip.split('-')[2]));
   /* CJ Dec 22 2026: jsDelivr refuses some clips (repo over 50 MB), so fall back to GitHub raw */ const u=AUDIO_BASE.replace('{key}',keyId(settings.key))+clip+'.mp4', u2=u.replace('https://cdn.jsdelivr.net/gh/jamesrobbins43/dojo-audio@','https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/'); const ok=r=>{ if(!r.ok) throw new Error(r.status); return r; };
   const p=fetch(u).then(ok).catch(()=>fetch(u2).then(ok)).then(r=>r.arrayBuffer())
     .then(ab=>new Promise((res,rej)=>ctx.decodeAudioData(ab,res,rej)))
@@ -468,6 +497,7 @@ function loadClip(clip){
 }
 
 /* ---------- Session timeline ---------- */
+const NB=pr=>pr.pair?pr.bars.length:16; // bars between the count-in and the last chord
 function build(){
   const P=PARTS[settings.part], items=[];
   // Rhythm Play Along (CJ, Dec 2 2026): one progression of the section, picked at random (not the same one twice in a row)
@@ -475,7 +505,7 @@ function build(){
   if(build.aud&&build.aud.key===settings.key&&build.aud.part===settings.part&&P.progs[build.aud.prog]) pi=build.aud.prog; // Daily Audition (CJ Dec 3 2026): today's progression
   if(build.redo&&build.last!=null&&P.progs[build.last]) pi=build.last; // Redo = the same progression again
   build.redo=false; build.last=pi;
-  const progs = [P.progs[pi]];
+  const progs = [window.DGU3.pairs||P.progs[pi]];
   const add=it=>{ const last=items[items.length-1]; it.start= last? last.start+last.dur+.5 : 0; items.push(it); };
   const plays=[], playItem=pr=>({type:'play', pr, clip:pr.clip, beat:60/pr.bpm, dur:pr.dur});
   if(settings.mode!=='flash'){ progs.forEach(pr=>plays.push(playItem(pr))); }
@@ -515,6 +545,23 @@ function tick(){
   });
 }
 setInterval(tick,25);
+
+/* ---------- Two chords back and forth (Step 3 Practice, CJ Dec 26 2026) ---------- */
+function clickTrack(bpm,beats){ // a count-in bar and a click on every beat, beat 1 a little higher; the first one PLAY_OFFSET seconds in, like the recorded play-alongs
+  const sr=ctx.sampleRate, B=60/bpm, b=ctx.createBuffer(1,Math.round((PLAY_OFFSET+(beats+4)*B)*sr),sr), x=b.getChannelData(0), n=Math.round(sr*.05);
+  for(let k=0;k<=beats;k++){ const o=Math.round((PLAY_OFFSET+k*B)*sr), one=k%4===0, f=one?1320:880, g=one?.5:.32; for(let i=0;i<n;i++){ const t=i/sr; x[o+i]+=g*Math.min(1,t/.0008)*Math.exp(-t/.011)*(Math.sin(2*Math.PI*f*t)+.35*Math.sin(2*Math.PI*f*2.7*t)); } }
+  return b; }
+function drawPair(it,qt){
+  const pr=it.pr, B=it.beat, q=Math.max(0,qt-PLAY_OFFSET), beatN=Math.floor(q/B), bar=Math.floor(beatN/4), bib=beatN%4, n=pr.bars.length, i=Math.min(bar-1,n), end=i>=n;
+  setBar(qt/audEnd(it)); const key=`d${bar}|${end?0:bib}`; if(key===lastKey) return; lastKey=key;
+  $('chart').classList.remove('off'); setStatus('');
+  const side=i<0?-1:end?0:i%2, L=Math.min(Math.max(0,i-i%2),n-2), isNew=i<0||(!end&&i%8===0), swap=side===0&&isNew&&i>0&&bib===0; // the next chord on the right shows a bar before it is played
+  const col=(s,c)=>{ const on=side===s, nm=lab(settings.useNums?c:LN(c)), dg=rpaDg?rpaDg(s,0,c):null, t=rpaTag&&!end&&i>=0?rpaTag(0,on?i:i-1,0):null;
+    return `<div class="pc${on?' on':''}${s&&end?' fadeout':''}${s&&swap?' fadein':''}">${t?`<span class="tag ${t.cls}">${t.txt}</span>`:''}<div class="pn">${on&&bib===0?hitCh(nm,q-beatN*B):nm}</div><div class="pb">${on?bib+1:''}</div>${dg?`<span class="dg">${dg}</span>`:''}</div>`; };
+  $('main').innerHTML=`<div class="pair">${col(0,'1')}${col(1,pr.bars[L+1][0].n)}</div>`;
+  $('countin').innerHTML=bar===0?`<div class="big">${bib+1}</div><div class="meter">4/4<b>${pr.bpm} <small>BPM</small></b></div>`:'';
+  if(bar===0&&bib===0) $('live').textContent=`Count in, ${pr.bpm} beats per minute`;
+}
 
 /* ---------- Drawing ---------- */
 function chartHTML(){ /* CJ Dec 7 2026: chords of the key that the chosen section's play-alongs don't use are grayed out */
@@ -563,7 +610,7 @@ function audEnd(it){ const buf=ready[keyId(settings.key)+'/'+it.clip]; if(!buf) 
   return Math.max(1,Math.min(it.dur,buf.__ae)); }
 /* CJ Dec 22 2026: on the beat a chord is played it grows a tiny bit, then settles back */
 const hitCh=(h,t)=>t<.36?h.replace('class="ch','style="animation-delay:-'+Math.max(0,t).toFixed(3)+'s" class="hit ch'):h;
-function drawPlay(it,qt){
+function drawPlay(it,qt){ if(it.pr.pair) return drawPair(it,qt);
   const pr=it.pr, B=it.beat, q=Math.max(0,qt-PLAY_OFFSET), beatN=Math.floor(q/B), bar=Math.floor(beatN/4), bib=beatN%4;
   setBar(qt/audEnd(it));
   const lastBar=17, gone=bar>=lastBar, FADE=.3, tEnd=q-(lastBar-1)*4*B, ending=tEnd>=FADE; // ending: the last chord is up
@@ -1377,8 +1424,8 @@ function demoLoad(id){ if(!demoBuf[id]) demoBuf[id]=fetch(DEMO_BASE+id+'.m4a').t
 function demoStop(){ if(!DM) return; const t=ctx?ctx.currentTime:0; DM.srcs.forEach(x=>{ try{ x.g.gain.cancelScheduledValues(t); x.g.gain.setValueAtTime(x.g.gain.value,t); x.g.gain.linearRampToValueAtTime(0,t+.04); x.s.stop(t+.05); }catch(e){} }); DM=null; }
 function demoEvents(){ const ev=[];
   S.items.forEach(it=>{ if(it.type!=='play') return; const t0=it.start+PLAY_OFFSET, pr=it.pr, off=clipBeats(it), at=x=>t0+x*it.beat+off[Math.floor(x)];
-    for(let b=0;b<16;b++) pr.bars[b%pr.bars.length].forEach(c=>ev.push({t:at(4+b*4+c.at),id:demoId(c.n)}));
-    ev.push({t:at(68),id:demoId(pr.dia)}); });
+    for(let b=0;b<NB(pr);b++) pr.bars[b%pr.bars.length].forEach(c=>ev.push({t:at(4+b*4+c.at),id:demoId(c.n)}));
+    ev.push({t:at(4+4*NB(pr)),id:demoId(pr.dia)}); });
   ev.sort((a,b)=>a.t-b.t); ev.forEach(e=>demoLoad(e.id)); return ev; }
 function demoTick(){
   if(!RS.demo||demoOff()||!S||S.over||S.paused||S.waiting||S.loading||!ctx){ demoStop(); return; }
@@ -1399,9 +1446,9 @@ const exp=[], step=RS.strum==='e'?.5:1, names=[];
 S.items.forEach((it,ii)=>{ if(it.type!=='play') return;
 const t0=it.start+PLAY_OFFSET, pr=it.pr, off=clipBeats(it), at=k=>t0+k*it.beat+off[Math.floor(k)];
 names[ii]=pr.bars.map(b=>b.map(c=>c.n).join(' ')).join(' | ')+' \xb7 '+pr.bpm+' BPM';
-if(RS.strum==='c'){ for(let b=0;b<16;b++) pr.bars[b%pr.bars.length].forEach((c,ci)=>exp.push({t:at(4+b*4+c.at),ii,n:c.n,si:b%pr.bars.length,ci,ps:Math.floor(b/pr.bars.length)})); } // CJ Dec 2: only the one strum on each chord change
+if(RS.strum==='c'){ for(let b=0;b<NB(pr);b++) pr.bars[b%pr.bars.length].forEach((c,ci)=>exp.push({t:at(4+b*4+c.at),ii,n:c.n,si:b%pr.bars.length,ci,ps:Math.floor(b/pr.bars.length)})); } // CJ Dec 2: only the one strum on each chord change
 else for(let k=4;k<68;k+=step) exp.push({t:at(k),ii,n:chordAt(pr,k)}); // bars 1 to 16 (bar 0 is the count-in)
-exp.push({t:at(68),ii,n:pr.dia}); // the diamond: one strum
+exp.push({t:at(4+4*NB(pr)),ii,n:pr.dia}); // the diamond: one strum
 });
 R={S,exp,on:[],used:[],ei:0,streak:0,lastP:null,names};
 liveReset();
@@ -2111,8 +2158,8 @@ function pitchCheck(x,num,prev,tg){
   const lk=WC&&M&&M.wrong==='chord'&&M.chord?NQ.analyzeStrum(x,ctx.sampleRate,M.chord.frets.map((f,s)=>f>=0?NQ.OPEN[s]+f+cap:null),cap,pv?pv.map((f,s)=>f>=0?NQ.OPEN[s]+f+cap:null).filter(m=>m!=null):[]):null;
   const sv=lk?lk.strings.filter(q=>q).map(q=>q.present||q.shared?100:0):WC?pl.map(()=>100):pl.map(i=>{ const q=r.strings[i]; return i===offS||i===loS||q&&(q.present||(q.shared&&heard.has(spc(i))))?100:0; });
   const nz=lk?lk.noise:WC?null:r.noise, bz=nz==null?0:nz>BZ.hard?2:nz>BZ.light?1:0;
-  if(bz){ let k=sv.indexOf(Math.max(...sv)); if(k>=0) sv[k]=Math.min(sv[k],bz===2?60:85); }
-  let C=pclamp(sv.reduce((a,v)=>a+v,0)/Math.max(1,sv.length));
+  const s0=sv.reduce((a,v)=>a+v,0)/Math.max(1,sv.length); if(bz){ let k=sv.indexOf(Math.max(...sv)); if(k>=0) sv[k]=Math.min(sv[k],bz===2?60:85); }
+  let C=pclamp(Math.min(sv.reduce((a,v)=>a+v,0)/Math.max(1,sv.length),s0-(nz==null?0:Math.max(0,Math.min(1,(nz+20)/28))*15)));
   const on=r.strings.filter(q=>q&&q.present&&!q.shared&&q.cents!=null);
   let T=on.length?pclamp(on.reduce((a,q)=>a+ptune(q.cents),0)/on.length):N; /* no string to measure: Pitch follows Notes so every part has a number */
   // CJ Dec 3 2026: same parts and weights as Chord Clean-up: Notes 40%, Pitch (tuning) 25%, Clean 25%, Sustain (ring) 10%.
@@ -2141,9 +2188,9 @@ function pitchSegs(){
   const segs=[];
   S.items.forEach((it,ii)=>{ if(it.type!=='play') return;
     const t0=it.start+PLAY_OFFSET, B=it.beat, pr=it.pr;
-    for(let bar=1;bar<=16;bar++){ const b=pr.bars[(bar-1)%4]; if(!b) continue;
-      b.forEach((c,ci)=>{ const a=t0+(4+(bar-1)*4+c.at)*B; segs.push({ii,n:c.n,a,b:a+c.b*B,si:(bar-1)%4,ci}); }); /* CJ Dec 3 2026: si/ci so each card scores only its own spot */ }
-    segs.push({ii,n:pr.dia,a:t0+68*B,b:t0+72*B,dia:true});
+    const nb=NB(pr), nl=pr.bars.length; for(let bar=1;bar<=nb;bar++){ const b=pr.bars[(bar-1)%nl]; if(!b) continue;
+      b.forEach((c,ci)=>{ const a=t0+(4+(bar-1)*4+c.at)*B; segs.push({ii,n:c.n,a,b:a+c.b*B,si:(bar-1)%nl,ci}); }); /* CJ Dec 3 2026: si/ci so each card scores only its own spot */ }
+    segs.push({ii,n:pr.dia,a:t0+(4+4*nb)*B,b:t0+(8+4*nb)*B,dia:true});
   });
   return segs.filter(s=>pshape(s.n));
 }
@@ -2727,7 +2774,7 @@ $('nextBtn').onclick=()=>{ if(VS||(AUD_ONLY?!(connected||RS.nomic):(RS.rec&&!con
 { const o=ssInit.o, os=o.stop; o.stop=()=>{ vsCancel(); os(); }; }
 /* ===== Simple Steps 3 and 4 (CJ Dec 26 2026): the new screens (tool3.js) drive the play-along through this. The play-alongs, the listening and the scoring above are the old Step 3's, unchanged. ===== */
 window.DGU3={ on:{}, pr:null, micErr:'', synced(m){ if(this.on.synced) this.on.synced(m); }, idle(s){ if(this.on.idle) this.on.idle(s); }, built(pr){ this.pr=pr; if(this.on.built) this.on.built(pr); }, playing(){ if(this.on.playing) this.on.playing(); },
- PARTS, LETTER:()=>LETTER, lab, audio, pshape, LN, get S(){ return S; }, get R(){ return R; }, get mic(){ return mic; }, get CAL(){ return CAL; }, get demo(){ return !!RS.demo; }, set demo(v){ RS.demo=v; if(!v) demoStop(); },
+ pairs:null, PARTS, LETTER:()=>LETTER, lab, audio, pshape, LN, get S(){ return S; }, get R(){ return R; }, get mic(){ return mic; }, get CAL(){ return CAL; }, get demo(){ return !!RS.demo; }, set demo(v){ RS.demo=v; if(!v) demoStop(); },
  get nums(){ return !!settings.useNums; }, set nums(v){ settings.useNums=v; save(); lastKey=''; }, get tpose(){ return tpOn(); }, set tpose(v){ settings.tpose=v; save(); lastKey=''; }, CAPK, capoLive, redraw(){ lastKey=''; },
  set(o){ settings.key=KEY_ORDER[o.key]; settings.part=o.part; settings.prog=-1; save(); build.aud={key:settings.key,part:o.part,prog:window.DGU_DAILY.prog}; setKey(settings.key); RS.shape=o.sec==='triad'?'triad':'anchor'; RS.tst='worship'; RS.set=1; RS.inv=o.inv||0; rsSave(); $('chart').innerHTML=chartHTML(); },
  micOn, micOff, syncLoad, sync(){ vsCancel(); if(S){ S.over=true; stopSources(); S=null; } ssPlay(); audio(); vsync(); }, syncing:()=>!!VS,
@@ -2756,7 +2803,7 @@ window.DGU3={ on:{}, pr:null, micErr:'', synced(m){ if(this.on.synced) this.on.s
   let was; const f=()=>{ if(this.back!==me) return; const p=P0+ctx.currentTime-T0; let e=null; Q.exp.forEach(q=>{ if(q.t<=p) e=q; }); const c=e&&e.n; if(e!==was){ was=e; now(c||''); } me.raf=requestAnimationFrame(f); }; f(); } };
 
 })();
-{ const s=document.createElement('style'); s.textContent=":host{background:none!important;padding:0!important}\n.wrap{max-width:none;gap:0;height:100%}.wrap>header,#setup,.controls,#lv,#progress,.ss-top,.ss-go,.coach,.sr+.controls{display:none!important}\n.session{height:100%;gap:0}\n.card,.ss-play .card{flex:1;min-height:0;padding:0;border-radius:0;overflow:visible;position:relative;justify-content:flex-start}\n.chart,.ss-play .chart{display:none;margin:0 0 4px;font-size:16px}.wrap.nums .chart{display:grid;flex:none}.chart .n{font-size:calc(14px*var(--k,1))}.chart .c{font-size:calc(21px*var(--k,1))}\n.status{position:absolute;left:0;right:0;top:calc(var(--top,70px) - var(--band,70px));margin:0;text-align:center;font-size:calc(15px*var(--k,1));height:auto;letter-spacing:.06em;text-transform:none}.wrap.nums .status{top:calc(var(--top,70px) - var(--band,70px) + 62px*var(--k,1))}\n.mainarea,.ss-play #main{margin:0!important;padding-top:var(--top,70px);justify-content:flex-start;min-height:0}.mainarea:has(.vs){padding-top:0!important;justify-content:center!important}\n/* the count-in, the messages and the last chord share the band above the chords */\n.countin,.card:has(.slots.hasdg) .countin{position:absolute;left:0;right:0;top:calc(var(--top,70px) - var(--band,70px));height:var(--band,70px);display:flex;flex-direction:row;align-items:center;justify-content:center;gap:18px;pointer-events:none}.countin:empty{display:none!important}.wrap.nums .countin{top:calc(var(--top,70px) - var(--band,70px) + 60px*var(--k,1))}\n.countin .big,.card:has(.slots.hasdg) .countin .big{font-size:calc(46px*var(--k,1));color:var(--brand);min-width:.7em;text-align:center}.countin .meter{font-size:calc(17px*var(--k,1));color:#c9c0b4;font-weight:500}.countin .meter b{font-weight:500}\n.slots,.slots.narrow{grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));gap:var(--rg,14px) var(--cg,16px);max-width:var(--mw,none);width:auto;margin:0 var(--mr,0px) 0 var(--ml,0px)}\n.slot{font-size:var(--fs,34px)}.slot .cnt{height:var(--ch,26px);font-size:calc(var(--ch,26px)*.82);margin-top:calc(var(--fs,34px)*.16)}.slot .cnt span{color:var(--brand)}.slot .hm{color:#8a8178}\n.slot.split .row{border-bottom-color:rgba(241,235,226,.28)}\n.slot .dgr,.slots.narrow .slot .dgr{display:block!important;height:var(--dh,80px)!important;margin-top:8px!important}.slot .dg svg,.slots.narrow .slot .dg svg{width:var(--dw,80px)!important;height:auto!important;overflow:visible}\n.slots .fin{margin-bottom:calc(var(--band,70px) - 30px*var(--k,1));align-items:center}.slots .fin .fc{font-size:calc(30px*var(--k,1))}.slots .fin .fl{font-size:calc(19px*var(--k,1));letter-spacing:0}\n.cw .tag{font-size:calc(15px*var(--k,1));background:#1c1c1c;border:0;margin-bottom:.1em;padding:.4em .8em}\n.timer{height:calc(5px*var(--k,1));background:#2b2b2b;flex:none;max-width:calc(620px*var(--k,1));margin:calc(8px*var(--k,1)) auto 0}.timer i{background:var(--brand)}.wrap:has(.vs) .timer{visibility:hidden}\n/* the three strums that measure the delay */\n.vs{gap:calc(16px*var(--k,1))}.vs-t{font-size:calc(28px*var(--k,1));font-weight:600}.vtw{height:calc(22px*var(--k,1));border-color:#3a352f;background:#1c1c1c}.vtm{width:min(calc(440px*var(--k,1)),88%)}.vtg em{font-size:calc(13px*var(--k,1));letter-spacing:.04em}.vs-n{font-size:calc(18px*var(--k,1))}.vsn{font-size:calc(17px*var(--k,1));max-width:calc(440px*var(--k,1));color:#d8d0c4;font-family:\"DGU Acc\",\"avenir-next-lt-pro\",\"Avenir Next\",Avenir,\"Segoe UI\",system-ui,sans-serif}.vsn.bad{color:#e8c548}\n@media (prefers-reduced-motion:reduce){.ch.hit,.slots .fin.pop{animation:none}}\n.slot:not(.split) .row{border-bottom:2px solid transparent}\n@keyframes dguOut{to{opacity:0}}@keyframes dguIn{from{opacity:0}}.fadeout{animation:dguOut .3s ease both}.fadein{animation:dguIn .35s ease both}\n"; root.appendChild(s); }
+{ const s=document.createElement('style'); s.textContent=":host{background:none!important;padding:0!important}\n.wrap{max-width:none;gap:0;height:100%}.wrap>header,#setup,.controls,#lv,#progress,.ss-top,.ss-go,.coach,.sr+.controls{display:none!important}\n.session{height:100%;gap:0}\n.card,.ss-play .card{flex:1;min-height:0;padding:0;border-radius:0;overflow:visible;position:relative;justify-content:flex-start}\n.chart,.ss-play .chart{display:none;margin:0 0 4px;font-size:16px}.wrap.nums .chart{display:grid;flex:none}.chart .n{font-size:calc(14px*var(--k,1))}.chart .c{font-size:calc(21px*var(--k,1))}\n.status{position:absolute;left:0;right:0;top:calc(var(--top,70px) - var(--band,70px));margin:0;text-align:center;font-size:calc(15px*var(--k,1));height:auto;letter-spacing:.06em;text-transform:none}.wrap.nums .status{top:calc(var(--top,70px) - var(--band,70px) + 62px*var(--k,1))}\n.mainarea,.ss-play #main{margin:0!important;padding-top:var(--top,70px);justify-content:flex-start;min-height:0}.mainarea:has(.vs){padding-top:0!important;justify-content:center!important}\n/* the count-in, the messages and the last chord share the band above the chords */\n.countin,.card:has(.slots.hasdg) .countin{position:absolute;left:0;right:0;top:calc(var(--top,70px) - var(--band,70px));height:var(--band,70px);display:flex;flex-direction:row;align-items:center;justify-content:center;gap:18px;pointer-events:none}.countin:empty{display:none!important}.wrap.nums .countin{top:calc(var(--top,70px) - var(--band,70px) + 60px*var(--k,1))}\n.countin .big,.card:has(.slots.hasdg) .countin .big{font-size:calc(46px*var(--k,1));color:var(--brand);min-width:.7em;text-align:center}.countin .meter{font-size:calc(17px*var(--k,1));color:#c9c0b4;font-weight:500}.countin .meter b{font-weight:500}\n.slots,.slots.narrow{grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));gap:var(--rg,14px) var(--cg,16px);max-width:var(--mw,none);width:auto;margin:0 var(--mr,0px) 0 var(--ml,0px)}\n.slot{font-size:var(--fs,34px)}.slot .cnt{height:var(--ch,26px);font-size:calc(var(--ch,26px)*.82);margin-top:calc(var(--fs,34px)*.16)}.slot .cnt span{color:var(--brand)}.slot .hm{color:#8a8178}\n.slot.split .row{border-bottom-color:rgba(241,235,226,.28)}\n.slot .dgr,.slots.narrow .slot .dgr{display:block!important;height:var(--dh,80px)!important;margin-top:8px!important}.slot .dg svg,.slots.narrow .slot .dg svg{width:var(--dw,80px)!important;height:auto!important;overflow:visible}\n.slots .fin{margin-bottom:calc(var(--band,70px) - 30px*var(--k,1));align-items:center}.slots .fin .fc{font-size:calc(30px*var(--k,1))}.slots .fin .fl{font-size:calc(19px*var(--k,1));letter-spacing:0}\n.cw .tag{font-size:calc(15px*var(--k,1));background:#1c1c1c;border:0;margin-bottom:.1em;padding:.4em .8em}\n.timer{height:calc(5px*var(--k,1));background:#2b2b2b;flex:none;max-width:calc(620px*var(--k,1));margin:calc(8px*var(--k,1)) auto 0}.timer i{background:var(--brand)}.wrap:has(.vs) .timer{visibility:hidden}\n/* the three strums that measure the delay */\n.vs{gap:calc(16px*var(--k,1))}.vs-t{font-size:calc(28px*var(--k,1));font-weight:600}.vtw{height:calc(22px*var(--k,1));border-color:#3a352f;background:#1c1c1c}.vtm{width:min(calc(440px*var(--k,1)),88%)}.vtg em{font-size:calc(13px*var(--k,1));letter-spacing:.04em}.vs-n{font-size:calc(18px*var(--k,1))}.vsn{font-size:calc(17px*var(--k,1));max-width:calc(440px*var(--k,1));color:#d8d0c4;font-family:\"DGU Acc\",\"avenir-next-lt-pro\",\"Avenir Next\",Avenir,\"Segoe UI\",system-ui,sans-serif}.vsn.bad{color:#e8c548}\n@media (prefers-reduced-motion:reduce){.ch.hit,.slots .fin.pop{animation:none}}\n.slot:not(.split) .row{border-bottom:2px solid transparent}\n@keyframes dguOut{to{opacity:0}}@keyframes dguIn{from{opacity:0}}.fadeout{animation:dguOut .3s ease both}.fadein{animation:dguIn .35s ease both}\n/* two chords back and forth */\n.pair{display:grid;grid-template-columns:repeat(2,var(--col,300px));justify-content:center}.pc{position:relative;display:flex;flex-direction:column;align-items:center;opacity:.62;transition:opacity .12s}.pc.on{opacity:1}\n.pn{font-size:var(--fs,50px);font-weight:700;line-height:1.3;white-space:nowrap}.pc.on .pn{color:var(--brand)}.pb{height:var(--ch,34px);line-height:var(--ch,34px);font-size:calc(var(--ch,34px)*.86);font-weight:700;color:var(--brand)}\n.pc .dg{position:static!important;transform:none!important;display:block;margin-top:calc(8px*var(--k,1))}.pc .dg svg{display:block;width:var(--dw,150px)!important;height:auto!important;overflow:visible}\n.pc .tag{position:absolute!important;left:50%!important;right:auto!important;bottom:100%!important;top:auto!important;transform:translateX(-50%)!important;white-space:nowrap;font-size:calc(15px*var(--k,1));background:#1c1c1c;border:0;padding:.4em .8em;border-radius:99px}\n.pc .tag{text-transform:none!important;letter-spacing:0!important}.pc .tag.g{color:#18CEFB!important}.pc .tag.y{color:#e8c548!important}.pc .tag.r{color:#ff5c5c!important}.pc:has(.tag){opacity:1}.pc:not(.on):has(.tag)>:not(.tag){opacity:.62}\n"; root.appendChild(s); }
 renderSetup(); syncMute(); idleView();
 })();
 })();
@@ -2766,7 +2813,7 @@ renderSetup(); syncMute(); idleView();
 (() => {
 const $ = id => document.getElementById(id);
 const placeStatus = () => {};
-{ const grow = () => { const w = innerWidth, h = innerHeight, z = H => w <= 600 ? 1 : Math.min(2.4, Math.max(1, Math.min(w / 760, h / H))).toFixed(3), r = document.documentElement.style; r.setProperty('--zq', z(407)); r.setProperty('--zt', z(540)); r.setProperty('--zp', z(516)); }; grow(); addEventListener('resize', grow); }
+{ const grow = () => { const w = innerWidth, h = innerHeight, z = H => w <= 600 ? 1 : Math.min(2.4, Math.max(1, Math.min(w / 760, h / H))).toFixed(3), r = document.documentElement.style; r.setProperty('--zq', z(407)); r.setProperty('--zt', z(540)); r.setProperty('--zp', z(526)); }; grow(); addEventListener('resize', grow); }
 // ---------- Audio analysis (pure functions, no DOM) ----------
 const NQ = (() => {
   const OPEN = [40, 45, 50, 55, 59, 64]; // E2 A2 D3 G3 B3 E4 (low to high)
@@ -3281,7 +3328,7 @@ function drawBoard() {
 
 const scol = v => v >= 90 ? '#18CEFB' : v >= 70 ? '#4ade80' : v >= 50 ? '#e8c548' : '#ff5c5c'; // CJ Dec 4: 90+ blue, 70-89 green, 50-69 yellow, 49 and below red
 const clamp = v => Math.max(0, Math.min(v > 99.999 ? 100 : 99, Math.round(v)));
-const tuneScore = c => { const a = Math.abs(c); if (a <= .3) return 100; const x = (a - .3) / 39.7; return x >= 1 ? 10 : Math.max(10, Math.floor(100 * (1 - (Math.exp(x) - 1) / (Math.E - 1)))); };
+const tuneScore = c => { const a = Math.abs(c); if (a <= .3) return 100; const x = (a - .3) / 39.7; return x >= 1 ? 10 : Math.max(10, Math.floor(100 * (1 - (Math.exp(1.2 * x) - 1) / (Math.exp(1.2) - 1)))); };
 function ace(k, names) {
   const C = [ // key of C, [shape 1, shape 2, shape 3], each [D-G-B frets, G-B-E frets]
     [[[5,5,5],[5,5,3]], [[5,5,6],[5,6,3]], [[5,4,3],[4,3,3]]],              // A shape (barre C at fret 3)
@@ -3522,6 +3569,24 @@ let kind = '', which = false; // the choice last made; true while asking which i
 const boxes = () => devs.filter(d => !isMic(d.label));
 const micOpts = w => which ? boxes().map(d => ['d:' + d.deviceId, clean(d.label), '', PIC.box(w)]) : [['box', 'Interface', '', PIC.box(w)], ['mic', 'Mic', '', PIC.mic(w)]];
 const micWas = () => which ? 'd:' + mic : nomic ? 'none' : kind;
+/* CJ Dec 27: "If they already hooked up their interface in the last tool, they don't need to be asked to connect their interface again ... It should automatically stay connected."
+   The input chosen last is remembered for all four steps, and a step opens it by itself. Not plugged in or not allowed: the question comes as before.
+   "Practice without Score" and "They're off" carry over in the same tab only. */
+const INPUT = 'dgu-input'; let opening = null;
+function keepInput() { try { if (nomicNow) return sessionStorage.setItem(INPUT, 'none'); if (!stream) return; sessionStorage.removeItem(INPUT); const d = devs.find(d => d.deviceId === mic); if (d) localStorage.setItem(INPUT, JSON.stringify({ kind, id: mic, label: clean(d.label) })); } catch (e) {} }
+async function reconnect() {
+  let s = null; try { if (false) { nomic = nomicNow = true; kind = 'none'; return regone(); } s = JSON.parse(localStorage.getItem(INPUT)); } catch (e) {}
+  if (!s && mic && (lastKind === 'box' || lastKind === 'mic')) s = { kind: lastKind, id: mic, label: '' }; // connected in this step before this was remembered
+  if (!s || !await granted()) return; await findDevs(); const d = devs.find(d => d.deviceId === s.id) || (s.label && devs.find(d => clean(d.label) === s.label));
+  if (!d || stream || nomicNow || busy) return;
+  let ok = await openMic(d.deviceId); if (ok && mic !== d.deviceId) { closeMic(); ok = false; } // another input answered: ask
+  micMsg = ''; if (!ok) return; kind = s.kind;
+}
+function regone() { // the input question is gone from the list: the questions before it stay where they are, and the one after it takes its place
+  if ($('qs').hidden || $('qs').querySelector('.okh')) return; at < live().length ? draw() : finish();
+}
+const wake = () => { if (stream) window.DGU3.audio(); }; // opened without a click: the first click starts the audio
+document.addEventListener('pointerdown', wake, true); document.addEventListener('keydown', wake, true);
 
 // ---------- the questions ----------
 const A = {}, ORDER = [9, 10, 11, 0, 1, 2, 3, 4, 5, 6, 7, 8]; // keys start at A
@@ -3589,19 +3654,21 @@ const STEPS = [
   { id: 'part', q: 'Which play-along?', cls: 'plays', opts: () => window.DGU3.PARTS.map((p, i) => [i, p.label, partNew(p, i), partPic(p, i)]) },
   { id: 'mic', q: 'Where is your guitar plugged in?', cls: 'big', when: () => !stream && !nomicNow, opts: () => micOpts(46) },
   // CJ Dec 26: Practice or Audition is chosen before the chords. Practice = pick the chords to work on, Audition = the whole key
-  { id: 'mode', q: 'Practice or Audition?', cls: 'big', when: () => !nomicNow, opts: () => [['practice', 'Practice', STEP === 4 ? 'One chord at a time' : 'Work on your changes', PIC2.practice], ['record', 'Audition', 'One full take, scored', PIC2.record]] }
+  { id: 'mode', q: 'Practice or Audition?', cls: 'big', when: () => !nomicNow, opts: () => [['practice', 'Practice', STEP === 4 ? 'One chord at a time' : 'Two chords, back and forth', PIC2.practice], ['record', nomicNow ? 'Play-along' : 'Audition', nomicNow ? 'With the band, no score' : 'One full take, scored', PIC2.record]] }
 ];
 const PIC2 = { practice: `<svg viewBox="0 0 48 40" width="58" fill="none" stroke="#18CEFB" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M37 20a13 13 0 1 1-4-9.4M37 5v7h-7"/></svg>`,
   record: `<svg viewBox="0 0 48 40" width="58" fill="none" stroke="#ff4d4d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m24 5 4.6 9.4 10.4 1.5-7.5 7.3 1.8 10.3L24 28.6l-9.3 4.9 1.8-10.3L9 15.9l10.4-1.5z"/></svg>` };
 const PEDALS = `<svg viewBox="0 0 150 62" width="160" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${[4, 57, 110].map(x => `<rect x="${x}" y="3" width="36" height="56" rx="5"/><circle cx="${x + 11}" cy="14" r="4"/><circle cx="${x + 25}" cy="14" r="4"/><path d="M${x + 11} 14v-3M${x + 25} 14l2-2"/><circle cx="${x + 18}" cy="29" r="2.4" stroke="#6d655c"/><circle cx="${x + 18}" cy="46" r="6"/>`).join('')}</svg>`;
-let fxOff = false; const DAY = window.DGU_DAILY; for (let i = STEPS.length; i--;) if (!['inv', 'mic'].includes(STEPS[i].id)) STEPS.splice(i, 1);
+let fxOff = false; try { fxOff = sessionStorage.getItem('dgu-fx') === 'off'; } catch (e) {}
 STEPS.push({ id: 'fx', q: 'Turn off reverb, delay, and modulation', cls: 'fx', when: () => !nomicNow && !fxOff, opts: () => [['off', "They're off", '', PEDALS]] }); // CJ Dec 26: the last thing before the tool, once the input is connected
-if (STEP === 4) { const at = id => STEPS.findIndex(s => s.id === id), p = STEPS.splice(at('part'), 1)[0], aud = () => A.mode === 'record' && !nomicNow; p.when = aud; STEPS.splice(at('mode') + 1, 0, p,
-  { id: 'min', q: 'How long do you want to practice?', cls: 'mins', when: () => !aud(), opts: () => MINS.map(m => [m, minTxt(m), '', PIE(m)]) }); }
-let at = 0, nomicNow = false;
+const DAY = window.DGU_DAILY; for (let i = STEPS.length; i--;) if (!['inv', 'mic', 'fx'].includes(STEPS[i].id)) STEPS.splice(i, 1);
+let at = 0, nomicNow = false, swap = false; // swap = only the key changes, from the Audition results
 const live = () => STEPS.filter(s => !s.when || s.when()), val = v => typeof v === 'function' ? v() : v;
+// CJ Dec 27: the Audition results offer "Change key": pick one and the Audition starts again in that key, everything else stays
+const KEYBTN = '<button type="button" class="nxs ck">Change key</button>';
+function changeKey() { ask('key'); swap = A.done = true; }
 function ask(id) {
-  stop(); which = false; $('pop').hidden = true; Object.assign(A, { done: false, sec: P.sec, key: P.key, inv: P.inv, i: P.i, part: P.part, min: mins, mode: P.mode, picks: id === 'sec' ? [] : P.picks.slice() });
+  swap = false; stop(); which = false; $('pop').hidden = true; Object.assign(A, { done: false, sec: P.sec, key: P.key, inv: P.inv, i: P.i, part: P.part, min: mins, mode: P.mode, picks: id === 'sec' ? [] : P.picks.slice() });
   at = Math.max(0, live().findIndex(s => s.id === id)); $('tool').hidden = true; $('qs').hidden = false; if (live()[at]) draw(); else if (id !== 'inv') finish();
 }
 const lastLine = () => tight(`Key of ${keyHTML(KEYS[P.key])} · ${P.sec === 'anchor' ? 'Open Chords' : 'Triads'}`); // CJ Dec 26: only these two; the rest is asked again
@@ -3637,6 +3704,7 @@ function draw() {
     ${s.id === 'mic' && micMsg ? `<p class="msg" role="alert">${micMsg}</p>` : ''}
     ${at && s.id !== 'i' && !mine ? '<button type="button" class="back">‹ Back</button>' : ''}`;
   if (stream && !nomicNow && !which && (s.id === 'sec' || s.id === 'mode')) $('qs').insertAdjacentHTML('beforeend', '<button type="button" class="syncs"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.300-4L4 8.700M4 4v4.700h4.700M4 13a8 8 0 0 0 14.300 4l1.700-1.700M20 20v-4.700h-4.700"/></svg>' + (synced ? 'Synced' : 'Sync your guitar') + '</button>'); synced = false;
+  if (s.id === 'part' && !nomicNow) { $('qs').querySelector('h2').insertAdjacentHTML('afterend', '<p class="t7">&nbsp;</p>'); $('qs').querySelectorAll('.qo').forEach(b => b.insertAdjacentHTML('beforeend', '<span class="p7">&nbsp;</span>')); show7(); }
   if (s.id === 'i') picked(); scrollTo(0, 0);
 }
 const picked = () => { $('qs').querySelectorAll('.qo').forEach(b => b.setAttribute('aria-pressed', String(A.picks.includes(+b.dataset.v)))); $('qs').querySelector('.go').disabled = !A.picks.length; };
@@ -3656,19 +3724,21 @@ $('qs').addEventListener('click', async e => {
   if (e.target.closest('button')) tap();
   if (e.target.closest('.syncs')) return syncFromQ();
   if (e.target.closest('.okh')) { hand = false; try { localStorage.setItem(HANDKEY, 1); } catch (e) {} return finish(); }
+  if (e.target.closest('.back') && swap && live()[at].id === 'key') { swap = false; $('qs').hidden = true; $('tool').hidden = false; return scrollTo(0, 0); } // back to the results
   if (e.target.closest('.back')) { if (which) which = false; else at--; A.done = false; micMsg = ''; return draw(); }
   if (e.target.closest('.allk')) { allKeys = !allKeys; draw(); return $('qs').querySelector('.allk').focus({ preventScroll: true }); }
-  if (e.target.closest('.same')) { A.sec = P.sec; A.key = P.key; if (!stream && !nomic && await granted()) { busy = true; await openMic(mic); busy = false; } at = live().findIndex(s => s.id === 'key') + 1; return at < live().length ? draw() : finish(); } // on to the first question after these two
+  if (e.target.closest('.same')) { A.sec = P.sec; A.key = P.key; busy = true; await opening; if (!stream && !nomic && await granted()) await openMic(mic); busy = false; at = live().findIndex(s => s.id === 'key') + 1; return at < live().length ? draw() : finish(); } // on to the first question after these two
   if (e.target.closest('.all')) { A.picks = [0, 1, 2, 3, 4, 5, 6, 7]; A.i = 0; at++; return at < live().length ? draw() : finish(); } // CJ Dec 26: one click, straight on
   if (e.target.closest('.go')) { if (live()[at].id !== 'min') A.i = A.picks[0]; at++; return at < live().length ? draw() : finish(); }
   const b = e.target.closest('.qo'); if (!b) return; const s = live()[at], v = b.dataset.v;
-  if (s.id === 'mic') { busy = true; await pickMic(v); busy = false; return (stream || nomicNow) && (A.done || at >= live().length) ? finish() : draw(); }
-  if (s.id === 'fx') { fxOff = true; return finish(); }
+  if (s.id === 'mic') { busy = true; await pickMic(v); busy = false; keepInput(); return (stream || nomicNow) && (A.done || at >= live().length) ? finish() : draw(); }
+  if (s.id === 'fx') { fxOff = true; try { sessionStorage.setItem('dgu-fx', 'off'); } catch (e) {} return finish(); }
   if (s.id === 'i') { A.picks = [0, 1, 2, 3, 4, 5, 6, 7].filter(i => A.picks.includes(i) !== (i === +v)); return picked(); } // several chords, kept in key order
-  const n = /^\d+$/.test(v) ? +v : v; if (n !== A[s.id] && s.id !== 'min') { A.i = 0; if (s.id === 'sec' || s.id === 'key') A.picks = []; } A[s.id] = n; at++; at < live().length ? draw() : finish();
+  const n = /^\d+$/.test(v) ? +v : v; if (n !== A[s.id] && s.id !== 'min') { A.i = 0; if (s.id === 'sec' || s.id === 'key') A.picks = []; } A[s.id] = n; at++; at < live().length && !swap ? draw() : finish();
 });
 async function granted() { try { return (await navigator.permissions.query({ name: 'microphone' })).state === 'granted'; } catch (e) { return false; } }
 async function pickMic(v) {
+  await opening; // still connecting by itself
   if (v === 'none') { closeMic(); nomic = nomicNow = true; which = false; kind = v; micMsg = ''; return; }
   nomicNow = false; try { sessionStorage.setItem(LS, JSON.stringify(A)); } catch (e) {} // some browsers reload the page after Allow: come back to this question
   if (v.startsWith('d:')) { if (await openMic(v.slice(2))) { which = false; kind = 'box'; } return; }
@@ -3685,7 +3755,7 @@ function finish() {
   const x = live().findIndex(s => s.id === 'fx'); if (x >= 0) { at = x; return draw(); }
   if (hand) return drawHand();
   try { sessionStorage.removeItem(LS); } catch (e) {}
-  seen = true; P.mode = nomicNow ? 'practice' : A.mode || 'practice'; home = P.i; remember(); $('qs').hidden = true; $('tool').hidden = false; start(false);
+  seen = true; P.mode = A.mode || 'practice'; home = P.i; remember(); $('qs').hidden = true; $('tool').hidden = false; start(false);
   setTimeout(() => { if (tapAc && $('qs').hidden) tapAc.suspend(); }, 400);
 }
 
@@ -3716,6 +3786,7 @@ const oneRow = (W, c, colW, cg, wide) => { const m = (W - (c - 1) * (colW + cg) 
 const ONE_LINE = true; // CJ Dec 26: every play-along on one line, so they all look alike (phones keep two)
 function layout() {
   const pr = D.pr; if (!pr || $('tool').hidden || $('stage').hidden) return;
+  if (pr.pair) return pairLayout();
   const k = +getComputedStyle(document.documentElement).getPropertyValue('--zt') || 1; host.style.zoom = 1 / k; host.style.setProperty('--k', k);
   const r = host.getBoundingClientRect(), W = r.width, band = Math.round((W < 900 && r.height < 420 ? 54 : 70) * k), full = r.height - 14 * k, H = full - band - (D.nums ? 62 * k : 0), bars = pr.bars, one = bars.every(b => b.length === 1), uneven = bars.some(b => b.some(c => c.b === 1)), phone = W < 560;
   const tall = STEP === 3 ? Math.max(...bars.flat().map(c => { const m = /viewBox="\S+ \S+ (\S+) (\S+)"/.exec(D.dg(c.n) || ''); return m ? m[2] / m[1] : 0; })) : 0, cg = 16 * k, rg = 12 * k, low = r.height < 420 * k, ch = Math.round((phone || low ? 20 : 25) * k);
@@ -3732,6 +3803,21 @@ function layout() {
 }
 addEventListener('resize', () => requestAnimationFrame(layout));
 
+// ---------- Step 3 Practice (CJ Dec 26): two chords. The 1 chord always on the left, another chord of the key on the right, a bar each, on the beat ----------
+const BPM2 = 72, ROUND = 8, WAS = 'dgu-change'; let was3 = {}; try { was3 = JSON.parse(localStorage.getItem(WAS)) || {}; } catch (e) {}
+const pairId = () => [P.key, P.sec, P.sec === 'triad' ? P.inv : 0].join('-');
+function pairs() { // which chords come up: new ones first, then the ones with the lowest score last time; four rounds each (1 X 1 X 1 X 1 X)
+  const old = was3[pairId()] || {}, l = P.sec === 'triad' ? ['4', '5', '2m', '3m'] : ['4', '5', '6m', '2m', '3m', '1/3', '5/7'], n = Math.max(1, Math.round((mins * 60 - 7) / (ROUND * 240 / BPM2))); // the 6m triad is the same shape as the 1
+  l.sort((a, b) => (old[a] ?? -1) - (old[b] ?? -1)); const bars = Array.from({ length: n * ROUND }, (_, i) => [{ n: i % 2 ? l[Math.floor(i / ROUND) % l.length] : '1', b: 4, at: 0 }]);
+  return { pair: true, s: 'pair', bars, clip: 'click-' + BPM2 + '-' + (bars.length + 1) * 4, bpm: BPM2, dur: .05 + (bars.length + 2) * 240 / BPM2, dia: '1' };
+}
+function pairLayout() {
+  const k = +getComputedStyle(document.documentElement).getPropertyValue('--zt') || 1; host.style.zoom = 1 / k; host.style.setProperty('--k', k);
+  const r = host.getBoundingClientRect(), W = r.width, nums = D.nums ? 62 * k : 0, H = r.height - 14 * k, band = Math.round((r.height < 420 * k ? 54 : 70) * k), col = Math.min(W / 2, 330 * k), names = [...new Set(D.pr.bars.map(b => b[0].n))];
+  const tall = Math.max(...names.map(n => { const m = /viewBox="\S+ \S+ (\S+) (\S+)"/.exec(D.dg(n) || ''); return m ? m[2] / m[1] : 1.2; })), fs = Math.min(62 * k, col * .27, H * .16), ch = fs * .62, dw = Math.min(col * .66, 190 * k, (H - nums - band - fs * 1.35 - ch - 26 * k) / tall), used = fs * 1.35 + ch + dw * tall + 14 * k, top = Math.max(band, (H - nums - used) / 2);
+  for (const [n, v] of Object.entries({ top, fs, dw, dh: dw * tall, band, ch, col })) host.style.setProperty('--' + n, v.toFixed(1) + 'px'); D.redraw();
+}
+
 // ---------- the play screen ----------
 const note = t => { $('note').innerHTML = t || ''; $('note').hidden = !t; };
 function capo() { // capo keys: where the capo goes, and the names of the shapes that are played
@@ -3743,21 +3829,22 @@ const playing = () => D.S && !D.S.over && !D.S.loading;
 function buttons() {
   document.querySelectorAll('#tog [data-m]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === P.mode))); $('tog').hidden = nomicNow;
   $('ico').innerHTML = PIC.box(28) + `<span class="tip">${esc(nomicNow ? 'No interface' : devName())}</span>`; $('ico').classList.toggle('off', nomicNow);
-  $('hear').hidden = rec(); $('hear').setAttribute('aria-pressed', String(D.demo)); $('next').hidden = rec() || !many(); $('nums').setAttribute('aria-pressed', String(D.nums)); wrap3.classList.toggle('nums', D.nums);
-  const p = !!(D.S && D.S.paused); $('pause').hidden = rec(); $('pause').innerHTML = p ? '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M7.500 4.8v14.400l12-7.200z"/></svg>' : '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4.200" height="14" rx="1.200"/><rect x="13.800" y="5" width="4.200" height="14" rx="1.200"/></svg>'; $('pause').setAttribute('aria-label', p ? 'Resume' : 'Pause'); $('pause').classList.toggle('on', p); capo();
+  $('hear').hidden = rec(); $('hear').setAttribute('aria-pressed', String(D.demo)); $('next').hidden = true; $('nums').setAttribute('aria-pressed', String(D.nums)); wrap3.classList.toggle('nums', D.nums);
+  const p = !!(D.S && D.S.paused); $('pause').hidden = rec() && !nomicNow; $('pause').innerHTML = p ? '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M7.500 4.8v14.400l12-7.200z"/></svg>' : '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4.200" height="14" rx="1.200"/><rect x="13.800" y="5" width="4.200" height="14" rx="1.200"/></svg>'; $('pause').setAttribute('aria-label', p ? 'Resume' : 'Pause'); $('pause').classList.toggle('on', p); capo();
 }
 const intro = (h, t, c) => { $('intro').innerHTML = `<b>${h}</b><span>${t}</span>`; $('intro').className = c || ''; $('tool').classList.add('wait'); $('intro').hidden = false; };
 const introEnd = () => { $('intro').hidden = true; $('intro').className = ''; $('tool').classList.remove('wait'); };
 function stop() { clearTimeout(introT); introEnd(); recall.stop(); D.stop(); note(''); $('tool').classList.remove('sync', 'end'); }
 let same = false; // true = the same play-along again, false = another one of this section
 function start(keepIt = true) {
-  stop(); D.audio(); same = keepIt && D.pr != null && D.chosen === P.part; D.chosen = P.part; D.set({ key: P.key, sec: P.sec, inv: P.inv, part: P.part }); if (rec()) D.demo = false; spellKey(P.key);
+  tell('play'); stop(); D.audio(); same = keepIt && D.pr != null && D.chosen === P.part; D.chosen = P.part; D.set({ key: P.key, sec: P.sec, inv: P.inv, part: P.part }); if (rec()) D.demo = false; spellKey(P.key);
   $('fin').hidden = true; $('stage').hidden = false; glow('var(--brand)'); buttons();
   if (STEP === 4 && !rec()) return recall.start(); // one chord at a time, without the band
   if (!nomicNow && D.CAL == null) return sync();
   // a three second intro says what to do while the track loads
-  intro(rec() ? 'Audition' : 'Practice', `Strum each chord right when it changes.${STEP === 4 ? '<br>No diagrams this time.' : ''}`, rec() ? 'rec' : '');
-  D.gate = new Promise(go => { introT = setTimeout(() => { go(); introT = setTimeout(() => { if (!playing()) { $('intro').className = 'load'; $('intro').innerHTML = '<span>Loading the band</span>'; } }, 60); }, 2900); });
+  D.pairs = STEP === 3 && !rec() ? pairs() : null;
+  intro(rec() ? (nomicNow ? 'Play-along' : 'Audition') : 'Practice', rec() ? `Strum each chord right when it changes.${STEP === 4 ? '<br>No diagrams this time.' : ''}` : 'Two chords, back and forth.<br>Strum right on beat 1.', rec() ? 'rec' : '');
+  D.gate = new Promise(go => { introT = setTimeout(() => { go(); introT = setTimeout(() => { if (!playing()) { $('intro').className = 'load'; $('intro').innerHTML = `<span>${rec() ? 'Loading the band' : 'Get ready'}</span>`; } }, 60); }, 2900); });
   D.start(!nomicNow, same);
 }
 D.on.built = layout;
@@ -3781,12 +3868,13 @@ const strip = c => `<span class="strip" aria-hidden="true"><u style="left:${c.zo
 function finished() {
   D.on.now = null; const r = nomicNow ? null : D.result(); last = r; $('stage').hidden = true; note(''); $('tool').classList.add('end');
   const ends = `<div class="ends"><button type="button" class="go">Go again</button>${many() ? '<button type="button" class="nxs new">Next play-along</button>' : ''}${r && r.rec && !r.none ? '<button type="button" class="nxs lb"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M6 3.500v17l14-8.500z"/></svg><span>Listen back</span></button>' : ''}</div>`;
-  if (!r) { $('fin').innerHTML = `<div class="work">You played it all the way through.</div>${ends}`; return celebrate(praise(80)); }
+  if (!r) { $('fin').innerHTML = `<div class="work">${rec() ? 'You played it all the way through.' : 'You kept it going to the end.'}</div>${ends}`; return celebrate(praise(80)); }
   if (r.none) { $('fin').hidden = false; $('fin').innerHTML = `<div class="work">No strums were heard. Check that your guitar comes through your ${kind === 'mic' ? 'mic' : 'interface'}.</div>${ends}`; return; }
   const C = r.chords, hl = hilo(C.map(c => c.score)), nm = c => tight(chordHTML(D.LETTER()[c.n])), S = PN.filter(([k]) => r[k] != null);
   $('fin').innerHTML = `<div class="sum"><div class="tot" style="color:${scol(r.total)}">${r.total}<small>%</small></div><div class="parts">${S.map(([k, n]) => `<div><b style="color:${scol(r[k])}">${r[k]}</b><span>${n}</span></div>`).join('')}${helpQ()}</div></div>
     ${r.capo ? `<div class="work">${esc(r.capo)}</div>` : ''}
     <ol class="line${STEP === 3 ? ' tm3' : ''}" style="--n:${C.length};--w:${C.length > 5 ? 112 : 150}px">${C.map((c, i) => { const t = hl(i); return `<li data-n="${c.n}"${t ? ` class="mk" style="--c:${scol(c.score)}"` : ''}><i class="no">${c.n}</i><span class="nm">${nm(c)}</span>${pctOf(c.score)}${STEP === 3 ? strip(c) : ''}<span class="why">${tight(c.why.replace(/([A-G])([♯♭])/g, '$1<span class="acc">$2</span>'))}</span>${t ? `<em class="tag">${t}</em>` : ''}</li>`; }).join('')}</ol>${ends}`;
+  if (!rec()) { was3[pairId()] = { ...was3[pairId()], ...Object.fromEntries(C.map(c => [c.n, c.score])) }; try { localStorage.setItem(WAS, JSON.stringify(was3)); } catch (e) {} }
   tell('done', { score: r.total }); celebrate(praise(r.total));
 }
 function send(r) { // to the dashboard of a signed-in student. Triads go as pairs (E and C#m are one shape)
@@ -3794,19 +3882,47 @@ function send(r) { // to the dashboard of a signed-in student. Triads go as pair
   let C = r.chords.map(c => [plain(chordHTML(D.LETTER()[c.n])), c.score, null, c.pitch, plain(c.why), c.count]);
   if (P.sec === 'triad') { const PAIR = { 1: 0, '6m': 0, '1/3': 0, 4: 1, '2m': 1, 5: 2, '3m': 2, '5/7': 2 }, by = {}; r.chords.forEach((c, i) => (by[PAIR[c.n]] = by[PAIR[c.n]] || []).push(i));
     C = Object.keys(by).map(p => { const l = by[p].map(i => C[i]), n = l.reduce((a, c) => a + c[5], 0), q = l.filter(c => c[3] != null); return [plainName(+p), Math.round(l.reduce((a, c) => a + c[1] * c[5], 0) / n), null, q.length ? Math.round(q.reduce((a, c) => a + c[3], 0) / q.length) : null, [...l].sort((a, b) => a[1] - b[1])[0][4]]; }); }
-  keep({ total: r.total, parts, chords: C.map(c => c.slice(0, 5)) });
+  keep({ total: r.total, parts, chords: C.map(c => c.slice(0, 5)), ...(rec() ? { part: part7() } : {}) }); if (rec()) keep7(r.total);
 }
+$('fin').addEventListener('click', () => { if (last && !last.none) tell('stay'); });
 $('fin').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; b.blur();
   if (b.classList.contains('lb')) return D.listen(n => { const on = n != null; b.querySelector('span').textContent = on ? 'Stop' : 'Listen back'; b.querySelector('path').setAttribute('d', on ? 'M5 5h14v14H5z' : 'M6 3.500v17l14-8.500z'); $('fin').querySelectorAll('li').forEach(l => l.classList.toggle('now', on && l.dataset.n === n)); });
   if ('sync' in b.dataset) return syncOnly ? sync(true) : start(); if (b.classList.contains('go')) start(); else if (b.classList.contains('new')) start(false); });
-function pause() { recall.key && recall.key(); if (!playing() || rec()) return; D.pause(); buttons(); }
+function pause() { recall.key && recall.key(); if (!playing() || (rec() && !nomicNow)) return; D.pause(); buttons(); }
 $('pause').onclick = () => { pause(); $('pause').blur(); };
 $('hear').onclick = () => { D.demo = !D.demo; buttons(); $('hear').blur(); };
 $('nums').onclick = () => { D.nums = !D.nums; $('nums').blur(); buttons(); layout(); };
 $('next').onclick = () => { $('next').blur(); start(false); };
 $('over').onclick = () => { $('over').blur(); start(); };
-$('sets').onclick = () => fromQ >= 0 ? backToQ() : tell('close');
-$('tog').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b || b.dataset.m === P.mode) return; P.mode = b.dataset.m; remember(); b.blur(); if (STEP === 4 && rec()) { ask('part'); return; } start(); });
+$('lbx').onclick = () => tell('close');
+$('sets').onclick = () => fromQ >= 0 ? backToQ() : tell('close', { scored: !$('fin').hidden && !!last && !last.none });
+$('tog').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b || b.dataset.m === P.mode) return; P.mode = b.dataset.m; remember(); b.blur(); if (rec()) return ask('part'); start(); });
+// ---------- the 7 play-alongs: which ones are done, their percentages, and the total of all of them ----------
+/* CJ Dec 27: "a way for them to check off which ones they've done and not done ... Give a percentage to each of these ... make the cumulative score the cumulative score of all of these 7 ... if they've never done the last 2, those are going to be zeros".
+   A play-along's percentage = the best Audition of the latest week it was played (Sunday to Saturday), for this step, key and Open Chords or Triads: the same numbers as the dashboard, which gives them (save.js: dguStudent.plays).
+   Nobody signed in: kept on this device in the same way. Total = all 7 added up / 7, not done = 0. */
+const SEVEN = 'dgu-seven', kind7 = s => s === 'triad' ? 'triad' : 'open', id7 = (key, sec) => [STEP, plain(KEYS[key]), kind7(sec)].join('|');
+const own7 = () => { try { return JSON.parse(localStorage.getItem(SEVEN)) || {}; } catch (e) { return {}; } };
+const week7 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - d.getDay()); return d.getTime(); };
+const part7 = () => D.PARTS[P.part].label;
+function keep7(total) { // an Audition is over
+  if (window.dguStudent && dguStudent.who()) return; const a = own7(), v = a[id7(P.key, P.sec)] = a[id7(P.key, P.sec)] || {}, o = v[part7()], w = week7();
+  v[part7()] = [w, o && o[0] === w ? Math.max(o[1], total) : total]; try { localStorage.setItem(SEVEN, JSON.stringify(a)); } catch (e) {}
+}
+const got7 = {}; // what was shown last, so the numbers stand there at once
+async function show7() { // on "Which play-along?"
+  if (nomicNow) return; const id = id7(A.key, A.sec); let v = null; if (got7[id]) put7(got7[id]);
+  try { if (window.dguStudent && dguStudent.plays) v = await dguStudent.plays(STEP, kind7(A.sec), plain(KEYS[A.key])); } catch (e) { return; } // no connection: no numbers rather than wrong ones
+  if (!v && window.dguStudent && dguStudent.who()) return;
+  if (!v) v = Object.fromEntries(Object.entries(own7()[id] || {}).map(([k, x]) => [k, x[1]]));
+  got7[id] = v; if (!$('qs').hidden && live()[at] && live()[at].id === 'part' && id7(A.key, A.sec) === id) put7(v);
+}
+function put7(v) {
+  const n = D.PARTS.length, l = D.PARTS.map(p => v[p.label]), done = l.filter(x => x != null), t = Math.round(done.reduce((a, x) => a + x, 0) / n);
+  $('qs').querySelectorAll('.p7').forEach(e => e.remove());
+  $('qs').querySelectorAll('.qo').forEach((b, i) => b.insertAdjacentHTML('beforeend', l[i] == null ? '<span class="p7 no">Not done</span>' : `<span class="p7" style="color:${scol(l[i])}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.3 3.3L13 5"/></svg>${l[i]}%</span>`));
+  $('qs').querySelector('.t7').innerHTML = (done.length ? `<b style="color:${scol(t)}">${t}%</b>Total` : '') + `<span>${done.length} of ${n} done</span>`;
+}
 // ================= Step 4 Practice: learn the chords by heart =================
 /* CJ Dec 26: "one chord at a time. And the tool knows which ones they're missing and get the most and keeps repeating those. And that's a timed practice. And there's a score at the end."
    A chord name comes up without its diagram. A miss shows the diagram; that chord comes back two chords later, without it. The listening is Steps 1 and 2's (ui.js), build3.py puts it in here. */
@@ -3916,7 +4032,8 @@ function grade(x, sr) {
   /* CJ Dec 25 2026: "missed notes or wrong notes are a big problem ... that takes priority over pitch of a correct note";
      "this round is just as much about learning how to play the chord the right way".
      The start is Pitch of the notes that are right (half) and no buzz (half). Then every wrong or missed note takes 30% off, an extra string 15%, a half-muted one 8%. The wrong chord = 30. */
-  const right = off.filter(s => !bad.includes(s)), bz = r.noise == null ? 0 : Math.max(0, Math.min(1, (r.noise + 6) / 14)) * (P.mode === 'practice' ? 7.5 : 15);
+  // CJ Dec 27, Clean sound "very, very slightly tighter": buzz counts from -20 dB (was -6, which none of CJ's own takes reached: always 100). Clean takes 96 to 100, driven 95 to 98; real buzz (0 dB) 89, was 94
+  const right = off.filter(s => !bad.includes(s)), bz = r.noise == null ? 0 : Math.max(0, Math.min(1, (r.noise + 20) / 28)) * (P.mode === 'practice' ? 7.5 : 15);
   const tc = right.map(s => q(s).cents).concat(alone(pl, s => !off.includes(s) && !bad.includes(s))), T = tc.length ? tuneOf(tc) : 100 - bz;
   const nf = Math.pow(.7, bad.length) * Math.pow(.85, extra.length) * Math.pow(.92, half.length), O = wrong ? 30 : Math.max(10, clamp((PW * T + (1 - PW) * (100 - bz)) * nf));
   return { r, off, sure, bz, bad, half, extra, wrong, tc, nf, O, parts: [clamp(100 * nf), clamp(T), clamp(100 - bz)] };
@@ -3941,7 +4058,7 @@ function advise(G) {
   });
   fr.forEach((f, s) => { const o = times(g => g.extra.includes(s)); if (o) add(FIRST + 15 * o / k, `Mute the ${sLabelAny(s)} string`, 'Let a finger rest on it lightly so it stays quiet.', { [s]: 'bad' }, `Mute the ${sLabelAny(s)} string`); });
   const sl = good.reduce((a, g) => a + (g.slips || 0), 0); if (sl) add(8 * sl / k, sl > 1 ? 'You fixed the wrong notes' : 'You fixed the wrong note', 'Get it on the first try for a higher score.', {}, sl > 1 ? 'Wrong notes, then fixed' : 'Wrong note, then fixed');
-  add(good.reduce((a, g) => a + g.bz, 0) / k * (1 - PW), 'Clean up the buzz', 'Press a little firmer, right behind the fret.', {}, 'Some buzz');
+  const bz = good.reduce((a, g) => a + g.bz, 0) / k; add(bz >= (P.mode === 'practice' ? 3 : 6) ? bz * (1 - PW) : 0, 'Clean up the buzz', 'Press a little firmer, right behind the fret.', {}, 'Some buzz');
   // tuning: the middle reading of the strums for each string, so one odd strum doesn't decide
   const T = pl.map(s => [s, good.filter(g => g.sure.includes(s)).map(g => g.r.strings[s].cents)]).filter(t => t[1].length).map(([s, c]) => [s, mid(c)]);
   if (T.length) {
@@ -4059,7 +4176,7 @@ return { start() { stop(); $('tool').classList.add('mem'); H.max = .9; intro('Pr
 function popUp() { stop(); $('pop').innerHTML = `<h3>${which ? 'Which interface?' : 'Input'}</h3>` + micOpts(26).map(([v, l, d, pic]) => `<button type="button" data-v="${esc(v)}" class="${v === micWas() ? 'was' : ''}">${pic}<span>${esc(l)}</span></button>`).join('') + (stream && !which ? '<button type="button" class="resync">Sync again</button>' : '') + (micMsg ? `<p class="msg" style="margin-top:16px">${micMsg}</p>` : ''); $('pop').hidden = false; $('ico').classList.add('on'); }
 function popDown() { if ($('pop').hidden) return; $('pop').hidden = true; $('ico').classList.remove('on'); which = false; if (!stream && !nomicNow) { ask('mic'); A.done = true; return; } if (!nomicNow && !fxOff) { ask('fx'); A.done = true; return; } start(); }
 $('ico').onclick = async e => { e.stopPropagation(); if (!$('pop').hidden) return popDown(); which = false; if (stream) await findDevs(); popUp(); };
-$('pop').addEventListener('click', async e => { if (e.target.closest('.resync')) { $('pop').hidden = true; $('ico').classList.remove('on'); return sync(true); } const b = e.target.closest('[data-v]'); if (!b || busy) return; busy = true; const was = nomicNow; await pickMic(b.dataset.v); busy = false; if (nomicNow && P.mode === 'record') P.mode = 'practice';
+$('pop').addEventListener('click', async e => { if (e.target.closest('.resync')) { $('pop').hidden = true; $('ico').classList.remove('on'); return sync(true); } const b = e.target.closest('[data-v]'); if (!b || busy) return; busy = true; const was = nomicNow; await pickMic(b.dataset.v); busy = false; keepInput(); if (nomicNow && P.mode === 'record') P.mode = 'practice';
   if (!stream && !nomicNow) { nomicNow = was; return popUp(); } try { sessionStorage.removeItem(LS); } catch (x) {} remember(); popDown(); });
 document.addEventListener('pointerdown', e => { if (!$('pop').hidden && !$('pop').contains(e.target) && !$('ico').contains(e.target)) popDown(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') popDown(); if (e.code === 'Space' && !e.target.closest('button,select,input')) { e.preventDefault(); if ($('tool').hidden || e.repeat || !$('pop').hidden) return; if (!$('fin').hidden) { const g = $('fin').querySelector('.go'); if (g) g.click(); } else pause(); } }); // Space never scrolls
@@ -4069,7 +4186,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') popDown(); i
   kind = lastKind; spellKey(P.key); if (await granted()) await findDevs();
   let back = null; try { back = JSON.parse(sessionStorage.getItem(LS) || 'null'); } catch (e) {}
 P.key = KEYS.indexOf(DAY.key); P.sec = DAY.board === 'triads' ? 'triad' : 'anchor'; P.part = D.PARTS.findIndex(p => p.label === DAY.section); P.mode = 'record'; nomic = false; spellKey(P.key);
-  if (!back && mic && lastKind && lastKind !== 'none' && await granted()) await openMic(mic); // an input that was used before is ready at once
+  await (opening = reconnect()); // an input that was used before is ready at once
   ask('inv'); if (back && back.sec) Object.assign(A, back, { sec: P.sec, key: P.key, part: P.part, mode: 'record' }); if (at >= live().length) finish(); else draw();
 })();
 
