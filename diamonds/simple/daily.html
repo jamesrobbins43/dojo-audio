@@ -104,6 +104,7 @@ html body{font-family:var(--font)!important}html body *{font-family:inherit!impo
 #step a:hover{color:var(--fg)}#step a:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 #step [aria-current]{color:var(--brand);font-weight:600;border-color:#6b6359 #6b6359 transparent;border-radius:9px 9px 0 0}#step b{color:var(--fg);font-weight:700;letter-spacing:.08em;margin-left:4px}#step small{font-size:10.5px;font-weight:700;letter-spacing:.08em;margin-left:5px;color:#ddd5ca;transition:color .15s}#step a:hover small{color:#fff}#step a:not([aria-current]){border-left-width:0;border-right-width:0} /* CJ Dec 26: every tab names its step, small when it isn't open; there the name is bold and bright, "Step 2" thin and dim */
 @media (max-width:600px){#step a{text-align:center;line-height:1.15!important;padding:4px 13px 4px!important}#step b,#step small{display:block;margin:1px 0 0;font-size:10px}#step b{font-size:11px}}
+.qo.lk{position:relative}.qo.lk .t{opacity:.4}.qo.lk:hover .t{opacity:.6}.qo .lock{position:absolute;top:7px;right:7px;color:#b3a99c}/* a key that isn't in the free version */
 #step .dash{position:relative;align-self:center;flex:none;padding:7px!important;margin:0 8px 0 -46px;border:0;color:#cfc7bc}/* as wide as its negative margin, so the tabs stay centered */#step .dash svg{display:block}@media (min-width:601px){#step .dash{margin:-6px 16px -6px -60px}#step .dash svg{width:30px;height:30px}}@media (max-width:376px){#step .dash{margin:0;padding:7px 4px!important}}#step .dash:hover,#step .dash:focus-visible{color:var(--brand)}
 #step .dash span{position:absolute;left:0;top:calc(100% + 6px);background:#1f1f1f;border:1px solid var(--line);border-radius:8px;padding:6px 11px;font:15px var(--body)!important;color:var(--fg);opacity:0;pointer-events:none;transition:opacity .15s}#step .dash:hover span,#step .dash:focus-visible span{opacity:1}
 @media (min-width:601px) and (max-width:900px){.top:has(#row:not([hidden])){grid-template-columns:auto 1fr 74px}}
@@ -3522,6 +3523,11 @@ P.picks = []; P.part = 0; P.tst = 'worship'; P.set = 1; // CJ Dec 25: the course
 let seen = false, lastKind = '', mic = '', nomic = false;
 try { const s = JSON.parse(localStorage.getItem(LS) || 'null') || JSON.parse(localStorage.getItem('dgu-s3-simple') || 'null') || JSON.parse(localStorage.getItem('dgu-course') || 'null');
   if (s && COURSE[s.key]) { seen = !!s.seen; mic = s.mic || ''; lastKind = s.kind || ''; nomic = !!s.nomic; P.key = s.key; P.sec = s.sec === 'triad' ? 'triad' : 'anchor'; P.inv = s.tst !== 'std' && s.inv >= 0 && s.inv < 3 ? s.inv : 0; P.i = s.i >= 0 && s.i < listFor(P.sec).length ? s.i : 0; if (Array.isArray(s.picks)) P.picks = s.picks.filter(i => i >= 0 && i < listFor(P.sec).length); if (s.mode === 'record') P.mode = 'record'; if (window.DGU3.PARTS[s.part]) P.part = s.part; } } catch (e) {}
+/* CJ Dec 27: "give everybody the ability to sign up in the key of G for free. And they can do the entire program in the key of G" ... "Let's make the key of C free as well."
+   The page sets window.DGU_FREE = ['G', 'C']: only those keys can be played, the others show a lock and open the promo page. Without it nothing changes. */
+const FREE = (() => { let l = null; try { l = window.DGU_FREE || window.parent.DGU_FREE; } catch (e) {} l = Array.isArray(l) ? l.map(n => KEYS.indexOf(n)).filter(k => k >= 0) : []; return l.length ? l : null; })(), locked = k => !!FREE && !FREE.includes(+k);
+if (locked(P.key)) { P.key = FREE[0]; P.i = 0; P.picks = []; P.part = 0; seen = false; } // another key remembered on this device
+const LOCK = '<svg class="lock" viewBox="0 0 16 18" width="13" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="8" width="12" height="8.5" rx="2"/><path d="M4.8 8V5.2a3.2 3.2 0 0 1 6.4 0V8"/></svg>';
 // the four steps, across the top
 const STEP = 3, PAGES = [['PITCH', '/diamonds-pitch-test'], ['SPEED', '/diamonds-speed-test'], ['TIMING', '/numbers-play-along-rhythm'], ['MEMORY', '/diamonds-memory-test']];
 { let u = null; try { u = window.parent.DGU_STEPS; } catch (e) {} // the page may name other addresses
@@ -3645,7 +3651,7 @@ const minTxt = m => m + (m === 1 ? ' minute' : ' minutes'), clock = s => Math.fl
 const PIE = m => { const a = m / 5 * 2 * Math.PI, x = 24 + 15 * Math.sin(a), y = 22 - 15 * Math.cos(a); return `<svg viewBox="0 0 48 40" width="58" aria-hidden="true"><path d="M20.5 2.5h7M24 2.5v4.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="24" cy="22" r="15" fill="none" stroke="currentColor" stroke-width="2.2"/>${m === 5 ? '<circle cx="24" cy="22" r="11.5" fill="#18CEFB"/>' : `<path d="M24 22V10.5A11.5 11.500 0 ${m > 2.5 ? 1 : 0} 1 ${(24 + 11.5 * Math.sin(a)).toFixed(2)} ${(22 - 11.5 * Math.cos(a)).toFixed(2)}Z" fill="#18CEFB"/>`}</svg>`; };
 // CJ Dec 26: the keys the student's band plays in, chosen on the dashboard's form: only those are offered, "All keys" shows the rest. Nobody signed in or nothing chosen: all twelve
 let allKeys = false;
-const myKeys = () => { try { const k = window.dguStudent.who().keys, N = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B']; return Array.isArray(k) ? ORDER.filter(i => k.includes(N[i])) : []; } catch (e) { return []; } };
+const myKeys = () => { if (FREE) return []; try { const k = window.dguStudent.who().keys, N = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B']; return Array.isArray(k) ? ORDER.filter(i => k.includes(N[i])) : []; } catch (e) { return []; } };
 const few = () => !allKeys && myKeys().length > 0;
 const partAdds = (p, i) => i ? [p.label.replace(/^\+ /, '').split(' ').pop()] : p.label.split(' ');
 const partNew = (p, i) => { const t = partAdds(p, i).map(KEYSOF); return i ? 'adds ' + t[0] : t.join(' and '); };
@@ -3702,7 +3708,7 @@ function draw() {
   const s = live()[at]; if (s.id === 'min') return drawMin(s);
   const was = s.id === 'mic' ? micWas() : String(A[s.id]), mine = s.id === 'key' && at > 0 && myKeys().length % 12 > 0;
   $('qs').innerHTML = `<h2>${s.id === 'mic' && which ? 'Which interface?' : val(s.q)}</h2>
-    <div class="opts ${val(s.cls) || ''}">${s.opts().map(([v, l, d, pic, n]) => `<button type="button" class="qo${seen && String(v) === was ? ' was' : ''}" data-v="${esc(v)}">${pic ? `<span class="pic">${pic}</span>` : ''}<span class="t">${n ? `<i class="num">${n}</i>` : ''}<b>${s.id === 'key' || s.id === 'i' ? tight(l) : esc(l)}</b>${d ? `<small>${esc(d).replace(/^adds /, '<span class="ad">adds</span> ')}</small>` : ''}</span></button>`).join('')}</div>
+    <div class="opts ${val(s.cls) || ''}">${s.opts().map(([v, l, d, pic, n]) => `<button type="button" class="qo${seen && String(v) === was ? ' was' : ''}${s.id === 'key' && locked(v) ? ' lk' : ''}" data-v="${esc(v)}"${s.id === 'key' && locked(v) ? ` aria-label="${esc(KEYS[v].replace('b', ' flat'))}, locked. See the full course"` : ''}>${s.id === 'key' && locked(v) ? LOCK : ''}${pic ? `<span class="pic">${pic}</span>` : ''}<span class="t">${n ? `<i class="num">${n}</i>` : ''}<b>${s.id === 'key' || s.id === 'i' ? tight(l) : esc(l)}</b>${d ? `<small>${esc(d).replace(/^adds /, '<span class="ad">adds</span> ')}</small>` : ''}</span></button>`).join('')}</div>
     ${false ? `<button type="button" class="same">${P.sec === 'triad' ? as({ key: 2, sec: 'triad', inv: 2 }, () => icon(listFor('triad')[0], 44, true)) : icon(COURSE[7].anchor[0], 44)}<span><b>Same as last time</b><small>${lastLine()}</small></span></button>` : ''}
     ${s.id === 'i' ? `<div class="ends"><button type="button" class="back">‹ Back</button><button type="button" class="go">Next</button><button type="button" class="nxs all">All chords</button></div>` : ''}
     ${mine ? `<div class="ends"><button type="button" class="back">‹ Back</button><button type="button" class="nxs allk">${allKeys ? 'My keys' : 'All keys'}</button></div>` : ''}
@@ -3736,6 +3742,7 @@ $('qs').addEventListener('click', async e => {
   if (e.target.closest('.all')) { A.picks = [0, 1, 2, 3, 4, 5, 6, 7]; A.i = 0; at++; return at < live().length ? draw() : finish(); } // CJ Dec 26: one click, straight on
   if (e.target.closest('.go')) { if (live()[at].id !== 'min') A.i = A.picks[0]; at++; return at < live().length ? draw() : finish(); }
   const b = e.target.closest('.qo'); if (!b) return; const s = live()[at], v = b.dataset.v;
+  if (s.id === 'key' && locked(v)) { window.open((SITE ? '' : 'https://www.dontgiveup.pro') + '/diamonds', SITE ? '_top' : '_blank'); return; }
   if (s.id === 'mic') { busy = true; await pickMic(v); busy = false; keepInput(); return (stream || nomicNow) && (A.done || at >= live().length) ? finish() : draw(); }
   if (s.id === 'fx') { fxOff = true; try { sessionStorage.setItem('dgu-fx', 'off'); } catch (e) {} return finish(); }
   if (s.id === 'i') { A.picks = [0, 1, 2, 3, 4, 5, 6, 7].filter(i => A.picks.includes(i) !== (i === +v)); return picked(); } // several chords, kept in key order
@@ -3941,7 +3948,7 @@ function block(d) {
   let s = 0; for (let i = 0; i < d.length; i++) s += d[i] * d[i];
   const rms = Math.sqrt(s / d.length), sr = ac.sampleRate, low = H.prev.length ? Math.min(...H.prev) : rms;
   H.rms = rms; pulse(rms); H.prev.push(rms); if (H.prev.length > 2) H.prev.shift();
-  const duo = STEP === 1 && P.mode === 'record'; // Audition: the second strum may come while the first still rings, so its bright attack counts
+  const duo = STEP === 1 && P.mode === 'record'; // Audition: after a wrong chord the next strum may come while the first still rings, so its bright attack counts
   const hi = duo || H.one || false ? highs(d) : 0, hiLow = H.hi.length ? Math.min(...H.hi) : hi; H.hi.push(hi); if (H.hi.length > 2) H.hi.shift();
   if (H.cal < 6) { H.floor = H.cal ? Math.min(H.floor, rms) : rms; H.cal++; keepPre(d); return; }
   const again2 = duo && hi > hiLow * 2.2, base = again2 ? low * .5 : low, hit = rms > Math.max(H.floor * 6, 0.004) && (rms > low * 1.8 || (rms > low * (duo ? .85 : 1.03) && (H.one ? hi > hiLow * 1.7 : false && !H.rec && hi > hiLow * 3))), t = H.len / sr, long = H.one ? PLONG : H.max || LONG, short = H.one ? PSHORT : duo ? .8 : SHORT; // two strums in a row, not too far apart, both count
