@@ -228,6 +228,9 @@ html body{font-family:var(--font)!important}html body *{font-family:inherit!impo
 @media (max-width:600px){#qs:has(.t7) .syncs{padding:7px 16px;font-size:14px!important}}
 @media (max-width:600px){.r7{display:contents}.r7 .syncs{order:9}}
 @media (max-height:540px){.r7{min-height:34px;margin-bottom:0}.r7 .syncs{padding:6px 16px}}
+@media (max-width:600px){.wu{display:none}#qs:has(.t7) .plays .qo b{white-space:nowrap}}
+@media (max-width:360px){#qs:has(.t7) .plays .qo{padding-left:9px!important;padding-right:8px!important}#qs:has(.t7) .plays .qo:first-child b{font-size:15px}#qs:has(.t7) .plays .p7.no{font-size:11px!important}}
+.nxs.np{display:inline-flex;align-items:center;gap:12px;color:var(--fg);padding:9px 20px}.np svg{width:84px;height:21px;flex:none}.np b{font:700 18px/1.2 'Outfit','DGU Acc',sans-serif;white-space:nowrap}.np[data-part="-1"] b{font:600 15px/1.4 var(--body)!important}
 
 #bg{position:fixed;inset:0;z-index:0;background:#111;overflow:hidden}#bg i{position:absolute;inset:0;background-position:50% 50%;background-size:cover}
 /* CJ: the center must never be bright, high in contrast or busy: behind the tool the photo is blurred and darker, the outside stays sharp */
@@ -3697,7 +3700,7 @@ const STEPS = [
   { id: 'key', q: 'Which key?', cls: () => 'keys' + (few() ? ' mine' : ''), opts: () => (few() ? myKeys() : ORDER).map(k => [k, keyHTML(KEYS[k]), !tri() && capoOf(k) ? `${KEYS[COURSE[k].shapeKey]} capo ${capoOf(k)}` : '', '']) }, // no pictures on the keys (CJ Dec 25)
   { id: 'inv', q: 'Which shape?', when: tri, opts: () => INVS_W.map((t, i) => [i, t, '', diagram(pick0({ inv: i }), 0, 98)]) },
   // the seven sections of play-alongs, each with a picture of its first one: four bars, the newest chords in blue
-  { id: 'part', q: 'Which play-along?', cls: 'plays', opts: () => window.DGU3.PARTS.map((p, i) => [i, p.label, partNew(p, i), partPic(p, i)]) },
+  { id: 'part', q: 'Which play-along?', cls: 'plays', opts: () => window.DGU3.PARTS.map((p, i) => [i, i || A.sec === 'triad' ? p.label : 'Warm-up', (i || A.sec === 'triad' ? '' : p.label + ': ') + partNew(p, i), partPic(p, i)]) },
   { id: 'mic', q: 'Where is your guitar plugged in?', cls: 'big', when: () => !stream && !nomicNow, opts: () => micOpts(46) },
   // CJ Dec 26: Practice or Audition is chosen before the chords. Practice = pick the chords to work on, Audition = the whole key
   { id: 'mode', q: 'Practice or Audition?', cls: 'big', when: () => !nomicNow, opts: () => [['practice', 'Practice', STEP === 4 ? 'One chord at a time' : 'Two chords, back and forth', PIC2.practice], ['record', nomicNow ? 'Play-along' : 'Audition', nomicNow ? 'With the band, no score' : 'One full take, scored', PIC2.record]] }
@@ -3744,13 +3747,13 @@ function draw() {
   const s = live()[at]; if (s.id === 'min') return drawMin(s);
   const was = s.id === 'mic' ? micWas() : String(A[s.id]), mine = s.id === 'key' && at > 0 && myKeys().length % 12 > 0;
   $('qs').innerHTML = `<h2>${s.id === 'mic' && which ? 'Which interface?' : val(s.q)}</h2>
-    <div class="opts ${val(s.cls) || ''}">${s.opts().map(([v, l, d, pic, n]) => `<button type="button" class="qo${seen && String(v) === was ? ' was' : ''}${s.id === 'key' && locked(v) ? ' lk' : ''}" data-v="${esc(v)}"${s.id === 'key' && locked(v) ? ` aria-label="${esc(KEYS[v].replace('b', ' flat'))}, locked. See the full course"` : ''}>${s.id === 'key' && locked(v) ? LOCK : ''}${pic ? `<span class="pic">${pic}</span>` : ''}<span class="t">${n ? `<i class="num">${n}</i>` : ''}<b>${s.id === 'key' || s.id === 'i' ? tight(l) : esc(l)}</b>${d ? `<small>${esc(d).replace(/^adds /, '<span class="ad">adds</span> ')}</small>` : ''}</span></button>`).join('')}</div>
+    <div class="opts ${val(s.cls) || ''}">${s.opts().map(([v, l, d, pic, n]) => `<button type="button" class="qo${seen && String(v) === was ? ' was' : ''}${s.id === 'key' && locked(v) ? ' lk' : ''}" data-v="${esc(v)}"${s.id === 'key' && locked(v) ? ` aria-label="${esc(KEYS[v].replace('b', ' flat'))}, locked. See the full course"` : ''}>${s.id === 'key' && locked(v) ? LOCK : ''}${pic ? `<span class="pic">${pic}</span>` : ''}<span class="t">${n ? `<i class="num">${n}</i>` : ''}<b>${s.id === 'key' || s.id === 'i' ? tight(l) : esc(l)}</b>${d ? `<small>${esc(d).replace(/^adds /, '<span class="ad">adds</span> ').replace(/^1 4: /, '<span class="wu">1 4: </span>')}</small>` : ''}</span></button>`).join('')}</div>
     ${at === 0 && seen ? `<button type="button" class="same">${P.sec === 'triad' ? as({ key: 2, sec: 'triad', inv: 2 }, () => icon(listFor('triad')[0], 44, true)) : icon(COURSE[7].anchor[0], 44)}<span><b>Same as last time</b><small>${lastLine()}</small></span></button>` : ''}
     ${s.id === 'i' ? `<div class="ends"><button type="button" class="back">‹ Back</button><button type="button" class="go">Next</button><button type="button" class="nxs all">All chords</button></div>` : ''}
     ${mine ? `<div class="ends"><button type="button" class="back">‹ Back</button><button type="button" class="nxs allk">${allKeys ? 'My keys' : 'All keys'}</button></div>` : ''}
     ${s.id === 'mic' && micMsg ? `<p class="msg" role="alert">${micMsg}</p>` : ''}
     ${at && s.id !== 'i' && !mine ? '<button type="button" class="back">‹ Back</button>' : ''}`;
-  if (stream && !nomicNow && !which && (s.id === 'sec' || s.id === 'mode' || s.id === 'part')) $('qs').insertAdjacentHTML('beforeend', '<button type="button" class="syncs"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.300-4L4 8.700M4 4v4.700h4.700M4 13a8 8 0 0 0 14.300 4l1.700-1.700M20 20v-4.700h-4.700"/></svg>' + (synced ? 'Synced' : 'Sync your guitar') + '</button>'); synced = false;
+  if (stream && !nomicNow && !which && (s.id === 'sec' || s.id === 'mode' || s.id === 'part')) $('qs').insertAdjacentHTML('beforeend', '<button type="button" class="syncs"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.300-4L4 8.700M4 4v4.700h4.700M4 13a8 8 0 0 0 14.300 4l1.700-1.700M20 20v-4.700h-4.700"/></svg>' + (synced ? 'Synced' : window.DGU3.CAL != null ? 'Sync again' : 'Sync your guitar') + '</button>'); synced = false;
   if (s.id === 'part' && !nomicNow) { $('qs').querySelector('h2').insertAdjacentHTML('afterend', '<div class="r7"><p class="t7">&nbsp;</p></div>'); { const y = $('qs').querySelector('.syncs'); if (y) $('qs').querySelector('.r7').append(y); } $('qs').querySelectorAll('.qo').forEach(b => b.insertAdjacentHTML('beforeend', '<span class="p7">&nbsp;</span>')); show7(); }
   if (s.id === 'i') picked(); scrollTo(0, 0);
 }
@@ -3891,11 +3894,12 @@ let same = false; // true = the same play-along again, false = another one of th
 function start(keepIt = true) {
   stop(); D.audio(); same = keepIt && D.pr != null && D.chosen === P.part; D.chosen = P.part; D.set({ key: P.key, sec: P.sec, inv: P.inv, part: P.part }); if (rec()) D.demo = false; spellKey(P.key);
   $('fin').hidden = true; $('stage').hidden = false; glow('var(--brand)'); buttons();
-  if (STEP === 4 && !rec()) return recall.start(); // one chord at a time, without the band
+  // CJ Dec 27: "make sure before the play along starts for the audition or for the practice that they sync their guitar. But once they sync, they don't have to do it again": kept per input on this device ('dgu-sync'), for Steps 3 and 4, every key and the leaderboards' audition
   if (!nomicNow && D.CAL == null) return sync();
+  if (STEP === 4 && !rec()) return recall.start(); // one chord at a time, without the band
   // a three second intro says what to do while the track loads
   D.pairs = STEP === 3 && !rec() ? pairs() : null;
-  intro(rec() ? (nomicNow ? 'Play-along' : 'Audition') : 'Practice', rec() ? `Strum each chord right when it changes.${STEP === 4 ? '<br>No diagrams this time.' : ''}` : 'Two chords, back and forth.<br>Strum right on beat 1.', rec() ? 'rec' : '');
+  intro(rec() ? (P.sec !== 'triad' && !P.part && !window.DGU_DAILY ? 'Warm-up' : nomicNow ? 'Play-along' : 'Audition') : 'Practice', rec() ? `Strum each chord right when it changes.${STEP === 4 ? '<br>No diagrams this time.' : ''}` : 'Two chords, back and forth.<br>Strum right on beat 1.', rec() ? 'rec' : '');
   D.gate = new Promise(go => { introT = setTimeout(() => { go(); introT = setTimeout(() => { if (!playing()) { $('intro').className = 'load'; $('intro').innerHTML = `<span>${rec() ? 'Loading the band' : 'Get ready'}</span>`; } }, 60); }, 2900); });
   D.start(!nomicNow, same);
 }
@@ -3917,9 +3921,11 @@ setInterval(() => { if (!playing() || rec() || nomicNow) return; let c = false; 
 // ---------- the results ----------
 const PN = STEP === 4 ? [['timing', 'Timing'], ['notes', 'Memory'], ['pitch', 'Pitch'], ['sustain', 'Sustain'], ['clean', 'Clean sound']] : [['timing', 'Timing'], ['notes', 'Right notes'], ['pitch', 'Pitch'], ['sustain', 'Sustain'], ['clean', 'Clean sound']];
 const strip = c => `<span class="strip" aria-hidden="true"><u style="left:${c.zone[0].toFixed(1)}%;width:${(c.zone[1] - c.zone[0]).toFixed(1)}%"></u><s style="left:${c.one.toFixed(1)}%"></s>${c.dots.map(d => `<i class="${d.r}" style="left:${Math.max(4, Math.min(96, d.x)).toFixed(1)}%"></i>`).join('')}</span>`;
+// CJ Dec 27: "they need to have the option to go to next progression, or show them the picture of what the next progression would be": the picture from "Which play-along?". After the last one: all 7, with their percentages
+const nextPart = () => { if (!rec() || window.DGU_DAILY) return ''; const i = P.part + 1, p = D.PARTS[i]; return p ? `<button type="button" class="nxs np" data-part="${i}" aria-label="Next play-along: ${esc(p.label)}"><span>Next</span>${partPic(p, i)}<b>${esc(p.label)}</b></button>` : '<button type="button" class="nxs np" data-part="-1"><b>See all 7 play-alongs</b></button>'; };
 function finished() {
   D.on.now = null; const r = nomicNow ? null : D.result(); last = r; $('stage').hidden = true; note(''); $('tool').classList.add('end');
-  const ends = `<div class="ends"><button type="button" class="go">Go again</button>${many() ? '<button type="button" class="nxs new">Next play-along</button>' : ''}${r && r.rec && !r.none ? '<button type="button" class="nxs lb"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M6 3.500v17l14-8.500z"/></svg><span>Listen back</span></button>' : ''}</div>`;
+  const ends = `<div class="ends"><button type="button" class="go">Go again</button>${nextPart()}${many() ? '<button type="button" class="nxs new">Same chords, new order</button>' : ''}${r && r.rec && !r.none ? '<button type="button" class="nxs lb"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M6 3.500v17l14-8.500z"/></svg><span>Listen back</span></button>' : ''}</div>`;
   if (!r) { $('fin').innerHTML = `<div class="work">${rec() ? 'You played it all the way through.' : 'You kept it going to the end.'}</div>${ends}`; return celebrate(praise(80)); }
   if (r.none) { $('fin').hidden = false; $('fin').innerHTML = `<div class="work">No strums were heard. Check that your guitar comes through your ${kind === 'mic' ? 'mic' : 'interface'}.</div>${ends}`; return; }
   const C = r.chords, hl = hilo(C.map(c => c.score)), nm = c => tight(chordHTML(D.LETTER()[c.n])), S = PN.filter(([k]) => r[k] != null);
@@ -3938,6 +3944,7 @@ function send(r) { // to the dashboard of a signed-in student. Triads go as pair
 }
 $('fin').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; b.blur();
   if (b.classList.contains('lb')) return D.listen(n => { const on = n != null; b.querySelector('span').textContent = on ? 'Stop' : 'Listen back'; b.querySelector('path').setAttribute('d', on ? 'M5 5h14v14H5z' : 'M6 3.500v17l14-8.500z'); $('fin').querySelectorAll('li').forEach(l => l.classList.toggle('now', on && l.dataset.n === n)); });
+  if (b.dataset.part) { if (+b.dataset.part < 0) return ask('part'); P.part = A.part = +b.dataset.part; remember(); return start(false); }
   if ('sync' in b.dataset) return syncOnly ? sync(true) : start(); if (b.classList.contains('go')) start(); else if (b.classList.contains('new')) start(false); });
 function pause() { if (window.DGU_DAILY) return; if (STEP === 4 && !rec()) return recall.pause(); if (!playing()) return; D.pause(); buttons(); }
 $('pz').onclick = pause;
@@ -3952,7 +3959,8 @@ $('tog').addEventListener('click', e => { const b = e.target.closest('[data-m]')
 // ---------- the 7 play-alongs: which ones are done, their percentages, and the total of all of them ----------
 /* CJ Dec 27: "a way for them to check off which ones they've done and not done ... Give a percentage to each of these ... make the cumulative score the cumulative score of all of these 7 ... if they've never done the last 2, those are going to be zeros".
    A play-along's percentage = the best Audition of the latest week it was played (Sunday to Saturday), for this step, key and Open Chords or Triads: the same numbers as the dashboard, which gives them (save.js: dguStudent.plays).
-   Nobody signed in: kept on this device in the same way. Total = all 7 added up / 7, not done = 0. */
+   Nobody signed in: kept on this device in the same way. Total = all 7 added up / 7, not done = 0.
+   CJ Dec 27: with Open Chords the first one (1 and 4) is a warm-up, "if they don't do that one, don't count that score against them": not played, the total is that of the other 6. Played, it counts like the others. The same rule as the dashboard. */
 const SEVEN = 'dgu-seven', kind7 = s => s === 'triad' ? 'triad' : 'open', id7 = (key, sec) => [STEP, plain(KEYS[key]), kind7(sec)].join('|');
 const own7 = () => { try { return JSON.parse(localStorage.getItem(SEVEN)) || {}; } catch (e) { return {}; } };
 const week7 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - d.getDay()); return d.getTime(); };
@@ -3970,9 +3978,9 @@ async function show7() { // on "Which play-along?"
   got7[id] = v; if (!$('qs').hidden && live()[at] && live()[at].id === 'part' && id7(A.key, A.sec) === id) put7(v);
 }
 function put7(v) {
-  const n = D.PARTS.length, l = D.PARTS.map(p => v[p.label]), done = l.filter(x => x != null), t = Math.round(done.reduce((a, x) => a + x, 0) / n);
+  const l = D.PARTS.map(p => v[p.label]), skip = kind7(A.sec) === 'open' && l[0] == null, n = l.length - (skip ? 1 : 0), done = l.filter(x => x != null), t = Math.round(done.reduce((a, x) => a + x, 0) / n);
   $('qs').querySelectorAll('.p7').forEach(e => e.remove());
-  $('qs').querySelectorAll('.qo').forEach((b, i) => b.insertAdjacentHTML('beforeend', l[i] == null ? '<span class="p7 no">Not done</span>' : `<span class="p7" style="color:${scol(l[i])}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.3 3.3L13 5"/></svg>${l[i]}%</span>`));
+  $('qs').querySelectorAll('.qo').forEach((b, i) => b.insertAdjacentHTML('beforeend', l[i] == null ? `<span class="p7 no">${skip && !i ? 'Optional' : 'Not done'}</span>` : `<span class="p7" style="color:${scol(l[i])}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.3 3.3L13 5"/></svg>${l[i]}%</span>`));
   $('qs').querySelector('.t7').innerHTML = (done.length ? `<b style="color:${scol(t)}">${t}%</b>Total` : '') + `<span>${done.length} of ${n} done</span>`;
 }
 // ================= Step 4 Practice: learn the chords by heart =================
