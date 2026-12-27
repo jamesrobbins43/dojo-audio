@@ -1,0 +1,34 @@
+<!-- DGU Diamonds quick link in the site header and footer (CJ Dec 27 2026). Delete from here to "end Diamonds quick link" to undo. -->
+<style>
+.dgu-dl{position:relative;display:inline-flex;align-items:center;line-height:0;text-decoration:none!important;background:none!important;border:0!important}
+.dgu-dl svg{display:block;width:auto;height:27px;transition:transform .2s}.dgu-dl:hover svg{transform:scale(1.1)}
+.dgu-dl:focus-visible{outline:2px solid #18CEFB;outline-offset:5px;border-radius:4px}
+.dgu-dl b{position:absolute;top:calc(100% + 9px);left:50%;transform:translateX(-50%);padding:7px 11px;border-radius:7px;background:#1f1f1f;color:#fff;font:600 14px/1 "brandon-grotesque",sans-serif;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .12s;z-index:5}
+.dgu-dl:focus-visible b{opacity:1}@media(hover:hover){.dgu-dl:hover b{opacity:1}}
+.dgu-dl.hd.ph{margin-right:18px}.dgu-dl.ft{vertical-align:top}.dgu-dl.ft svg{height:30px}.dgu-dl.ft b{top:auto;bottom:calc(100% + 9px)}
+</style>
+<script>
+(function(){
+  var LINK='/diamonds',ICON='<svg viewBox="-427.55 -490.09 855.09 980.19" aria-hidden="true"><path fill="#18CEFB" d="M-15.12 -479.19A20 20 0 0 1 15.12 -479.19L188.67 -278.74A20 20 0 0 1 188.67 -252.56L15.12 -52.11A20 20 0 0 1 -15.12 -52.11L-188.67 -252.56A20 20 0 0 1 -188.67 -278.74Z"/><path fill="#0F8FBC" d="M214.88 -213.54A20 20 0 0 1 245.12 -213.54L418.67 -13.09A20 20 0 0 1 418.67 13.09L245.12 213.54A20 20 0 0 1 214.88 213.54L41.33 13.09A20 20 0 0 1 41.33 -13.09Z"/><path fill="#0B6A92" d="M-15.12 52.11A20 20 0 0 1 15.12 52.11L188.67 252.56A20 20 0 0 1 188.67 278.74L15.12 479.19A20 20 0 0 1 -15.12 479.19L-188.67 278.74A20 20 0 0 1 -188.67 252.56Z"/><path fill="#13AEDB" d="M-245.12 -213.54A20 20 0 0 1 -214.88 -213.54L-41.33 -13.09A20 20 0 0 1 -41.33 13.09L-214.88 213.54A20 20 0 0 1 -245.12 213.54L-418.67 13.09A20 20 0 0 1 -418.67 -13.09Z"/></svg><b aria-hidden="true">Diamonds</b>';
+  function link(c){var a=document.createElement('a');a.href=LINK;a.className='dgu-dl '+c;a.setAttribute('aria-label','Diamonds');a.innerHTML=ICON;return a}
+  function add(){
+    document.querySelectorAll('.header-display-desktop .header-nav-list').forEach(function(n){if(n.querySelector('.dgu-dl'))return;var d=document.createElement('div');d.className='header-nav-item';d.appendChild(link('hd'));n.appendChild(d)});
+    document.querySelectorAll('.header-display-mobile .header-actions').forEach(function(n){if(!n.querySelector('.dgu-dl'))n.insertBefore(link('hd ph'),n.firstChild)});
+    var f=document.querySelector('#footer-sections a[href="/dojo-preview"]');if(f&&!document.querySelector('.dgu-dl.ft')){var p=document.createElement('p');p.style.marginTop='10px';p.appendChild(link('ft'));(f.closest('p')||f).after(p)}
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();
+  /* Footer on computers (CJ Dec 27): the top of "Courses" lines up with the top of the logo on the left. The right column moves down as one. */
+  function level(){
+    var F=document.querySelector('#footer-sections'),a=F&&F.querySelector('a[href="/dojo-preview"]'),img=F&&F.querySelector('.fe-block img'),col=a&&a.closest('.fe-block');if(!col||!img)return;
+    var first=col.querySelector('a'),blocks=[].slice.call(col.parentNode.querySelectorAll('.fe-block'));
+    blocks.forEach(function(b){b.style.removeProperty('transform')});
+    var L=img.getBoundingClientRect(),x=col.getBoundingClientRect().left;if(innerWidth<768||!L.height||x<L.right)return;
+    var m=document.createElement('i');m.style.cssText='display:inline-block;width:0;height:0';first.appendChild(m);var base=m.getBoundingClientRect().bottom;m.remove();
+    var c=document.createElement('canvas').getContext('2d'),t=getComputedStyle(first);c.font=t.fontStyle+' '+t.fontWeight+' '+t.fontSize+' '+t.fontFamily;
+    var d=Math.round(L.top-(base-c.measureText('C').actualBoundingBoxAscent));if(d<1||d>120)return;
+    blocks.forEach(function(b){if(Math.abs(b.getBoundingClientRect().left-x)<4)b.style.setProperty('transform','translateY('+d+'px)','important')});
+  }
+  addEventListener('load',function(){level();setTimeout(level,1500)});addEventListener('resize',level);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(level);
+})();
+</script>
+<!-- end Diamonds quick link -->
