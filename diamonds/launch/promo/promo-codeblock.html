@@ -53,8 +53,11 @@
 #dgu-ds .pan h2+p{margin-top:20px;max-width:34em}
 #dgu-ds .get{padding-block:76px 40px}
 #dgu-ds .get h2{text-align:center}#dgu-ds-get,#dgu-ds-free{scroll-margin-top:130px}
-#dgu-ds .q{display:grid;grid-template-columns:1fr 1fr;gap:44px 64px;margin-top:48px}#dgu-ds .q h3{font-size:20px;line-height:1.2;margin-bottom:12px}
-#dgu-ds .faq{padding-block:96px 110px}
+#dgu-ds .faq{max-width:896px;padding-block:96px 110px}#dgu-ds .faq h2{text-align:center;margin-bottom:36px}
+#dgu-ds details{border-top:1px solid #ffffff30}#dgu-ds details:last-child{border-bottom:1px solid #ffffff30}
+#dgu-ds summary{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:26px 4px;cursor:pointer;list-style:none;color:#fff;font-size:21px;line-height:1.35;font-weight:600}#dgu-ds summary::-webkit-details-marker{display:none}
+#dgu-ds summary:after{content:"";flex:none;width:11px;height:11px;margin:-6px 6px 0 0;border:solid var(--blue);border-width:0 3px 3px 0;transform:rotate(45deg);transition:transform .2s}#dgu-ds details[open] summary:after{transform:rotate(225deg);margin-top:6px}
+#dgu-ds summary:hover{color:var(--blue)}#dgu-ds summary:focus-visible{outline:3px solid #fff;outline-offset:2px}#dgu-ds details p{padding:0 60px 30px 4px}
 #dgu-ds .card{background:radial-gradient(90% 120% at 25% 20%,#123544 0%,#0b1216 65%);border-radius:16px;padding:44px 40px 42px;text-align:center;display:flex;flex-direction:column}
 #dgu-ds .card h3{font-weight:400;font-size:33px;line-height:1.2;letter-spacing:0;text-transform:none}
 #dgu-ds .card .pr{font:400 52px/1.1 var(--h);color:#fff;margin-top:12px}
@@ -67,7 +70,11 @@
 #dgu-ds .card input{width:100%;height:58px;border:1px solid #4d6a76;border-radius:9px;background:#070d10;color:#fff;font:19px var(--b);padding:0 18px;text-align:center}#dgu-ds .card input::placeholder{color:#9fb3bb;opacity:1}#dgu-ds .card input:focus{outline:2px solid var(--blue);outline-offset:1px}
 #dgu-ds .card .hp{position:absolute;left:-9999px}
 #dgu-ds .card .say{color:#facc15;font-size:17px;line-height:1.45}#dgu-ds .card .say:empty{display:none}#dgu-ds .card .ok b{display:block;font:700 24px/1.25 var(--h);color:#fff;margin-bottom:8px}
-#dgu-ds .faq{padding-block:96px 110px}
+#dgu-ds .faq{max-width:896px;padding-block:96px 110px}#dgu-ds .faq h2{text-align:center;margin-bottom:36px}
+#dgu-ds details{border-top:1px solid #ffffff30}#dgu-ds details:last-child{border-bottom:1px solid #ffffff30}
+#dgu-ds summary{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:26px 4px;cursor:pointer;list-style:none;color:#fff;font-size:21px;line-height:1.35;font-weight:600}#dgu-ds summary::-webkit-details-marker{display:none}
+#dgu-ds summary:after{content:"";flex:none;width:11px;height:11px;margin:-6px 6px 0 0;border:solid var(--blue);border-width:0 3px 3px 0;transform:rotate(45deg);transition:transform .2s}#dgu-ds details[open] summary:after{transform:rotate(225deg);margin-top:6px}
+#dgu-ds summary:hover{color:var(--blue)}#dgu-ds summary:focus-visible{outline:3px solid #fff;outline-offset:2px}#dgu-ds details p{padding:0 60px 30px 4px}
 #dgu-ds .four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:40px;font-size:17px;line-height:1.45}
 #dgu-ds .four .card{padding:28px 20px 26px;border-radius:14px}#dgu-ds .four h3{font-size:25px}
 #dgu-ds .four .pr{font-size:40px;margin-top:6px}#dgu-ds .four .per{font-size:13px;margin-top:8px}
@@ -76,7 +83,7 @@
 #dgu-ds .four ul{margin-top:22px;padding-top:22px}#dgu-ds .four li{padding-left:27px}#dgu-ds .four li+li{margin-top:12px}#dgu-ds .four .say{font-size:15px}#dgu-ds .four .ok b{font-size:20px}
 @media(max-width:999px){#dgu-ds .four{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){#dgu-ds .four{grid-template-columns:minmax(0,1fr)}#dgu-ds .four .card{padding:28px 24px}#dgu-ds .four .go,#dgu-ds .four .ds{min-height:0}}
-@media(max-width:900px){#dgu-ds .hero .w,#dgu-ds .sp,#dgu-ds .sp.r,#dgu-ds .q{grid-template-columns:1fr}#dgu-ds .steps{grid-template-columns:1fr 1fr}#dgu-ds .sp.r>.v{order:2}#dgu-ds .v{justify-self:start}}
+@media(max-width:900px){#dgu-ds .hero .w,#dgu-ds .sp,#dgu-ds .sp.r{grid-template-columns:1fr}#dgu-ds .steps{grid-template-columns:1fr 1fr}#dgu-ds .sp.r>.v{order:2}#dgu-ds .v{justify-self:start}}
 @media(max-width:600px){#dgu-ds{font-size:18px}#dgu-ds .w{padding-inline:18px}#dgu-ds .hero .w{padding-block:52px 64px}#dgu-ds .acts .btn{width:100%}#dgu-ds .pan{padding:36px 0}#dgu-ds .steps{gap:30px 24px;padding-bottom:72px}#dgu-ds .get{padding-block:56px 24px}}
 @media(max-width:380px){#dgu-ds .steps{column-gap:16px}#dgu-ds .steps h3{font-size:19px;letter-spacing:.01em}}
 </style>
@@ -108,12 +115,12 @@
 <div class="card"><h3>Dojo One Year</h3><p class="pr">$97.00</p><p class="per">Every year</p><p class="ds">Renews yearly, cancel anytime.</p><div class="go"><a class="btn" href="https://www.dontgiveup.pro/all-access">Get One Year</a></div><ul><li>Everything in Diamonds</li><li>All 6 Courses</li><li>Every new course</li><li>Live Events with CJ</li><li>Workout Tools</li><li>Weekly Melody Lab</li></ul></div>
 <div class="card"><h3>Dojo Lifetime</h3><p class="pr">$249.00</p><p class="per">One time</p><p class="ds">Or 3 easy payments of&nbsp;$83.</p><div class="go"><a class="btn" href="https://www.dontgiveup.pro/all-access">Get Lifetime</a></div><ul><li>Everything in Diamonds</li><li>All 6 Courses</li><li>Every new course, for&nbsp;life</li><li>Live Events with CJ</li><li>Workout Tools</li><li>Weekly Melody Lab</li></ul></div>
 </div></div></div>
-<div class="w faq"><h2>Questions</h2><div class="q">
-<div><h3>I’m already in the Dojo. Do I need to buy Diamonds?</h3><p>No. It’s part of your membership. Log in and it’s there.</p></div>
-<div><h3>If I start free, do I keep my scores?</h3><p>Yes. When you get Diamonds or join the Dojo, all your scores stay, and you get the other 10 keys.</p></div>
-<div><h3>What do I need?</h3><p>An electric guitar, a computer, and a way to plug your guitar into it, like an audio interface.</p></div>
-<div><h3>Can I use more than one computer?</h3><p>Yes. Your scores are saved to your email, so they’re there wherever you sign in.</p></div>
-</div></div>
+<div class="w faq"><h2>FAQ</h2>
+<details><summary>I’m already in the Dojo. Do I need to buy Diamonds?</summary><p>No. Diamonds comes with your Dojo membership at no extra cost. Log in, open Diamonds, and set it up with your email.</p></details>
+<details><summary>If I start free, do I keep my scores?</summary><p>Yes. When you get Diamonds or join the Dojo, all your scores stay, and you get the other 10 keys. Just use the same email.</p></details>
+<details><summary>What do I need to play?</summary><p>An electric guitar, a computer, and a way to plug your guitar into it, like an audio interface.</p></details>
+<details><summary>Can I use more than one computer?</summary><p>Yes. Your scores are saved to your email, so they’re there wherever you sign in.</p></details>
+</div>
 </div><script>
 /* LAUNCH SWITCH: false = the three buy buttons only say "Opens soon" (nothing can be bought here). Set to true on launch day. */
 (function(){var OPEN=false;if(!OPEN)document.querySelectorAll("#dgu-ds .card a.btn").forEach(function(a){a.addEventListener("click",function(e){e.preventDefault();if(a.previousElementSibling)return;var p=document.createElement("p");p.className="say";p.setAttribute("role","status");p.textContent="This opens soon.";a.before(p)})})})();
