@@ -45,6 +45,13 @@ html body{font-family:var(--font)!important}html body *{font-family:inherit!impo
 #ico:hover,#ico.on{background:rgba(24,206,251,.12);border-color:rgba(24,206,251,.35)}#ico.off{color:#8a8178}#ico svg{width:28px;height:22px}
 #ico .tip{position:absolute;left:0;top:calc(100% + 8px);white-space:nowrap;background:#1f1f1f;border:1px solid var(--line);border-radius:8px;padding:7px 12px;font:15px var(--body)!important;color:var(--fg);opacity:0;pointer-events:none;z-index:5}
 #ico:hover .tip{opacity:1}#ico.on .tip{opacity:0}
+.tl{display:flex;align-items:center;gap:10px;justify-self:start}.keyis{position:relative;white-space:nowrap;line-height:1.15}.keyis.up{display:none}.kc{display:flex}.kc>span{display:flex;flex-direction:column;align-items:center;min-width:27px;padding:3px 2px 4px;border-radius:7px;color:#8f867b;transition:background .15s,color .15s}.kc i{font-style:normal;font-size:10.5px;font-weight:500}.kc b{font-size:13px;font-weight:600}.kc small{font-size:.82em}
+.kc .on{background:rgba(24,206,251,.17);color:var(--fg)}.kc .on i,.kc .bs i{color:var(--brand);font-weight:700}.ksh{position:absolute;left:4px;top:calc(100% + 5px);font-size:15px;font-weight:600;color:var(--brand)}@media (min-width:1100px){.kc>span{min-width:33px}}@media (min-width:601px) and (max-width:1099px){.tl{position:relative}.tl .keyis{position:absolute;left:0;top:calc(100% + 6px)}}
+/* results: nothing is lit; in narrow windows the scores need the room, so only the key and the shape are named */
+.kk{display:none;font-size:14px;font-weight:600;color:var(--fg)}#tool:not(:has(#fin[hidden])) .kc .on{background:none;color:#8f867b}#tool:not(:has(#fin[hidden])) .kc .on i,#tool:not(:has(#fin[hidden])) .kc .bs i{color:inherit;font-weight:500}
+@media (min-width:601px) and (max-width:1099px){#tool:not(:has(#fin[hidden])) .tl .keyis{position:static}#tool:not(:has(#fin[hidden])) .tl .kc{display:none}#tool:not(:has(#fin[hidden])) .tl .kk{display:block}#tool:not(:has(#fin[hidden])) .tl .ksh{position:static;display:block;font-size:14px}}
+/* without an interface all chords stand in the top row: the chart then stands upright at the left */
+@media (min-width:601px){#stage{position:relative}#tool:has(#row:not([hidden])) .tl .keyis{display:none}#tool:has(#row:not([hidden])) .keyis.up{display:block;position:absolute;left:0;top:50%;translate:0 -50%}.up .kc{flex-direction:column}.up .kc>span{flex-direction:row;gap:7px;min-width:0;padding:3px 9px 3px 4px}.up .kc i{min-width:17px;text-align:right}.up .ksh{position:static;display:block;margin:0 0 6px 4px}}
 .tog{display:flex;border:1px solid var(--line);border-radius:999px;padding:3px}
 .tog button{border:0;background:none;border-radius:999px;padding:4px 15px;font:600 13px var(--body)!important;color:var(--muted)}
 .tog [aria-pressed=true]{background:var(--brand);color:#001218}.tog [data-m=record][aria-pressed=true]{background:#ff4d4d;color:#fff}
@@ -230,7 +237,10 @@ html body{font-family:var(--font)!important}html body *{font-family:inherit!impo
 @media (max-height:540px){.r7{min-height:34px;margin-bottom:0}.r7 .syncs{padding:6px 16px}}
 @media (max-width:600px){.wu{display:none}#qs:has(.t7) .plays .qo b{white-space:nowrap}}
 @media (max-width:360px){#qs:has(.t7) .plays .qo{padding-left:9px!important;padding-right:8px!important}#qs:has(.t7) .plays .qo:first-child b{font-size:15px}#qs:has(.t7) .plays .p7.no{font-size:11px!important}}
-.nxs.np{display:inline-flex;align-items:center;gap:12px;color:var(--fg);padding:9px 20px}.np svg{width:84px;height:21px;flex:none}.np b{font:700 18px/1.2 'Outfit','DGU Acc',sans-serif;white-space:nowrap}.np[data-part="-1"] b{font:600 15px/1.4 var(--body)!important}
+.ends .new{background:none;border:0;padding:10px 12px;color:#a59c91;font:500 14px var(--body)!important}.ends .new:hover{color:var(--fg)}#qs .qo.nx{box-shadow:inset 0 0 0 2px var(--brand)}
+/* CJ Dec 27: the key beside the interface icon; on phones a row of its own */
+#tool:is(.sync,.fromq) .keyis{visibility:hidden}
+@media (max-width:600px){#tool .top .keyis{display:flex!important}#tool:not(.mem):has(#fin[hidden]) .top{row-gap:6px}}
 
 #bg{position:fixed;inset:0;z-index:0;background:#111;overflow:hidden}#bg i{position:absolute;inset:0;background-position:50% 50%;background-size:cover}
 /* CJ: the center must never be bright, high in contrast or busy: behind the tool the photo is blurred and darker, the outside stays sharp */
@@ -250,7 +260,7 @@ main{position:relative;z-index:1}#pop{z-index:20}.opts:not(.keys,.chords) .qo,.s
 @media (max-width:600px){#tool{padding-bottom:92px!important}}
 @media (max-width:600px){ /* phone: the score goes under the chord, and the page grows instead of overlapping */
  #tool{height:auto;min-height:100dvh}#stage{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;gap:18px;align-content:center}.mid,#res{grid-column:1}#res{grid-row:2}#hear{position:absolute;right:16px;top:144px}#hear .tip{left:auto;right:0;transform:none}#tool:has(#row:not([hidden])) #hear{top:236px}.mid{height:auto}#three{flex-flow:row wrap;justify-content:center;grid-row:1;justify-self:center;gap:6px}#three button{min-width:0;padding:8px 13px}#three svg{width:52px}#three .shp{flex:0 0 100%;margin:0}#three b{font-size:17px}#stage:has(#three:not([hidden])) .mid{grid-row:2}#stage:has(#three:not([hidden])) #res{grid-row:3}#tool:has(#three:not([hidden])) #hear{top:246px}#left{top:auto;right:auto;left:50%;transform:translateX(-50%);bottom:23px;font-size:20px}#say{width:auto;white-space:normal}
- #res{max-width:300px;text-align:center;justify-self:center;min-height:130px}#tool:has(#row:not([hidden])) #res{display:none}.top{grid-template-columns:auto 1fr 48px}.tog{justify-self:center}#over{margin-right:0}#over span{display:none}
+ #res{max-width:300px;text-align:center;justify-self:center;min-height:130px}#tool:has(#row:not([hidden])) #res{display:none}.top{grid-template-columns:48px 1fr 48px;row-gap:12px}.tl{display:contents}.top .keyis{grid-column:1/-1;grid-row:2;justify-self:center;display:flex;align-items:center;gap:12px}.top .ksh{position:static;order:2}.kc>span{min-width:34px}#tool:has(#fin[hidden]) .top .keyis{display:none}.mid{position:relative;width:100%}.keyis.up{display:block;position:absolute;left:0;top:50%;translate:0 -50%}.up .kc{flex-direction:column}.up .kc>span{flex-direction:row;gap:6px;min-width:0;padding:2px 7px 2px 4px}.up .kc i{min-width:15px;text-align:right}.up .ksh{position:static;display:block;margin:0 0 5px 4px;font-size:14px}.tog{justify-self:center}#over{margin-right:0}#over span{display:none}
  #row{grid-column:1/-1;grid-row:2;margin-top:8px;gap:0}#row .qo{width:84px;padding:7px 1px}#row .qo b{font-size:14px;white-space:nowrap}#row .num{font-size:12px}}
 @media (max-width:540px){.opts.big{display:flex;gap:10px}.opts.big .qo{flex:1 1 auto}}
 @media (max-width:600px){#fin .sum{flex-direction:column;gap:14px}#fin ul{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-auto-flow:row;width:100%}}
@@ -266,7 +276,7 @@ main{position:relative;z-index:1}#pop{z-index:20}.opts:not(.keys,.chords) .qo,.s
 </script>
 <main id="qs"></main>
 <main id="tool" hidden><div id="glow" aria-hidden="true"></div>
- <div class="top"><div class="tl"><button type="button" id="ico" aria-label="Interface"></button><button type="button" id="hear" class="pl" aria-label="Hear the chords" aria-pressed="false"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m11.9 12.1 4.514-4.514M20.1 2.3a1 1 0 0 0-1.4 0l-1.114 1.114A2 2 0 0 0 17 4.828v1.344a2 2 0 0 1-.586 1.414A2 2 0 0 1 17.828 7h1.344a2 2 0 0 0 1.414-.586L21.7 5.3a1 1 0 0 0 0-1.4zM6 16l2 2M8.23 9.85A3 3 0 0 1 11 8a5 5 0 0 1 5 5 3 3 0 0 1-1.85 2.77l-.92.38A2 2 0 0 0 12 18a4 4 0 0 1-4 4 6 6 0 0 1-6-6 4 4 0 0 1 4-4 2 2 0 0 0 1.85-1.23z"/></svg><span class="tip">Hear the chords</span></button></div>
+ <div class="top"><div class="tl"><button type="button" id="ico" aria-label="Interface"></button><button type="button" id="hear" class="pl" aria-label="Hear the chords" aria-pressed="false"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m11.9 12.1 4.514-4.514M20.1 2.3a1 1 0 0 0-1.4 0l-1.114 1.114A2 2 0 0 0 17 4.828v1.344a2 2 0 0 1-.586 1.414A2 2 0 0 1 17.828 7h1.344a2 2 0 0 0 1.414-.586L21.7 5.3a1 1 0 0 0 0-1.4zM6 16l2 2M8.23 9.85A3 3 0 0 1 11 8a5 5 0 0 1 5 5 3 3 0 0 1-1.85 2.77l-.92.38A2 2 0 0 0 12 18a4 4 0 0 1-4 4 6 6 0 0 1-6-6 4 4 0 0 1 4-4 2 2 0 0 0 1.85-1.23z"/></svg><span class="tip">Hear the chords</span></button><div class="keyis"></div></div>
   <div class="tog" id="tog" role="group" aria-label="Mode"><button type="button" data-m="practice">Practice</button><button type="button" data-m="record">Audition</button></div><button type="button" id="over" aria-label="Start Over"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 1 0 1.8-4.1M2.2 1.6v3.2h3.2"/></svg><span>Start Over</span></button><div id="row" role="group" aria-label="Chords" hidden></div></div>
  <div id="capo" class="pl" hidden></div>
  <button type="button" id="pz" hidden></button>
@@ -570,7 +580,7 @@ function clickTrack(bpm,beats){ // a count-in bar and a click on every beat, bea
 function drawPair(it,qt){
   const pr=it.pr, B=it.beat, q=Math.max(0,qt-PLAY_OFFSET), beatN=Math.floor(q/B), bar=Math.floor(beatN/4), bib=beatN%4, n=pr.bars.length, i=Math.min(bar-1,n), end=i>=n;
   setBar(qt/audEnd(it)); const key=`d${bar}|${end?0:bib}`; if(key===lastKey) return; lastKey=key;
-  $('chart').classList.remove('off'); setStatus('');
+  $('chart').classList.remove('off'); setStatus(''); if(DGU3.on.chord) DGU3.on.chord(i<0?null:end||i%2===0?'1':pr.bars[i][0].n);
   const side=i<0?-1:end?0:i%2, L=Math.min(Math.max(0,i-i%2),n-2), isNew=i<0||(!end&&i%8===0), swap=side===0&&isNew&&i>0&&bib===0; // the next chord on the right shows a bar before it is played
   const col=(s,c)=>{ const on=side===s, nm=lab(settings.useNums?c:LN(c)), dg=rpaDg?rpaDg(s,0,c):null, t=rpaTag&&!end&&i>=0?rpaTag(0,on?i:i-1,0):null;
     return `<div class="pc${on?' on':''}${s&&end?' fadeout':''}${s&&swap?' fadein':''}">${t?`<span class="tag ${t.cls}">${t.txt}</span>`:''}<div class="pn">${on&&bib===0?hitCh(nm,q-beatN*B):nm}</div><div class="pb">${on?bib+1:''}</div>${dg?`<span class="dg">${dg}</span>`:''}</div>`; };
@@ -634,6 +644,7 @@ function drawPlay(it,qt){ if(it.pr.pair) return drawPair(it,qt);
   const slot=bar>=1&&bar<lastBar?(bar-1)%4:-1;
   const key=`p${S.cur}|${Math.min(bar,lastBar)}|${gone?0:bib}|${ending?2:tEnd>=0?1:0}`;
   if(key===lastKey) return; lastKey=key;
+  if(window.DGU3&&DGU3.on.chord) DGU3.on.chord(bar>=lastBar?pr.dia:slot<0?null:(pr.bars[slot].filter(c=>c.at<=bib).pop()||{}).n);
   setProgress('Play along',it.i+1,it.of);
   const keyOn = !pr.noKey && !(pr.keyOff && bar>=pr.keyOff);
   const countOn = !(pr.countOff && bar>=pr.countOff);
@@ -3721,6 +3732,15 @@ function ask(id) {
   swap = false; stop(); which = false; $('pop').hidden = true; Object.assign(A, { done: false, sec: P.sec, key: P.key, inv: P.inv, i: P.i, part: P.part, min: mins, mode: P.mode, picks: id === 'sec' ? [] : P.picks.slice() });
   at = Math.max(0, live().findIndex(s => s.id === id)); $('tool').hidden = true; $('qs').hidden = false; draw();
 }
+/* CJ Dec 27: "put a very small 1 through 7 key numbers, and then show with every chord, so if it's the 1 and 6 minor, highlight those key areas so there's a visual of where in the key these chords are placed",
+   and with triads "whether it's the A, the C, or the E shape". On top beside the interface icon; on phones upright, left of the diagram.
+   The names are the real key's, also with a capo. An inversion lights its chord and marks the bass note's number. */
+function keyLine(c) { // c = the chord on screen, none: nothing is lit
+  const sc = [0, 2, 4, 5, 7, 9, 11].map(x => (P.key + x) % 12), deg = n => sc.indexOf((rootPc(n) + st.capo) % 12), on = c ? (c.pair || [c.name]).map(deg) : [], sl = c && !c.pair && /\/([A-G][#b]?)$/.exec(c.name), bs = sl ? deg(sl[1]) : -1, Q = ['', 'm', 'm', '', '', 'm', '°'];
+  const h = `<span class="kk">Key of ${keyHTML(KEYS[P.key])}</span>` + (P.sec === 'triad' ? `<span class="ksh">${INVS_W[P.inv]}</span>` : '') + `<span class="kc" role="img" aria-label="Key of ${esc(KEYS[P.key].replace('b', ' flat'))}${on.length ? ', chord ' + on.map(d => d + 1 + Q[d]).join(' and ') : ''}">` + sc.map((pc, d) => `<span class="${on.includes(d) ? 'on' : d === bs ? 'bs' : ''}"><i>${d + 1}${Q[d]}</i><b>${tight(keyHTML(SND[pc]))}${Q[d] ? `<small>${Q[d]}</small>` : ''}</b></span>`).join('') + '</span>';
+  document.querySelectorAll('.keyis').forEach(e => { e.innerHTML = h; });
+}
+const nextShape = () => `Next: ${INVS_W[(P.inv + 1) % 3]}`; // CJ Dec 27: "Instead of next section, they don't know what that means. Be more specific."
 const lastLine = () => tight(`Key of ${keyHTML(KEYS[P.key])} · ${P.sec === 'anchor' ? 'Open Chords' : 'Triads'}`); // CJ Dec 26: only these two; the rest is asked again
 // CJ Dec 26: the numbers in the dots are fingers: a hand and a chord with the same numbers. Shown once ever on a device, after all the questions, right before the tool starts
 const HANDKEY = 'dgu-fingers2'; let hand = true; try { hand = !localStorage.getItem(HANDKEY); } catch (e) {}
@@ -3755,6 +3775,7 @@ function draw() {
     ${at && s.id !== 'i' && !mine ? '<button type="button" class="back">‹ Back</button>' : ''}`;
   if (stream && !nomicNow && !which && (s.id === 'sec' || s.id === 'mode' || s.id === 'part')) $('qs').insertAdjacentHTML('beforeend', '<button type="button" class="syncs"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.300-4L4 8.700M4 4v4.700h4.700M4 13a8 8 0 0 0 14.300 4l1.700-1.700M20 20v-4.700h-4.700"/></svg>' + (synced ? 'Synced' : window.DGU3.CAL != null ? 'Sync again' : 'Sync your guitar') + '</button>'); synced = false;
   if (s.id === 'part' && !nomicNow) { $('qs').querySelector('h2').insertAdjacentHTML('afterend', '<div class="r7"><p class="t7">&nbsp;</p></div>'); { const y = $('qs').querySelector('.syncs'); if (y) $('qs').querySelector('.r7').append(y); } $('qs').querySelectorAll('.qo').forEach(b => b.insertAdjacentHTML('beforeend', '<span class="p7">&nbsp;</span>')); show7(); }
+  if (s.id === 'part') { const n = addNext; addNext = -1; const q = n > 0 && $('qs').querySelectorAll('.qo')[n]; if (q) q.classList.add('nx'); }
   if (s.id === 'i') picked(); scrollTo(0, 0);
 }
 const picked = () => { $('qs').querySelectorAll('.qo').forEach(b => b.setAttribute('aria-pressed', String(A.picks.includes(+b.dataset.v)))); $('qs').querySelector('.go').disabled = !A.picks.length; };
@@ -3885,6 +3906,9 @@ function buttons() {
 }
 const PAUSED = `<b>Paused</b><span>${matchMedia('(hover:none)').matches ? 'Tap to keep going' : 'Press the space bar to keep going'}</span>`; // CJ Dec 27: Space pauses Practice and Audition. The day's audition on the leaderboards page is played in one go (window.DGU_DAILY)
 D.on.resumed = () => buttons();
+// CJ Dec 27: the whole key, very small, beside the interface icon (keyLine in ui.js, as in Steps 1 and 2); the chord that is playing is lit. A triad has two names; only the one being played is lit
+let lit3 = ''; function light(n) { const id = [n, P.key, P.sec, P.inv].join(); if (id === lit3) return; lit3 = id; let c = null; if (n) { const l = listFor(P.sec); if (P.sec === 'triad') { const m = { '1/3': '1', '5/7': '5' }[n] || n, i = PAIRN.findIndex(p => p.includes(m)); c = i < 0 ? null : { pair: [l[i].pair[PAIRN[i].indexOf(m)]] }; } else c = l[NUMS.indexOf(n)]; } keyLine(c); }
+D.on.chord = light;
 // CJ Dec 27: "show a cumulative score that's changing with every chord that's being registered while the play alongs are going"
 let soFar = null; setInterval(() => { const s = playing() && !nomicNow && !$('tool').classList.contains('mem') ? D.so() : null, v = s ? s.v : null; if (v === soFar) return; soFar = v; $('run').innerHTML = v == null ? '' : `${v}<small>%</small>`; if (v != null) { $('run').style.color = scol(v); again($('run'), 'in'); } }, 120);
 const intro = (h, t, c) => { $('intro').innerHTML = `<b>${h}</b><span>${t}</span>`; $('intro').className = c || ''; $('tool').classList.add('wait'); $('intro').hidden = false; };
@@ -3892,7 +3916,7 @@ const introEnd = () => { $('intro').hidden = true; $('intro').className = ''; $(
 function stop() { clearTimeout(introT); introEnd(); recall.stop(); D.stop(); note(''); $('pz').hidden = true; $('tool').classList.remove('sync', 'end'); }
 let same = false; // true = the same play-along again, false = another one of this section
 function start(keepIt = true) {
-  stop(); D.audio(); same = keepIt && D.pr != null && D.chosen === P.part; D.chosen = P.part; D.set({ key: P.key, sec: P.sec, inv: P.inv, part: P.part }); if (rec()) D.demo = false; spellKey(P.key);
+  stop(); D.audio(); same = keepIt && D.pr != null && D.chosen === P.part; D.chosen = P.part; D.set({ key: P.key, sec: P.sec, inv: P.inv, part: P.part }); if (rec()) D.demo = false; spellKey(P.key); lit3 = ''; light(null);
   $('fin').hidden = true; $('stage').hidden = false; glow('var(--brand)'); buttons();
   // CJ Dec 27: "make sure before the play along starts for the audition or for the practice that they sync their guitar. But once they sync, they don't have to do it again": kept per input on this device ('dgu-sync'), for Steps 3 and 4, every key and the leaderboards' audition
   if (!nomicNow && D.CAL == null) return sync();
@@ -3921,11 +3945,11 @@ setInterval(() => { if (!playing() || rec() || nomicNow) return; let c = false; 
 // ---------- the results ----------
 const PN = STEP === 4 ? [['timing', 'Timing'], ['notes', 'Memory'], ['pitch', 'Pitch'], ['sustain', 'Sustain'], ['clean', 'Clean sound']] : [['timing', 'Timing'], ['notes', 'Right notes'], ['pitch', 'Pitch'], ['sustain', 'Sustain'], ['clean', 'Clean sound']];
 const strip = c => `<span class="strip" aria-hidden="true"><u style="left:${c.zone[0].toFixed(1)}%;width:${(c.zone[1] - c.zone[0]).toFixed(1)}%"></u><s style="left:${c.one.toFixed(1)}%"></s>${c.dots.map(d => `<i class="${d.r}" style="left:${Math.max(4, Math.min(96, d.x)).toFixed(1)}%"></i>`).join('')}</span>`;
-// CJ Dec 27: "they need to have the option to go to next progression, or show them the picture of what the next progression would be": the picture from "Which play-along?". After the last one: all 7, with their percentages
-const nextPart = () => { if (!rec() || window.DGU_DAILY) return ''; const i = P.part + 1, p = D.PARTS[i]; return p ? `<button type="button" class="nxs np" data-part="${i}" aria-label="Next play-along: ${esc(p.label)}"><span>Next</span>${partPic(p, i)}<b>${esc(p.label)}</b></button>` : '<button type="button" class="nxs np" data-part="-1"><b>See all 7 play-alongs</b></button>'; };
+// CJ Dec 27: "The next play along needs to go to the next section that adds an additional chord ... Maybe the button should say add a chord." / "When it says add a chord, just send them back to the 7 play along options." The next one is marked there (Claude's idea)
+let addNext = -1; const nextPart = () => !rec() || window.DGU_DAILY ? '' : `<button type="button" class="nxs np">${P.part + 1 < D.PARTS.length ? 'Add a chord' : 'See all 7 play-alongs'}</button>`;
 function finished() {
-  D.on.now = null; const r = nomicNow ? null : D.result(); last = r; $('stage').hidden = true; note(''); $('tool').classList.add('end');
-  const ends = `<div class="ends"><button type="button" class="go">Go again</button>${nextPart()}${many() ? '<button type="button" class="nxs new">Same chords, new order</button>' : ''}${r && r.rec && !r.none ? '<button type="button" class="nxs lb"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M6 3.500v17l14-8.500z"/></svg><span>Listen back</span></button>' : ''}</div>`;
+  light(null); const r = nomicNow ? null : D.result(); last = r; $('stage').hidden = true; note(''); $('tool').classList.add('end');
+  const ends = `<div class="ends"><button type="button" class="go">Go again</button>${nextPart()}${r && r.rec && !r.none ? '<button type="button" class="nxs lb"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M6 3.500v17l14-8.500z"/></svg><span>Listen back</span></button>' : ''}${many() ? '<button type="button" class="new">Same chords, new order</button>' : ''}</div>`;
   if (!r) { $('fin').innerHTML = `<div class="work">${rec() ? 'You played it all the way through.' : 'You kept it going to the end.'}</div>${ends}`; return celebrate(praise(80)); }
   if (r.none) { $('fin').hidden = false; $('fin').innerHTML = `<div class="work">No strums were heard. Check that your guitar comes through your ${kind === 'mic' ? 'mic' : 'interface'}.</div>${ends}`; return; }
   const C = r.chords, hl = hilo(C.map(c => c.score)), nm = c => tight(chordHTML(D.LETTER()[c.n])), S = PN.filter(([k]) => r[k] != null);
@@ -3944,7 +3968,7 @@ function send(r) { // to the dashboard of a signed-in student. Triads go as pair
 }
 $('fin').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; b.blur();
   if (b.classList.contains('lb')) return D.listen(n => { const on = n != null; b.querySelector('span').textContent = on ? 'Stop' : 'Listen back'; b.querySelector('path').setAttribute('d', on ? 'M5 5h14v14H5z' : 'M6 3.500v17l14-8.500z'); $('fin').querySelectorAll('li').forEach(l => l.classList.toggle('now', on && l.dataset.n === n)); });
-  if (b.dataset.part) { if (+b.dataset.part < 0) return ask('part'); P.part = A.part = +b.dataset.part; remember(); return start(false); }
+  if (b.classList.contains('np')) { addNext = P.part + 1; return ask('part'); }
   if ('sync' in b.dataset) return syncOnly ? sync(true) : start(); if (b.classList.contains('go')) start(); else if (b.classList.contains('new')) start(false); });
 function pause() { if (window.DGU_DAILY) return; if (STEP === 4 && !rec()) return recall.pause(); if (!playing()) return; D.pause(); buttons(); }
 $('pz').onclick = pause;
@@ -4185,9 +4209,9 @@ function run() { const f = () => { if (!R) return; if (R.off) return tick = requ
   tick = requestAnimationFrame(f); }; tick = requestAnimationFrame(f); }
 const btns = l => { $('mbtn').innerHTML = l.map(([k, t, c]) => `<button type="button" class="${c || 'nxs'}" data-k="${k}">${t}</button>`).join(''); };
 function next() {
-  const me = R, c = R.same || pick(); R.same = null; R.t0 = null; R.c = c; R.shown = false; R.tries = 0; R.almost = false; $('name').innerHTML = '&nbsp;'; $('mb').classList.remove('on'); say(''); btns([]); $('name').className = ''; glow('var(--brand)'); H.cb = null; H.rec = null; H.on = !nomicNow;
+  const me = R, c = R.same || pick(); R.same = null; R.t0 = null; R.c = c; R.shown = false; R.tries = 0; R.almost = false; $('name').innerHTML = '&nbsp;'; light(null); $('mb').classList.remove('on'); say(''); btns([]); $('name').className = ''; glow('var(--brand)'); H.cb = null; H.rec = null; H.on = !nomicNow;
   let quiet = 0, waited = 0; const go = () => { if (R !== me) return; waited += 50; quiet = nomicNow || H.rms < .012 ? quiet + 50 : 0; if ((quiet < 100 || waited < 250) && waited < 600) return timer = setTimeout(go, 50);
-    P.i = c.i; CUR = listFor(P.sec)[c.i]; spellKey(P.key); $('name').innerHTML = nm(c.n); again($('name'), 'in'); say(nomicNow ? 'Play it from memory' : 'Strum it'); btns([['show', 'Show me', nomicNow ? 'go' : 'nxs']]); H.rec = null; H.cb = nomicNow ? null : heard; H.on = !nomicNow; R.t0 = performance.now(); }; timer = setTimeout(go, 50);
+    P.i = c.i; CUR = listFor(P.sec)[c.i]; spellKey(P.key); $('name').innerHTML = nm(c.n); light(c.n); again($('name'), 'in'); say(nomicNow ? 'Play it from memory' : 'Strum it'); btns([['show', 'Show me', nomicNow ? 'go' : 'nxs']]); H.rec = null; H.cb = nomicNow ? null : heard; H.on = !nomicNow; R.t0 = performance.now(); }; timer = setTimeout(go, 50);
 }
 function show(t, marks) { // a miss: the diagram, and the chord is played with it once
   R.shown = true; R.c.res.push({ v: 0 }); R.tries = 0; setMarks(marks || {}); $('board').classList.remove('hit'); $('mb').classList.add('on'); say(t); btns(nomicNow ? [['yes', 'I knew it', 'go'], ['no', 'I missed it']] : []); if (nomicNow) R.c.res.pop(); glow('var(--warn)');
