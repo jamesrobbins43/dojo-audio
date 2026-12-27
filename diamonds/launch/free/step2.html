@@ -989,10 +989,14 @@ function analyze(x, sr) {
 const LS = 'dgu-s2-simple';
 const SITE = true; // true on dontgiveup.pro, false on the review link
 const tight = h => h.replace(/A<span class="acc">/g, 'A<span class="acc a">');
+/* CJ Dec 27: "part of this program is to have a low-high strategy ... Triads that fall below the 5th fret we're not going to use": every key has ONE triad shape, nobody picks it.
+   A flat, A, B = C shape; C, D flat, D, E flat, E = E shape; F, G flat = A shape. G and B flat weren't named: C shape for now. Lowest fret in the table: 5 (D in the key of G). */
+const SHAPE = [2, 2, 2, 2, 2, 0, 0, 1, 1, 1, 1, 1]; // by key, from C up: 0 = A, 1 = C, 2 = E shape
+Object.defineProperty(P, 'inv', { get: () => SHAPE[P.key], set() {}, enumerable: true });
 P.picks = []; P.tst = 'worship'; P.set = 1; // CJ Dec 25: the course only uses worship style open chords and worship style triads, triads only on the highest three strings (G, B, High E)
 let seen = false, lastKind = '', mic = '', nomic = false;
 try { const s = JSON.parse(localStorage.getItem(LS) || 'null') || JSON.parse(localStorage.getItem('dgu-course') || 'null');
-  if (s && COURSE[s.key]) { seen = !!s.seen; mic = s.mic || ''; lastKind = s.kind || ''; nomic = !!s.nomic; P.key = s.key; P.sec = s.sec === 'triad' ? 'triad' : 'anchor'; P.inv = s.tst !== 'std' && s.inv >= 0 && s.inv < 3 ? s.inv : 0; P.i = s.i >= 0 && s.i < listFor(P.sec).length ? s.i : 0; if (Array.isArray(s.picks)) P.picks = s.picks.filter(i => i >= 0 && i < listFor(P.sec).length); if (s.mode === 'record') P.mode = 'record'; } } catch (e) {}
+  if (s && COURSE[s.key]) { seen = !!s.seen; mic = s.mic || ''; lastKind = s.kind || ''; nomic = !!s.nomic; P.key = s.key; P.sec = s.sec === 'triad' ? 'triad' : 'anchor'; P.i = s.i >= 0 && s.i < listFor(P.sec).length ? s.i : 0; if (Array.isArray(s.picks)) P.picks = s.picks.filter(i => i >= 0 && i < listFor(P.sec).length); if (s.mode === 'record') P.mode = 'record'; } } catch (e) {}
 /* CJ Dec 27: "give everybody the ability to sign up in the key of G for free. And they can do the entire program in the key of G" ... "Let's make the key of C free as well."
    The page sets window.DGU_FREE = ['G', 'C']: only those keys can be played, the others show a lock and open the promo page. Without it nothing changes. */
 const FREE = (() => { let l = null; try { l = window.DGU_FREE || window.parent.DGU_FREE; } catch (e) {} l = Array.isArray(l) ? l.map(n => KEYS.indexOf(n)).filter(k => k >= 0) : []; return l.length ? l : null; })(), locked = k => !!FREE && !FREE.includes(+k);
@@ -1078,7 +1082,7 @@ document.addEventListener('pointerdown', wake, true); document.addEventListener(
 
 // ---------- the questions ----------
 const A = {}, ORDER = [9, 10, 11, 0, 1, 2, 3, 4, 5, 6, 7, 8]; // keys start at A
-const tri = () => A.sec === 'triad', pick0 = o => ({ sec: A.sec, key: A.key, inv: A.inv || 0, ...o });
+const tri = () => A.sec === 'triad', pick0 = o => ({ sec: A.sec, key: A.key, ...o });
 // CJ Dec 25: one row in key order, each with its number; 1/3 sits by the 3 and 5/7 comes last, where their bass notes fall
 // CJ Dec 26: the two names of a triad have no slash (it looks like a bass note): a wide space, and their numbers small above the big name
 const said = c => c.pair ? c.pair.map(chordHTML).join(' or ') : nameHTML(c), PAIRN = [['1', '6m'], ['4', '2m'], ['5', '3m']];
@@ -1132,9 +1136,9 @@ let allKeys = false;
 const myKeys = () => { if (FREE) return []; try { const k = window.dguStudent.who().keys, N = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B']; return Array.isArray(k) ? ORDER.filter(i => k.includes(N[i])) : []; } catch (e) { return []; } };
 const few = () => !allKeys && myKeys().length > 0;
 const STEPS = [
-  { id: 'sec', q: 'Which chords?', cls: 'big', opts: () => [['anchor', 'Open Chords', '', icon(COURSE[7].anchor[0], 94)], ['triad', 'Triads', '', as({ key: 2, sec: 'triad', inv: 2 }, () => icon(listFor('triad')[0], 94, true))]] },
+  { id: 'sec', q: 'Which chords?', cls: 'big', opts: () => [['anchor', 'Open Chords', '', icon(COURSE[7].anchor[0], 94)], ['triad', 'Triads', '', as({ key: 2, sec: 'triad' }, () => icon(listFor('triad')[0], 94, true))]] },
   { id: 'key', q: 'Which key?', cls: () => 'keys' + (few() ? ' mine' : ''), opts: () => (few() ? myKeys() : ORDER).map(k => [k, keyHTML(KEYS[k]), !tri() && capoOf(k) ? `${KEYS[COURSE[k].shapeKey]} capo ${capoOf(k)}` : '', '']) }, // no pictures on the keys (CJ Dec 25)
-  { id: 'inv', q: 'Which shape?', when: tri, opts: () => INVS_W.map((t, i) => [i, t, '', diagram(pick0({ inv: i }), 0, 98)]) },
+  { id: 'inv', q: 'Which shape?', when: () => false, opts: () => [] }, // never asked anymore; the Daily Audition's build (mkdaily.py) looks this entry up by its id
   { id: 'mic', q: 'Where is your guitar plugged in?', cls: 'big', when: () => !stream && !nomicNow, opts: () => micOpts(46) },
   // CJ Dec 26: Practice or Audition is chosen before the chords. Practice = pick the chords to work on, Audition = the whole key
   { id: 'mode', q: 'Practice or Audition?', cls: 'big', when: () => !nomicNow, opts: () => [['practice', 'Practice', 'Work on your chords', PIC2.practice], ['record', 'Audition', 'Every chord twice, scored', PIC2.record]] },
@@ -1151,7 +1155,7 @@ const live = () => STEPS.filter(s => !s.when || s.when()), val = v => typeof v =
 const KEYBTN = '<button type="button" class="nxs ck">Change key</button>';
 function changeKey() { ask('key'); swap = A.done = true; }
 function ask(id) {
-  swap = false; stop(); which = false; $('pop').hidden = true; Object.assign(A, { done: false, sec: P.sec, key: P.key, inv: P.inv, i: P.i, min: mins, mode: P.mode, picks: id === 'sec' ? [] : P.picks.slice() });
+  swap = false; stop(); which = false; $('pop').hidden = true; Object.assign(A, { done: false, sec: P.sec, key: P.key, i: P.i, min: mins, mode: P.mode, picks: id === 'sec' ? [] : P.picks.slice() });
   at = Math.max(0, live().findIndex(s => s.id === id)); $('tool').hidden = true; $('qs').hidden = false; draw();
 }
 /* CJ Dec 27: "put a very small 1 through 7 key numbers, and then show with every chord, so if it's the 1 and 6 minor, highlight those key areas so there's a visual of where in the key these chords are placed",
@@ -1162,7 +1166,6 @@ function keyLine(c) { // c = the chord on screen, none: nothing is lit
   const h = `<span class="kk">Key of ${keyHTML(KEYS[P.key])}</span>` + (P.sec === 'triad' ? `<span class="ksh">${INVS_W[P.inv]}</span>` : '') + `<span class="kc" role="img" aria-label="Key of ${esc(KEYS[P.key].replace('b', ' flat'))}${on.length ? ', chord ' + on.map(d => d + 1 + Q[d]).join(' and ') : ''}">` + sc.map((pc, d) => `<span class="${on.includes(d) ? 'on' : d === bs ? 'bs' : ''}"><i>${d + 1}${Q[d]}</i><b>${tight(keyHTML(SND[pc]))}${Q[d] ? `<small>${Q[d]}</small>` : ''}</b></span>`).join('') + '</span>';
   document.querySelectorAll('.keyis').forEach(e => { e.innerHTML = h; });
 }
-const nextShape = () => `Next: ${INVS_W[(P.inv + 1) % 3]}`; // CJ Dec 27: "Instead of next section, they don't know what that means. Be more specific."
 const lastLine = () => tight(`Key of ${keyHTML(KEYS[P.key])} · ${P.sec === 'anchor' ? 'Open Chords' : 'Triads'}`); // CJ Dec 26: only these two; the rest is asked again
 // CJ Dec 26: the numbers in the dots are fingers: a hand and a chord with the same numbers. Shown once ever on a device, after all the questions, right before the tool starts
 const HANDKEY = 'dgu-fingers2'; let hand = true; try { hand = !localStorage.getItem(HANDKEY); } catch (e) {}
@@ -1190,7 +1193,7 @@ function draw() {
   const was = s.id === 'mic' ? micWas() : String(A[s.id]), mine = s.id === 'key' && at > 0 && myKeys().length % 12 > 0;
   $('qs').innerHTML = `<h2>${s.id === 'mic' && which ? 'Which interface?' : val(s.q)}</h2>
     <div class="opts ${val(s.cls) || ''}">${s.opts().map(([v, l, d, pic, n]) => `<button type="button" class="qo${seen && String(v) === was ? ' was' : ''}${s.id === 'key' && locked(v) ? ' lk' : ''}" data-v="${esc(v)}"${s.id === 'key' && locked(v) ? ` aria-label="${esc(KEYS[v].replace('b', ' flat'))}, locked. See the full course"` : ''}>${s.id === 'key' && locked(v) ? LOCK : ''}${pic ? `<span class="pic">${pic}</span>` : ''}<span class="t">${n ? `<i class="num">${n}</i>` : ''}<b>${s.id === 'key' || s.id === 'i' ? tight(l) : esc(l)}</b>${d ? `<small>${esc(d)}</small>` : ''}</span></button>`).join('')}</div>
-    ${at === 0 && seen ? `<button type="button" class="same">${P.sec === 'triad' ? as({ key: 2, sec: 'triad', inv: 2 }, () => icon(listFor('triad')[0], 44, true)) : icon(COURSE[7].anchor[0], 44)}<span><b>Same as last time</b><small>${lastLine()}</small></span></button>` : ''}
+    ${at === 0 && seen ? `<button type="button" class="same">${P.sec === 'triad' ? as({ key: 2, sec: 'triad' }, () => icon(listFor('triad')[0], 44, true)) : icon(COURSE[7].anchor[0], 44)}<span><b>Same as last time</b><small>${lastLine()}</small></span></button>` : ''}
     ${s.id === 'i' ? `<div class="ends"><button type="button" class="back">‹ Back</button><button type="button" class="go">Next</button><button type="button" class="nxs all">All chords</button></div>` : ''}
     ${mine ? `<div class="ends"><button type="button" class="back">‹ Back</button><button type="button" class="nxs allk">${allKeys ? 'My keys' : 'All keys'}</button></div>` : ''}
     ${s.id === 'mic' && micMsg ? `<p class="msg" role="alert">${micMsg}</p>` : ''}
@@ -1240,7 +1243,7 @@ async function pickMic(v) {
 }
 function finish() {
   if (A.picks.length || A.key !== P.key || A.sec !== P.sec) P.picks = A.picks.slice();
-  P.key = A.key; P.sec = A.sec; if (A.sec === 'triad') P.inv = A.inv; mins = A.min || mins; try { localStorage.setItem(LS + '-min', mins); } catch (e) {} only = null; P.i = 0; if (P.i >= listFor(P.sec).length) P.i = 0;
+  P.key = A.key; P.sec = A.sec; mins = A.min || mins; try { localStorage.setItem(LS + '-min', mins); } catch (e) {} only = null; P.i = 0; if (P.i >= listFor(P.sec).length) P.i = 0;
   const m = live().findIndex(s => s.id === 'mic'); if (m >= 0) { at = m; return draw(); } // still no input
   const x = live().findIndex(s => s.id === 'fx'); if (x >= 0) { at = x; return draw(); }
   if (hand) return drawHand();
