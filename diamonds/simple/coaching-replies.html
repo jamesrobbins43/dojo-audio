@@ -2204,10 +2204,12 @@ function meters(pk) {
   const m = Math.max(...picked().map(i => pk[i] || 0)); set($('#lv i'), m); if (R) { if (m >= .985) R.hot = true; const t = $('.rt'); if (t) t.textContent = two((performance.now() - R.t0) / 1000); }
 }
 const needLogin = () => { state = 'login'; say = ''; draw(); };
+// the email's link opens its student: ...#r=<id> (this page sits in a frame, so the address is the outer page's)
+let linked = ''; const asked = () => { let h = ''; try { h = parent.location.hash; } catch (e) {} const id = (h.match(/^#r=([\w-]{1,80})$/) || [])[1] || ''; return id === linked ? '' : id; };
 async function load(first) {
   if (R || busy) return; let l; try { l = await src.list(); } catch (e) { if (e.login) return needLogin(); if (first) { state = 'off'; draw(); } return; }
   if (R || busy) return; l = l.filter(q => q && q.id); const same = JSON.stringify(l) === JSON.stringify(items); if (same && !first && state === 'on') return;
-  items = l; state = 'on'; if (!cur()) { sel = (waiting()[0] || answered()[0] || {}).id || ''; freeUrls(); redo = ''; }
+  items = l; state = 'on'; const ask = asked(); if (ask && items.some(q => q.id === ask)) { sel = ask; linked = ask; freeUrls(); redo = ''; } if (!cur()) { sel = (waiting()[0] || answered()[0] || {}).id || ''; freeUrls(); redo = ''; }
   if (first || !(P || document.activeElement && document.activeElement.tagName === 'TEXTAREA')) draw(); warm();
 }
 function warm() { const x = cur(); if (!x) return; urlFor('audio').catch(() => {}); if (x.ask) urlFor('ask').catch(() => {}); }
