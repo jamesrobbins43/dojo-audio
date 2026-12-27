@@ -1188,7 +1188,11 @@ const r=strumNear(x,ctx.sampleRate,pre,ea,lb,-s16-.015,.05); return r?{d:r.t-pre
    Late (CJ): 10 ms grace, then drops gently near the beat and faster later, 0 at 1 & (an 8th late):
    100*(1-(e^(3x)-1)/(e^3-1)), x = (lateness - 10 ms) / (an 8th - 10 ms). At 72 bpm: 1 e = 83, 1 & = 0. Early (CJ: ends before the last 16th): same curve
    shape squeezed into two 16ths: 100 at 4 a, 82 at 4 &, 0 at 4 e (three 16ths early). One rule for rakes and quick strums. CJ: late side has a 10 ms grace, then the drop (0 at 1 &). */
-const tscEnd=(d,s16)=>{ if(d==null) return 0; const q=2*s16, x=d>.01?(d-.01)/(q-.01):d<-s16?(-s16-d)/(2*s16):0; if(x<=0) return 100; if(x>=1) return 0; return Math.max(0,Math.min(100,Math.round(100*(1-(Math.exp(3*x)-1)/(Math.exp(3)-1))))); };
+/* CJ Dec 27 2026, "make it harder to get 100% on timing": 100 only from 15 ms before the beat to 5 ms after it */
+const full=v=>v>99.999?100:Math.min(99,Math.round(v)); /* 100 only when everything in it was 100 */
+const tscEnd=(d,s16)=>{ if(d==null) return 0; const c=x=>x<=0?0:x>=1?1:(Math.exp(3*x)-1)/(Math.exp(3)-1); let l=0;
+  if(d>.005){ const x=Math.min(1,(d-.005)/(2*s16-.005)); l=.12*x+.88*c(x); } else if(d<-.015) l=.04*Math.min(1,(-d-.015)/(s16-.015))+.96*c((-s16-d)/(2*s16));
+  return Math.max(0,Math.min(100,Math.round(100*(1-l)))); };
 /* search window for each change: up to 4 16ths before (a rake ending 3 16ths early starts up to 4 early) and an 8th after,
    but never past halfway to the next or previous change, so a neighbor's strum isn't taken */
 const winOf=(E,i)=>{ const e=E[i], s16=((S.items[e.ii]||{}).beat||.8)/4, pe=E[i-1], ne=E[i+1], gp=pe&&pe.ii===e.ii?e.t-pe.t:9, gn=ne&&ne.ii===e.ii?ne.t-e.t:9;
@@ -1225,7 +1229,7 @@ live(e);
 function score(list){
 const k=r=>list.filter(e=>e.r===r).length, g=k('good'), c=k('close'), o=k('off'), m=k('miss');
 const ds=list.filter(e=>e.d!=null&&e.r!=='off').map(e=>e.d), mean=ds.length?ds.reduce((a,b)=>a+b,0)/ds.length:0;
-return {g,c,o,m,n:list.length,pc:list.length?Math.round(list.reduce((a,e)=>a+(e.sc||0),0)/list.length):0,mean};
+return {g,c,o,m,n:list.length,pc:list.length?full(list.reduce((a,e)=>a+(e.sc||0),0)/list.length):0,mean};
 }
 const lean=ms=>Math.abs(ms)<15?'Locked in':ms<0?`Rushing ${Math.round(-ms)} ms`:`Dragging ${Math.round(ms)} ms`;
 rpaTag=(pass,si,ci)=>{ if(!RS.rec||!R||R.S!==S) return null; const t=R.tagNow; return t&&t.e.ii===S.cur&&t.e.si===si&&t.e.ci===ci?t:null; };
@@ -1790,7 +1794,7 @@ const pclamp=v=>Math.max(0,Math.min(100,Math.round(v)));
    Clean acoustic strums measure about -28 to -9, so light buzz starts at -4 and strong buzz at +2. */
 const BZ={light:-4,hard:2};
 /* CJ Dec 4 2026 (pitch thread): 100 only within 1 cent, flat or sharp the same; gentle drop that gets steeper, 0 at 40 cents. 5c 96, 10c 90, 15c 83, 20c 74, 30c 46 */
-const ptune=c=>{ const a=Math.abs(c); if(a<=1) return 100; const x=(a-1)/39; return x>=1?10:Math.max(10,Math.floor(100*(1-(Math.exp(2*x)-1)/(Math.exp(2)-1)))); }; /* CJ Dec 4: Pitch never below 10 */
+const ptune=c=>{ const a=Math.abs(c); if(a<=.3) return 100; const x=(a-.3)/39.7; return x>=1?10:Math.max(10,Math.floor(100*(1-(Math.exp(1.2*x)-1)/(Math.exp(1.2)-1)))); }; /* CJ Dec 4: Pitch never below 10 */
 function pitchOn(){ return PCAPO[settings.key]!=null; }
 // one chord, heard through the mic -> {pc (0-100), why}
 /* CJ Dec 22 2026: one wrong note -> say which note, and on which string when a string of the shape is missing its own note 1-3 frets away */
@@ -1841,8 +1845,9 @@ function pitchCheck(x,num,prev,tg){
   const lk=WC&&M&&M.wrong==='chord'&&M.chord?NQ.analyzeStrum(x,ctx.sampleRate,M.chord.frets.map((f,s)=>f>=0?NQ.OPEN[s]+f+cap:null),cap,pv?pv.map((f,s)=>f>=0?NQ.OPEN[s]+f+cap:null).filter(m=>m!=null):[]):null;
   const sv=lk?lk.strings.filter(q=>q).map(q=>q.present||q.shared?100:0):WC?pl.map(()=>100):pl.map(i=>{ const q=r.strings[i]; return i===offS||i===loS||q&&(q.present||(q.shared&&heard.has(spc(i))))?100:0; });
   const nz=lk?lk.noise:WC?null:r.noise, bz=nz==null?0:nz>BZ.hard?2:nz>BZ.light?1:0;
-  if(bz){ let k=sv.indexOf(Math.max(...sv)); if(k>=0) sv[k]=Math.min(sv[k],bz===2?60:85); }
-  let C=pclamp(sv.reduce((a,v)=>a+v,0)/Math.max(1,sv.length));
+  const s0=sv.reduce((a,v)=>a+v,0)/Math.max(1,sv.length); if(bz){ let k=sv.indexOf(Math.max(...sv)); if(k>=0) sv[k]=Math.min(sv[k],bz===2?60:85); }
+  let C=pclamp(Math.min(sv.reduce((a,v)=>a+v,0)/Math.max(1,sv.length),s0-(nz==null?0:Math.max(0,Math.min(1,(nz+20)/28))*15)));
+  if(WC) C=0; else if(N<100) C=Math.min(C,85); /* CJ Dec 27: something missed or wrong = no 100 on Clean sound */
   const on=r.strings.filter(q=>q&&q.present&&!q.shared&&q.cents!=null);
   let T=on.length?pclamp(on.reduce((a,q)=>a+ptune(q.cents),0)/on.length):N; /* no string to measure: Pitch follows Notes so every part has a number */
   // CJ Dec 3 2026: same parts and weights as Chord Clean-up: Notes 40%, Pitch (tuning) 25%, Clean 25%, Sustain (ring) 10%.
@@ -1905,11 +1910,11 @@ function pitchJudge(p){
   }
 }
 const NOPT=(g,k)=>k==='T'&&g.r.why==='Wrong chord'; /* CJ Dec 22 2026: a wrong chord has no Pitch score, its weight goes to the other parts */
-function psub(list,k){ const l=list.filter(g=>g.r&&g.r.pc!=null&&!NOPT(g,k)); return l.length?Math.round(l.reduce((a,g)=>a+(g.r[k]!=null?g.r[k]:g.r.N),0)/l.length):null; }
+function psub(list,k){ const l=list.filter(g=>g.r&&g.r.pc!=null&&!NOPT(g,k)); return l.length?full(l.reduce((a,g)=>a+(g.r[k]!=null?g.r[k]:g.r.N),0)/l.length):null; }
 /* CJ Dec 3 2026: Chord = Notes 40% + Pitch 25% + Clean 25% + Sustain 10% of the averages shown, so the numbers always add up */
 function pitchScore(list){ const p=[['N',30],['T',20],['C',5],['Rg',10]].map(([k,w])=>[psub(list,k),w]).filter(q=>q[0]!=null); return p.length?Math.round(p.reduce((a,q)=>a+q[0]*q[1],0)/p.reduce((a,q)=>a+q[1],0)):null; }
 /* one chord change's total: Timing 35, Notes 30, Pitch 20, Sustain 10, Clarity 5 */
-const chTot=(sc,r)=>{ const q=k=>r[k]!=null?r[k]:r.N; return r.why==='Wrong chord'?(.35*sc+.3*q('N')+.1*q('Rg')+.05*q('C'))/.8:.35*sc+.3*q('N')+.2*q('T')+.1*q('Rg')+.05*q('C'); };
+const chTot=(sc,r)=>{ const q=k=>r[k]!=null?r[k]:r.N; return r.why==='Wrong chord'?0/* CJ Dec 27: the same as a missed one */:.35*sc+.3*q('N')+.2*q('T')+.1*q('Rg')+.05*q('C'); };
 /* CJ Dec 22 2026: in a capo key, say where the capo goes when wrong notes keep coming: live in Practice (three wrong chords in a row,
    or two with every note off by the same number of frets), only on the results in Audition, so a take is never interrupted */
 const CAPR='display:block;color:#18CEFB;font-weight:600', capoTxt=()=>'Check your capo: fret '+pcap();
@@ -2000,7 +2005,7 @@ const bar=(l,s)=>`<div class="rs-mt"><span>${l}</span><i><b style="width:${s}%;b
 /* CJ Dec 3 2026: Overall = average of every chord change, each Timing 35, Notes 30, Pitch 20, Sustain 10, Clarity 5; a missed change counts 0. A wrong chord only lowers Notes and has no Pitch (CJ Dec 22, was 10) */
 /* CJ Dec 7 2026: a wrong chord shows as a red X in the rhythm bars, never a blue dot */
 const isWC=e=>{ const g=R.ps&&R.ps.find(g=>g.ii===e.ii&&Math.abs(g.a-e.t)<.06); return !!(g&&g.r&&g.r.why==='Wrong chord'); };
-const totOf=L=>{ if(!L.length) return 0; let bad=0; const v=L.reduce((a,e)=>{ if(e.r==='miss'){ bad++; return a; } const g=R.ps&&R.ps.find(g=>g.ii===e.ii&&Math.abs(g.a-e.t)<.06); return a+(g&&g.r&&g.r.pc!=null?chTot(e.sc,g.r):e.sc); },0)/L.length; return Math.round(v); /* CJ Dec 4 2026: no 89 cap, the score is the score */ };
+const totOf=L=>{ if(!L.length) return 0; let bad=0; const v=L.reduce((a,e)=>{ if(e.r==='miss'){ bad++; return a; } const g=R.ps&&R.ps.find(g=>g.ii===e.ii&&Math.abs(g.a-e.t)<.06); return a+(g&&g.r&&g.r.pc!=null?chTot(e.sc,g.r):e.sc); },0)/L.length; return full(v); /* CJ Dec 4 2026: no 89 cap, the score is the score */ };
 const ov=totOf(list), msA=v=>Math.round(Math.abs(v)*1000);
 let cards=''; [...new Set(list.map(e=>e.n))].forEach(n=>{ const l=list.filter(e=>e.n===n), s=score(l), gs=R.ps?R.ps.filter(g=>g.n===n):[], pp=R.ps?pitchScore(gs):null, nm=lab(settings.useNums?n:LN(n));
 const why=[], er=l.filter(e=>(e.r==='close'||e.r==='off')&&e.d<0), la=l.filter(e=>(e.r==='close'||e.r==='off')&&e.d>0);
@@ -2009,7 +2014,7 @@ if(la.length) why.push(tx('Late on the change',la)); if(er.length) why.push(tx('
 const pw={}; gs.forEach(g=>{ if(g.r&&g.r.why&&(g.r.pc==null||g.r.pc<80)) pw[g.r.why]=(pw[g.r.why]||0)+1; }); const pt=Object.keys(pw).sort((x,y)=>pw[y]-pw[x])[0]; if(pt) why.push(pt);
 const s16=l[0].s16||.2, A=s16*3, Bm=s16*2, X=v=>(Math.max(-A,Math.min(Bm,v))+A)/(A+Bm)*100, f1=v=>v.toFixed(1);
 // timing picture (CJ Dec 2 2026: make it clear): blue = on time, yellow = a little off, red = too far; one dot per chord change
-const g0=X(-s16*1.71), g1=X(s16*.74), y0=X(-s16*2.44), y1=X(s16*1.46), /* CJ Dec 4 2026: 90 and 60 points of tscEnd */ lanes=[];
+const g0=X(-s16*1.52), g1=X(s16*.6), y0=X(-s16*2.4), y1=X(s16*1.38), /* CJ Dec 4 2026: 90 and 60 points of tscEnd */ lanes=[];
 const dots=l.filter(e=>e.d!=null).sort((p,q)=>p.d-q.d).map(e=>{ const x=Math.max(2.5,Math.min(97.5,X(e.d))); let ln=0; while(lanes[ln]!=null&&x-lanes[ln]<3.5) ln++; lanes[ln]=x; return `<i class="${isWC(e)?'miss':e.r}" style="left:${f1(x)}%;top:${21+[0,-15,15][ln%3]}px">${isWC(e)?'✕':''}</i>`; }).join('');
 // CJ Dec 2 2026: on-time zone in DGU blue, fading to light red at the far ends; each missed change = a small red X above the bar
 const nm2=l.filter(e=>e.r==='miss').length, mdots=Array.from({length:nm2},(_,k)=>`<i class="miss" style="left:${f1(nm2>1?22+56*k/(nm2-1):50)}%;top:${21+[0,-15,15][k%3]}px">✕</i>`).join('');
@@ -2020,7 +2025,7 @@ cards+=`<div class="rs-rc"><div class="rs-l"><span class="rs-nm">${nm}</span>${p
 let chart=''; const it0=R.S&&R.S.items&&R.S.items[0], prr=it0&&it0.pr;
 if(prr&&list.some(e=>e.si!=null)){
  const s16=(list.find(e=>e.s16)||{}).s16||.2, A=s16*3, Bm=s16*2, /* CJ Dec 4 2026: new rule, bar runs from 3 16ths early (4 e) to an 8th late (1 &), where the strum ends */ X=v=>(Math.max(-A,Math.min(Bm,v))+A)/(A+Bm)*100, f1=v=>v.toFixed(1);
- const g0=X(-s16*1.71), g1=X(s16*.74), y0=X(-s16*2.44), y1=X(s16*1.46), /* CJ Dec 4 2026: 90 and 60 points of tscEnd */ RD='rgba(255,120,120,.62)', BL='rgba(24,206,251,.6)';
+ const g0=X(-s16*1.52), g1=X(s16*.6), y0=X(-s16*2.4), y1=X(s16*1.38), /* CJ Dec 4 2026: 90 and 60 points of tscEnd */ RD='rgba(255,120,120,.62)', BL='rgba(24,206,251,.6)';
  const avg=q=>Math.round(q.reduce((x,e)=>x+Math.abs(e.d)*1000,0)/q.length);
  const lastWhy=gq=>{ const g=gq.find(g=>g.r); return !g?'':g.r.like?'Sounded like '+lab(settings.useNums?g.r.like:LN(g.r.like))+'':g.r.why==='Wrong chord'?'Wrong notes':g.r.why&&g.r.why!=='Clear'&&g.r.why!=='Not played'?g.r.why:''; };
  const card=(si,ci,n)=>{ const L=si==='L', l=list.filter(e=>L?e.si==null:e.si===si&&e.ci===ci); if(!l.length) return '<div class="rk-c"></div>'; const sc=score(l).pc, nm=l.filter(e=>e.r==='miss').length;
