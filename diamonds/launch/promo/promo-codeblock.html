@@ -114,6 +114,7 @@
 /* no room left of the logo: arrow and NEW go below it (class set by the script) */#dgu-ds .under .nw{right:auto;left:7px;top:calc(100% + 9px);width:auto;display:flex;align-items:flex-end;gap:7px}#dgu-ds .under .lg .nw svg{width:47px;height:48px;margin:0;transform:rotate(-90deg)}
 @media(max-width:380px){#dgu-ds .steps{column-gap:16px}#dgu-ds .steps h3{font-size:19px;letter-spacing:.01em}}
 #dgu-ds.ms summary:focus,#dgu-ds.ms summary:focus-visible,#dgu-ds.ms details:focus,#dgu-ds.ms a:focus-visible{outline:none!important;box-shadow:none!important}
+#dgu-ds .opens{margin:14px 0 0;text-align:center;color:#ffc21a;font:800 24px/1.3 var(--h);letter-spacing:.02em}
 </style>
 <div id="dgu-ds">
 <div class="hero"><div class="bgp"></div><div class="w">
@@ -145,7 +146,7 @@
 <div class="pan sp"><div class="v tile rows climb" role="img" aria-label="Example leaderboard with made-up names"><div><i>1</i><span>Reverb Rae</span><u>96%</u></div><div><i>2</i><span>Open G</span><u>93%</u></div><div class="mine"><i>3</i><span>You<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5.5H3.8c0 3.4 1.2 5 3.6 5.3M17 5.5h3.2c0 3.4-1.2 5-3.6 5.3M12 14v4M8.5 20.5h7M9.5 20.5c0-1.6 1-2.5 2.5-2.5s2.5.9 2.5 2.5"/></svg></span><u>91%</u></div><div><i>4</i><span>Capo Kid</span><u class="g">87%</u></div><div><i>5</i><span>Sunday Sam</span><u class="g">84%</u></div></div><div><h2>See your name on the leaderboard</h2><p>Want a fun challenge? Try the Daily Audition. It’s optional, just for fun. Every player gets the same short chord progression that day. Play it, get a score, and try for the top 10. You can also make the list for best overall score or fastest growth.</p></div></div>
 <div class="pan sp r"><div><h2>Worship style chords in one PDF</h2><p>You get full, open chords made for worship, plus triads: small three-note chords you play higher on the neck.</p></div><img class="v" src="https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/477d70811b4691e8e57ccf7d41fd6fd77de4124b/diamonds/launch/promo/pdf.webp" width="1200" height="750" alt="The Diamonds chord PDF: the cover and two key pages with chord diagrams"></div>
 </div>
-<div class="get" id="dgu-ds-get"><div class="w"><h2>Choose your plan</h2><div class="four">
+<div class="get" id="dgu-ds-get"><div class="w"><h2>Choose your plan</h2><p class="opens">Opens Thursday, December 31</p><div class="four">
 <div class="card" id="dgu-ds-free"><h3>FREE</h3><p class="pr">$0.00</p><p class="per">Keys of G and C</p><p class="ds">We’ll email you a link to set up your dashboard.</p><form class="go" novalidate><input type="email" name="email" autocomplete="email" placeholder="Your email" aria-label="Your email" required><span class="hp" aria-hidden="true"><input name="web" tabindex="-1" autocomplete="off"></span><button class="btn" type="submit">Get started</button><p class="say" role="status"></p></form><ul><li>All four steps in G and&nbsp;C</li><li>A score for every chord</li><li>Your own progress page</li><li>Daily Audition Leaderboard</li></ul></div>
 <div class="card"><h3>Diamonds Only</h3><p class="pr">$49.00</p><p class="per">One time</p><p class="ds">The full worship chord program.</p><div class="go"><a class="btn" href="/diamonds-dashboard">Get Diamonds</a></div><ul><li>All four steps in 12&nbsp;keys</li><li>A score for every chord</li><li>Your own progress page</li><li>Monthly Zoom call with CJ</li><li>All Leaderboards</li></ul></div>
 <div class="card"><h3>DOJO One Year</h3><p class="pr">$97.00</p><p class="per">Every year</p><p class="ds">Renews yearly, cancel anytime.</p><div class="go"><a class="btn" href="https://www.dontgiveup.pro/all-access">Get One Year</a></div><ul><li>Everything in Diamonds</li><li>All 6 Courses</li><li>Every new course</li><li>Live Events with CJ</li><li>All Workout Tools</li><li>Weekly Melody Lab</li></ul></div>
@@ -221,7 +222,7 @@
 /* LAUNCH SWITCH: false = the three buy buttons only say "Opens soon" (nothing can be bought here). Set to true on launch day. */
 (function(){/* /diamonds#pricing opens right on the plans */
 if(/^#(pricing|plans)$/.test(location.hash)){var toPlans=function(){var p=document.getElementById('dgu-ds-get');if(p)p.scrollIntoView()};addEventListener('load',function(){toPlans();setTimeout(toPlans,600)});if(document.readyState==='complete')setTimeout(toPlans,300)}
-var OPEN=false;if(!OPEN)document.querySelectorAll("#dgu-ds .card a.btn").forEach(function(a){a.addEventListener("click",function(e){e.preventDefault();if(a.previousElementSibling)return;var p=document.createElement("p");p.className="say";p.setAttribute("role","status");p.textContent="This opens soon.";a.before(p)})})})();
+var OPEN=false;if(OPEN){var od=document.querySelector('#dgu-ds .opens');if(od)od.remove()}else document.querySelectorAll("#dgu-ds .card a.btn").forEach(function(a){a.addEventListener("click",function(e){e.preventDefault();if(a.previousElementSibling)return;var p=document.createElement("p");p.className="say";p.setAttribute("role","status");p.textContent="Opens Thursday, December 31.";a.before(p)})})})();
 /* The free sign-up box: asks the email server (dgu-mail) to send the set-up email. Nobody leaves the page. */
 (function(){
 var A='https://dgu-mail.corban-robbe.workers.dev',DASH='https://www.dontgiveup.pro/diamonds-free',f=document.querySelector('#dgu-ds-free form');if(!f)return;
@@ -240,6 +241,6 @@ f.addEventListener('submit',function(e){e.preventDefault();var m=f.email.value.t
       if(k.ok){try{localStorage.setItem('dgu-token',k.token);localStorage.setItem('dgu-student',JSON.stringify({id:k.me.id,name:k.me.nick||k.me.name||'Student'}))}catch(x){}return done('You\u2019re in','Your dashboard is ready to set up.',true)}
       if(k.error==='code')return done('Welcome back','You already have a dashboard with this email.',true);
       throw k.error})
-  }).catch(function(x){btn.disabled=false;say.textContent=x==='email'?'Please check your email address.':x==='send'?'The email didn\u2019t go out. Please try again in a minute.':'Sign-up isn\u2019t open yet. Please try again soon.'})
+  }).catch(function(x){btn.disabled=false;say.textContent=x==='email'?'Please check your email address.':x==='send'?'The email didn\u2019t go out. Please try again in a minute.':'Sign-up opens Thursday, December 31. Come back then to start free.'})
 })})();
 </script>
