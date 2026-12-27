@@ -786,7 +786,7 @@ function drawBoard() {
 
 const scol = v => v >= 90 ? '#18CEFB' : v >= 70 ? '#4ade80' : v >= 50 ? '#e8c548' : '#ff5c5c'; // CJ Dec 4: 90+ blue, 70-89 green, 50-69 yellow, 49 and below red
 const clamp = v => Math.max(0, Math.min(v > 99.999 ? 100 : 99, Math.round(v)));
-const tuneScore = c => { const a = Math.abs(c); if (a <= .3) return 100; const x = (a - .3) / 39.7; return x >= 1 ? 10 : Math.max(10, Math.floor(100 * (1 - (Math.exp(x) - 1) / (Math.E - 1)))); };
+const tuneScore = c => { const a = Math.abs(c); if (a <= .3) return 100; const x = (a - .3) / 39.7; return x >= 1 ? 10 : Math.max(10, Math.floor(100 * (1 - (Math.exp(1.2 * x) - 1) / (Math.exp(1.2) - 1)))); };
 function ace(k, names) {
   const C = [ // key of C, [shape 1, shape 2, shape 3], each [D-G-B frets, G-B-E frets]
     [[[5,5,5],[5,5,3]], [[5,5,6],[5,6,3]], [[5,4,3],[4,3,3]]],              // A shape (barre C at fret 3)
@@ -1335,7 +1335,8 @@ function grade(x, sr) {
   /* CJ Dec 25 2026: "missed notes or wrong notes are a big problem ... that takes priority over pitch of a correct note";
      "this round is just as much about learning how to play the chord the right way".
      The start is Pitch of the notes that are right (half) and no buzz (half). Then every wrong or missed note takes 30% off, an extra string 15%, a half-muted one 8%. The wrong chord = 30. */
-  const right = off.filter(s => !bad.includes(s)), bz = r.noise == null ? 0 : Math.max(0, Math.min(1, (r.noise + 6) / 14)) * (P.mode === 'practice' ? 7.5 : 15);
+  // CJ Dec 27, Clean sound "very, very slightly tighter": buzz counts from -20 dB (was -6, which none of CJ's own takes reached: always 100). Clean takes 96 to 100, driven 95 to 98; real buzz (0 dB) 89, was 94
+  const right = off.filter(s => !bad.includes(s)), bz = r.noise == null ? 0 : Math.max(0, Math.min(1, (r.noise + 20) / 28)) * (P.mode === 'practice' ? 7.5 : 15);
   const tc = right.map(s => q(s).cents).concat(alone(pl, s => !off.includes(s) && !bad.includes(s))), T = tc.length ? tuneOf(tc) : 100 - bz;
   const nf = Math.pow(.7, bad.length) * Math.pow(.85, extra.length) * Math.pow(.92, half.length), O = wrong ? 30 : Math.max(10, clamp((PW * T + (1 - PW) * (100 - bz)) * nf));
   return { r, off, sure, bz, bad, half, extra, wrong, tc, nf, O, parts: [clamp(100 * nf), clamp(T), clamp(100 - bz)] };
@@ -1401,7 +1402,7 @@ function advise(G) {
   });
   fr.forEach((f, s) => { const o = times(g => g.extra.includes(s)); if (o) add(FIRST + 15 * o / k, `Mute the ${sLabelAny(s)} string`, 'Let a finger rest on it lightly so it stays quiet.', { [s]: 'bad' }, `Mute the ${sLabelAny(s)} string`); });
   const sl = good.reduce((a, g) => a + (g.slips || 0), 0); if (sl) add(8 * sl / k, sl > 1 ? 'You fixed the wrong notes' : 'You fixed the wrong note', 'Get it on the first try for a higher score.', {}, sl > 1 ? 'Wrong notes, then fixed' : 'Wrong note, then fixed');
-  add(good.reduce((a, g) => a + g.bz, 0) / k * (1 - PW), 'Clean up the buzz', 'Press a little firmer, right behind the fret.', {}, 'Some buzz');
+  const bz = good.reduce((a, g) => a + g.bz, 0) / k; add(bz >= (P.mode === 'practice' ? 3 : 6) ? bz * (1 - PW) : 0, 'Clean up the buzz', 'Press a little firmer, right behind the fret.', {}, 'Some buzz');
   // tuning: the middle reading of the strums for each string, so one odd strum doesn't decide
   const T = pl.map(s => [s, good.filter(g => g.sure.includes(s)).map(g => g.r.strings[s].cents)]).filter(t => t[1].length).map(([s, c]) => [s, mid(c)]);
   if (T.length) {
