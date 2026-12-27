@@ -150,6 +150,8 @@ table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}th
    dguSignin.link({el, onDone})   -> for "I joined with another email": the same two questions, then both emails open the same dashboard. onDone(me).
    me.confirmed = false: a free student (key of G) whose email nobody checked yet. Fine for the free pages. Paid pages, coaching: call open({el, onDone, email: me.email}) first; the student and all scores stay the same.
    dguSignin.open({el, onDone, free: true}) -> the free sign-up: one question (email), no code, then onDone(me). An email that is already in use gets the code step.
+   dguSignin.arrived()            -> true when they came from the button in the "Set up your dashboard" email (#start=... in the address). Then, unless me() is already confirmed, call open(...): it shows one
+                                     START button instead of the questions, and the email counts as confirmed. A used or old button falls back to the usual questions.
    dguSignin.open({el, onDone, email?})   -> draws the two questions (email, code) into el, then onDone(me). A new email is first asked "Have you been here with another email?". Signing in also sets 'dgu-student', so dguSave saves to that student. */
 (function () {
   if (window.dguSignin) return;
@@ -164,7 +166,10 @@ table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}th
   async function me() { if (!get(TK)) return null; try { return keep((await call('/me')).me); } catch (e) { if (e !== 'signin') throw e; put(TK, null); put('dgu-student', null); return null; } }
   const save = async x => keep((await call('/me', { ...x, dev: get('dgu-board-dev') })).me); // dev: this device's Daily Audition scores count as this student's
   async function out() { try { await call('/signout', {}); } catch (e) {} put(TK, null); put('dgu-student', null); }
-  const SAY = { both: 'Both emails already have their own scores, so they can\u2019t be joined here.', email: 'Please check your email address.', closed: 'Sign-in isn\u2019t open yet.', wait: 'We just sent you a code. Give it a minute, then try again.', many: 'That\u2019s a lot of codes for one day. Please try again tomorrow.', full: 'We\u2019ve reached today\u2019s limit for sign-in emails. Please try again tomorrow.', busy: 'Too many people signed up from this internet connection today. Please try again tomorrow.', gone: 'That one can\u2019t be brought along anymore.', send: 'The email didn\u2019t go out. Please try again in a minute.', code: 'That code didn\u2019t work. Check the newest email, or get a new code.' };
+  // the button in the email: the key sits after the #, so it is never sent to the site or anybody else
+  const TOP = (() => { try { return parent !== window && parent.location.href ? parent : window; } catch (e) { return window; } })();
+  const key = () => { try { return (TOP.location.hash.match(/[#&]start=([0-9a-f]{48})/) || [])[1] || ''; } catch (e) { return ''; } }, unkey = () => { try { TOP.history.replaceState(TOP.history.state, '', TOP.location.pathname + TOP.location.search); } catch (e) {} };
+  const SAY = { used: 'That button was already used, or it is too old. Type your email to go on.', both: 'Both emails already have their own scores, so they can\u2019t be joined here.', email: 'Please check your email address.', closed: 'Sign-in isn\u2019t open yet.', wait: 'We just sent you a code. Give it a minute, then try again.', many: 'That\u2019s a lot of codes for one day. Please try again tomorrow.', full: 'We\u2019ve reached today\u2019s limit for sign-in emails. Please try again tomorrow.', busy: 'Too many people signed up from this internet connection today. Please try again tomorrow.', gone: 'That one can\u2019t be brought along anymore.', send: 'The email didn\u2019t go out. Please try again in a minute.', code: 'That code didn\u2019t work. Check the newest email, or get a new code.' };
   const CSS = `
 .dgs{--b:"avenir-next-lt-pro","Avenir Next",Avenir,"Nunito Sans",sans-serif;box-sizing:border-box;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#f1ebe2;font:16px/1.45 Outfit,sans-serif}
 .dgs *{box-sizing:border-box}.dgs form{width:100%;max-width:460px;display:flex;flex-direction:column;align-items:center}
@@ -178,9 +183,10 @@ table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}th
   const open = o => run(o, false), link = o => run(o, true);
   function run({ el, onDone, free, email: given }, join) {
     if (!document.getElementById('dgs-css')) { const s = document.createElement('style'); s.id = 'dgs-css'; s.textContent = CSS; document.head.appendChild(s); }
-    el.innerHTML = '<div class="dgs"></div>'; const box = el.firstChild; let email = given || '', step = 'email', busy = false;
+    el.innerHTML = '<div class="dgs"></div>'; const box = el.firstChild; let email = given || '', step = !join && key() ? 'start' : 'email', busy = false;
     const say = (t, bad) => { box.querySelector('.s-m').textContent = t; const i = box.querySelector('input'); if (!i) return; i.toggleAttribute('aria-invalid', false); if (bad) { i.setAttribute('aria-invalid', 'true'); i.focus(); } };
     const draw = () => {
+      if (step === 'start') { box.innerHTML = '<form novalidate><h2>Your dashboard is ready</h2><p>Press START to open it.</p><p class="s-m" role="alert"></p><button class="s-go">START</button></form>'; return; }
       box.innerHTML = step === 'email'
         ? `<form novalidate><h2>${join ? 'What is your other email?' : 'What is your email?'}</h2><p>${join ? 'We\u2019ll send a code to that one too. Then both emails open the same dashboard.' : free ? 'No password needed.' : 'We\u2019ll send you a code to sign in. No password needed.'}</p><input type="email" aria-label="Your email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="120" value="${esc(email)}"><p class="s-m" role="alert"></p><button class="s-go">${free && !join ? 'Continue' : 'Send my code'}</button></form>`
         : `<form novalidate><h2>${known ? 'You\u2019ve been here before' : 'Type your code'}</h2><p>We sent 6 numbers to ${esc(email)}.</p><input class="s-c" type="text" inputmode="numeric" autocomplete="one-time-code" aria-label="Your code" maxlength="7"><p class="s-m" role="alert"></p><button class="s-go">Sign in</button><div class="s-l"><button type="button" data-a="new">Get a new code</button><button type="button" data-a="back">Use another email</button></div></form>`;
@@ -191,9 +197,10 @@ table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}th
     const asked = m => { step = 'new'; box.innerHTML = `<form novalidate><h2>Have you been here with another email?</h2><p>If you have, we\u2019ll bring your scores along.</p><p class="s-m" role="alert"></p><button class="s-go">No, I\u2019m new</button><div class="s-l"><button type="button" data-a="old">Yes, use my other email</button></div></form>`; mine = m; };
     // free scores that may be theirs. Asked, because someone else may have typed this email.
     const offer = r => { step = 'found'; got = r; mine = r.me; const f = r.found; box.innerHTML = `<form novalidate><h2>${f.nick ? `Are you ${esc(f.nick)}?` : 'Is this yours?'}</h2><p>${f.here ? 'Someone used the free program on this device' : 'Someone started the free program with this email'} on ${new Date(f.at).toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}. If that was you, we\u2019ll bring your scores along.</p><p class="s-m" role="alert"></p><button class="s-go">Yes, that\u2019s me</button><div class="s-l"><button type="button" data-a="not">No, that\u2019s not me</button></div></form>`; };
-    const after = async (r, was) => { if (r.found) { from = r.found.here ? was : ''; return offer(r); } if (r.fresh) return asked(r.me); if (onDone) await onDone(r.me); };
+    const after = async (r, was) => { if (r.found) { from = r.found.here ? was : ''; return offer(r); } if (r.fresh && !free) return asked(r.me); if (onDone) await onDone(r.me); };
     let got = null, from = '', known = false, mine = null; const send = () => call('/signin', { email });
-    box.addEventListener('submit', e => { e.preventDefault(); const v = step === 'new' || step === 'found' ? '' : box.querySelector('input').value.trim(); work(async () => {
+    box.addEventListener('submit', e => { e.preventDefault(); const v = ['new', 'found', 'start'].includes(step) ? '' : box.querySelector('input').value.trim(); work(async () => {
+      if (step === 'start') { const was = get(TK); try { const r = await call('/verify', { key: key() }); unkey(); put(TK, r.token); keep(r.me); return await after(r, was); } catch (e) { if (e !== 'used') throw e; unkey(); step = 'email'; draw(); say(SAY.used); return; } }
       if (step === 'found') { const j = await call('/claim', { u: got.found.u, yes: true, ...(from ? { from } : {}) }); keep(j.me); if (onDone) await onDone(j.me); return; }
       if (step === 'new') { if (onDone) await onDone(mine); return; }
       if (step === 'email') { email = v; if (!/^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$/.test(v)) throw 'email';
@@ -206,7 +213,7 @@ table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}th
     box.addEventListener('click', e => { const a = e.target.dataset && e.target.dataset.a; if (!a || busy) return; if (a === 'old') { join = true; known = false; email = ''; step = 'email'; return draw(); } if (a === 'back') { step = 'email'; known = false; return draw(); } if (a === 'not') return work(async () => { await call('/claim', { u: got.found.u, yes: false }); await after({ ...got, found: null }); }); work(async () => { await send(); say('A new code is on its way.'); }); });
     draw();
   }
-  window.dguSignin = { me, save, out, open, link, token: () => get(TK) };
+  window.dguSignin = { me, save, out, open, link, arrived: () => !!key(), token: () => get(TK) };
 })();
 </script>
 <script>/* DIAMONDS: the intake form (CJ Dec 26 2026). Owned by the "Build Diamonds intake form" thread. Needs save.js (dguStudent).
@@ -814,8 +821,9 @@ const sift=()=>{AA=ALL.map(clean).filter(x=>x&&x.mode==='audition').sort((a,b)=>
 // the emailed sign-in. false = nothing to show yet: the sign-in, or a retry when there is no connection and nobody is known here
 async function signedIn(){if(!LIVE){S=D.who();return true}
   try{ME=await G.me();S=ME&&D.who()}catch(e){S=D.who();if(ME&&(!S||S.id!==ME.id))ME=null;if(!S){PF=null;ALL=[];sift();$('#test').hidden=true;$('#app').innerHTML='<div id="in"><p>No connection. Check your internet and try again.</p><button class="go" data-again>Try again</button></div>';return false}}
+  const start=ME&&!ME.confirmed&&G.arrived(); // the button in the "Set up your dashboard" email: one START button, which also confirms the email
   const check=!FREE&&S&&ME&&ME.confirmed===false; // signed up free without a code: the paid pages confirm that email once, same student and scores
-  if(S&&!check)return true;PF=null;PL=[];ALL=[];sift();form=true;$('#test').hidden=true;closeCoach();$('#app').innerHTML='<div id="sign"></div>';
+  if(S&&!check&&!start)return true;PF=null;PL=[];ALL=[];sift();form=true;$('#test').hidden=true;closeCoach();$('#app').innerHTML='<div id="sign"></div>';
   G.open({el:$('#sign'),...(FREE?{free:true}:check?{email:ME.email}:{}),onDone:async()=>{form=false;V.view='growth';window.scrollTo(0,0);await load()}});return false}
 async function load(){if(!await signedIn())return;if(!S){PF=null;draw();return}
   const q=()=>(D.get('dgu-save-queue')||[]).filter(x=>x.who===S.id).map(x=>x.x);
