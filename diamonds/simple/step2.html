@@ -1114,10 +1114,13 @@ const PIC2 = { practice: `<svg viewBox="0 0 48 40" width="58" fill="none" stroke
 const PEDALS = `<svg viewBox="0 0 150 62" width="160" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${[4, 57, 110].map(x => `<rect x="${x}" y="3" width="36" height="56" rx="5"/><circle cx="${x + 11}" cy="14" r="4"/><circle cx="${x + 25}" cy="14" r="4"/><path d="M${x + 11} 14v-3M${x + 25} 14l2-2"/><circle cx="${x + 18}" cy="29" r="2.4" stroke="#6d655c"/><circle cx="${x + 18}" cy="46" r="6"/>`).join('')}</svg>`;
 let fxOff = false;
 STEPS.push({ id: 'fx', q: 'Turn off reverb, delay, and modulation', cls: 'fx', when: () => !nomicNow && !fxOff, opts: () => [['off', "They're off", '', PEDALS]] }); // CJ Dec 26: the last thing before the tool, once the input is connected
-let at = 0, nomicNow = false;
+let at = 0, nomicNow = false, swap = false; // swap = only the key changes, from the Audition results
 const live = () => STEPS.filter(s => !s.when || s.when()), val = v => typeof v === 'function' ? v() : v;
+// CJ Dec 27: the Audition results offer "Change key": pick one and the Audition starts again in that key, everything else stays
+const KEYBTN = '<button type="button" class="nxs ck">Change key</button>';
+function changeKey() { ask('key'); swap = A.done = true; }
 function ask(id) {
-  stop(); which = false; $('pop').hidden = true; Object.assign(A, { done: false, sec: P.sec, key: P.key, inv: P.inv, i: P.i, min: mins, mode: P.mode, picks: id === 'sec' ? [] : P.picks.slice() });
+  swap = false; stop(); which = false; $('pop').hidden = true; Object.assign(A, { done: false, sec: P.sec, key: P.key, inv: P.inv, i: P.i, min: mins, mode: P.mode, picks: id === 'sec' ? [] : P.picks.slice() });
   at = Math.max(0, live().findIndex(s => s.id === id)); $('tool').hidden = true; $('qs').hidden = false; draw();
 }
 const lastLine = () => tight(`Key of ${keyHTML(KEYS[P.key])} · ${P.sec === 'anchor' ? 'Open Chords' : 'Triads'}`); // CJ Dec 26: only these two; the rest is asked again
@@ -1170,6 +1173,7 @@ $('qs').addEventListener('click', async e => {
   if (busy) return;
   if (e.target.closest('button')) tap();
   if (e.target.closest('.okh')) { hand = false; try { localStorage.setItem(HANDKEY, 1); } catch (e) {} return finish(); }
+  if (e.target.closest('.back') && swap && live()[at].id === 'key') { swap = false; $('qs').hidden = true; $('tool').hidden = false; return scrollTo(0, 0); } // back to the results
   if (e.target.closest('.back')) { if (which) which = false; else at--; A.done = false; micMsg = ''; return draw(); }
   if (e.target.closest('.allk')) { allKeys = !allKeys; draw(); return $('qs').querySelector('.allk').focus({ preventScroll: true }); }
   if (e.target.closest('.same')) { A.sec = P.sec; A.key = P.key; if (!stream && !nomic && await granted()) { busy = true; await openMic(mic); busy = false; } at = live().findIndex(s => s.id === 'key') + 1; return at < live().length ? draw() : finish(); } // on to the first question after these two
@@ -1179,7 +1183,7 @@ $('qs').addEventListener('click', async e => {
   if (s.id === 'mic') { busy = true; await pickMic(v); busy = false; return (stream || nomicNow) && (A.done || at >= live().length) ? finish() : draw(); }
   if (s.id === 'fx') { fxOff = true; return finish(); }
   if (s.id === 'i') { A.picks = [0, 1, 2, 3, 4, 5, 6, 7].filter(i => A.picks.includes(i) !== (i === +v)); return picked(); } // several chords, kept in key order
-  const n = /^\d+$/.test(v) ? +v : v; if (n !== A[s.id] && s.id !== 'min') { A.i = 0; if (s.id === 'sec' || s.id === 'key') A.picks = []; } A[s.id] = n; at++; at < live().length ? draw() : finish();
+  const n = /^\d+$/.test(v) ? +v : v; if (n !== A[s.id] && s.id !== 'min') { A.i = 0; if (s.id === 'sec' || s.id === 'key') A.picks = []; } A[s.id] = n; at++; at < live().length && !swap ? draw() : finish();
 });
 async function granted() { try { return (await navigator.permissions.query({ name: 'microphone' })).state === 'granted'; } catch (e) { return false; } }
 async function pickMic(v) {
@@ -1459,7 +1463,7 @@ function finished() {
     const T = clamp(mean(C.map(c => c.T))), part = (n, v) => `<div><b style="color:${scol(v)}">${v}</b><span>${n}</span></div>`;
     const yay = praise(T), quick = C[0], last = C[C.length - 1], sum = [['Speed', C.map(c => c.s)], ['Pitch', C.map(c => c.k[1])], ['Right notes', C.map(c => c.k[0])], ['Clean sound', C.map(c => c.k[2])]];
     $('fin').innerHTML = `<div class="sum"><div class="tot" style="color:${scol(T)}">${T}<small>%</small></div><div class="tot sec">${secs(avg)}<small>sec average</small></div><div class="parts">${part('Speed', clamp(mean(C.map(c => c.s))))}${[['Pitch', 1], ['Right notes', 0], ['Clean sound', 2]].map(([n, k]) => part(n, clamp(mean(C.map(c => c.k[k]))))).join('')}${helpQ()}</div></div>
-      ${lineUp(C.sort((a, b) => a.i - b.i).map(c => [c.i, `<span class="tm">${secs(c.t)} s</span>${pitchOf(c)}<span class="why">${c.s < 90 && 100 - c.s >= 100 - c.o ? 'Find it faster' : c.q.why ? tight(c.q.why) : c.o < 90 ? 'Small tuning and buzz losses' : 'Fast and clean'}</span>`, C.length < 2 ? '' : c === quick ? 'Fastest' : c === last ? 'Slowest' : '', scol(c.s)]))}${three ? `<div class="cnt">${r.length} chords in 2 minutes</div>` : ''}${ends()}`;
+      ${lineUp(C.sort((a, b) => a.i - b.i).map(c => [c.i, `<span class="tm">${secs(c.t)} s</span>${pitchOf(c)}<span class="why">${c.s < 90 && 100 - c.s >= 100 - c.o ? 'Find it faster' : c.q.why ? tight(c.q.why) : c.o < 90 ? 'Small tuning and buzz losses' : 'Fast and clean'}</span>`, C.length < 2 ? '' : c === quick ? 'Fastest' : c === last ? 'Slowest' : '', scol(c.s)]))}${three ? `<div class="cnt">${r.length} chords in 2 minutes</div>` : ''}${ends(KEYBTN)}`;
     keep({ total: T, sec: +avg.toFixed(2), parts: Object.fromEntries(sum.map(([n, v]) => [{ Speed: 'speed', Pitch: 'pitch', 'Right notes': 'notes', 'Clean sound': 'clean' }[n], clamp(mean(v))])), chords: C.map(c => [plainName(c.i), c.T, +c.t.toFixed(2), c.p, plain(c.q.why)]) }); celebrate(yay); return;
   }
   C.forEach(c => { const g = by[c.i].filter(q => q.g); c.p = g.length ? clamp(mean(g.map(q => q.g.parts[1]))) : null; const s = mean(by[c.i].map(q => q.s)); c.T = g.length ? (s + mean(g.map(q => q.g.O))) / 2 : s; }); // CJ Dec 26: pitch is measured in Practice too, the average of every strum of that chord
@@ -1471,7 +1475,7 @@ function finished() {
   { const g = r.filter(q => q.g), k = i => clamp(mean(g.map(q => q.g.parts[i]))); if (g.length) keep({ total: T, sec: +avg.toFixed(2), parts: { speed: clamp(mean(r.map(q => q.s))), pitch: k(1), notes: k(0), clean: k(2) }, chords: C.map(c => [plainName(c.i), clamp(c.T), +c.t.toFixed(2), c.p, plain(([...by[c.i]].sort((a, b) => a.g.O - b.g.O)[0] || {}).why)]) }); }
   celebrate(yay);
 }
-$('fin').addEventListener('click', e => { const o = e.target.closest('[data-only]'); if (o) { only = o.dataset.only ? o.dataset.only.split(',').map(Number) : null; return start(); }
+$('fin').addEventListener('click', e => { if (e.target.closest('.ck')) return changeKey(); const o = e.target.closest('[data-only]'); if (o) { only = o.dataset.only ? o.dataset.only.split(',').map(Number) : null; return start(); }
   if (e.target.closest('.go')) return start(); });
 $('over').onclick = () => { $('over').blur(); start(); }; // the same round again, from the beginning
 $('sets').onclick = () => { only = null; ask('sec'); };

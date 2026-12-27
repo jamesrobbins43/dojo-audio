@@ -1107,10 +1107,13 @@ const PIC2 = { practice: `<svg viewBox="0 0 48 40" width="58" fill="none" stroke
 const PEDALS = `<svg viewBox="0 0 150 62" width="160" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${[4, 57, 110].map(x => `<rect x="${x}" y="3" width="36" height="56" rx="5"/><circle cx="${x + 11}" cy="14" r="4"/><circle cx="${x + 25}" cy="14" r="4"/><path d="M${x + 11} 14v-3M${x + 25} 14l2-2"/><circle cx="${x + 18}" cy="29" r="2.4" stroke="#6d655c"/><circle cx="${x + 18}" cy="46" r="6"/>`).join('')}</svg>`;
 let fxOff = false;
 STEPS.push({ id: 'fx', q: 'Turn off reverb, delay, and modulation', cls: 'fx', when: () => !nomicNow && !fxOff, opts: () => [['off', "They're off", '', PEDALS]] }); // CJ Dec 26: the last thing before the tool, once the input is connected
-let at = 0, nomicNow = false;
+let at = 0, nomicNow = false, swap = false; // swap = only the key changes, from the Audition results
 const live = () => STEPS.filter(s => !s.when || s.when()), val = v => typeof v === 'function' ? v() : v;
+// CJ Dec 27: the Audition results offer "Change key": pick one and the Audition starts again in that key, everything else stays
+const KEYBTN = '<button type="button" class="nxs ck">Change key</button>';
+function changeKey() { ask('key'); swap = A.done = true; }
 function ask(id) {
-  stop(); which = false; $('pop').hidden = true; Object.assign(A, { done: false, sec: P.sec, key: P.key, inv: P.inv, i: P.i, min: mins, mode: P.mode, picks: id === 'sec' ? [] : P.picks.slice() });
+  swap = false; stop(); which = false; $('pop').hidden = true; Object.assign(A, { done: false, sec: P.sec, key: P.key, inv: P.inv, i: P.i, min: mins, mode: P.mode, picks: id === 'sec' ? [] : P.picks.slice() });
   at = Math.max(0, live().findIndex(s => s.id === id)); $('tool').hidden = true; $('qs').hidden = false; draw();
 }
 const lastLine = () => tight(`Key of ${keyHTML(KEYS[P.key])} · ${P.sec === 'anchor' ? 'Open Chords' : 'Triads'}`); // CJ Dec 26: only these two; the rest is asked again
@@ -1163,6 +1166,7 @@ $('qs').addEventListener('click', async e => {
   if (busy) return;
   if (e.target.closest('button')) tap();
   if (e.target.closest('.okh')) { hand = false; try { localStorage.setItem(HANDKEY, 1); } catch (e) {} return finish(); }
+  if (e.target.closest('.back') && swap && live()[at].id === 'key') { swap = false; $('qs').hidden = true; $('tool').hidden = false; return scrollTo(0, 0); } // back to the results
   if (e.target.closest('.back')) { if (which) which = false; else at--; A.done = false; micMsg = ''; return draw(); }
   if (e.target.closest('.allk')) { allKeys = !allKeys; draw(); return $('qs').querySelector('.allk').focus({ preventScroll: true }); }
   if (e.target.closest('.same')) { A.sec = P.sec; A.key = P.key; if (!stream && !nomic && await granted()) { busy = true; await openMic(mic); busy = false; } at = live().findIndex(s => s.id === 'key') + 1; return at < live().length ? draw() : finish(); } // on to the first question after these two
@@ -1172,7 +1176,7 @@ $('qs').addEventListener('click', async e => {
   if (s.id === 'mic') { busy = true; await pickMic(v); busy = false; return (stream || nomicNow) && (A.done || at >= live().length) ? finish() : draw(); }
   if (s.id === 'fx') { fxOff = true; return finish(); }
   if (s.id === 'i') { A.picks = [0, 1, 2, 3, 4, 5, 6, 7].filter(i => A.picks.includes(i) !== (i === +v)); return picked(); } // several chords, kept in key order
-  const n = /^\d+$/.test(v) ? +v : v; if (n !== A[s.id] && s.id !== 'min') { A.i = 0; if (s.id === 'sec' || s.id === 'key') A.picks = []; } A[s.id] = n; at++; at < live().length ? draw() : finish();
+  const n = /^\d+$/.test(v) ? +v : v; if (n !== A[s.id] && s.id !== 'min') { A.i = 0; if (s.id === 'sec' || s.id === 'key') A.picks = []; } A[s.id] = n; at++; at < live().length && !swap ? draw() : finish();
 });
 async function granted() { try { return (await navigator.permissions.query({ name: 'microphone' })).state === 'granted'; } catch (e) { return false; } }
 async function pickMic(v) {
@@ -1622,11 +1626,11 @@ function total() {
   $('fin').innerHTML = `<div class="sum"><div class="tot" style="color:${scol(t)}">${t}<small>%</small></div>${ok.length ? '<div class="parts">' + S.map(([v, n]) => `<div><b style="color:${scol(v)}">${v}</b><span>${n}</span></div>`).join('') + helpQ() + '</div>' : ''}</div>
     ${lineUp(l.map((c, i) => { const w = of(i), v = mean(w.map(q => q.v)), low = [...w].sort((a, b) => a.v - b.v)[0]; // every time it came up
       return [i, `${pctOf(v)}<span class="why">${low.say.length ? tight(low.say.join('<br>')) : v >= 90 ? 'Clean and in tune' : 'Small tuning and buzz losses'}</span>${w[0].pitch || ''}`, hl(i), scol(v)]; }))}
-    <div class="ends"><button type="button" class="go">Go again</button>${P.sec === 'triad' ? '<button type="button" class="nxs sec">Next Section</button>' : ''}${tuneBtn(why)}</div>`;
+    <div class="ends"><button type="button" class="go">Go again</button>${P.sec === 'triad' ? '<button type="button" class="nxs sec">Next Section</button>' : ''}${KEYBTN}</div>`;
   keep({ total: t, parts: Object.fromEntries(S.map(([v, n]) => [{ 'Right notes': 'notes', Pitch: 'pitch', 'Clean sound': 'clean' }[n], v])), chords: inOrder().map(i => { const w = of(i), low = [...w].sort((a, b) => a.v - b.v)[0], ps = w.filter(q => q.parts); return [plainName(i), mean(w.map(q => q.v)), null, ps.length ? mean(ps.map(q => q.parts[1])) : null, plain(low.say[0])]; }) });
   celebrate(yay);
 }
-$('fin').addEventListener('click', e => { const tn = e.target.closest('.tn'); if (tn) return tuneOn(tn.dataset.t.split(',').map(Number)); const o = e.target.closest('[data-only]'); if (o) { only = o.dataset.only ? o.dataset.only.split(',').map(Number) : null; P.i = home = chosen()[0]; return start(); }
+$('fin').addEventListener('click', e => { if (e.target.closest('.ck')) return changeKey(); const tn = e.target.closest('.tn'); if (tn) return tuneOn(tn.dataset.t.split(',').map(Number)); const o = e.target.closest('[data-only]'); if (o) { only = o.dataset.only ? o.dataset.only.split(',').map(Number) : null; P.i = home = chosen()[0]; return start(); }
   if (e.target.closest('.go')) { if (P.mode === 'practice') P.i = home = chosen()[0]; return start(); } if (e.target.closest('.sec')) { P.inv = (P.inv + 1) % 3; P.i = home = 0; only = null; remember(); return start(); } });
 let home = 0; // the practice chord, kept while auditioning
 $('tog').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b || b.dataset.m === P.mode) return; if (b.dataset.m === 'record') home = P.i; else P.i = home; P.mode = b.dataset.m; b.blur(); start(); });
