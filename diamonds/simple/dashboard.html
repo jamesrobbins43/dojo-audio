@@ -40,7 +40,8 @@ h2{margin:0 0 18px;font-size:26px;font-weight:600}
 .card{background:var(--card);border-radius:18px;padding:20px 12px 22px;text-align:center;min-width:0}button.card:hover{background:#2a2a2a}button.card[aria-pressed=true]{background:#303030}
 .card .n{display:block;font-size:19px;font-weight:600;color:var(--soft)}.card .v{display:block;font-size:46px;line-height:1.2;font-weight:700}.card .v small{font-size:.48em;font-weight:500}.card .c{display:block;font:600 18px/1.4 var(--body)}
 .row4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap);margin-bottom:var(--gap)}
-.row4 .card{padding:20px 16px 18px;width:100%}.sl0{position:relative;display:block;height:50px;margin:18px 11px 0}.sl0>*{position:absolute}.sl0 .t{left:-11px;right:-11px;top:9px;height:4px;border-radius:2px;background:#3b3b3b}.sl0 .f{top:8px;height:6px}.sl0 .o{top:2px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:#1f1f1f;border:3px solid var(--muted)}.sl0 .p{top:0;width:22px;height:22px;margin-left:-11px;border-radius:50%;box-shadow:0 0 0 3px #1f1f1f}.sl0 .w{top:26px;transform:translateX(-50%);font-size:17px;font-weight:600;color:var(--muted)}
+.row4 .card{padding:20px 16px 18px;width:100%;align-items:stretch}.sl0{position:relative;display:block;height:50px;margin:18px 11px 0}.sl0>*{position:absolute}.sl0 .t{left:-11px;right:-11px;top:9px;height:4px;border-radius:2px;background:#3b3b3b}.sl0 .f{top:8px;height:6px}.sl0 .o{top:2px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:#1f1f1f;border:3px solid var(--muted)}.sl0 .p{top:0;width:22px;height:22px;margin-left:-11px;border-radius:50%;box-shadow:0 0 0 3px #1f1f1f}.sl0 .w{top:26px;transform:translateX(-50%);font-size:17px;font-weight:600;color:var(--muted)}
+.row4 .card{display:flex;flex-direction:column;justify-content:flex-start}.dn i{font-style:normal;white-space:nowrap}.card .dn{display:block;margin-top:6px;font:16px/1.4 var(--body);color:var(--muted)}.pls{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px 4px;margin:26px 0 0;text-align:center}.pls span{display:block;font:17px var(--body);color:var(--soft);white-space:nowrap}.pls b{display:block;font-size:25px;line-height:1.3}.pls small{font-size:.6em;font-weight:500}@container(max-width:430px){.pls{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .kt{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:18px}.kt button{min-width:52px;min-height:44px;padding:8px 14px;border-radius:12px;background:var(--card);font-size:19px;font-weight:600;color:var(--soft)}.kt button:hover{background:#2e2e2e}.kt [aria-pressed=true]{background:var(--brand);color:#001218}
 .wkn{margin:14px 0 0;text-align:center;font:16px/1.5 var(--body);color:var(--muted)}
 .parts{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 44px;margin:26px 0 0;text-align:center}.parts b{display:block;font-size:30px;line-height:1.2}.parts span{font:17px var(--body);color:var(--soft)}
@@ -96,7 +97,25 @@ table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}th
   window.dguSave = x => { const s = who(); if (!s) return false; const q = get(Q) || [];
     q.push({ who: s.id, x: { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), at: new Date().toISOString(), ...x } }); put(Q, q.slice(-200));
     flush().catch(() => setTimeout(() => flush().catch(() => {}), 5000)); return true; };
-  window.dguStudent = { who, get, put, load, store, addr, head, append, flush, lock };
+  // The play-alongs of Steps 3 and 4 (CJ Dec 27 2026): each one has its own score, and the step's total is all 7 together, 0 for any not done yet.
+  const NOTES = { C: 'C Dm Em F G Am C/E G/B', Db: 'Db Ebm Fm Gb Ab Bbm Db/F Ab/C', D: 'D Em F#m G A Bm D/F# A/C#', Eb: 'Eb Fm Gm Ab Bb Cm Eb/G Bb/D', E: 'E F#m G#m A B C#m E/G# B/D#', F: 'F Gm Am Bb C Dm F/A C/E', Gb: 'Gb Abm Bbm Cb Db Ebm Gb/Bb Db/F', G: 'G Am Bm C D Em G/B D/F#', Ab: 'Ab Bbm Cm Db Eb Fm Ab/C Eb/G', A: 'A Bm C#m D E F#m A/C# E/G#', Bb: 'Bb Cm Dm Eb F Gm Bb/D F/A', B: 'B C#m D#m E F# G#m B/D# F#/A#' };
+  const PLAYS = ['1 4', '1 4 5', '+ 6m', '+ 2m', '+ 3m', '+ 1/3', '+ 5/7'];
+  // which play-along a round was; rounds saved before Dec 27 did not say, so it is read from their chords
+  const partOf = x => { if (!x || x.step < 3) return null; if (PLAYS.includes(x.part)) return x.part; const ex = /^ex(\d)/.exec(x.id || ''); if (ex) return PLAYS[ex[1] % 7];
+    const N = (NOTES[x.key] || '').split(' '), T = [[0, 5], [3, 1], [4, 2]].map(p => p.map(i => N[i]).join(' ')), O = [0, 3, 4, 0, 1, 2, 5, 6];
+    return PLAYS[Math.max(0, ...(x.chords || []).map(c => { const n = String(c && c[0]); return x.kind === 'triad' ? (T.indexOf(n) === 2 ? 1 : 0) : N.includes(n) ? O[N.indexOf(n)] : 0; }))]; };
+  const week = t => { const d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - d.getDay()); return +d; };
+  // the score that counts: the best one of the latest week (l = [{t, total}], oldest first)
+  const bestOf = l => { const w = week(l[l.length - 1].t); return l.filter(x => x.t >= w).reduce((a, b) => b.total >= a.total ? b : a); };
+  async function rounds(s, h) {
+    const pages = await Promise.all(Array.from({ length: Math.min(h.n, 60) + 1 }, (_, n) => load(addr(s.id, h.g, n)))), ids = new Set();
+    return [...pages.flatMap(p => p && Array.isArray(p.r) ? p.r : []), ...(get(Q) || []).filter(q => q.who === s.id).map(q => q.x)].filter(x => x && !ids.has(x.id) && ids.add(x.id));
+  }
+  // {'1 4': 92, '+ 6m': 80}: the score of each play-along done in this step, chord kind and key; null = nobody signed in
+  async function plays(step, kind, key) { const s = who(); if (!s) return null; const by = {};
+    (await rounds(s, await head(s))).map(x => ({ ...x, t: Date.parse(x.at) })).filter(x => x.step === step && x.mode === 'audition' && (x.kind === 'triad' ? 'triad' : 'open') === kind && x.key === key && isFinite(x.total) && !isNaN(x.t)).sort((a, b) => a.t - b.t).forEach(x => (by[partOf(x)] = by[partOf(x)] || []).push(x));
+    return Object.fromEntries(Object.entries(by).map(([p, l]) => [p, Math.max(0, Math.min(100, Math.round(bestOf(l).total)))])); }
+  window.dguStudent = { who, get, put, load, store, addr, head, append, flush, lock, NOTES, PLAYS, partOf, week, bestOf, rounds, plays };
   flush().catch(() => {});
 })();
 </script>
@@ -507,7 +526,7 @@ html.touring{background:#0a0a0a}@media(min-width:1270px){.touring .dia{max-width
 'use strict';
 const D=window.dguStudent,$=s=>document.querySelector(s),DAY=864e5;
 const STEPS=['Pitch','Speed','Timing','Memory'],LINK=['/diamonds-pitch-test','/diamonds-speed-test','/numbers-play-along-rhythm','/diamonds-memory-test'];
-const NOTES={C:'C Dm Em F G Am C/E G/B',Db:'Db Ebm Fm Gb Ab Bbm Db/F Ab/C',D:'D Em F#m G A Bm D/F# A/C#',Eb:'Eb Fm Gm Ab Bb Cm Eb/G Bb/D',E:'E F#m G#m A B C#m E/G# B/D#',F:'F Gm Am Bb C Dm F/A C/E',Gb:'Gb Abm Bbm Cb Db Ebm Gb/Bb Db/F',G:'G Am Bm C D Em G/B D/F#',Ab:'Ab Bbm Cm Db Eb Fm Ab/C Eb/G',A:'A Bm C#m D E F#m A/C# E/G#',Bb:'Bb Cm Dm Eb F Gm Bb/D F/A',B:'B C#m D#m E F# G#m B/D# F#/A#'};
+const NOTES=D.NOTES,PLAYS=D.PLAYS;
 const NUM=['1','2m','3m','4','5','6m','1/3','5/7'],TNUM=['1   6m','4   2m','5   3m'],PART={pitch:'Pitch',notes:'Right notes',clean:'Clean sound',memory:'Memory',speed:'Speed',timing:'Timing',sustain:'Sustain'};
 const col=s=>s>=90?'#18CEFB':s>=70?'#4ade80':s>=50?'#e8c548':'#ff5c5c',R=Math.round,mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
 const sign=n=>n>0?'+'+n:n<0?'\u2212'+-n:'Same';
@@ -518,14 +537,18 @@ const chord=t=>{t=String(t).slice(0,14);const p=t.split(' ');if(p[1])return one(
 const pct=v=>`<span class="v" style="color:${col(v)}">${v}<small>%</small></span>`;
 const V={view:'growth',mix:'',gk:'',step:0,kind:'open',key:''};
 let S=null,H=null,ALL=[],AA=[],A=[],PF=null,form=false,err=''; // AA = every audition, A = only the student's chosen keys (PF = answers from the intake form)
-const clean=x=>x&&x.step>=1&&x.step<=4&&NOTES[x.key]&&isFinite(x.total)&&!isNaN(Date.parse(x.at))?{...x,t:Date.parse(x.at),total:Math.max(0,Math.min(100,R(+x.total))),kind:x.kind==='triad'?'triad':'open',chords:(Array.isArray(x.chords)?x.chords:[]).filter(c=>Array.isArray(c)&&isFinite(c[1])),parts:x.step===1?{...x.parts,memory:undefined}:x.parts||{}}:null; // Memory was briefly part of Step 1; it is Step 4 now
-const cid=x=>[x.step,x.kind,x.key,x.shape||''].join('|');
+const clean=x=>x&&x.step>=1&&x.step<=4&&NOTES[x.key]&&isFinite(x.total)&&!isNaN(Date.parse(x.at))?{...x,t:Date.parse(x.at),total:Math.max(0,Math.min(100,R(+x.total))),kind:x.kind==='triad'?'triad':'open',part:D.partOf(x),chords:(Array.isArray(x.chords)?x.chords:[]).filter(c=>Array.isArray(c)&&isFinite(c[1])),parts:x.step===1?{...x.parts,memory:undefined}:x.parts||{}}:null; // Memory was briefly part of Step 1; it is Step 4 now
+const cid=x=>[x.step,x.kind,x.key,x.step>2?'':x.shape||''].join('|');
 // Growth compares like with like: each key counts from its own first score, so starting a new key never looks like a step back.
 function combos(l){const m={};l.forEach(x=>(m[cid(x)]=m[cid(x)]||[]).push(x));return Object.values(m)}
 // CJ Dec 26: the score of a week (Sunday to Saturday) is the BEST audition of that week; a week without one keeps the earlier score.
 // Before a key's first week the answer is its very first audition, which is also what "since day one" counts from (t = 0).
-const wk=t=>{const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()-d.getDay());return +d},top=(a,f)=>a.reduce((x,y)=>f(y)>=f(x)?y:x);
-const pick=(c,t)=>{const u=c.filter(x=>x.t<=t);if(!u.length)return c[0];const w=wk(u[u.length-1].t);return top(u.filter(x=>x.t>=w),x=>x.total)},at=(c,t)=>pick(c,t).total;
+const wk=D.week,top=(a,f)=>a.reduce((x,y)=>f(y)>=f(x)?y:x);
+const pick=(c,t)=>{const u=c.filter(x=>x.t<=t);return u.length?D.bestOf(u):c[0]};
+// CJ Dec 27: Timing and Memory are all 7 play-alongs together, and one they haven't done counts as 0. played = each play-along's score at that moment (null = not done)
+const played=(c,t)=>{const u=c.filter(x=>x.t<=t),l=u.length?u:[c[0]];return PLAYS.map(p=>{const q=l.filter(x=>x.part===p);return q.length?D.bestOf(q).total:null})};
+const at=(c,t)=>c[0].step>2?played(c,t).reduce((a,b)=>a+(b||0),0)/PLAYS.length:pick(c,t).total;
+const doneOf=l=>{const g=combos(l).map(c=>played(c,Infinity));return {g,n:g.flat().filter(v=>v!=null).length,all:g.length*PLAYS.length}};
 function level(l,t){const by={};combos(l).forEach(c=>(by[c[0].step]=by[c[0].step]||[]).push(at(c,t)));const s=Object.values(by).map(mean);return s.length?R(mean(s)):null}
 const grown=()=>V.mix?A.filter(x=>x.kind===V.mix):A,of=s=>s?grown().filter(x=>x.step===s):grown(); // the Growth tab: both chord kinds, or one (CJ Dec 26)
 const again=l=>combos(l).some(c=>c.length>1);
@@ -544,7 +567,7 @@ function diamond(){
   return `<section class="dia" aria-label="Your four scores"><div class="dg">${[1,2,3,4].map(s=>pn(s,'p'+s)).join('')}<div class="sq"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 0L100 50L50 100L0 50Z" fill="#262626"/><path d="M${xy.join('L')}Z" fill="#18CEFB" fill-opacity=".2"/><path d="${seg}" fill="none" stroke="#18CEFB" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>${v.map((q,i)=>q==null?'':`<circle cx="${xy[i][0]}" cy="${xy[i][1]}" r="2.4" fill="${col(q)}" stroke="#111" stroke-width="2" vector-effect="non-scaling-stroke"/>`).join('')}</svg>${pn(0,'all0')}</div></div></section>`}
 // CJ Dec 26: the old Then and Now sliders sit under each category: ring = the score you compare with, dot = now
 const slider=(p,q)=>`<span class="sl0" aria-hidden="true"><span class="t"></span>${p==null?'':`<span class="f" style="left:${Math.min(p,q)}%;width:${Math.abs(q-p)}%;background:${col(q)}"></span>${Math.abs(q-p)>2?`<span class="o" style="left:${p}%"></span>`:''}<span class="w" style="left:${p}%">${p}</span>`}${q==null?'':`<span class="p" style="left:${q}%;background:${col(q)}"></span>`}</span>`;
-function cards(){return `<section class="row4" aria-label="Your scores">${[1,2,3,4].map(s=>{const k=of(s),nm=STEPS[s-1];if(!k.length)return `<div class="card"><span class="n">${nm}</span><span class="v" style="color:#8a8176">\u2013</span><span class="c" style="font-weight:400;color:var(--muted)">Not yet</span>${slider()}</div>`;const v=level(k,Infinity),q=ref(k),p=q==null?null:level(k,q);return `<button class="card" data-step="${s}" aria-pressed="${s===V.step}"><span class="n">${nm}</span>${pct(v)}<span class="c">${p==null?'First score':sign(v-p)}</span>${slider(p,v)}</button>`}).join('')}</section>`}
+function cards(){return `<section class="row4" aria-label="Your scores">${[1,2,3,4].map(s=>{const k=of(s),nm=STEPS[s-1];if(!k.length)return `<div class="card"><span class="n">${nm}</span><span class="v" style="color:#8a8176">\u2013</span><span class="c" style="font-weight:400;color:var(--muted)">Not yet</span>${slider()}</div>`;const v=level(k,Infinity),q=ref(k),p=q==null?null:level(k,q);return `<button class="card" data-step="${s}" aria-pressed="${s===V.step}"><span class="n">${nm}</span>${pct(v)}<span class="c">${p==null?'First score':sign(v-p)}</span>${slider(p,v)}${s>2?`<span class="dn">${(d=>`<i>${d.n} of ${d.all}</i> <i>play-alongs</i>`)(doneOf(k))}</span>`:''}</button>`}).join('')}</section>`}
 function growth(){
   if(!A.length)return `${diamond()}<div class="empty" style="background:none;padding-top:28px"><p style="margin:0 0 24px">${AA.length?'No auditions in your keys yet. The next one starts filling your diamond.':'Your first audition starts filling your diamond.'}</p><a class="go" style="white-space:nowrap;padding-left:26px;padding-right:26px;letter-spacing:.01em" target="_top" href="${LINK[0]}">Start with Step 1: Pitch</a></div>`;
   // CJ Dec 26: the tabs under the graph show all keys together or one key's own progress
@@ -553,14 +576,16 @@ function growth(){
   const kt=K.length<2?'':`<div class="kt" role="group" aria-label="Keys in the graph">${['',...K].map(k=>`<button data-gk="${k}" aria-pressed="${k===V.gk}">${k?acc(k):'All Keys'}</button>`).join('')}</div>`,mix=`<div class="mid"><div class="tog" role="group" aria-label="Chord kind">${[['','Both'],['open','Open Chords'],['triad','Triads']].map(([k,t])=>`<button data-mix="${k}" aria-pressed="${k===V.mix}">${t}</button>`).join('')}</div></div>`,title=(V.step?STEPS[V.step-1]:'Overall')+(V.gk?' in '+acc(V.gk):'');
   if(!l.length)return `<section class="hero">${diamond()}<div class="side">${mix}<div class="sel"><h2>${title}</h2><p>No score yet</p></div><div class="plot"><div class="area">${[90,70,50].map(g=>`<div class="gl" style="top:${(100-g)/.6}%"><span>${g}</span></div>`).join('')}</div><div class="xs"></div></div>${kt}</div></section>${cards()}${nextUp()}`;
   const now=level(l,Infinity),r=ref(l),was=r==null?null:level(l,r),ch=was==null?null:now-was,P=points(l),n=P.p.length,lo=Math.min(40,...P.p.map(p=>p.v-6)),y=v=>(100-v)/(100-lo)*100,x=i=>n<2?50:i/(n-1)*100;
-  const last=pick(combos(l).find(c=>c.includes(l[l.length-1])),Infinity),parts=V.step?Object.entries(last.parts).filter(([k,v])=>PART[k]&&isFinite(v)):[];
+  const last=pick(combos(l).find(c=>c.includes(l[l.length-1])),Infinity),parts=V.step&&V.step<3?Object.entries(last.parts).filter(([k,v])=>PART[k]&&isFinite(v)):[];
   return `<section class="hero">${diamond()}<div class="side">${mix}<div class="sel"><h2>${title}</h2><p>${ch==null?(l.length>1?'Your first scores':'Your first score'):(ch?Math.abs(ch)+(Math.abs(ch)===1?' point ':' points ')+(ch>0?'higher':'lower'):'Holding steady')+' since day one'}</p></div>
   <div class="plot"><div class="area">${[90,70,50].map(g=>`<div class="gl" style="top:${y(g)}%"><span>${g}</span></div>`).join('')}<svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="${P.p.map((p,i)=>(i?'L':'M')+x(i).toFixed(2)+' '+y(p.v).toFixed(2)).join(' ')}" fill="none" stroke="#18CEFB" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>${P.p.map((p,i)=>`<button class="pt${i===n-1?' now':i===P.i?' ref':''}" style="left:${x(i)}%;top:${y(p.v)}%" aria-label="${p.d}: ${p.v}%"><i></i><b>${p.v}</b></button>`).join('')}</div>
   <div class="xs">${P.p.map((p,i)=>{const k=i===n-1||i===P.i;return `<span class="${k?'k':(n-1-i)%2||(P.i>=0&&Math.abs(i-P.i)<2)?'h':''}" style="left:${x(i)}%">${p.d}</span>`}).join('')}</div></div>
-  ${kt}${n>1?'<p class="wkn">Each point is your best score of the week.</p>':''}${parts.length?`<div class="parts">${parts.map(([k,v])=>`<div><b style="color:${col(v)}">${R(v)}</b><span>${PART[k]}</span></div>`).join('')}</div>`:''}
+  ${kt}${n>1?'<p class="wkn">Each point is your best score of the week.</p>':''}${parts.length?`<div class="parts">${parts.map(([k,v])=>`<div><b style="color:${col(v)}">${R(v)}</b><span>${PART[k]}</span></div>`).join('')}</div>`:''}${V.step>2?playList(l):''}
   </div></section>${cards()}${nextUp()}`}
+// the 7 play-alongs under the graph of Timing or Memory; their average is the total above
+function playList(l){const {g,n,all}=doneOf(l);return `<div style="container-type:inline-size"><div class="pls">${PLAYS.map((p,i)=>{const v=g.map(q=>q[i]),done=v.some(x=>x!=null),a=R(mean(v.map(x=>x||0)));return `<div><span>${p}</span>${done?`<b style="color:${col(a)}">${a}<small>%</small></b>`:'<b style="color:#8a8176">\u2013</b>'}</div>`}).join('')}</div></div>${n<all?'<p class="wkn">Play-alongs you haven\u2019t done yet count as 0.</p>':''}`}
 function nextUp(){const h=[1,2,3,4].filter(s=>of(s).length),miss=[1,2,3,4].find(s=>!of(s).length);let s,why;
-  if(miss){s=miss;why='You have no score here yet.'}else{s=h.sort((a,b)=>level(of(a),Infinity)-level(of(b),Infinity))[0];why='It is your lowest step right now.'}
+  if(miss){s=miss;why='You have no score here yet.'}else{s=h.sort((a,b)=>level(of(a),Infinity)-level(of(b),Infinity))[0];const d=s>2&&doneOf(of(s));why=d&&d.n<d.all?`You have ${d.all-d.n} play-along${d.all-d.n===1?'':'s'} left to do. Each one counts as 0 until you play it.`:'It is your lowest step right now.'}
   return `<section class="next"><div><h2>Work on ${STEPS[s-1]} next</h2><p>${why}</p></div><a class="go" target="_top" href="${LINK[s-1]}">START</a></section>`}
 function keyCells(k){const l=A.filter(x=>x.key===k&&x.kind===V.kind),cell=q=>{if(!q.length)return '<td><b class="no">\u2013</b></td>';const v=level(q,Infinity);return `<td><b style="color:${col(v)}">${v}</b><span>${!again(q)?'New':sign(v-level(q,0))}</span></td>`};
   return [1,2,3,4].map(s=>cell(l.filter(x=>x.step===s))).join('')+cell(l)}
@@ -610,7 +635,7 @@ function foot(){
 let ask='',busy=false;
 async function load(){S=D.who();if(!S){PF=null;draw();return}
   const q=()=>(D.get('dgu-save-queue')||[]).filter(x=>x.who===S.id).map(x=>x.x);
-  try{await D.flush().catch(()=>{});H=await D.head(S);PF=okPF(H.profile);const pages=await Promise.all(Array.from({length:Math.min(H.n,60)+1},(_,n)=>D.load(D.addr(S.id,H.g,n))));const ids=new Set(),got=pages.flatMap(p=>p&&Array.isArray(p.r)?p.r:[]).filter(x=>x&&!ids.has(x.id)&&ids.add(x.id));ALL=[...got,...q().filter(x=>!ids.has(x.id))];err='';D.put('dgu-dash-copy',{id:S.id,g:H.g,r:ALL,pf:PF})}
+  try{await D.flush().catch(()=>{});H=await D.head(S);PF=okPF(H.profile);ALL=await D.rounds(S,H);err='';D.put('dgu-dash-copy',{id:S.id,g:H.g,r:ALL,pf:PF})}
   catch(e){const c=D.get('dgu-dash-copy');ALL=c&&c.id===S.id?c.r:q();PF=c&&c.id===S.id?okPF(c.pf):null;err='Your newest scores could not load. Showing the ones saved on this device.'}
   AA=ALL.map(clean).filter(x=>x&&x.mode==='audition').sort((a,b)=>a.t-b.t);A=PF?AA.filter(x=>PF.keys.includes(x.key)):AA;
   findPlaces();if(PF){S={id:S.id,name:PF.nick,keys:PF.keys};D.put('dgu-student',S)}else if(!err)return info();
@@ -625,7 +650,7 @@ const TK='dgu-tour',tour=()=>{if(!window.dguTour||dguTour.on())return;if(V.view!
 async function fresh(list){busy=true;ask='';draw();D.put('dgu-save-queue',(D.get('dgu-save-queue')||[]).filter(x=>x.who!==S.id));try{await D.lock(async()=>{const h=await D.head(S);h.g++;h.n=0;if(!list.length){delete h.profile;h.name='Test Student';D.put('dgu-contact',null);D.put(NK,null);D.put(DK,null);if(window.dguCoach&&dguCoach.reset)dguCoach.reset(S.id);D.put('dgu-student',{id:S.id,name:h.name})}if(list.length)await D.append(S,h,list);else{await D.store(D.addr(S.id,h.g,0),{r:[]});await D.store(D.addr(S.id),h)}});V.step=0;V.key=V.gk=V.mix='';V.view='growth';busy=false;await load()}catch(e){busy=false;err='That did not save. Check your connection and try again.';draw()}}
 function demo(){const out=[],W=[[64,70,73,79,82,85,90,93],[41,48,55,58,66,70,71,78],[58,61,60,68,72,79,81,84],[52,55,63,62,66,64,70,69]],K=PF?PF.keys.slice(0,4):['G','C','D','E'],OFF=[6,2,-7,4,1,3,-3,-6],WHY=['B string a little sharp','Find it faster','Mute the A string','G string a little flat'],LATE=['A little late','A little early','Wrong note, then fixed','Late on the change'];const lim=v=>Math.max(5,Math.min(100,R(v)));
   const pairs=n=>[[0,5],[3,1],[4,2]].map(p=>p.map(i=>n[i]).join(' ')),PT=[['pitch','notes','clean'],['speed','pitch','notes','clean'],['timing','notes','pitch','sustain','clean'],['timing','memory','pitch','sustain','clean']],PO=[-4,3,5,1,-2];
-  for(let w=0;w<8;w++)K.forEach((k,ki)=>['open','triad'].forEach((kind,q)=>{if(w<ki+q*2||q&&ki>1)return;W.forEach((s,si)=>{const v=lim(s[w]+4-ki*3-q*7),n=NOTES[k].split(' ');out.push({id:'ex'+w+k+si+q,at:new Date(Date.now()-(7-w)*7*DAY-(4-ki)*36e5+si*6e5+q*18e5).toISOString(),step:si+1,mode:'audition',kind,key:k,shape:q?'A':null,total:v,sec:si===1?+(4.6-v*.041).toFixed(2):null,parts:Object.fromEntries(PT[si].map((p,i)=>[p,lim(v+PO[i])])),chords:(q?pairs(n):n).map((c,i)=>{const z=lim(v+OFF[(i+ki*3)%8]*(2-w/7));return [c,z,null,null,z>=90?'':(si<2?WHY:LATE)[(i+ki)%4]]})})})}));return out}
+  for(let w=0;w<8;w++)K.forEach((k,ki)=>['open','triad'].forEach((kind,q)=>{if(w<ki+q*2||q&&ki>1)return;W.forEach((s,si)=>{const n=NOTES[k].split(' ');(si<2?[0]:[0,1]).forEach(z=>{const j=w-ki-q*2,pt=si<2?null:PLAYS[(j*2+z)%7];const v=lim(s[w]+4-ki*3-q*7+(z?-4:0));out.push({id:'ex'+w+k+si+q+(z||''),...(pt?{part:pt}:{}),at:new Date(Date.now()-(7-w)*7*DAY-(4-ki)*36e5+si*6e5+q*18e5).toISOString(),step:si+1,mode:'audition',kind,key:k,shape:q?'A':null,total:v,sec:si===1?+(4.6-v*.041).toFixed(2):null,parts:Object.fromEntries(PT[si].map((p,i)=>[p,lim(v+PO[i])])),chords:(q?pairs(n):n).map((c,i)=>{const z=lim(v+OFF[(i+ki*3)%8]*(2-w/7));return [c,z,null,null,z>=90?'':(si<2?WHY:LATE)[(i+ki)%4]]})})})})}));return out}
 document.addEventListener('pointerdown',()=>document.documentElement.classList.add('mouse'),true);document.addEventListener('keydown',e=>{if(e.key==='Tab')document.documentElement.classList.remove('mouse')},true);
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||form)return;const d=b.dataset;
   if('info' in d)return info();if('tour' in d)return tour();if(d.n)return noteClick(d.n,d.id);
