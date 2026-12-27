@@ -82,7 +82,7 @@ table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}th
 @media(prefers-reduced-motion:no-preference){#yay[open]{animation:yy .35s both}#yay .tr svg{animation:yt .6s .1s cubic-bezier(.3,1.6,.5,1) both}#yay .tr i{animation:yd 1.1s .3s ease-out both}}@keyframes yy{from{opacity:0;transform:translateY(14px)}}@keyframes yt{from{opacity:0;transform:scale(.4)}}@keyframes yd{0%{opacity:0;transform:rotate(45deg)}20%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(45deg) scale(.5)}}
 #err{font:17px/1.5 var(--body);color:#e8c548;text-align:center;margin:0 0 24px}
 @media(max-width:760px){.row4{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:960px){.top{grid-template-columns:1fr auto;gap:4px 12px}.top h1{font-size:20px;line-height:1.15;min-height:36px;display:flex;align-items:center}#tabs{grid-row:2;grid-column:1/-1}.cup{grid-row:1;grid-column:2;width:52px;height:42px}.cup svg{width:32px;height:32px}}
+@media(max-width:1000px){.top{grid-template-columns:1fr auto;gap:4px 12px}.top h1{font-size:20px;line-height:1.15;min-height:36px;display:flex;align-items:center}#tabs{grid-row:2;grid-column:1/-1}.cup{grid-row:1;grid-column:2;width:52px;height:42px}.cup svg{width:32px;height:32px}}
 @media(max-width:620px){#tabs{gap:8px}#tabs button{flex:1 1 auto;padding:10px 4px;font-size:16px}.line{grid-template-columns:repeat(2,minmax(0,1fr))}.keys th,.keys td{padding-left:2px;padding-right:2px}.kb{font-size:24px}.tog button{padding:8px 13px;white-space:nowrap}}
 </style></head><body>
 <main id="app"><div class="empty" style="margin-top:20vh;background:none">Loading your scores</div></main><footer id="test" hidden></footer><nav id="play" aria-label="Play"></nav>
@@ -531,33 +531,32 @@ table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}th
 })();
 </script>
 <script>/* DIAMONDS: where a student stands on the leaderboards (CJ Dec 26 2026). Owned by the "Build Diamonds leaderboards page" thread. Inline it in each page that needs it.
-   dguPlaces(id) -> promise of the Top 10 places, best first: [{board:'day'|'week'|'growth', place, of:'Open Chords'|'Triads', score}] ([] when there are none, or on any error).
-     day / week = the Daily Audition Top 10s, score in %. growth = points gained in the last 30 days in Steps 1-4.
+   dguPlaces(id) -> promise of the Top 10 places, best first: [{board, place, of, score}] ([] when there are none, or on any error). The four boards (CJ Dec 27 2026):
+     'day' = today's Daily Audition, of = 'Open Chords'|'Triads'. The other three come from the dashboard scores: 'overall' = Open Chords and Triads together,
+     'chords' = one kind only, of = 'Open Chords'|'Triads', 'growth' = points the Overall score went up in 30 days. score in %, for growth in points.
    dguBoards(id) -> everything the leaderboards page shows, including a place below the Top 10. */
 (function () {
   if (window.dguPlaces) return;
   const API = 'https://dgu-board.corban-robbe.workers.dev', KIND = { open: 'Open Chords', triads: 'Triads' };
   const ls = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
   const get = async p => { const r = await fetch(API + p, { cache: 'no-store' }); if (!r.ok) throw r.status; return r.json(); };
-  // {day, aud, open:{day:{list, me}, week:{list, me}, growth:{list, me}|null}, triads:{...}}; list = [{rank, name, loc, score, day}], me = {rank, score}
+  // {day, aud, daily:{open:{list, me}, triads:{list, me}}, overall, open, triads, growth: {list, me} | null}; list = [{rank, name, loc, score}], me = {rank, score}
   window.dguBoards = async id => {
-    const dev = ls('dgu-board-dev'), soft = p => p.catch(() => null); // Daily Audition scores are known by device, growth by student
-    const [top, mine, grow] = await Promise.all([get('/top'), dev ? soft(get('/mine?dev=' + encodeURIComponent(dev))) : null, soft(get('/growth' + (id ? '?id=' + encodeURIComponent(id) : '')))]);
+    const dev = ls('dgu-board-dev'), soft = p => p.catch(() => null); // Daily Audition scores are known by device, the others by student
+    const q = id ? '?id=' + encodeURIComponent(id) : '', [top, mine, tot] = await Promise.all([get('/top'), dev ? soft(get('/mine?dev=' + encodeURIComponent(dev))) : null, soft(get('/totals' + q))]);
     // until the server knows /mine: the scores the leaderboards page kept on this device ('dgu-board-mine'), found again in the Top 10s
     let kept = []; if (!mine) try { kept = JSON.parse(ls('dgu-board-mine')) || []; } catch (e) {}
-    const name = ls('dgu-board-name'), find = (l, k, week) => { const x = kept.filter(q => q.of === k && (week || q.day === top.audition.day)).flatMap(q => l.filter(e => e.score === q.score && (e.name || '') === name && (!week || e.day === q.day))).sort((a, b) => a.rank - b.rank)[0]; return x ? { rank: x.rank, score: x.score } : null; };
-    const out = { day: top.audition.day, aud: top.audition };
-    for (const k of ['open', 'triads']) {
-      const b = top.boards[k], m = mine && mine.boards[k], g = grow && grow.boards[k];
-      out[k] = { day: { list: b.entries, me: m ? m.day : find(b.entries, k) }, week: { list: b.weekEntries, me: m ? m.week : find(b.weekEntries, k, 1) }, growth: g ? { list: g.entries, me: g.me } : null };
-    }
+    const name = ls('dgu-board-name'), find = (l, k) => { const x = kept.filter(q => q.of === k && q.day === top.audition.day).flatMap(q => l.filter(e => e.score === q.score && (e.name || '') === name)).sort((a, b) => a.rank - b.rank)[0]; return x ? { rank: x.rank, score: x.score } : null; };
+    const out = { day: top.audition.day, aud: top.audition, daily: {} };
+    for (const k of ['open', 'triads']) { const b = top.boards[k], m = mine && mine.boards[k]; out.daily[k] = { list: b.entries, me: m ? m.day : find(b.entries, k) }; }
+    for (const k of ['overall', 'open', 'triads', 'growth']) { const b = tot && tot.boards && tot.boards[k]; out[k] = b ? { list: b.entries, me: b.me } : null; }
     return out;
   };
   window.dguPlaces = async id => {
     try {
-      const B = await window.dguBoards(id), out = [];
-      for (const k of ['open', 'triads']) for (const board of ['day', 'week', 'growth']) { const m = B[k][board] && B[k][board].me; if (m && m.rank <= 10) out.push({ board, place: m.rank, of: KIND[k], score: m.score }); }
-      const o = ['day', 'week', 'growth']; return out.sort((a, b) => a.place - b.place || o.indexOf(a.board) - o.indexOf(b.board));
+      const B = await window.dguBoards(id), out = [], add = (b, board, of) => { const m = b && b.me; if (m && m.rank <= 10) out.push({ board, place: m.rank, of: KIND[of] || '', score: m.score }); };
+      add(B.daily.open, 'day', 'open'); add(B.daily.triads, 'day', 'triads'); add(B.overall, 'overall'); add(B.open, 'chords', 'open'); add(B.triads, 'chords', 'triads'); add(B.growth, 'growth');
+      const o = ['day', 'overall', 'chords', 'growth']; return out.sort((a, b) => a.place - b.place || o.indexOf(a.board) - o.indexOf(b.board));
     } catch (e) { return []; }
   };
 })();
