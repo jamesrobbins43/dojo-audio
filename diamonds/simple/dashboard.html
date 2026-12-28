@@ -769,7 +769,7 @@ const col=s=>s>=90?'#18CEFB':s>=70?'#4ade80':s>=50?'#e8c548':'#ff5c5c',R=Math.ro
 const sign=n=>n>0?'+'+n:n<0?'\u2212'+-n:'Same';
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const acc=t=>esc(t[0])+(t[1]==='b'||t[1]==='#'?`<span class="acc">${t[1]==='b'?'\u266d':'\u266f'}</span>`:'');
-const one=t=>acc(t)+(/m$/.test(t)?'<span class="m">m</span>':'');
+const one=t=>acc(t)+(/m$/.test(t)?'<span class="m">m</span>':/5$/.test(t)?'<span class="m">5</span>':'');
 // names as on the Chords tab (chords/worship.json, filled in by build-app.py), where they differ from the names scores are saved under: D is shown as D5 in the key of D
 const SHOWN={"D": {"D": "D5"}, "Eb": {"Eb": "Eb5"}};
 const chord=t=>{t=String(t).slice(0,14);const p=t.split(' ');if(p[1])return one(p[0])+`<span class="two">${one(p[1])}</span>`;const s=t.split('/');return one(s[0])+(s[1]?`<span class="sl">/</span><span class="bs">${acc(s[1])}</span>`:'')};
