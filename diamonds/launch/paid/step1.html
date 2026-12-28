@@ -730,10 +730,10 @@ const FINGERS = {
   '-1,-1,0,2,3,3': [0,0,0,1,3,4], '0,2,-1,0,3,3': [0,1,0,0,3,4], '-1,2,0,0,3,3': [0,1,0,0,3,4], '-1,2,-1,0,3,3': [0,1,0,0,3,4], '2,-1,0,2,3,2': ['T',0,0,1,3,2],
   '2,-1,0,2,3,-1': ['T',0,0,1,3,0], '3,-1,0,0,1,-1': [3,0,0,0,1,0], '3,-1,0,2,3,-1': [2,0,0,1,3,0], '-1,2,-1,0,0,-1': [0,2,0,0,0,0],
   '-1,0,2,2,3,0': [0,0,1,2,3,0], '-1,0,2,2,2,0': [0,0,1,2,3,0], '-1,4,2,2,2,0': [0,3,1,1,1,0], '-1,4,2,2,3,0': [0,4,1,2,3,0], '-1,0,2,0,1,0': [0,0,2,0,1,0], '0,3,2,0,1,0': [0,3,2,0,1,0],
-  '3,3,2,0,1,0': [4,3,2,0,1,0], '-1,0,0,2,3,0': [0,0,0,1,3,0], '-1,0,0,2,3,-1': [0,0,0,1,3,0], '-1,-1,0,2,1,1': [0,0,0,2,1,1], '0,2,-1,0,3,0': [0,1,0,0,3,0],
-  '0,2,2,0,0,0': [0,2,3,0,0,0], '-1,3,3,0,1,-1': [0,3,4,0,1,0], '2,-1,2,2,0,0': [1,0,2,3,0,0], '2,-1,2,2,-1,0': [1,0,2,3,0,0], '-1,4,4,2,0,0': [0,3,4,1,0,0],
-  '-1,0,2,4,0,0': [0,0,1,3,0,0], '-1,2,4,4,0,0': [0,1,3,4,0,0], '0,7,9,9,0,0': [0,1,3,4,0,0], '-1,4,6,6,0,0': [0,1,3,4,0,0], '-1,6,4,4,0,-1': [0,4,1,2,0,0], '-1,4,2,4,0,0': [0,3,1,4,0,0],
-  '4,-1,2,4,0,0': [3,0,1,4,0,0], '4,-1,4,4,0,0': [1,0,2,3,0,0]
+  '3,3,2,0,1,0': [4,3,2,0,1,0], '-1,3,2,0,1,0': [0,3,2,0,1,0], '-1,0,0,2,3,0': [0,0,0,1,3,0], '-1,-1,0,2,3,-1': [0,0,0,1,3,0], '-1,4,2,2,2,-1': [0,3,1,1,1,0], '-1,6,4,4,4,-1': [0,3,1,1,1,0], '-1,-1,0,2,1,1': [0,0,0,2,1,1], '0,2,-1,0,3,0': [0,1,0,0,3,0],
+  '0,2,2,0,0,0': [0,2,3,0,0,0], '-1,3,3,0,1,-1': [0,3,4,0,1,0], '2,-1,2,2,0,0': [2,0,3,4,0,0], '2,-1,2,2,-1,0': [1,0,2,3,0,0], '-1,4,4,2,0,0': [0,3,4,1,0,0],
+  '-1,0,2,4,0,0': [0,0,1,4,0,0], '-1,2,4,4,0,0': [0,1,3,4,0,0], '0,7,9,9,0,0': [0,1,3,4,0,0], '-1,4,6,6,0,0': [0,1,3,4,0,0], '-1,6,4,4,0,-1': [0,4,1,2,0,0], '-1,4,2,4,0,0': [0,3,1,4,0,0],
+  '4,-1,2,4,0,0': [3,0,1,4,0,0], '4,-1,4,4,0,0': [2,0,3,4,0,0]
 };
 function fingersOf(c) {
   const fr = c.frets, k = fr.join(',');
@@ -815,12 +815,12 @@ const COURSE = {
     anchor: [
       { name: 'G',    frets: [3,-1,0,0,3,3],  anchor: [4,5] },
       { name: 'Am',   frets: [-1,0,2,0,1,3],  anchor: [5] },
-      { name: 'Bm',   frets: [-1,2,-1,2,3,-1], anchor: [4], opt: [[2,0]] }, // CJ Dec 21: high E muted, open D optional
-      { name: 'C',    frets: [-1,3,-1,0,3,3], anchor: [4,5], opt: [[2,2]] },
-      { name: 'D',    frets: [-1,-1,0,2,3,3], anchor: [4,5], opt: [[1,0]] },
+      { name: 'Bm',   frets: [-1,2,-1,2,3,-1], anchor: [4], opt: [[2,0,0,1]] }, // CJ Dec 21: high E muted, open D optional
+      { name: 'C',    frets: [-1,3,-1,0,3,3], anchor: [4,5], opt: [[2,2,0,1]] },
+      { name: 'D',    frets: [-1,-1,0,2,3,3], anchor: [4,5], opt: [[1,0,0,1]] },
       { name: 'Em',   frets: [0,2,-1,0,3,3],  anchor: [4,5] },
       { name: 'G/B',  frets: [-1,2,-1,0,3,3], anchor: [4,5], opt: [[2,0,1]] }, // CJ Dec 21: open D muted
-      { name: 'D/F#', frets: [2,-1,0,2,3,2],  anchor: [4] }
+      { name: 'D/F#', frets: [2,-1,0,2,3,-1], anchor: [4], opt: [[5,2,0,1],[5,0,1]] }
     ],
     triads: ace(7, ['G','Am','Bm','C','D','Em'])
   }
@@ -830,41 +830,41 @@ const COURSE = {
 // Step 2: Timing checks the same shapes (PSHF in its code block).
 COURSE[0] = {
   anchor: [
-    { name: 'C/G', frets: [3,3,2,0,1,0],   anchor: [4] },
+    { name: 'C', frets: [-1,3,2,0,1,0],   anchor: [4], opt: [[0,3,0,1]] },
     { name: 'Dm',  frets: [-1,-1,0,2,1,1], anchor: [4] },
     { name: 'Em',  frets: [0,2,2,0,0,0],   anchor: [] },
     { name: 'F',   frets: [-1,3,3,0,1,-1], anchor: [4] },
-    { name: 'G',   frets: [3,-1,0,0,1,-1], anchor: [4] },
+    { name: 'G',   frets: [3,-1,0,0,1,-1], anchor: [4], opt: [[5,3,0,1]] },
     { name: 'Am',  frets: [-1,0,2,0,1,0],  anchor: [4] },
     { name: 'C/E', frets: [0,3,2,0,1,0],   anchor: [4] },
-    { name: 'G/B', frets: [-1,2,-1,0,0,-1], anchor: [], opt: [[2,0,1],[5,3,1]] } // CJ Dec 7: open B string (was x2001x)
+    { name: 'G/B', frets: [-1,2,-1,0,0,-1], anchor: [], opt: [[2,0,1],[5,3,0,1]] } // CJ Dec 7: open B string (was x2001x)
   ],
   triads: ace(0, ['C','Dm','Em','F','G','Am'])
 };
 // CJ Dec 22: G, Bm and D/F# leave out the open high E; no penalty if it rings ([string, fret, 1] = may ring, drawn as muted)
 COURSE[2] = {
   anchor: [
-    { name: 'D/A', frets: [-1,0,0,2,3,-1],  anchor: [4], soft: [1], opt: [[5,0,1],[5,2,1]] },
+    { name: 'D5', frets: [-1,-1,0,2,3,-1],  anchor: [4], opt: [[1,0,0,1],[5,0,1],[5,2,1]] },
     { name: 'Em',  frets: [0,2,-1,0,3,0],  anchor: [4] },
     { name: 'F#m', frets: [2,-1,2,2,-1,0], anchor: [] }, // CJ Dec 21: open B muted
     { name: 'G',   frets: [3,-1,0,2,3,-1], anchor: [4], opt: [[5,0,1]] },
     { name: 'A',   frets: [-1,0,2,2,2,0],  anchor: [], alt: [[4,3]] }, // CJ Dec 21: normal A (x02220); Dec 22: the B string on fret 3 is fine too, and D may leave out the open A
-    { name: 'Bm',  frets: [-1,2,-1,2,3,-1], anchor: [4], opt: [[2,0],[5,0,1]] },
+    { name: 'Bm',  frets: [-1,2,-1,2,3,-1], anchor: [4], opt: [[2,0,0,1],[5,0,1]] },
     { name: 'D/F#', frets: [2,-1,0,2,3,-1], anchor: [4], opt: [[5,0,1]] },
-    { name: 'A/C#', frets: [-1,4,2,2,2,0], anchor: [] } // CJ Dec 21: normal A with C# bass (x42220)
+    { name: 'A/C#', frets: [-1,4,2,2,2,-1], anchor: [], opt: [[5,0,1]] } // CJ Dec 21: normal A with C# bass (x42220)
   ],
   triads: ace(2, ['D','Em','F#m','G','A','Bm'])
 };
 COURSE[4] = {
   anchor: [
-    { name: 'E',     frets: [0,7,9,9,0,0],  anchor: [], soft: [0] }, // CJ Dec 22: the B shape moved up, with the open low E (no penalty if it is left out)
-    { name: 'F#m',   frets: [2,-1,2,2,0,0], anchor: [] },
-    { name: 'G#m',   frets: [4,-1,4,4,0,0], anchor: [3] },
+    { name: 'E',     frets: [0,7,9,9,0,0],  anchor: [2,3], soft: [0] }, // CJ Dec 22: the B shape moved up, with the open low E (no penalty if it is left out)
+    { name: 'F#m',   frets: [2,-1,2,2,0,0], anchor: [2,3] },
+    { name: 'G#m',   frets: [4,-1,4,4,0,0], anchor: [2,3] },
     { name: 'A',     frets: [-1,0,2,4,0,0], anchor: [3] },
-    { name: 'B',     frets: [-1,2,4,4,0,0], anchor: [3] },
-    { name: 'C#m',   frets: [-1,4,6,6,0,0], anchor: [] }, // CJ Dec 22: the B shape moved up
+    { name: 'B',     frets: [-1,2,4,4,0,0], anchor: [2,3] },
+    { name: 'C#m',   frets: [-1,4,6,6,0,0], anchor: [2,3] }, // CJ Dec 22: the B shape moved up
     { name: 'E/G#',  frets: [4,-1,2,4,0,0], anchor: [3] },
-    { name: 'B/D#',  frets: [-1,6,4,4,0,-1], anchor: [3] } // CJ Dec 22: no open high E
+    { name: 'B/D#',  frets: [-1,6,4,4,4,-1], anchor: [], opt: [[5,0,1]] } // CJ Dec 22: no open high E
   ],
   triads: ace(4, ['E','F#m','G#m','A','B','C#m'])
 };
@@ -1017,7 +1017,7 @@ function icon(c, w, plain) { // plain = no fret number (first question, CJ Dec 2
   let g = `<svg viewBox="-8 0 121 ${Y(n) + 8}" width="${w}" aria-hidden="true">`;
   for (let f = 0; f <= n; f++) g += `<line x1="19" x2="86" y1="${Y(f)}" y2="${Y(f)}" stroke="${!f && base === 1 ? '#d9d9d9' : '#5a5a5a'}" stroke-width="${!f && base === 1 ? 4 : 1.5}" stroke-linecap="round"/>`;
   for (let s = 0; s < 6; s++) g += `<line x1="${X(s)}" x2="${X(s)}" y1="${Y(0)}" y2="${Y(n)}" stroke="${fr[s] < 0 ? '#383838' : '#9a9a9a'}" stroke-width="1.4"/>`;
-  fr.forEach((f, s) => { if (f > 0) g += `<circle cx="${X(s)}" cy="${Y(f - base + .5)}" r="6" fill="${(c.anchor || []).includes(s) ? '#18CEFB' : '#fff'}"/>`; else if (f === 0) g += `<circle cx="${X(s)}" cy="7" r="3.6" fill="none" stroke="#d9d9d9" stroke-width="1.4"/>`; else g += `<path d="M${X(s) - 3} 4l6 6m0-6l-6 6" stroke="#a9a196" stroke-width="1.4" stroke-linecap="round"/>`; }); // X = muted, O = open (CJ Dec 25)
+  fr.forEach((f, s) => { if (f > 0) g += `<circle cx="${X(s)}" cy="${Y(f - base + .5)}" r="6" fill="${(c.anchor || []).includes(s) ? '#18CEFB' : '#fff'}"/>`; else if (f === 0) g += `<circle cx="${X(s)}" cy="7" r="3.6" fill="none" stroke="#d9d9d9" stroke-width="1.4"/>`; else if ((c.opt || []).some(o => o[0] === s && o[3])) { const o = c.opt.find(o => o[0] === s && o[3])[1]; g += `<circle cx="${X(s)}" cy="${o ? Y(o - base + .5) : 7}" r="${o ? 5.4 : 3.6}" fill="${o ? '#111' : 'none'}" stroke="#a9a196" stroke-width="1.3" stroke-dasharray="2.2 1.7"/>`; } else g += `<path d="M${X(s) - 3} 4l6 6m0-6l-6 6" stroke="#a9a196" stroke-width="1.4" stroke-linecap="round"/>`; }); // X = muted, O = open (CJ Dec 25)
   if (base > 1 && !plain) g += `<text x="${frRight() ? 95 : 11}" y="${Y(.5) + 5}" text-anchor="${frRight() ? 'start' : 'end'}" font-size="14" font-family="Outfit,sans-serif" fill="#b3a99c">${base}</text>`;
   return g + '</svg>';
 }
@@ -1085,7 +1085,7 @@ const hilo = v => { const a = Math.max(...v), b = Math.min(...v); return i => a 
 const lineUp = cells => { const l = listFor(P.sec), t = !!l[0].pair; return `<ol class="line${t ? ' tri' : ''}" style="--n:${cells.length};--w:${t ? 220 : cells.length > 5 ? 104 : 150}px">${cells.map(([i, html, tag, col]) => `<li${tag ? ` class="mk" style="--c:${col}"` : ''}>${t ? '' : `<i class="no">${NUMS[i]}</i>`}<span class="nm">${t ? tight(l[i].pair.map((n, k) => `<span class="tw"><i class="no">${PAIRN[i][k]}</i>${chordHTML(n)}</span>`).join('')) : tight(nameHTML(l[i]))}</span>${html}${tag ? `<em class="tag">${tag}</em>` : ''}</li>`).join('')}</ol>`; };
 // A signed-in student's finished round goes to their dashboard (save.js, made by the dashboard thread). Nobody signed in = nothing is sent or shown
 const plain = h => { const d = document.createElement('i'); d.innerHTML = h || ''; return d.textContent.trim().replace(/♯/g, '#').replace(/♭/g, 'b'); };
-const plainName = i => { const c = listFor(P.sec)[i]; return (c.pair || [c.name]).map(plain).join(' '); };
+const plainName = i => { const c = listFor(P.sec)[i]; return (c.pair || [c.name]).map(n => plain(n).replace(/^([A-G]b?)5$/, '$1')).join(' '); };
 function keep(o) {
   try { if (!nomicNow && window.dguSave && window.dguSave({ step: STEP, mode: P.mode === 'record' ? 'audition' : 'practice', kind: P.sec === 'triad' ? 'triad' : 'open', key: plain(KEYS[P.key]), shape: P.sec === 'triad' ? INVS_W[P.inv][0] : null, sec: null, ...o }))
     $('fin').insertAdjacentHTML('beforeend', '<a class="dash" href="/diamonds-dashboard" target="_top">See your dashboard</a>'); } catch (e) {}
@@ -1304,7 +1304,8 @@ function sureStrum(d, rms, sr) {
     H.hum.push(rms); const q = H.hum.slice(-4); if (q.length > 3 && Math.min(...q) > Math.max(...q) * .92) H.n = -1e9; // hum: ignore this one to the end
     if (H.n < 8) return;
   }
-  for (let l = Math.floor(r / 1000); l <= r / 70; l++) if (same(l) >= .45) { if (added(H.top) < limit()) { H.faint = true; return; } H.sure = H.live = true; paintDots(); { const b = $('say').querySelector('.sus'); if (b) again(b, 'fill'); } /* not "go": that is the blue buttons' name */ again($('board'), 'hit'); return; }
+  for (let l = Math.floor(r / 1000); l <= r / 70; l++) if (same(l) >= (H.n > 8 ? .3 : .45)) { // a chord with an open string a step away never repeats as neatly (B/D♯ over an open D string: .33 to .44), but it does keep sounding
+    if (added(H.top) < limit()) { H.faint = true; return; } H.sure = H.live = true; paintDots(); { const b = $('say').querySelector('.sus'); if (b) again(b, 'fill'); } /* not "go": that is the blue buttons' name */ again($('board'), 'hit'); return; }
 }
 function done() { const x = new Float32Array(H.len); let o = 0; H.rec.forEach(b => { x.set(b, o); o += b.length; }); H.rec = null; const cb = H.cb, sr = ac.sampleRate, quiet = added(H.top) < limit(); if (quiet && !H.faint) return; if (quiet) { if (tooSoft()) return; H.sure = H.gave = true; } else if (H.sure) soft = []; if (cb && H.sure) cb(x, sr, H.old); else if (H.one && H.on) unsure(); } // a tap, noise or hum is not counted as a strum
 
@@ -1344,28 +1345,67 @@ function veiled(x, sr, r) {
   return out;
 }
 // in a full strum some strings hide inside the overtones of others: their pitch then comes from their own pick, when there was one
-const alone = (pl, hidden) => typeof part === 'undefined' ? [] : pl.map((s, i) => { const p = part[i]; return p && !p.semis && p.cents != null && hidden(s) ? p.cents : null; }).filter(c => c != null);
+const alone = (pl, hidden) => typeof part === 'undefined' ? [] : pl.map(s => { const p = part[played().indexOf(s)]; return p && !p.skip && !p.semis && p.cents != null && hidden(s) ? p.cents : null; }).filter(c => c != null);
+/* CJ Dec 28: "anything that has an optional note isn't going to be discounted in scoring if they use it or not use it". opt = a note that may be added, soft = a string of the shape that may be left out.
+   It is never judged itself: not its pitch, not how it rings. And it must not spoil the rest: its overtones are not buzz, and the strings that sit on its overtones get the benefit of the doubt
+   (it can pull their reading when it is out of tune, or cancel part of their sound). on = [string, the optional note's cents, may be added] */
+const humNear = f => [50, 60].some(b => [1, 2, 3, 4, 5, 6].some(n => Math.abs(f - n * b) < 1.2 + f * .013)); // the listening skips mains hum, and with it a note that lands right on it
+const maybe = c => (c.opt || []).map(o => [o[0], o[1]]).concat((c.soft || []).map(s => [s, c.frets[s], 1]));
+function higher(x, sr, f, lv) { let N = 1; while (N < sr * .6) N <<= 1; const p = NQ.ring(x, sr).peakIdx; const k = NQ.peaks(NQ.spectrum(x, Math.min(p + Math.round(sr * .05), Math.max(0, x.length - N)), N), sr, N, 68, 2600, 40); return k.list.some(q => Math.abs(NQ.cents(q.f, f)) < 40 && q.d - k.max > (lv || -40)); }
+function optional(r, x, sr) {
+  const soft = CUR.soft || [], on = [], O = maybe(CUR);
+  r.strings.forEach(q => { if (q && !q.present && !q.off && q.level == null && humNear(q.f) && higher(x, sr, q.f * 3)) q.present = q.shared = true; }); // it does sound
+  if (!O.length && !CUR.alt) return { soft, on };
+  const C0 = CM.pick(x, sr, CUR, st.capo), V = C0.base ? CM.midi(C0.frets, st.capo) : voicing(), W = V.slice(), over = (s, m) => { const h = Math.pow(2, (V[s] - m) / 12), k = Math.round(h); return V[s] != null && k >= 1 && k <= 6 && Math.abs(1200 * Math.log2(h / k)) < 25; };
+  O.forEach(([s, f, sf]) => { const m = NQ.OPEN[s] + f + st.capo, V2 = W.slice(); V2[s] = m; const r2 = sf ? r : NQ.analyzeStrum(x, sr, V2, st.capo), q = r2.strings[s]; if (!q) return;
+    if (!sf && !q.present && !q.shared && humNear(NQ.mf(m)) && higher(x, sr, NQ.mf(m) * 3)) Object.assign(q, { present: true, level: 0, cents: 0 });
+    if (!q.present || q.level == null || q.level < -34) return;
+    if (!sf) { W[s] = m; if (r.noise != null && r2.noise != null) r.noise = Math.min(r.noise, r2.noise); }
+    if (q.shared || q.cents == null) return; // it sits on an overtone of the chord itself
+    played().forEach(t => { if (t !== s && !soft.includes(t) && over(t, m)) on.push([t, q.cents, !sf || played().filter(o => over(o, m)).length < 4]); }); });
+  const other = C0.base ? CUR.alt.map(a => a[0]) : []; if (!on.length && !other.length) return { soft, on }; // other = the string that was played on its other good fret
+  const bad = [0, 1, 2, 3, 4, 5].filter(s => r.strings[s] && !r.strings[s].off && !soft.includes(s) && (!r.strings[s].present || r.strings[s].half)), add = on.filter(o => o[2]).map(o => o[0]); if (!bad.length) return { soft, on };
+  // the other strings are compared once more without the optional note and the ones it made louder
+  const V1 = V.map((m, s) => soft.includes(s) || add.includes(s) || other.includes(s) ? null : m), again = NQ.analyzeStrum(x, sr, V1, st.capo); try { refCheck(again, x, sr, V1); } catch (e) {}
+  bad.forEach(s => { const q = r.strings[s], a = again.strings[s]; if (add.includes(s) || (add.length && q.present) || (a && a.present && !a.half) || (q.level > -24 && bad.some(o => o !== s && r.strings[o].midi === q.midi))) { q.present = q.shared = true; q.half = q.refMiss = false; } });
+  return { soft, on };
+}
+/* CJ Dec 28: "if someone can't hit any chord that has the thumb labeled, put a very little reduction on scoring from that. Note that it was missed, but many people's hands can't reach that T": 3 points instead of 30 (Claude's number, the same in every step) */
+const thumbs = () => CUR.pair ? [] : fingersOf(CUR).map((f, s) => f === 'T' ? s : -1).filter(s => s >= 0);
+/* CJ Dec 28: "on the inversion, if someone doesn't hit that 7th note in the 5/7, don't reduce scoring as much for that missed note": 5 points (Claude's number, the same in every step). In the G shape it is the thumb note: 3 */
+const bass7 = () => P.sec === 'anchor' && P.i === 7 && !thumbs().length ? [played()[0]] : [], gentle = () => thumbs().concat(bass7()), LESS = s => thumbs().includes(s) ? .97 : .95;
 function grade(x, sr) {
   if (!rang(x, sr)) return null;
-  const r = analyze(x, sr), pl = played(), q = s => r.strings[s];
+  const r = analyze(x, sr), T0 = gentle().filter(s => r.strings[s] && !r.strings[s].off && ![-2, -1, 1, 2].some(k => higher(x, sr, r.strings[s].f * Math.pow(2, k / 12), -22)) && // another low note there = a wrong note, not a missed one
+    (!r.strings[s].present || r.strings[s].shared || r.strings[s].half));
+  if (T0.length && r.m && (r.m.wrong || r.m.note)) { // without its thumb note the chord can look like another one of the key: look again as if that note may be left out
+    const m2 = CM.match(x, sr, { ...CUR, soft: T0, opt: (CUR.opt || []).concat([1, 2, 3, 4, 5].filter(s => CUR.frets[s] < 0 && played().some(o => (voicing()[o] - NQ.OPEN[s] - st.capo) % 12 === 0)).map(s => [s, 0])) }, listFor(P.sec), st.capo); if (m2.note && m2.note.open && m2.note.midi >= voicing()[T0[0]] && new Set(played().map(shapePc)).has((m2.note.midi - st.capo + 120) % 12)) m2.note = null;
+    if (!m2.wrong && !(r.m.note && !r.m.note.open && T0.includes(r.m.note.s))) r.m = m2; }
+  const may = optional(r, x, sr), pl = played().filter(s => !may.soft.includes(s)), q = s => r.strings[s];
   if (!r.notes.length || (r.m && !r.m.ringing && !r.m.wrong)) return null; // a bump, not a strum
-  const off = pl.filter(s => q(s) && q(s).present && !q(s).shared && q(s).cents != null);
+  let off = pl.filter(s => q(s) && q(s).present && !q(s).shared && q(s).cents != null);
+  const bent = off.filter(s => may.on.some(([t, c]) => t === s && Math.abs(c) > 4 && c * q(s).cents > 0 && Math.abs(q(s).cents) < Math.abs(c) + 3)); // pulled by an optional note that is out of tune
+  if (bent.length === off.length && bent.length) off = [pl.filter(s => q(s) && q(s).present && q(s).cents != null).reduce((m, s) => Math.abs(q(s).cents) < Math.abs(q(m).cents) ? s : m, bent[0])], bent.length = 0; // all of them: the one pulled the least tells
+  off = off.filter(s => !bent.includes(s));
   // is a string's reading real? its first overtone has to agree, or a muted string's leftover hum would read as out of tune (used only to word the suggestion)
   let N = 1; while (N < sr * 0.6) N <<= 1; const pk = NQ.peaks(NQ.spectrum(x, Math.min(r.ring.peakIdx + Math.round(sr * 0.05), Math.max(0, x.length - N)), N), sr, N, 65, 1500, 55).list;
-  const sure = off.filter(s => { let b = null; pk.forEach(p => { if (Math.abs(NQ.cents(p.f, q(s).f * 2)) < 45 && (!b || p.d > b.d)) b = p; }); return b && Math.abs(NQ.cents(b.f, q(s).f * 2) - q(s).cents) < 10; });
+  const sure = off.filter(s => { if (may.on.some(o => o[0] === s && o[2])) return false; let b = null; pk.forEach(p => { if (Math.abs(NQ.cents(p.f, q(s).f * 2)) < 45 && (!b || p.d > b.d)) b = p; }); return b && Math.abs(NQ.cents(b.f, q(s).f * 2) - q(s).cents) < 10; });
   const ghost = off.filter(s => !sure.includes(s) && Math.abs(q(s).cents) > 25), wrong = r.m && r.m.wrong ? r.m : null; // ghost = only a stray hum where the note should be: muted, not out of tune
   // gone = quiet and dead within a second: only the other strings' hum (CJ's C with a muted G string)
   const gone = s => q(s) && q(s).present && !q(s).shared && q(s).level <= -24 && q(s).dec <= -20;
-  const bad = pl.filter(s => ghost.includes(s) || gone(s) || (q(s) && !q(s).shared && !q(s).present)), half = pl.filter(s => q(s) && q(s).present && q(s).half && !ghost.includes(s) && !gone(s));
+  let bad = pl.filter(s => ghost.includes(s) || gone(s) || (q(s) && !q(s).shared && !q(s).present)), half = pl.filter(s => q(s) && q(s).present && q(s).half && !ghost.includes(s) && !gone(s));
+  const reach = T0.filter(s => bad.includes(s) || half.includes(s)); bad = bad.filter(s => !reach.includes(s)); half = half.filter(s => !reach.includes(s)); // the thumb note was missed
   const extra = chord().frets.map((f, s) => s).filter(s => chord().frets[s] < 0 && ((r.m && r.m.note && r.m.note.open && r.m.note.s === s) || r.wrong.some(w => w.midi === NQ.OPEN[s] + st.capo)));
   /* CJ Dec 25 2026: "missed notes or wrong notes are a big problem ... that takes priority over pitch of a correct note";
      "this round is just as much about learning how to play the chord the right way".
      The start is Pitch of the notes that are right (half) and no buzz (half). Then every wrong or missed note takes 30% off, an extra string 15%, a half-muted one 8%. The wrong chord = 30. */
   // CJ Dec 27, Clean sound "very, very slightly tighter": buzz counts from -20 dB (was -6, which none of CJ's own takes reached: always 100). Clean takes 96 to 100, driven 95 to 98; real buzz (0 dB) 89, was 94
-  const right = off.filter(s => !bad.includes(s)), bz = r.noise == null ? 0 : Math.max(0, Math.min(1, (r.noise + 20) / 28)) * (P.mode === 'practice' ? 7.5 : 15);
-  const tc = right.map(s => q(s).cents).concat(alone(pl, s => !off.includes(s) && !bad.includes(s))), T = tc.length ? tuneOf(tc) : 100 - bz;
-  const nf = Math.pow(.7, bad.length) * Math.pow(.85, extra.length) * Math.pow(.92, half.length), O = wrong ? 30 : Math.max(10, clamp((PW * T + (1 - PW) * (100 - bz)) * nf));
-  return { r, off, sure, bz, bad, half, extra, wrong, tc, nf, O, parts: [clamp(100 * nf), clamp(T), clamp(100 - bz)] };
+  const right = off.filter(s => !bad.includes(s) && !reach.includes(s)), bz = r.noise == null ? 0 : Math.max(0, Math.min(1, (r.noise + 20) / 28)) * (P.mode === 'practice' ? 7.5 : 15);
+  // a string on an overtone of an added note: never worse than the other strings, its own tuning counts whenever the note isn't played
+  const added = s => may.on.some(o => o[0] === s && o[2]), rest = right.filter(s => !added(s)).map(s => Math.abs(q(s).cents)), usualOff = rest.length ? rest.reduce((a, b) => a + b, 0) / rest.length : 0, beside = s => { const c = q(s).cents; return added(s) ? Math.sign(c) * Math.min(Math.abs(c), usualOff) : c; };
+  const tc = right.map(beside).concat(bent.filter(s => !bad.includes(s)).map(() => 0), alone(pl, s => !off.includes(s) && !bad.includes(s) && !reach.includes(s))), T = tc.length ? tuneOf(tc) : 100 - bz;
+  const nf = Math.pow(.7, bad.length) * Math.pow(.85, extra.length) * Math.pow(.92, half.length) * reach.reduce((a, s) => a * LESS(s), 1), O = wrong ? 30 : Math.max(10, clamp((PW * T + (1 - PW) * (100 - bz)) * nf));
+  return { r, may, reach, off, sure, bz, bad, half, extra, wrong, tc, nf, O, parts: [clamp(100 * nf), clamp(T), clamp(100 - bz)] };
 }
 // ---------- picked notes (CJ Dec 26): triads = every string picked once; open chords = every string picked once, then one strum ----------
 const joined = l => { const x = new Float32Array(l.reduce((a, b) => a + b.length, 0)); let o = 0; l.forEach(b => { x.set(b, o); o += b.length; }); return x; };
@@ -1375,13 +1415,14 @@ function hearPick(x, sr, old, s) {
   const pre = old && old.length ? joined(old) : new Float32Array(N), P0 = new Float32Array(N); P0.set(pre.slice(-N), Math.max(0, N - pre.length));
   const amp = sp => k => { let m = -300; const w = Math.max(1, k * .02); for (let i = Math.max(1, Math.floor(k - w)); i <= Math.min(sp.length - 1, Math.ceil(k + w)); i++) if (sp[i] > m) m = sp[i]; return Math.pow(10, m / 20); };
   const Q = NQ.spectrum(x, from, N), B = amp(NQ.spectrum(P0, 0, N)), A = amp(Q), want = voicing()[s], fresh = m => [1, .8, .6, .4].reduce((a, w, i) => { const k = NQ.mf(m) * (i + 1) * N / sr; return a + w * Math.max(0, A(k) - .8 * B(k)); }, 0);
-  const others = played().filter(o => o !== s).map(o => voicing()[o]), L = []; for (let m = want - 6; m <= want + 6; m++) L.push(m); others.forEach(m => { if (!L.includes(m)) L.push(m); });
+  const others = played().filter(o => o !== s).map(o => voicing()[o]), L = maybe(CUR).map(o => NQ.OPEN[o[0]] + o[1] + st.capo).filter(m => Math.abs(m - want) > 6 && !others.includes(m)); for (let m = want - 6; m <= want + 6; m++) L.push(m); others.forEach(m => { if (!L.includes(m)) L.push(m); });
   const C = L.map(m => [m, fresh(m)]).sort((a, b) => b[1] - a[1]), top = C[0], mine = fresh(want);
   const loudest = Math.max(...L.map(m => A(NQ.mf(m) * N / sr)), 1e-9);
   // several strings at once? every other note of the chord is new too (leaving out the ones that are only overtones of this one)
   const tf = NQ.mf(top[0]), rest = [want, ...others].filter(m => m !== top[0] && ![2, 3, 4, 5, 6, 1 / 2, 1 / 3, 1 / 4].some(k => Math.abs(NQ.cents(NQ.mf(m), tf * k)) < 40));
-  const k1 = NQ.mf(want) * N / sr, masked = B(k1) > .25 * A(k1), low = A(k1) - .8 * B(k1) > .12 * A(2 * k1); // its lowest tone was already sounding (an octave below was picked before): the benefit of the doubt
-  return { masked, low, want, top, mine, others, loudest, Q, N, M, from, r, share: top[1] / loudest, all: rest.length > 1 && rest.every(m => fresh(m) > .5 * top[1]) };
+  const k1 = NQ.mf(want) * N / sr, masked = B(k1) > .25 * A(k1), low = A(k1) - .8 * B(k1) > .12 * A(2 * k1), low1 = m => { const k = NQ.mf(m) * N / sr; return A(k) - .8 * B(k) > .12 * A(2 * k); }; // its lowest tone was already sounding (an octave below was picked before): the benefit of the doubt
+  const opts = maybe(CUR).filter(o => !o[2]).map(o => NQ.OPEN[o[0]] + o[1] + st.capo);
+  return { none: A(k1) < .03 * A(2 * k1), gone: opts.includes(top[0]) && Math.max(A(k1), B(k1)) < .1 * A(NQ.mf(top[0]) * N / sr), opt: opts.some(m => m !== top[0] ? !(top[0] < m && others.includes(top[0])) && fresh(m) > .6 * top[1] && mine < .6 * top[1] && low1(m) : true), rest: Math.max(0, ...L.filter(m => m !== top[0] && played().some(o => voicing()[o] === m)).concat(want === top[0] ? [] : [want]).filter(m => ![2, 3, 4, 5, 6, 1 / 2, 1 / 3, 1 / 4].some(k => Math.abs(NQ.cents(NQ.mf(m), tf * k)) < 40)).map(fresh)), masked, low, want, top, mine, others, loudest, Q, N, M, from, r, share: top[1] / loudest, all: rest.length > 1 && rest.every(m => fresh(m) > .5 * top[1]) };
 }
 function gradePick(x, sr, old, s) {
   const h = hearPick(x, sr, old, s); if (h.share < .12 || !rang(x, sr, true)) return null; // no new note in it, or only string noise
@@ -1392,16 +1433,17 @@ function gradePick(x, sr, old, s) {
   const a = near(f), b = near(2 * f), ca = a ? NQ.cents(a.f, f) : null, cb = b ? NQ.cents(b.f, 2 * f) : null, cents = ca == null ? cb : cb == null || Math.abs(ca - cb) > 12 || a.d > b.d + 6 ? ca : (ca + cb) / 2;
   // dies at once = a finger is touching it
   const lv = at => { const sp = NQ.spectrum(x, at, h.M), k = f * h.M / sr; return Math.max(...[-1, 0, 1, 2].map(i => sp[Math.floor(k) + i] || -300)); }, t1 = h.r.peakIdx + Math.round(sr * .02), t2 = Math.min(t1 + Math.round(sr * .2), x.length - h.M), drop = t2 - t1 > sr * .1 ? (lv(t1) - lv(t2)) / ((t2 - t1) / sr) : 0; // dB a second
-  return { s, m, semis, cents, drop, other: semis && h.others.includes(m) ? played().find(o => voicing()[o] === m) : -1 };
+  return { s, m, opt: h.opt, gone: h.gone, bare: h.none || (!h.masked && !h.low), want: h.want, semis, cents, drop, other: semis && h.others.includes(m) ? played().find(o => voicing()[o] === m) : -1 };
 }
 function gradePicks(picks) { // the picked notes of one chord, scored with the same rules as a strum
   // CJ Dec 26: a wrong note that was then played right still costs "a little bit": 8% of the picks, about 4 points of the chord's score, at most two a string and five in all
   const pl = played(), strings = [], notes = {}, bad = [], half = [], off = [], slips = Math.min(5, picks.reduce((a, q) => a + (q && q.slip || 0), 0));
-  picks.forEach((q, i) => { const s = pl[i]; if (!q) { bad.push(s); strings[s] = { present: false }; return; }
+  const soft = CUR.soft || [], reach = [];
+  picks.forEach((q, i) => { const s = pl[i]; if (q && q.skip) { if (gentle().includes(s)) reach.push(s); strings[s] = { present: false }; return; } if (q && soft.includes(s) && !q.semis) { strings[s] = { present: true, cents: q.cents }; return; } if (!q) { bad.push(s); strings[s] = { present: false }; return; }
     strings[s] = { present: true, cents: q.cents };
     if (q.semis) { bad.push(s); notes[s] = chord().frets[s] + q.semis; } else if (q.drop > DEAD) bad.push(s); else { if (q.drop > DULL) half.push(s); if (q.cents != null) off.push(s); } });
-  const T = off.length ? tuneOf(off.map(s => strings[s].cents)) : 100, nf = Math.pow(.7, bad.length) * Math.pow(.92, half.length);
-  return { r: { strings, m: null }, notes, off, sure: off, bz: 0, slips, bad, half, extra: [], wrong: null, O: Math.max(10, clamp((PW * T + (1 - PW) * 100) * nf * Math.pow(.92, slips))), parts: [clamp(100 * nf), clamp(T), clamp(100 * Math.pow(.5, bad.filter(s => !(s in notes)).length) * Math.pow(.85, half.length))] };
+  const T = off.length ? tuneOf(off.map(s => strings[s].cents)) : 100, nf = Math.pow(.7, bad.length) * Math.pow(.92, half.length) * reach.reduce((a, s) => a * LESS(s), 1);
+  return { r: { strings, m: null }, reach, notes, off, sure: off, bz: 0, slips, bad, half, extra: [], wrong: null, O: Math.max(10, clamp((PW * T + (1 - PW) * 100) * nf * Math.pow(.92, slips))), parts: [clamp(100 * nf), clamp(T), clamp(100 * Math.pow(.5, bad.filter(s => !(s in notes)).length) * Math.pow(.85, half.length))] };
 }
 const DEAD = 70, DULL = 40;
 // CJ Dec 26: a triad has only three strings, so each one shows its pitch: flat on the left, sharp on the right, in tune in the middle
@@ -1427,6 +1469,7 @@ function advise(G) {
     if (half) add(8 * half / k, `Clear up the ${str(s)}`, 'It sounds half muted. ' + press(s), { [s]: 'warn' }, `${sLabel(s)} string half muted`);
   });
   fr.forEach((f, s) => { const o = times(g => g.extra.includes(s)); if (o) add(FIRST + 15 * o / k, `Mute the ${sLabelAny(s)} string`, 'Let a finger rest on it lightly so it stays quiet.', { [s]: 'bad' }, `Mute the ${sLabelAny(s)} string`); });
+  const th = times(g => g.reach && g.reach.length), tw = thumbs().length ? 'Thumb note missed' : 'Bass note missed'; if (th) add(thumbs().length ? 3 : 5, thumbs().length ? 'You missed the thumb note' : 'You missed the bass note', thumbs().length ? "It barely counts: many hands can't reach it." : press(gentle()[0]), { [gentle()[0]]: 'warn' }, tw);
   const sl = good.reduce((a, g) => a + (g.slips || 0), 0); if (sl) add(8 * sl / k, sl > 1 ? 'You fixed the wrong notes' : 'You fixed the wrong note', 'Get it on the first try for a higher score.', {}, sl > 1 ? 'Wrong notes, then fixed' : 'Wrong note, then fixed');
   const bz = good.reduce((a, g) => a + g.bz, 0) / k; add(bz >= (P.mode === 'practice' ? 3 : 6) ? bz * (1 - PW) : 0, 'Clean up the buzz', 'Press a little firmer, right behind the fret.', {}, 'Some buzz');
   // tuning: the middle reading of the strums for each string, so one odd strum doesn't decide
@@ -1439,8 +1482,9 @@ function advise(G) {
     else E.forEach(([s, c]) => { if (Math.abs(c) <= 5) return; const sharp = c > 0;
       add(lost(c) * part1(c), fr[s] > 0 && sharp ? `Press the ${str(s)} lighter` : `Tune the ${str(s)} ${sharp ? 'down' : 'up'}`, fr[s] > 0 && sharp ? 'Squeezing or bending pulls it sharp.' : `It's ${Math.abs(c) < 12 ? 'a little ' : ''}${sharp ? 'sharp' : 'flat'}.`, { [s]: 'warn' }, `${sLabel(s)} string ${Math.abs(c) < 12 ? 'a little ' : ''}${sharp ? 'sharp' : 'flat'}`); });
   }
-  C.sort((a, b) => b.cost - a.cost); const best = C[0], why = C.filter(c => c.why && c.cost >= 1.5).slice(0, 1).map(c => c.why);
-  if (!best || (score >= 90 && best.cost < 1.5) || (score >= 95 && best.cost < 3 && P.sec !== 'triad')) return { score, head: 'Great sounding chord', how: 'Clean and in tune.', marks: {}, why };
+  C.sort((a, b) => b.cost - a.cost); const best = C[0], why = C.filter(c => c.why && c.cost >= 1.5).slice(0, 1).map(c => c.why); if (th && !(best && best.cost >= FIRST)) why.splice(0, 9, tw); // always said, before tuning
+  if (!best || (score >= 90 && best.cost < 1.5) || (score >= 95 && best.cost < 3 && P.sec !== 'triad')) return { score, head: 'Great sounding chord', how: th ? (thumbs().length ? "You missed the thumb note. That's fine if you can't reach it." : 'You missed the bass note.') : 'Clean and in tune.', marks: {}, why };
+  if (th && !/You missed/.test(best.head)) best.how += ` You also missed the ${thumbs().length ? 'thumb' : 'bass'} note.`;
   return { score, ...best, why, tune: /^Tune your/.test(best.head) ? [0, 1, 2, 3, 4, 5] : /^Tune the/.test(best.head) ? Object.keys(best.marks).map(Number) : null }; // the strings to tune: opens the tuner
 }
 
@@ -1451,12 +1495,14 @@ const setMarks = (m, now = -1) => { // the live drawing, with its strings and fi
   const fr = [...$('board').querySelectorAll('svg > text')].find(t => /\dfr$/.test(t.textContent)); if (fr && frRight()) { fr.setAttribute('x', 240); fr.setAttribute('text-anchor', 'start'); } // 218 = High E, 14 = its finger dot
   [...$('board').querySelectorAll('line')].filter(l => l.getAttribute('x1') === l.getAttribute('x2')).forEach((l, s) => { if (CUR.frets[s] >= 0) { l.classList.add('st'); if (s === now) l.classList.add('pk'); l.style.setProperty('--n', s); } });
   $('board').querySelectorAll('svg > g').forEach((g, i) => { g.classList.add('fd'); g.style.setProperty('--n', i); });
-  // CJ Dec 25: no string names. X = muted, O = open, nothing over a fretted string; no dashed "may ring" circles
+  // CJ Dec 25: no string names. X = muted, O = open, nothing over a fretted string; no dashed "may ring" circles. CJ Dec 28: except the optional notes CJ named (4th value 1): a dashed circle on the fret or above the string, no X there
   const svg = $('board').querySelector('svg'), Y = 28; // 28 = the row above the nut where the names were
   svg.querySelectorAll(':scope > text, :scope > circle').forEach(e => { if (!/\dfr$/.test(e.textContent) && (e.tagName === 'text' || +e.getAttribute('cy') === Y || e.hasAttribute('stroke-dasharray'))) e.remove(); });
+  const free = s => (CUR.opt || []).find(o => o[0] === s && o[3]), L0 = [...svg.querySelectorAll('line')].filter(l => l.getAttribute('y1') === l.getAttribute('y2')).map(l => +l.getAttribute('y1')); // a drawn optional note; L0 = the frets (these shapes all start at the nut)
   svg.insertAdjacentHTML('beforeend', CUR.frets.map((f, s) => {
     if (f > 0) return '';
-    const x = 42 + 35.2 * s, look = `fill="none" stroke="${m[s] ? `var(--${m[s]})` : now < 0 ? '#f1ebe2' : s === now ? 'var(--brand)' : '#5c554d'}" stroke-width="2.4" stroke-linecap="round"`;
+    const o = free(s), x = 42 + 35.2 * s; if (o && f < 0) return `<circle class="xo may" cx="${x}" cy="${o[1] ? (L0[o[1] - 1] + L0[o[1]]) / 2 : Y}" r="${o[1] ? 12.5 : 7.5}" fill="${o[1] ? 'rgba(17,17,17,.55)' : 'none'}" stroke="${now < 0 ? '#bdb5aa' : '#6d655c'}" stroke-width="2" stroke-dasharray="${o[1] ? '4 3.4' : '3.4 2.6'}"/>`;
+    const look = `fill="none" stroke="${m[s] ? `var(--${m[s]})` : now < 0 ? '#f1ebe2' : s === now ? 'var(--brand)' : '#5c554d'}" stroke-width="2.4" stroke-linecap="round"`;
     return f === 0 ? `<circle class="xo" cx="${x}" cy="${Y}" r="7.5" ${look}/>` : `<path class="xo" d="M${x - 6} ${Y - 6}l12 12m0-12l-12 12" ${look}/>`;
   }).join(''));
   if (typeof paintDots === 'function') paintDots();
@@ -1505,7 +1551,7 @@ let nope = false; // the string asked for now was just played wrong
 function paintDots() {
   const svg = $('board').querySelector('svg'); if (!svg) return; svg.querySelectorAll('.pd').forEach(e => e.remove()); if (nomicNow) return;
   const y = svg.viewBox.baseVal.height + 4, pl = plan(), ok = q => q && !q.semis && q.drop <= DEAD;
-  svg.insertAdjacentHTML('beforeend', pl.map((s, i) => { if (s === 'strum' || i > part.length || (i === part.length && !nope)) return '';
+  svg.insertAdjacentHTML('beforeend', pl.map((s, i) => { if (s === 'strum' || i > part.length || (i === part.length && !nope) || (part[i] && part[i].skip)) return '';
     const x = 42 + 35.2 * s, good = i < part.length && ok(part[i]);
     return `<path class="pd${i === part.length - 1 && !nope || i === part.length ? ' new' : ''}" d="${good ? `M${x - 7.5} ${y}l5.5 6 9.5-12` : `M${x - 6} ${y - 6}l12 12m0-12l-12 12`}" fill="none" stroke="var(--${good ? 'brand' : 'bad'})" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>`; }).join(''));
 }
@@ -1513,7 +1559,7 @@ const askStrum = t => { say(t); $('say').firstElementChild.insertAdjacentHTML('b
 const say = t => { seat(); $('say').innerHTML = t && `<span>${t}</span>`; $('say').classList.toggle('long', $('say').textContent.length > 24); }; // one piece, so a chord name inside the sentence keeps its spaces
 function show(a) { const top = a.head === 'Great sounding chord'; countUp(a.score); glow(scol(a.score)); $('good').textContent = praise(a.score, true); $('head').innerHTML = tight(top ? '' : a.head || ''); $('how').textContent = a.how || ''; $('pitch').innerHTML = pitches(part); $('res').classList.add('on'); again($('res'), 'new'); $('board').classList.remove('hit'); setMarks(a.marks || {}); }
 function chordUp() {
-  hush();  CUR = listFor(P.sec)[P.i]; spellKey(P.key); keyLine(CUR); $('name').innerHTML = bigName(CUR, P.i); $('name').title = P.mode === 'practice' ? (nomicNow ? 'Choose another key' : P.sec === 'triad' ? 'Choose another shape' : 'Choose another chord') : ''; $('name').disabled = P.mode === 'record';
+  hush(); CUR = listFor(P.sec)[P.i]; spellKey(P.key); keyLine(CUR); $('name').innerHTML = bigName(CUR, P.i); $('name').title = P.mode === 'practice' ? (nomicNow ? 'Choose another key' : P.sec === 'triad' ? 'Choose another key' : 'Choose another chord') : ''; $('name').disabled = P.mode === 'record';
   $('capo').textContent = st.capo ? `Capo ${st.capo}` : ''; $('capo').hidden = !st.capo || P.sec === 'triad'; got = []; part = []; nope = false; bad = 0; $('res').classList.remove('on'); glow('var(--brand)'); setMarks({}); $('board').classList.remove('hit'); again($('name'), 'in-name'); paintDots();
   $('three').hidden = P.sec !== 'triad' || nomicNow || P.mode === 'record';
   if (!$('three').hidden) $('three').innerHTML = listFor('triad') // the shape's name is at the top (keyLine)
@@ -1532,15 +1578,21 @@ let part = [], miss = 0; // the picks of this round
 // CJ Dec 26: never name the string to pick (many students don't know which is the G string); the diagram lights it up
 function next(extra) { // ask for the next pick or strum
   const s = plan()[got.length % plan().length], pick = s !== 'strum'; H.one = pick; if (!got.length || got.length < plan().length) setMarks({}, pick ? s : -1); $('board').classList.toggle('one', pick);
-  if (extra !== undefined) say(extra); else if (pick) say('Pick string'); else askStrum('Strum once');
+  if (extra !== undefined) say(extra); else if (pick) say(P.mode === 'practice' && thumbs().includes(s) ? "Pick string. Can't reach it with your thumb? Pick the next one" : 'Pick string'); else askStrum('Strum once');
 }
 function listen() { part = []; miss = 0; slip = 0; nope = false; H.rec = null; H.cb = heard; next(); H.on = true; }
+// the optional note picked on its own before the strum (the high G of the C shape's 5 chord comes last)
+function soloOpt(x, sr, old) { const O = CUR.opt || []; if (!O.length) return false; const h = hearPick(x, sr, old, played()[0]); return O.some(o => NQ.OPEN[o[0]] + o[1] + st.capo === h.top[0]) && h.rest < .5 * h.top[1]; }
 function unsure() { if (++miss > 1) nope = true, say('No clear note. Press a little firmer'); paintDots(); }
 function heard(x, sr, old) {
   const pl = plan(); if (got.length >= pl.length) { got = []; part = []; nope = false; }
   const s = pl[got.length]; let g;
-  if (s === 'strum') { g = grade(x, sr); if (!g) { askStrum('No clear notes. Strum again'); return paintDots(); } if (!g.wrong) learn(); if (P.mode === 'record') { g.veil = g.wrong || !x.length ? {} : veiled(x, sr, g.r); return auditioned(g); } }
-  else { const q = gradePick(x, sr, old, s);
+  if (s === 'strum') { if (P.mode === 'practice' && soloOpt(x, sr, old)) return askStrum('Strum once'); g = grade(x, sr); if (!g) { askStrum('No clear notes. Strum again'); return paintDots(); } if (!g.wrong) learn(); if (P.mode === 'record') { g.veil = g.wrong || !x.length ? {} : veiled(x, sr, g.r); return auditioned(g); } }
+  else { const q = gradePick(x, sr, old, s), mayGo = (CUR.soft || []).includes(s) || gentle().includes(s), nxt = pl[got.length + 1];
+    if (q && !q.all && q.opt && (q.m !== q.want || q.gone)) return next(); // an optional note, picked on its own: fine, still waiting for the string that is lit
+    const oct = q && nxt != null && !q.semis && q.bare && voicing()[nxt] - voicing()[s] === 12; // only the octave above sounded: that is the next string
+    if (mayGo && P.mode === 'practice' && ((q && !q.all && (q.other === nxt || oct)) || (gentle().includes(s) && ((!q && miss > 0) || (q && !q.all && !q.semis && q.drop > DEAD))))) { // left out, or the thumb can't reach it: go on
+      part.push({ skip: true }); got.push('skip'); miss = 0; nope = false; slip = 0; paintDots(); if (q && (q.other === nxt || oct)) return heard(x, sr, old); return next(); }
     if (q && !q.all && (q.semis || q.other >= 0) && !H.gave && added(H.top) < (usual(s) || .06) * .42) return tooSoft(); // a wrong note, but only brushed
     if (q && !q.all && !q.semis && q.other < 0) learn();
     // CJ Dec 26: Practice: a red X, and again until the string is right, wrong or missed, without a limit. Audition: an unclear pick is asked again twice, a wrong fret counts at once
