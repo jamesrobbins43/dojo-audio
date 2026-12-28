@@ -261,7 +261,7 @@ html:has(#dgu-ds),body:has(#dgu-ds){background:#000!important}
       run(420,700,function(k){rip.setAttribute('r',8+16*k);rip.setAttribute('opacity',k<1?.8*(1-k):0)});
       run(260,720,function(k){var e=soft(k);pill.setAttribute('x',231.5+(311-231.5)*e);pill.setAttribute('width',82-31*e);tO.setAttribute('fill',e>.5?'#a9a69e':'#04161d');tT.setAttribute('fill',e>.5?'#04161d':'#a9a69e')});
       run(1100,820,function(k){show(soft(k))});
-      run(300,2370,function(k){if(k)pt.setAttribute('opacity',1-k)})},.88,1)}
+      run(300,2370,function(k){if(k)pt.setAttribute('opacity',1-k)})},.92,1)}
   /* the growth line draws itself from day one to today */
   var g=document.querySelector('#dgu-ds .gr svg');if(g){
     var ln=g.querySelector('.ln'),end=g.querySelector('.end'),num=g.querySelector('.to'),len=ln.getTotalLength();
