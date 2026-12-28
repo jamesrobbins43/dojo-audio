@@ -132,7 +132,9 @@ table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}th
     q.push({ who: s.id, x: { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), at: new Date().toISOString(), ...x } }); put(Q, q.slice(-200));
     flush().catch(() => setTimeout(() => flush().catch(() => {}), 5000)); return true; };
   // The play-alongs of Steps 3 and 4 (CJ Dec 27 2026): each one has its own score, and the step's total is all 7 together, 0 for any not done yet.
-  const NOTES = { C: 'C Dm Em F G Am C/E G/B', Db: 'Db Ebm Fm Gb Ab Bbm Db/F Ab/C', D: 'D Em F#m G A Bm D/F# A/C#', Eb: 'Eb Fm Gm Ab Bb Cm Eb/G Bb/D', E: 'E F#m G#m A B C#m E/G# B/D#', F: 'F Gm Am Bb C Dm F/A C/E', Gb: 'Gb Abm Bbm Cb Db Ebm Gb/Bb Db/F', G: 'G Am Bm C D Em G/B D/F#', Ab: 'Ab Bbm Cm Db Eb Fm Ab/C Eb/G', A: 'A Bm C#m D E F#m A/C# E/G#', Bb: 'Bb Cm Dm Eb F Gm Bb/D F/A', B: 'B C#m D#m E F# G#m B/D# F#/A#' };
+  const NOTES = { C: 'C Dm Em F G Am C/E G/B', Db: 'Db Ebm Fm Gb Ab Bbm Db/F Ab/C', D: 'D Em F#m G A Bm D/F# A/C#', Eb: 'Eb Fm Gm Ab Bb Cm Eb/G Bb/D', E: 'E F#m G#m A B C#m E/G# B/D#', F: 'F Gm Am Bb C Dm F/A C/E', Gb: 'Gb Abm Bbm B Db Ebm Gb/Bb Db/F', G: 'G Am Bm C D Em G/B D/F#', Ab: 'Ab Bbm Cm Db Eb Fm Ab/C Eb/G', A: 'A Bm C#m D E F#m A/C# E/G#', Bb: 'Bb Cm Dm Eb F Gm Bb/D F/A', B: 'B C#m D#m E F# G#m B/D# F#/A#' };
+  // the 4 chord in the key of G flat is called B since Dec 28 2026; rounds saved before say Cb (open) or "Cb Abm" (triads) and are read as the same chord
+  const named = x => x && x.key === 'Gb' && Array.isArray(x.chords) ? { ...x, chords: x.chords.map(c => Array.isArray(c) ? [String(c[0]).replace(/\bCb\b/g, 'B'), ...c.slice(1)] : c) } : x;
   const PLAYS = ['1 4', '1 4 5', '+ 6m', '+ 2m', '+ 3m', '+ 1/3', '+ 5/7'];
   // CJ Dec 27: with Open Chords the first one, 1 4, is a warm-up. Not done = left out of the total (the other six decide); done = it counts like the others. Triads have no warm-up.
   // v = its score, null or undefined when not done
@@ -142,19 +144,19 @@ table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}th
   // which play-along a round was; rounds saved before Dec 27 did not say, so it is read from their chords
   const partOf = x => { if (!x || x.step < 3) return null; if (PLAYS.includes(x.part)) return x.part; const ex = /^ex(\d)/.exec(x.id || ''); if (ex) return PLAYS[ex[1] % 7];
     const N = (NOTES[x.key] || '').split(' '), T = [[0, 5], [3, 1], [4, 2]].map(p => p.map(i => N[i]).join(' ')), O = [0, 3, 4, 0, 1, 2, 5, 6];
-    return PLAYS[Math.max(0, ...(x.chords || []).map(c => { const n = String(c && c[0]); return x.kind === 'triad' ? (T.indexOf(n) === 2 ? 1 : 0) : N.includes(n) ? O[N.indexOf(n)] : 0; }))]; };
+    return PLAYS[Math.max(0, ...(named(x).chords || []).map(c => { const n = String(c && c[0]); return x.kind === 'triad' ? (T.indexOf(n) === 2 ? 1 : 0) : N.includes(n) ? O[N.indexOf(n)] : 0; }))]; };
   const week = t => { const d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - d.getDay()); return +d; };
   // the score that counts: the best one of the latest week (l = [{t, total}], oldest first)
   const bestOf = l => { const w = week(l[l.length - 1].t); return l.filter(x => x.t >= w).reduce((a, b) => b.total >= a.total ? b : a); };
   async function rounds(s, h) {
     const pages = await Promise.all(Array.from({ length: Math.min(h.n, 60) + 1 }, (_, n) => load(addr(s.id, h.g, n)))), ids = new Set();
-    return [...pages.flatMap(p => p && Array.isArray(p.r) ? p.r : []), ...(get(Q) || []).filter(q => q.who === s.id).map(q => q.x)].filter(x => x && !ids.has(x.id) && ids.add(x.id));
+    return [...pages.flatMap(p => p && Array.isArray(p.r) ? p.r : []), ...(get(Q) || []).filter(q => q.who === s.id).map(q => q.x)].filter(x => x && !ids.has(x.id) && ids.add(x.id)).map(named);
   }
   // {'1 4': 92, '+ 6m': 80}: the score of each play-along done in this step, chord kind and key; null = nobody signed in
   async function plays(step, kind, key) { const s = who(); if (!s) return null; const by = {};
     (await rounds(s, await head(s))).map(x => ({ ...x, t: Date.parse(x.at) })).filter(x => x.step === step && x.mode === 'audition' && (x.kind === 'triad' ? 'triad' : 'open') === kind && x.key === key && isFinite(x.total) && !isNaN(x.t)).sort((a, b) => a.t - b.t).forEach(x => (by[partOf(x)] = by[partOf(x)] || []).push(x));
     return Object.fromEntries(Object.entries(by).map(([p, l]) => [p, Math.max(0, Math.min(100, Math.round(bestOf(l).total)))])); }
-  window.dguStudent = { who, get, put, load, store, addr, head, append, flush, lock, NOTES, PLAYS, counts, total, partOf, week, bestOf, rounds, plays };
+  window.dguStudent = { who, get, put, load, store, addr, head, append, flush, lock, NOTES, named, PLAYS, counts, total, partOf, week, bestOf, rounds, plays };
   flush().catch(() => {});
 })();
 </script>
@@ -771,12 +773,12 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const acc=t=>esc(t[0])+(t[1]==='b'||t[1]==='#'?`<span class="acc">${t[1]==='b'?'\u266d':'\u266f'}</span>`:'');
 const one=t=>acc(t)+(/m$/.test(t)?'<span class="m">m</span>':/5$/.test(t)?'<span class="m">5</span>':'');
 // names as on the Chords tab (chords/worship.json, filled in by build-app.py), where they differ from the names scores are saved under: D is shown as D5 in the key of D
-const SHOWN={"D": {"D": "D5"}, "Eb": {"Eb": "Eb5"}, "Gb": {"Cb": "B"}};
+const SHOWN={"D": {"D": "D5"}, "Eb": {"Eb": "Eb5"}};
 const chord=t=>{t=String(t).slice(0,14);const p=t.split(' ');if(p[1])return one(p[0])+`<span class="two">${one(p[1])}</span>`;const s=t.split('/');return one(s[0])+(s[1]?`<span class="sl">/</span><span class="bs">${acc(s[1])}</span>`:'')};
 const pct=v=>`<span class="v" style="color:${col(v)}">${v}<small>%</small></span>`;
 const V={view:'growth',mix:'',gk:'',step:0};
 let S=null,H=null,ALL=[],AA=[],A=[],PF=null,OWN=null,form=false,err=''; // AA = every audition, A = only the student's chosen keys (PF = answers from the intake form; OWN = the same with every key they picked, which PF does not have on the free pages)
-const clean=x=>x&&x.step>=1&&x.step<=4&&NOTES[x.key]&&isFinite(x.total)&&!isNaN(Date.parse(x.at))?{...x,t:Date.parse(x.at),total:Math.max(0,Math.min(100,R(+x.total))),kind:x.kind==='triad'?'triad':'open',part:D.partOf(x),chords:(Array.isArray(x.chords)?x.chords:[]).filter(c=>Array.isArray(c)&&isFinite(c[1])),parts:x.step===1?{...x.parts,memory:undefined}:x.parts||{}}:null; // Memory was briefly part of Step 1; it is Step 4 now
+const clean=x=>x&&x.step>=1&&x.step<=4&&NOTES[x.key]&&isFinite(x.total)&&!isNaN(Date.parse(x.at))?{...x,t:Date.parse(x.at),total:Math.max(0,Math.min(100,R(+x.total))),kind:x.kind==='triad'?'triad':'open',part:D.partOf(x),chords:(Array.isArray(x.chords)?D.named(x).chords:[]).filter(c=>Array.isArray(c)&&isFinite(c[1])),parts:x.step===1?{...x.parts,memory:undefined}:x.parts||{}}:null; // Memory was briefly part of Step 1; it is Step 4 now
 const cid=x=>[x.step,x.kind,x.key,x.step>2?'':x.shape||''].join('|');
 // Growth compares like with like: each key counts from its own first score, so starting a new key never looks like a step back.
 function combos(l){const m={};l.forEach(x=>(m[cid(x)]=m[cid(x)]||[]).push(x));return Object.values(m)}
