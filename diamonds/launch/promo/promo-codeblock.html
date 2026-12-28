@@ -236,21 +236,22 @@ html:has(#dgu-ds),body:has(#dgu-ds){background:#000!important}
   [['#dgu-ds .rows.cnt',[0,1,2]]].forEach(function(a){var box=document.querySelector(a[0]);if(!box)return;
     var us=all('u',box),to=us.map(function(u){return parseInt(u.textContent,10)});us.forEach(function(u){u.textContent='0%'});
     once(box,function(){us.forEach(function(u,i){run(1800,200+a[1][i]*650,function(k){u.textContent=Math.round(to[i]*ease(k))+'%'})})})});
+  /* every animation below has its own scope, so their names can't clash */
   /* leaderboard: "You" starts last at 76%, the score climbs and the row moves up past the others to 3rd place, then the trophy shows (CJ Dec 27) */
-  var lb=document.querySelector('#dgu-ds .climb');if(lb){
+  (function(){var lb=document.querySelector('#dgu-ds .climb');if(!lb)return;
     var rs=[].slice.call(lb.children),me=rs[2],sc=me.querySelector('u'),
         put=function(place){var o=place===5?[1,2,0]:place===4?[1,0,2]:[0,1,2],g=[me,rs[3],rs[4]],y=0;
           o.forEach(function(n,k){var from=0;for(var q=0;q<n;q++)from+=g[q].offsetHeight;g[n].querySelector('i').textContent=k+3;g[n].style.transform=y===from?'':'translateY('+(y-from)+'px)';y+=g[n].offsetHeight})},
         at2=function(n){sc.textContent=n+'%';sc.className=n<90?'g':''},was=5;
     lb.classList.add('low');put(5);at2(76);if(window.ResizeObserver){var ro=new ResizeObserver(function(){put(was)});rs.forEach(function(x){ro.observe(x)})}else addEventListener('resize',function(){put(was)});
-    once(lb,function(){lb.classList.add('up');run(2000,50,function(k){var n=Math.round(76+15*k),p=n>87?3:n>84?4:5;at2(n);if(p!==was){was=p;put(p)}if(n>89)lb.classList.remove('low')})},.8,120)}
+    once(lb,function(){lb.classList.add('up');run(2000,50,function(k){var n=Math.round(76+15*k),p=n>87?3:n>84?4:5;at2(n);if(p!==was){was=p;put(p)}if(n>89)lb.classList.remove('low')})},.8,120)})();
   /* the dashboard: a pointer glides to Triads and clicks, then the scores, the diamond and the graph change to the triads' numbers (CJ Dec 27) */
-  var db=document.querySelector('#dgu-ds .dsh');if(db){
+  (function(){var db=document.querySelector('#dgu-ds .dsh');if(!db)return;
     var q=function(c){return db.querySelector(c)},A={s:[77,78,93,65],g:[34,35,39,46,55,64,70,74,78]},B={s:[62,71,92,43],g:[36,37,38,43,47,53,58,63,67]},C={s:[88,92,96,84],g:[38,43,49,58,66,74,80,86,90]},
         pt=q('.ptr'),rip=q('.rip'),pill=q('.pill'),tO=q('[data-o]'),tT=q('[data-t]'),sc2=all('.sc',db),dp=all('.dp',db),gp=all('.gp',db),mix=function(a,b,k){return a.map(function(v,i){return v+(b[i]-v)*k})},
         soft=function(k){return k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2},hue=function(v){return v>=90?'#18cefb':v>=70?'#4ade80':v>=50?'#facc15':'#f87171'},gy=function(v){return 235+(90-v)*2.165},
-        put=function(x,y,press){pt.setAttribute('transform','translate('+x+' '+y+') scale('+(press||1)+')')},
-        move=function(k,press){put(428-88*k,168-90*k,press);pt.setAttribute('opacity',Math.min(1,k*6+.2))},
+        aim=function(x,y,press){pt.setAttribute('transform','translate('+x+' '+y+') scale('+(press||1)+')')},
+        move=function(k,press){aim(428-88*k,168-90*k,press);pt.setAttribute('opacity',Math.min(1,k*6+.2))},
         ring=function(k){rip.setAttribute('r',8+16*k);rip.setAttribute('opacity',k<1?.8*(1-k):0)},
         ks=all('.dk rect',db),kt=all('.dk text',db),
         /* where the G button is, in the pointer's own drawing: the keys are a separate picture and sit lower on phones */
@@ -267,19 +268,19 @@ html:has(#dgu-ds),body:has(#dgu-ds){background:#000!important}
       run(260,720,function(k){var e=soft(k);pill.setAttribute('x',231.5+(311-231.5)*e);pill.setAttribute('width',82-31*e);tO.setAttribute('fill',e>.5?'#a9a69e':'#04161d');tT.setAttribute('fill',e>.5?'#04161d':'#a9a69e')});
       run(1100,820,function(k){show(soft(k),A,B)});
       /* then one key: the pointer clicks G and every score climbs (CJ Dec 28 1:13) */
-      var G;run(650,2750,function(k){G=keyG();var e=soft(k);put(340+(G.x-340)*e,78+(G.y-78)*e)});
-      run(220,3420,function(k){put(G.x,G.y,1-.2*Math.sin(Math.PI*k))});
+      var G;run(650,2750,function(k){G=keyG();var e=soft(k);aim(340+(G.x-340)*e,78+(G.y-78)*e)});
+      run(220,3420,function(k){aim(G.x,G.y,1-.2*Math.sin(Math.PI*k))});
       run(420,3500,function(k){rip.setAttribute('cx',G.x);rip.setAttribute('cy',G.y);ring(k)});
       setTimeout(function(){ks[0].setAttribute('fill','#1f1f1f');kt[0].setAttribute('fill','#d6d2c8');ks[1].setAttribute('fill','#18cefb');kt[1].setAttribute('fill','#04161d')},3520);
       run(1500,3650,function(k){show(soft(k),B,C)});
-      run(300,5400,function(k){if(k)pt.setAttribute('opacity',1-k)})},.92,1)}
+      run(300,5400,function(k){if(k)pt.setAttribute('opacity',1-k)})},.92,1)})();
   /* the growth line draws itself from day one to today */
-  var g=document.querySelector('#dgu-ds .gr svg');if(g){
+  (function(){var g=document.querySelector('#dgu-ds .gr svg');if(!g)return;
     var ln=g.querySelector('.ln'),end=g.querySelector('.end'),num=g.querySelector('.to'),len=ln.getTotalLength();
     var at=function(k){var p=ln.getPointAtLength(len*k);ln.style.strokeDasharray='1 2';ln.style.strokeDashoffset=1-k;end.setAttribute('cx',p.x);end.setAttribute('cy',p.y);num.textContent=Math.round(35+59*k);
       /* the moving dot has the line's color at that spot */
       var C=[[248,113,113],[250,204,21],[74,222,128],[24,206,251]],f=Math.min(2.999,Math.max(0,(p.x-10)/276*3)),n=Math.floor(f);end.setAttribute('fill','rgb('+C[n].map(function(c,i){return Math.round(c+(C[n+1][i]-c)*(f-n))})+')')};
-    at(0);once(g,function(){run(3000,200,function(k){at(k<1?ease(k):1);if(k===1)ln.style.strokeDasharray=ln.style.strokeDashoffset=''})})}
+    at(0);once(g,function(){run(3000,200,function(k){at(k<1?ease(k):1);if(k===1)ln.style.strokeDasharray=ln.style.strokeDashoffset=''})})})();
 })();
 
 /*TT*//* the four tools as tabs with Practice and Audition (CJ Dec 27). The page holds the finished pictures; each one plays once when it is opened, Pitch when the section is reached. Made by launch/tool-tabs/make.py */
