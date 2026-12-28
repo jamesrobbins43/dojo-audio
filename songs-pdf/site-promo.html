@@ -2,7 +2,7 @@
 <style>
 .dgu-ccp,.dgu-ccp *{box-sizing:border-box}
 .dgu-ccp{--b:"avenir-next-lt-pro","Avenir Next",Avenir,sans-serif;max-width:1060px;margin:56px auto 0;padding:40px 40px 52px;background:radial-gradient(120% 90% at 50% 0%,#123544 0%,#0b1216 62%);color:#fff;border-radius:14px;text-align:center;font-family:var(--b)}
-.dgu-ccp-end{background:#000;padding:64px 20px}.dgu-ccp-end .dgu-ccp{margin-top:0}
+.dgu-ccp-end{background:#000;padding:64px 20px 40px}.dgu-ccp-end .dgu-ccp{margin-top:0}
 .dgu-ccp .ccp-logo{display:block;width:100%;max-width:290px;height:auto;margin:0 auto 26px}
 .dgu-ccp h2.ccp-h{font:700 clamp(30px,4.7vw,68px)/1.08 "brandon-grotesque",sans-serif!important;text-transform:uppercase;letter-spacing:.03em!important;color:#fff!important;margin:0!important;text-wrap:balance}
 .dgu-ccp p.ccp-sub{margin:14px 0 44px!important;color:#5bc8f5!important;font:700 23px/1.4 "brandon-grotesque",sans-serif!important;text-wrap:balance}
@@ -12,7 +12,9 @@
 .dgu-ccp .ccp-s span{display:block;color:#b9cbd2;font:400 19px/1.5 var(--b);max-width:15em;margin:0 auto;text-wrap:balance}
 .dgu-ccp a.ccp-btn{display:inline-block;background:#5bc8f5!important;color:#04141b!important;padding:19px 36px;border-radius:8px;text-decoration:none!important;font:700 17px/1.2 "brandon-grotesque",sans-serif;letter-spacing:.05em;text-transform:uppercase}
 .dgu-ccp a.ccp-btn:hover{background:#fff!important}.dgu-ccp a.ccp-btn:focus-visible{outline:3px solid #fff;outline-offset:4px}
-@media(max-width:767px){.dgu-ccp{padding:40px 18px 38px}.dgu-ccp-end{padding:44px 14px}.dgu-ccp .ccp-row{grid-template-columns:1fr;gap:40px}}
+/* CJ Dec 28: no big blank space between the promo and the footer */
+main:has(.dgu-ccp,#dgu-cfw) .page-section:last-of-type>.content-wrapper{padding-bottom:40px!important}#dgu-cfw{padding-bottom:0!important}#dgu-ftc:has(>.dgu-ccp:last-child){padding-bottom:0!important}
+@media(max-width:767px){.dgu-ccp{padding:40px 18px 38px}.dgu-ccp-end{padding:44px 14px 40px}.dgu-ccp .ccp-row{grid-template-columns:1fr;gap:40px}}
 </style>
 <script>
 (function(){
