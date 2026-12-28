@@ -181,6 +181,8 @@ document.addEventListener('pointerdown',()=>document.documentElement.classList.a
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.kind){V.kind=d.kind;put('dgu-board-tab',d.kind)}else if(d.tk)V.tk=d.tk;else if(d.t)V.t=d.t;else if('ex' in d)V.ex=!V.ex;else if('start' in d)return start();else if('look' in d)return F?full(true):0;else return;
   const s=Object.entries(d).map(([k,v])=>`[data-${k}="${v}"]`).join('');draw();const f=document.querySelector(s);if(f)f.focus({preventScroll:true})});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+// the audition changes at midnight Eastern (CJ Dec 27 2026), also on a page that stays open; never in the middle of a take
+setInterval(()=>{if(live&&!document.hidden&&!document.documentElement.classList.contains('playing')&&new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())!==live.day)load()},60000);
 draw();load();
 // no site header here, like the dashboard
 try{if(parent!==window&&parent.document.documentElement.hasAttribute('data-dgu-tool')){parent.document.documentElement.setAttribute('data-dgu-full','');parent.dispatchEvent(new Event('resize'))}}catch(e){}
