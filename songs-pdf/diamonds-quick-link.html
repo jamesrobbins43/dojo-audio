@@ -33,11 +33,11 @@
   function level(){
     var F=document.querySelector('#footer-sections'),a=F&&F.querySelector('a[href="/dojo-preview"]'),img=F&&F.querySelector('.fe-block img'),col=a&&a.closest('.fe-block');if(!col||!img)return;
     var first=col.querySelector('a'),pic=first.querySelector('svg'),blocks=[].slice.call(col.parentNode.querySelectorAll('.fe-block'));
-    blocks.forEach(function(b){b.style.removeProperty('transform')});
+    blocks.forEach(function(b){b.style.removeProperty('transform')});F.style.removeProperty('--dgu-lv');
     var L=img.getBoundingClientRect(),x=col.getBoundingClientRect().left;if(innerWidth<768||!L.height||x<L.right)return;
     var m=document.createElement('i');m.style.cssText='display:inline-block;width:0;height:0';first.appendChild(m);var base=m.getBoundingClientRect().bottom;m.remove();
     var c=document.createElement('canvas').getContext('2d'),t=getComputedStyle(first);c.font=t.fontStyle+' '+t.fontWeight+' '+t.fontSize+' '+t.fontFamily;
-    var d=Math.round(L.top-(pic?pic.getBoundingClientRect().top:base-c.measureText('C').actualBoundingBoxAscent));if(d<1||d>120)return;
+    var d=Math.round(L.top-(pic?pic.getBoundingClientRect().top:base-c.measureText('C').actualBoundingBoxAscent));if(d<1||d>120)return;F.style.setProperty('--dgu-lv',d+'px');
     blocks.forEach(function(b){if(Math.abs(b.getBoundingClientRect().left-x)<4)b.style.setProperty('transform','translateY('+d+'px)','important')});
   }
   addEventListener('load',function(){level();setTimeout(level,1500)});addEventListener('resize',level);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(level);
