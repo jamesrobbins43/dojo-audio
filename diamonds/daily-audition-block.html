@@ -166,14 +166,24 @@ function audio(){
   if(ctx&&ctx.state==='suspended') ctx.resume();
   return ctx;
 }
+/* Dec 28 2026: backing tracks that were cut late (+) or early (-) in these keys, in milliseconds against the other keys: cut or fill the start, so the band is on the same beats as the screen and the score. An early cut lost the first count-in click: it is made again from the second one, at its usual double volume */
+const LINEUP={'play-I':{D:170,Db:170,C:35,B:35},'play-H':{D:-150,Db:-150},'play-F':{Eb:-60,E:-60,F:-60}};
+const CLICK2={'play-H':60/80,'play-F':60/90};
+function lineUp(buf,key,clip){
+  const ms=(LINEUP[clip]||{})[key]; if(!ms) return buf;
+  const sr=buf.sampleRate, d=Math.round(ms/1000*sr), out=ctx.createBuffer(buf.numberOfChannels,buf.length-d,sr);
+  for(let c=0;c<buf.numberOfChannels;c++){ const x=buf.getChannelData(c), y=out.getChannelData(c);
+    if(d>0) y.set(x.subarray(d)); else { y.set(x,-d); const B=Math.round(CLICK2[clip]*sr), n=Math.round(.14*sr); for(let i=0;i<n;i++) y[i]=2.1*y[i+B]*Math.min(1,(n-i)/(.02*sr)); } }
+  return out;
+}
 const clips={}, ready={};
 function loadClip(clip){
-  const name=keyId(settings.key)+'/'+clip;   // cache per key
+  const kid=keyId(settings.key), name=kid+'/'+clip;   // cache per key
   if(clips[name]) return clips[name];
   /* CJ Dec 22 2026: jsDelivr refuses some clips (repo over 50 MB), so fall back to GitHub raw */ const u=AUDIO_BASE.replace('{key}',keyId(settings.key))+clip+'.mp4', u2=u.replace('https://cdn.jsdelivr.net/gh/jamesrobbins43/dojo-audio@','https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/'); const ok=r=>{ if(!r.ok) throw new Error(r.status); return r; };
   const p=fetch(u).then(ok).catch(()=>fetch(u2).then(ok)).then(r=>r.arrayBuffer())
     .then(ab=>new Promise((res,rej)=>ctx.decodeAudioData(ab,res,rej)))
-    .then(buf=>{ ready[name]=buf; return buf; });
+    .then(b=>{ const buf=lineUp(b,kid,clip); ready[name]=buf; return buf; });
   p.catch(()=>{ delete clips[name]; });
   return clips[name]=p;
 }
