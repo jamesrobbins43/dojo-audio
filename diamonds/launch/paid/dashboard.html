@@ -339,7 +339,7 @@ table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}th
    TEST VERSION: nothing is uploaded and nothing is for sale. Recordings (IndexedDB 'dgu-coach'), test replies and the pretend "joined" switch stay on this device. */
 (function () {
   if (window.dguCoach) return;
-  const D = window.dguStudent, SK = 'dgu-coach', ASK = 60, REPLY = 300, PRICE = '$40', STEPS = ['Pitch', 'Speed', 'Timing', 'Memory'], BASE = 'https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/10a7e82dfe2f774da99754d579a2d9c86498c226/diamonds/simple/', TESTERS = ['test-student', 'claude-check'];
+  const D = window.dguStudent, SK = 'dgu-coach', ASK = 60, REPLY = 300, PRICE = '$40', STEPS = ['Pitch', 'Speed', 'Timing', 'Memory'], BASE = 'https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/56d6575102b1ae0dcbf91be5b956bb852c576ce8/diamonds/simple/', TESTERS = ['test-student', 'claude-check'];
   const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
   const key = k => esc(k[0]) + (k[1] === 'b' || k[1] === '#' ? `<span class="acc">${k[1] === 'b' ? '\u266d' : '\u266f'}</span>` : '');
   const col = s => s >= 90 ? '#18CEFB' : s >= 70 ? '#4ade80' : s >= 50 ? '#e8c548' : '#ff5c5c', two = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
