@@ -220,13 +220,13 @@ function setKey(k){ LETTER=Object.fromEntries(NUMS.map((n,i)=>[n,KEYS[k][i]])); 
    Each clip = count-in bar + 16 bars (4 times through) + one diamond bar. keyOff = bar where the key goes away (0 = count-in).
    Flash: the card order and the strum times (seconds into the clip) from the video. */
 const PARTS = [
-  {label:'1 4 5', flash:{clip:'flash-1', dur:63.65, keyOff:5, // the clip runs on into the next count-in from the video (starts 63.72 s); cut it off before that (CJ Nov 23)
-     cards:['1','1','4','5','4','5','1','5','4','5','1','4','1','5'],
-     hits:[3.2,9.0,13.89,19.63,24.48,29.18,33.61,38.23,42.55,46.86,50.95,54.75,58.89,62.89]},
+  {label:'1 4 5', flash:{clip:'flash-1', dur:62.4, keyOff:5, // the clip runs on into the next count-in from the video (starts 63.72 s); cut it off before that (CJ Nov 23)
+     cards:['1','4','5','4','5','1','5','4','5','1','4','1','5'], // CJ Dec 28 2026: the chords the recording really plays (one card too many before, so every chord sounded one card early)
+     hits:[3.2,9.0,13.89,19.63,24.48,29.18,33.61,38.23,42.55,46.86,50.95,54.75,58.89]},
    progs:[
      {s:'1|4|1|4', clip:'play-intro', bpm:63, dur:68.895, dia:'1', first:true},
      {s:'1|4|5|4', clip:'play-A', bpm:63, dur:70.04, keyOff:12, dia:'1'},
-     {s:'1|4|1|5', clip:'play-B', bpm:72, dur:61.925, keyOff:8, countOff:10, msgs:{8:'Removing count',9:'Removing count',12:'Removing beats',13:'Removing beats'}, dia:'1'}]},
+     {s:'1|4|1|5', clip:'play-B', bpm:72, dur:61.925, keyOff:8, countOff:10, msgs:{8:'Removing count',9:'Removing count'}, dia:'1'}]},
   {label:'+ 6m', flash:{clip:'flash-2', dur:88.2, keyOff:6,
      cards:['1','6m','5','6m','5','4','6m','1','5','6m','5','1','4','6m','5','1','5','6m'],
      hits:[3.2,8.99,14.89,20.62,26.53,32.27,37.09,41.82,46.26,50.86,55.19,59.51,63.59,67.38,71.53,75.57,80.0,84.6]},
@@ -243,7 +243,12 @@ const PARTS = [
      {s:'5|2m|4|1', clip:'play-H', bpm:80, dur:55.625, keyOff:6, dia:'5'},
      {s:'6m|4|2m 5|1', clip:'play-I', bpm:80, dur:55.51, noKey:true, numbers:true, dia:'1'}]},
   {label:'+ 3m', flash:{clip:'flash-4', dur:85.12, keyOff:5,
-     cards:['4','3m','4','3m','2m','4','5','4','3m','4','2m','5','4','6m','3m'],
+     cards:['4','3m','4','3m','2m','4','5','4','3m','4','2m','5','4','6m','3m'], // key of G, A\u266d, G\u266d
+     byKey:{ // CJ Dec 28 2026: in the other keys the recording plays some different chords; [cards, 6th and 7th strum times]
+       A:['4 3m 4 3m 2m 5 2m 4 3m 4 2m 5 4 6m 3m',31.33,37.87], Bb:['4 3m 4 3m 2m 5 2m 4 3m 4 2m 5 4 6m 3m',31.33,37.86],
+       B:['4 3m 4 5 4 3m 2m 4 3m 5 2m 5 4 6m 3m',31.31,37.21], C:['4 3m 4 5 4 3m 2m 4 3m 5 2m 5 4 6m 3m',31.31,37.2],
+       Db:['4 3m 5 3m 4 5 2m 4 3m 5 2m 5 4 6m 3m',31.37,37.17], D:['4 3m 5 3m 4 5 2m 4 3m 5 2m 5 4 6m 3m',31.36,37.17],
+       Eb:['4 3m 5 3m 4 5 2m 4 3m 4 2m 5 4 6m 3m',31.54,37.19], E:['4 3m 5 3m 4 5 2m 4 3m 4 2m 5 4 6m 3m',31.55,37.18], F:['4 3m 5 3m 4 5 2m 4 3m 4 2m 5 4 6m 3m',31.54,37.18]},
      hits:[3.2,9.03,14.88,20.66,26.4,32.27,37.08,42.87,48.69,54.54,60.31,66.2,71.94,76.76,81.52]},
    progs:[
      {s:'4|5|6m|3m', clip:'play-J', bpm:80, dur:57.325, keyOff:9, dia:'4'}]},
@@ -337,6 +342,11 @@ function loadClip(clip){
 }
 
 /* ---------- Session timeline ---------- */
+function flashFor(F){ // the cards for this key's recording (CJ Dec 28 2026)
+  const v=F.byKey&&F.byKey[settings.key]; if(!v) return F;
+  const cards=v[0].split(' '), hits=F.hits.slice(); hits[5]=v[1]; hits[6]=v[2];
+  return Object.assign({},F,{cards,hits,list:cards.map((n,i)=>({n, q: i? hits[i-1]+1.3 : 0, a: hits[i]}))});
+}
 function build(){
   const P=PARTS[settings.part], items=[];
   const progs = settings.prog<0 ? P.progs : [P.progs[settings.prog]];
@@ -347,7 +357,7 @@ function build(){
   else {
     // in the video the 1 4 1 4 demo comes before the first flash cards
     // the Number drill always comes first when it's on (CJ Nov 17), even in 1 4 5 where the video plays the 1 4 1 4 demo first
-    add({type:'flash', F:P.flash, clip:P.flash.clip, dur:P.flash.dur});
+    add({type:'flash', F:flashFor(P.flash), clip:P.flash.clip, dur:P.flash.dur});
     if(settings.mode==='both') plays.forEach(add);
   }
   const np=items.filter(x=>x.type==='play').length; let k=0;
@@ -522,6 +532,7 @@ function coach(host,el,text,below){
 }
 function demoStop(){ clearTimeout(demoT); clearInterval(demoTick); demoT=demoTick=null; $('card').parentNode.classList.remove('demo'); coach($('card').closest('.wrap'),null); $('chart').classList.remove('off'); const b=$('timerBar'); b.style.transition=''; }
 function demoBar(ms){ const b=$('timerBar'); b.style.transition='none'; b.style.width='0%'; void b.offsetWidth; if(ms){ b.style.transition=`width ${ms}ms linear`; b.style.width='100%'; } else b.style.width='100%'; }
+const demoNs=()=>PARTS[settings.part].progs[0].bars.map(b=>b[0].n); // the example uses the chosen section's own chords (CJ Dec 28 2026)
 function drawExample(i=0,step=-1){
   clearTimeout(demoT);
   const host=$('card').closest('.wrap'), next=(ms,a,b)=>{ demoT=setTimeout(()=>drawExample(a,b),ms); };
@@ -531,7 +542,7 @@ function drawExample(i=0,step=-1){
   if(i%2===0){ // Number drill
     clearInterval(demoTick); demoTick=null; { const c=$('chart'); if(c.classList.contains('off')){ c.style.transition='none'; c.classList.remove('off'); void c.offsetWidth; c.style.transition=''; } }
     $('main').innerHTML=`<div class="flash"><div class="q"><span class="qn">${lab('4')}</span></div><div class="arrow">${ARROW}</div><div class="a${step>0?'':' off'}">${lab(LETTER['4'])}</div></div>`;
-    if(step===-1){ demoBar(0); $('timerBar').style.width='0%'; coach(host,$('setup'),'First pick your settings',true); next(4000,i,0); }
+    if(step===-1)next(0,i,0); /* no settings to pick here (CJ Dec 28 2026) */
     else if(step===0){ demoBar(5500); coach(host,$('main').querySelector('.qn'),'Play the chord for this number before its name shows.',true); next(5500,i,1); } // half as long (CJ Nov 17)
     else { demoBar(0); coach(host,null); next(3000,i+1,0); }
     return;
@@ -539,12 +550,12 @@ function drawExample(i=0,step=-1){
   // play along: one bar per chord, the small beat number walks 1 2 3 4
   if(step<=0){
     $('chart').classList.remove('off');
-    $('main').innerHTML='<div class="slots narrow">'+['1','4','5','4'].map(n=>`<div class="slot"><div class="row one"><span class="cw"><span class="hm"></span>${lab(n)}</span></div><div class="cnt"></div></div>`).join('')+'</div>';
+    $('main').innerHTML='<div class="slots narrow">'+demoNs().map(n=>`<div class="slot"><div class="row one"><span class="cw"><span class="hm"></span>${lab(n)}</span></div><div class="cnt"></div></div>`).join('')+'</div>';
     let k=0; const tick=()=>{ const sl=$('main').querySelectorAll('.slot'); sl.forEach(x=>x.querySelector('.cnt').innerHTML=''); const si=Math.floor(k/4)%4, bib=k%4; sl[si].querySelector('.cnt').innerHTML=`<span>${bib+1}</span>`; placeCount(si,[{n:'',at:0,b:4}],bib); k++; };
     clearInterval(demoTick); tick(); demoTick=setInterval(tick,850);
-    demoBar(35000); coach(host,$('main').querySelector('.slot .cw'),'Play along: strum each chord with the band, one bar each.',true); next(11000,i,2); // no beat-count box (CJ Nov 17)
+    const kg=PARTS[settings.part].progs.some(p=>p.keyOff); demoBar(kg?24000:11000); coach(host,$('main').querySelector('.slot .cw'),'Play along: strum each chord with the band, one bar each.',true); kg?next(11000,i,2):next(11000,i+1,-1); /* CJ Dec 28 2026: the key box only shows for sections where the key really goes away */ // no beat-count box (CJ Nov 17)
   }else if(step===1){ coach(host,$('main').querySelector('.cnt span'),'This small number counts the beats: 1, 2, 3, 4.',true); next(11000,i,2); }
-  else { coach(host,$('chart'),'Bit by bit the names, the key and the count go away, until you play from the numbers alone.',true); $('chart').classList.add('off'); next(13000,i+1,-1); }
+  else { coach(host,{getBoundingClientRect:()=>{ const r=$('chart').getBoundingClientRect(); return {left:r.left,width:r.width,top:r.top,bottom:r.bottom-54}; }},'Partway through, the key up here goes away, so you play from the numbers alone.',true); $('chart').classList.add('off'); next(13000,i+1,-1); }
 }
 async function start(){
   ssPlay();

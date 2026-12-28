@@ -311,7 +311,7 @@ $('board').addEventListener('click',e=>{ const t=e.target.closest('.tap'); if(t)
 function tapAnswer(f){
   if(!S||S.over||S.lead||S.phase!=='ask') return;
   const c=card(), ok=c.frets.includes(f);
-  if(settings.sound&&audio()){ hush(); ringFor=S.d<=2.5?1.1:2.2; playMidi(STRINGS[c.s].midi+f); }
+  if(settings.sound&&audio()){ hush(); ringFor=S.d<=2.5?1.1:2.2; playMidi(STRINGS[c.s].midi+f,0,STRINGS[c.s].midi,f); }
   if(S.rec){
     // Record mode: once they tap, taps decide this note (the mic would hear the tapped sound)
     const L=R.L; if(L){ L.done=true; R.L=null; $('lis').hidden=true; $('heard').innerHTML=''; }
@@ -463,10 +463,10 @@ function drawExample(i=0,step=-1){
   $('qString').textContent=strName(ex.s); $('qNote').nextElementSibling.hidden=false;
   drawBoard(ex);
   if(step===-1){ const b=$('timerBar'); b.style.transition='none'; b.style.width='0%'; coach(host,$('optbar'),'First pick your settings',true); demoT=setTimeout(()=>drawExample(i,0),4000); return; }
-  const tips=[`Find this note: ${ex.name} on the ${strName(ex.s)} string.`, 'Tap the spot on the fretboard, or play it in Audition mode, before the note is revealed.', `The answer lights up: ${ex.name} is at fret ${ex.frets[0]}.`];
-  if(step===0){ setBar(0,4000); if($('qNote').offsetParent) coach(host,$('qNote'),tips[0],true); else coach(host,null); demoT=setTimeout(()=>drawExample(i,2),4000); } // short before the reveal (CJ Nov 17)
-  else if(step===1){ demoT=setTimeout(()=>drawExample(i,2),11000); }
-  else { const b=$('timerBar'); b.style.transition='none'; b.style.width='100%'; coach(host,$('board').querySelector('.dot circle'),tips[1]); demoT=setTimeout(()=>drawExample(i+1,i%2?-1:0),9000); }
+  const tips=[`Find this note: ${ex.name} on the ${strName(ex.s)} string.`, (recOn()?'Play it on your guitar before the answer shows.':'Tap the spot on the fretboard before the answer shows.'), `The answer lights up: ${ex.name} is at fret ${ex.frets[0]}.`];
+  if(step===0){ const b=$('timerBar'); b.style.transition='none'; b.style.width='0%'; if($('qNote').offsetParent) coach(host,$('qNote'),tips[0],true); else coach(host,null); demoT=setTimeout(()=>drawExample(i,1),3000); } /* CJ Dec 28 2026: how to answer now comes before the reveal, then the answer */ // short before the reveal (CJ Nov 17)
+  else if(step===1){ ex.revealed=true; drawBoard(ex); const s=$('board').querySelector('.dot circle').getBoundingClientRect(); ex.revealed=false; drawBoard(ex); /* the arrow touches the string exactly where the note will land */ coach(host,{getBoundingClientRect:()=>({left:s.left,width:s.width,top:s.top+s.height/2+17})},tips[1]); demoT=setTimeout(()=>{ setBar(0,2000); demoT=setTimeout(()=>drawExample(i,2),2000); },3500); }
+  else { const b=$('timerBar'); b.style.transition='none'; b.style.width='100%'; coach(host,$('board').querySelector('.dot circle'),tips[2]); demoT=setTimeout(()=>drawExample(i+1,i%2?-1:0),4000); }
 }
 function start(){
   audio(); preloadSamples();

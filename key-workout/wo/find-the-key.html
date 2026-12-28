@@ -446,7 +446,7 @@ function drawExample(){
   // each example: chords (callout on the chords) -> timer (callout on the bar) -> answer (callout under the row)
   // CJ, Nov 17: one instruction box after settings, then just the reveal (no box)
   const SAY=[
-    ['Identify which position each chord belongs to', ()=>{ const ns=[...$('chart').querySelectorAll('.kn')].map(e=>e.getBoundingClientRect()); return {left:ns[0].left, width:ns[6].right-ns[0].left, top:ns[0].top, bottom:ns[0].bottom}; }, true, 11000, 8],  // points UP at the 1-7 positions (CJ, Nov 17)
+    ['Tap the number of each chord', ()=>{ const ns=[...$('chart').querySelectorAll('.kn')].map(e=>e.getBoundingClientRect()); return {left:ns[0].left, width:ns[6].right-ns[0].left, top:ns[0].top, bottom:ns[0].bottom}; }, true, 11000, 8],  // points UP at the 1-7 positions (CJ, Nov 17)
     [null, null, false, 3500, 0]];
   // first step of every loop explains the settings (CJ, Nov 17), then example 1 and example 2 (question with its box, then the reveal)
   const SET=['First pick your settings', ()=>$('setup'), true, 4000, 12];

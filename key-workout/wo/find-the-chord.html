@@ -486,7 +486,7 @@ function drawExample(i=0,step=-1){
   if(step===-1){ const b=$('timerBar'); b.style.transition='none'; b.style.width='0%'; coach(H,$('setup'),'First pick your settings',true); demoT=setTimeout(()=>drawExample(i,0),4000); return; }
   if(step===0){ setBar(0,4000); // short, then straight to the reveal (CJ Nov 17)
     const qs=[...$('scale').querySelectorAll('.ch.q')];
-    if(two&&qs.length>1) coachTwo(H,qs,'Two chords are missing. Name both.'); else coach(H,q||$('scale'),'One chord is missing. Name it.',true);
+    if(two&&qs.length>1) coachTwo(H,qs,'Two chords are missing. Tap both names.'); else coach(H,q||$('scale'),'One chord is missing. Tap its name.',true);
     demoT=setTimeout(()=>drawExample(i,2),4000); return; }
   if(step===1){ coach(H,q||$('scale'),two?'Say the names of both missing chords out loud.':'Say the missing chord\'s name out loud.',true); demoT=setTimeout(()=>drawExample(i,2),11000); return; }
   const b=$('timerBar'); b.style.transition='none'; b.style.width='100%'; coach(H,null);
