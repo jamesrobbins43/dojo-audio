@@ -255,13 +255,13 @@ html:has(#dgu-ds),body:has(#dgu-ds){background:#000!important}
           sc2.forEach(function(t,i){var n=i<4?v[i]:o;t.firstChild.textContent=n;t.setAttribute('fill',hue(n))});
           q('.gl').setAttribute('d','M'+g.map(function(n,i){return (448+35*i)+' '+gy(n)}).join('L'));gp.forEach(function(c,i){c.setAttribute('cy',gy(g[i]))});
           var a=Math.round(g[0]),z=Math.round(g[8]);q('.g0').textContent=a;q('.g0').setAttribute('y',gy(g[0])-17);q('.g1').textContent=z;q('.g1').setAttribute('y',gy(g[8])-17);q('.up').textContent=z-a};
-    once(q('.dd'),function(){
-      run(700,350,function(k){move(soft(k))});                                   /* glide */
-      run(220,1120,function(k){move(1,1-.2*Math.sin(Math.PI*k))});               /* press */
-      run(420,1200,function(k){rip.setAttribute('r',8+16*k);rip.setAttribute('opacity',k<1?.8*(1-k):0)});
-      run(260,1220,function(k){var e=soft(k);pill.setAttribute('x',231.5+(311-231.5)*e);pill.setAttribute('width',82-31*e);tO.setAttribute('fill',e>.5?'#a9a69e':'#04161d');tT.setAttribute('fill',e>.5?'#04161d':'#a9a69e')});
-      run(1100,1350,function(k){show(soft(k))});
-      run(300,2900,function(k){if(k)pt.setAttribute('opacity',1-k)})},.7,200)}
+    /* starts as soon as half of the diamond is on the screen, no wait (CJ Dec 28 2:00) */once(q('.dd'),function(){
+      run(600,0,function(k){move(soft(k))});                                   /* glide */
+      run(220,620,function(k){move(1,1-.2*Math.sin(Math.PI*k))});               /* press */
+      run(420,700,function(k){rip.setAttribute('r',8+16*k);rip.setAttribute('opacity',k<1?.8*(1-k):0)});
+      run(260,720,function(k){var e=soft(k);pill.setAttribute('x',231.5+(311-231.5)*e);pill.setAttribute('width',82-31*e);tO.setAttribute('fill',e>.5?'#a9a69e':'#04161d');tT.setAttribute('fill',e>.5?'#04161d':'#a9a69e')});
+      run(1100,820,function(k){show(soft(k))});
+      run(300,2370,function(k){if(k)pt.setAttribute('opacity',1-k)})},.5,0)}
   /* the growth line draws itself from day one to today */
   var g=document.querySelector('#dgu-ds .gr svg');if(g){
     var ln=g.querySelector('.ln'),end=g.querySelector('.end'),num=g.querySelector('.to'),len=ln.getTotalLength();
