@@ -23,7 +23,7 @@ html:has(#dgu-ds),body:has(#dgu-ds){background:#000!important}
 #dgu-ds a:focus-visible{outline:3px solid #fff;outline-offset:4px}
 #dgu-ds .hero{position:relative;overflow:hidden;background:linear-gradient(90deg,rgba(0,0,0,.6) 0%,rgba(0,0,0,.3) 30%,rgba(0,0,0,0) 55%),linear-gradient(rgba(0,0,0,0) 45%,#000 100%),radial-gradient(90% 120% at 25% 30%,#123544 0%,#0b1216 60%)}
 #dgu-ds .hero:after{content:"";position:absolute;inset:auto 0 0;height:160px;background:linear-gradient(#0000,#000);pointer-events:none}
-#dgu-ds .hero .w{position:relative;z-index:1;display:grid;grid-template-columns:1.14fr 1fr;gap:48px;align-items:center;padding-block:48px}
+#dgu-ds .hero .w{position:relative;z-index:1;display:grid;grid-template-columns:1.14fr 1fr;gap:48px;align-items:center;padding-block:72px}
 #dgu-ds h1{font-size:clamp(42px,5.1vw,66px);line-height:1}
 #dgu-ds .hero .w>div:first-child{align-self:center}
 
@@ -40,13 +40,13 @@ html:has(#dgu-ds),body:has(#dgu-ds){background:#000!important}
 #dgu-ds .hero p{font-size:clamp(19px,1.75vw,24px);line-height:1.5;margin-top:28px;max-width:24em}
 #dgu-ds .acts{display:flex;flex-wrap:wrap;gap:14px;margin-top:36px}
 #dgu-ds .tile{background:#0b1216;border-radius:14px;box-shadow:0 18px 44px #0009}
-#dgu-ds .art{position:relative;width:100%;aspect-ratio:1.12/1}
+/* the whole header picture a fifth smaller, with clear space around it (CJ Dec 28) */#dgu-ds .art{position:relative;width:80%;justify-self:center;aspect-ratio:1.12/1}@media(max-width:900px){#dgu-ds .art{width:min(86%,520px)}}
 #dgu-ds .bgp{position:absolute;inset:0;background:url(https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/25b27937ef27c04a9f425b43325ad34f302bb226/diamonds/launch/promo/hero.jpg) 50% 45%/cover;opacity:.75;-webkit-mask-image:linear-gradient(#000 45%,#0000 96%);mask-image:linear-gradient(#000 45%,#0000 96%)}
 #dgu-ds .art .tile{position:absolute}
 #dgu-ds .me{left:0;top:9%;width:100%;aspect-ratio:16/9;background:url(https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/25b27937ef27c04a9f425b43325ad34f302bb226/diamonds/launch/promo/guitar.jpg) 60% center/cover}
 #dgu-ds .chart{left:17%;top:0;width:66%;padding:16px 20px 14px}
-#dgu-ds .dt{left:7%;bottom:0;width:50%;padding:18px 12px}
-#dgu-ds .cb{right:9%;bottom:0;width:25%;padding:12px}
+#dgu-ds .dt{left:7%;bottom:0;width:50%;padding:14px 10px}
+#dgu-ds .cb{right:9%;bottom:0;width:25%;padding:10px}
 #dgu-ds .art svg{display:block;width:100%;height:auto}
 #dgu-ds .chart text{font:700 21px var(--h);fill:#18cefb;transform-box:fill-box;transform-origin:left bottom;opacity:.7;animation:dsPlay 9.6s linear infinite}
 #dgu-ds .cb .k{opacity:0;animation:dsDia 9.6s linear infinite}
