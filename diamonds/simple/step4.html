@@ -4262,7 +4262,7 @@ function beat() { level += (loud - level) * (loud > level ? .35 : .07); const g 
 const FAST = 3, STUCK = 8, MEM = 'dgu-recall'; // full marks up to 3 seconds; after 8 seconds without a strum the diagram shows
 const say = t => { $('say').innerHTML = t ? `<span>${t}</span>` : ''; $('say').classList.toggle('long', $('say').textContent.length > 22); };
 let R = null, timer = 0, tick = 0, ac = null, proc = null, src = null, mem = {}; try { mem = JSON.parse(localStorage.getItem(MEM)) || {}; } catch (e) {}
-const nm = n => tight(chordHTML(D.LN(n))), heardAs = m => { const i = listFor(P.sec).indexOf(m.chord); return i < 0 || P.sec === 'triad' ? tight(wrongSay(m)[0]) : 'That sounded like ' + nm(NUMS[i]); }; // the names the play-along shows, also with a capo
+const nm = n => tight(chordHTML(D.LN(n))), heardAs = m => { const i = listFor(P.sec).findIndex(c => c.name === m.chord.name); return i < 0 || P.sec === 'triad' ? tight(wrongSay(m)[0]) : 'That sounded like ' + nm(NUMS[i]); }; // the names the play-along shows, also with a capo
 const setId = () => [P.key, P.sec, P.sec === 'triad' ? P.inv : 0].join('-');
 function open() { // the play-along's input, heard the way Steps 1 and 2 hear it
   if (nomicNow || !stream) return; ac = D.audio() || stream.context; src = ac.createMediaStreamSource(stream); proc = ac.createScriptProcessor(2048, 1, 1); const mute = ac.createGain(); mute.gain.value = 0;
