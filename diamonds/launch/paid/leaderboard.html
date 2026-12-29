@@ -47,7 +47,7 @@ li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center
 #test{padding:12px 20px 40px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 14px;font:15px var(--body);color:var(--muted)}#test button{background:#1c1c1c;border-radius:999px;padding:9px 18px;min-height:40px;font-weight:600;color:var(--soft)}#test button:hover{background:#2e2e2e}
 @media(max-width:900px){.pick{display:flex}.boards{grid-template-columns:minmax(0,560px);justify-content:center}#play{grid-column:auto}.bd:not(.on){display:none}}
 @media(max-width:420px){.tog button{padding:8px 13px}.bd{padding-left:8px;padding-right:8px}}
-[data-dgub][data-dgub]{font-family:var(--body)!important}</style></head><body>
+[data-dgs][data-dgs]{font-family:"DGU Digits","DGU Accidentals",var(--body)!important}</style></head><body>
 <div id="bg" aria-hidden="true"><i></i></div><main id="app"></main><footer id="test"></footer><div id="tool"></div>
 <script>/* DIAMONDS: where a student stands on the leaderboards (CJ Dec 26 2026). Owned by the "Build Diamonds leaderboards page" thread. Inline it in each page that needs it.
    dguPlaces(id) -> promise of the Top 10 places, best first: [{board, place, of, score}] ([] when there are none, or on any error). The four boards (CJ Dec 27 2026):
@@ -187,9 +187,9 @@ draw();load();
 // no site header here, like the dashboard
 try{if(parent!==window&&parent.document.documentElement.hasAttribute('data-dgu-tool')){parent.document.documentElement.setAttribute('data-dgu-full','');parent.dispatchEvent(new Event('resize'))}}catch(e){}
 })();
-/* CJ Dec 29: "When Brandon Grotesque font is this small, it has to be the body font." Same rule and same mark (data-dgub) as the dashboard: everything under 24px; a small sign inside something bigger keeps the bigger one's font. */
-{const says=x=>[...x.childNodes].some(n=>n.nodeType===3&&n.data.trim()),skin=e=>{if(e.nodeType===3)e=e.parentElement;if(!e||e.nodeType!==1)return;[e,...e.querySelectorAll('*')].forEach(x=>{if(/svg/.test(x.namespaceURI)||/^(SCRIPT|STYLE|OPTION|TITLE|NOSCRIPT|IFRAME|LINK|META)$/.test(x.tagName)||x.hasAttribute('data-dgub')||!says(x)&&!/^(SELECT|INPUT|TEXTAREA)$/.test(x.tagName))return;
-let p=x,s=0;for(;;){const c=getComputedStyle(p);s=Math.max(s,parseFloat(c.fontSize));if(c.display!=='inline'||!p.parentElement||!says(p.parentElement))break;p=p.parentElement}if(s<24)x.setAttribute('data-dgub','1')})};
+/* CJ Dec 29: "When Brandon Grotesque font is this small, it has to be the body font." Own mark data-dgs: the site font code takes data-dgub off again (it keeps bold text above 17.5px and all capitals in Brandon). Rule: everything under 24px; a small sign inside something bigger keeps the bigger one's font. */
+{const says=x=>[...x.childNodes].some(n=>n.nodeType===3&&n.data.trim()),skin=e=>{if(e.nodeType===3)e=e.parentElement;if(!e||e.nodeType!==1)return;[e,...e.querySelectorAll('*')].forEach(x=>{if(/svg/.test(x.namespaceURI)||/^(SCRIPT|STYLE|OPTION|TITLE|NOSCRIPT|IFRAME|LINK|META)$/.test(x.tagName)||x.hasAttribute('data-dgs')||!says(x)&&!/^(SELECT|INPUT|TEXTAREA)$/.test(x.tagName))return;
+let p=x,s=0;for(;;){const c=getComputedStyle(p);s=Math.max(s,parseFloat(c.fontSize));if(c.display!=='inline'||!p.parentElement||!says(p.parentElement))break;p=p.parentElement}if(s<24)x.setAttribute('data-dgs','1')})};
 skin(document.body);new MutationObserver(m=>m.forEach(r=>r.addedNodes.forEach(skin))).observe(document.body,{childList:true,subtree:true})}
 
 </script></body></html>
