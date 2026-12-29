@@ -1961,7 +1961,9 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
 (() => {
 'use strict';
 // Empty = test version: reads and answers what the Coaching tab keeps in this same browser. With the server's address, the real thing.
-const API = window.DGU_COACH_API || '';
+// CJ's private server; with #test at the end of the page's address it is the old test version, which answers the Coaching tab's own storage in this browser
+const TEST = (() => { try { return /^#test\b/.test(parent.location.hash); } catch (e) { return false; } })();
+const API = TEST ? '' : window.DGU_COACH_API ?? 'https://dgu-coach.corban-robbe.workers.dev';
 const MAX = 600, STEPS = ['Pitch', 'Speed', 'Timing', 'Memory'];
 const $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];
 const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
