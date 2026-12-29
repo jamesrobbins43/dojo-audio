@@ -235,6 +235,12 @@ html body :is(#step a,.kc i,.ksh,.kk){font-family:var(--body)!important}
 /* CJ Dec 29: "Once the score pops up, we don't need the 7 chords in the key up on the top left." Nothing else moves; in between, only "Key of ..." stands there already */
 @media (min-width:1100px){#tool:not(:has(#fin[hidden])) .keyis{visibility:hidden}}
 @media (max-width:600px){#tool:not(:has(#fin[hidden])) .top .keyis{display:none!important}}
+/* CJ Dec 29: "The E shape label next to the key is confusing. It's putting another chord name next to the other ones": gray, "Triads: E Shape", clear of the chords; on phones two lines */
+.keyis .ksh{color:#a39a8e;font-weight:500;font-size:15px}.up .ksh{margin-bottom:14px!important}@media (min-width:601px){.tl .ksh{top:calc(100% + 9px)}}@media (max-width:600px){.up .ksh{font-size:13.5px;line-height:1.3}.up .ksh span{display:block}}
+/* CJ Dec 29: "Make the backgrounds just a touch darker": only while playing; the same value in all four steps */
+#bg i{transition:filter .4s}body:has(#tool:not([hidden])):has(#fin[hidden]) #bg i{filter:brightness(.65)}
+/* CJ Dec 29: "looks like the flat symbol is touching its letter": the letter stands in the middle of the button and the flat hangs beside it, as on the dashboard */
+.keys .qo b .acc,.keys .qo b .acc.a{font-size:.7em;top:-.34em;margin:0 -.09em 0 .09em;display:inline-block;width:0;line-height:1}
 @media (max-width:600px){#left{left:auto;transform:none;right:16px;bottom:22px;font-size:24px}#fin .ends{flex-wrap:wrap;justify-content:center}}
 @media (max-width:480px){.opts:not(.keys,.chords,.big){flex-wrap:nowrap;gap:8px}.opts:not(.keys,.chords,.big) .qo{padding:16px 6px 13px;min-width:0;flex:1 1 0}}
 @media (prefers-reduced-motion:reduce){*,*::before{transition:none!important;animation:none!important}}
@@ -1217,7 +1223,7 @@ function ask(id) {
    The names are the real key's, also with a capo. An inversion lights its chord and marks the bass note's number. */
 function keyLine(c) { // c = the chord on screen, none: nothing is lit
   const sc = [0, 2, 4, 5, 7, 9, 11].map(x => (P.key + x) % 12), deg = n => sc.indexOf((rootPc(n) + st.capo) % 12), on = c ? (c.pair || [c.name]).map(deg) : [], sl = c && !c.pair && /\/([A-G][#b]?)$/.exec(c.name), bs = sl ? deg(sl[1]) : -1, Q = ['', 'm', 'm', '', '', 'm', '°'];
-  const h = `<span class="kk">Key of ${keyHTML(KEYS[P.key])}</span>` + (P.sec === 'triad' ? `<span class="ksh">${INVS_W[P.inv]}</span>` : '') + `<span class="kc" role="img" aria-label="Key of ${esc(KEYS[P.key].replace('b', ' flat'))}${on.length ? ', chord ' + on.map(d => d + 1 + Q[d]).join(' and ') : ''}">` + sc.map((pc, d) => `<span class="${on.includes(d) ? 'on' : d === bs ? 'bs' : ''}"><i>${d + 1}${Q[d]}</i><b>${tight(keyHTML(SND[pc]))}${Q[d] ? `<small>${Q[d]}</small>` : ''}</b></span>`).join('') + '</span>';
+  const h = `<span class="kk">Key of ${keyHTML(KEYS[P.key])}</span>` + (P.sec === 'triad' ? `<span class="ksh">Triads: <span>${INVS_W[P.inv].replace('shape', 'Shape')}</span></span>` : '') + `<span class="kc" role="img" aria-label="Key of ${esc(KEYS[P.key].replace('b', ' flat'))}${on.length ? ', chord ' + on.map(d => d + 1 + Q[d]).join(' and ') : ''}">` + sc.map((pc, d) => `<span class="${on.includes(d) ? 'on' : d === bs ? 'bs' : ''}"><i>${d + 1}${Q[d]}</i><b>${tight(keyHTML(SND[pc]))}${Q[d] ? `<small>${Q[d]}</small>` : ''}</b></span>`).join('') + '</span>';
   document.querySelectorAll('.keyis').forEach(e => { e.innerHTML = h; });
 }
 const lastLine = () => tight(`Key of ${keyHTML(KEYS[P.key])} · ${P.sec === 'anchor' ? 'Open Chords' : 'Triads'}`); // CJ Dec 26: only these two; the rest is asked again
