@@ -803,7 +803,7 @@ html:has(.dgi:not(.in-all)),body:has(.dgi:not(.in-all)){background:#212121!impor
     { el: '.row4 .cw', side: 'right', h: 'See the details', t: 'Pick a key at the top, then click any of these four cards. Its details open right underneath: what you\u2019ve done, what\u2019s left, and your best score for each chord.' },
     { el: '.stl .mkb', side: 'below', h: 'Most used key', t: 'Pick the key your band plays in most. It moves to the front, so you know where to start.' },
     { el: '#tabs [data-view=growth]', side: 'below', h: 'Growth', t: 'See how much you\u2019ve improved since day one. After your first audition, your scores for every skill show up here.' },
-    { el: '#tabs [data-view=chords]', side: 'below', h: 'Chord Library', t: 'Every chord diagram, in all 12 keys. Click one to see it up close.', free: 'The chord diagrams for the keys of G and C. Click one to see it up close.' },
+    { el: '#tabs [data-view=chords]', side: 'below', h: 'Chords', t: 'Every chord diagram, in all 12 keys. Click one to see it up close.', free: 'The chord diagrams for the keys of G and C. Click one to see it up close.' },
     { el: '#tabs [data-view=notes]', side: 'below', h: 'Notes', t: 'Your practice journal. Write down what you worked on and what to come back to.' },
     { el: '#tabs [data-view=coach]', side: 'below', h: 'Coaching', t: 'Weekly coaching with CJ. Send a clip of your playing and find out what to do next.' },
     { el: '#tabs [data-view=profile]', side: 'below', h: 'Profile', t: 'Tell us about your church, your band and your gear. Only you and CJ can see it.' },
@@ -1219,7 +1219,7 @@ function abClick(b){const k=b.dataset.ab,o=b.dataset.o,on=b.getAttribute('aria-p
   b.setAttribute('aria-pressed',on);keep(500)}
 // Support tab (CJ Dec 29: "I just want as much feedback and knowledge about problems as possible. We can always remove it in the future"). To remove it: supOn=()=>false.
 // Goes to dgu-mail /support, which knows name and email from the sign-in. The tab shows only when /me says support:true. On the test page nothing is sent.
-const UK='dgu-support',supOn=()=>!!PF&&(!LIVE||!!(ME&&ME.support===true)),VER='d3e35cb9';
+const UK='dgu-support',supOn=()=>!!PF&&(!LIVE||!!(ME&&ME.support===true)),VER='71b8bc69';
 let SU={},suS=''; // SU = what is being written {who,kind,text,id}, kept on this device until it is sent; suS = '', busy, sent or the words of an error
 const readSup=()=>{if(SU.who===S.id)return;const c=D.get(UK);SU=c&&c.who===S.id?c:{who:S.id,kind:'question',text:''};suS=''},keepSup=()=>D.put(UK,SU.text.trim()?SU:null);
 const supQ=()=>SU.kind==='problem'?'What Went Wrong?':'What\u2019s Your Question?';
@@ -1261,7 +1261,7 @@ function draw(){
   if(mkIO)setTimeout(()=>document.querySelectorAll('.mkb.nw').forEach(e=>{if(mkN<3){mkN++;mkIO.observe(e)}}));
   noWhy();
   closeCoach();if(V.view==='coach'&&!COACH||V.view==='chords'&&!CHORDS||V.view==='profile'&&!profOn()||V.view==='videos'&&!vidOn()||V.view==='support'&&!supOn())V.view='growth';
-  $('#app').innerHTML=S?`<header class="top"><h1>${LOGO}<span>Dashboard</span></h1><nav id="tabs" aria-label="Dashboard">${[['growth','Growth'],...(CHORDS?[['chords','<span class="lg">Chord </span>Library']]:[]),...(vidOn()?[['videos','Videos']]:[]),...(JOURNAL?[['notes','Notes']]:[]),...(COACH?[['coach','Coaching']]:[]),...(profOn()?[['profile','Profile']]:[]),...(supOn()?[['support','Support']]:[])].filter((x,i,a)=>a.length>1).map(([k,t])=>`<button data-view="${k}" aria-pressed="${k===V.view}">${t}</button>`).join('')}</nav><div class="hr">${BOARDS?`<a class="cup" href="${BOARDS}" target="_top" aria-label="Leaderboards" data-tip="Leaderboards">${CUP}</a>`:''}</div></header>${err?`<p id="err">${err}</p>`:''}<div>${({growth,notes,profile,support,videos:vids,chords:()=>'<div id="chords"></div>',coach:()=>'<div id="coach"></div>'})[V.view]()}</div>`
+  $('#app').innerHTML=S?`<header class="top"><h1>${LOGO}<span>Dashboard</span></h1><nav id="tabs" aria-label="Dashboard">${[['growth','Growth'],...(CHORDS?[['chords','Chords']]:[]),...(vidOn()?[['videos','Videos']]:[]),...(JOURNAL?[['notes','Notes']]:[]),...(COACH?[['coach','Coaching']]:[]),...(profOn()?[['profile','Profile']]:[]),...(supOn()?[['support','Support']]:[])].filter((x,i,a)=>a.length>1).map(([k,t])=>`<button data-view="${k}" aria-pressed="${k===V.view}">${t}</button>`).join('')}</nav><div class="hr">${BOARDS?`<a class="cup" href="${BOARDS}" target="_top" aria-label="Leaderboards" data-tip="Leaderboards">${CUP}</a>`:''}</div></header>${err?`<p id="err">${err}</p>`:''}<div>${({growth,notes,profile,support,videos:vids,chords:()=>'<div id="chords"></div>',coach:()=>'<div id="coach"></div>'})[V.view]()}</div>`
     :`<div id="in">${LOGO}<h1 style="margin:0">Diamonds Dashboard</h1><p>Use The Diamonds Test as a student. Your scores are saved as you play.</p><button class="go" data-in>Test Student</button></div>`;
   foot();tidyX();showPlace();if(S&&V.view==='coach')openCoach();if(S&&V.view==='chords')dguChords.open($('#chords'),{key:V.gk||(PF?ordK()[0]:''),pdf:web(setting('DGU_PDF')||''),free:FREE})}
 // the step they played last is blue; a new student starts with Step 1
