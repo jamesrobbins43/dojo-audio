@@ -22,7 +22,7 @@ html body{font-family:var(--font)!important}html body *{font-family:inherit!impo
 /* questions: small and quiet (CJ Dec 25: "small and not take up a lot of space on the screen, minimalist") */
 #qs{min-height:calc(100dvh/var(--zq,1));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:68px 20px 40px;text-align:center}
 #qs h2{font-size:24px;font-weight:600;line-height:1.2;margin:0 0 22px} /* CJ Dec 25: more space under the question */
-.just{margin:0;max-width:560px;font:19px/1.5 var(--body)!important;color:#d8d0c4;text-wrap:balance}.just span{display:block;text-wrap:balance}.just i{font-style:normal}#qs:has(.just){gap:16px;padding-top:56px;padding-bottom:12px}#qs:has(.just) .back{padding-top:4px;padding-bottom:4px}@media (max-width:600px){.just{font-size:16px!important}.just i{display:block}}
+.just{margin:0;max-width:560px;font:19px/1.5 var(--body)!important;color:#d8d0c4;text-wrap:balance}.just span{display:block;text-wrap:balance}.just i{font-style:normal}.just[hidden]{display:none}#qs:has(.just){gap:16px;padding-top:56px;padding-bottom:12px}#qs:has(.just) .back{padding-top:4px;padding-bottom:4px}@media (max-width:600px){.just{font-size:16px!important}.just i{display:block}}
 .opts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:720px}
 .qo{background:none;border:0;border-radius:12px;padding:14px 16px 11px;min-width:104px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:10px;transition:background .15s}
 /* CJ Dec 25: "a subtle background to show two distinct sections, not an outline": every choice is its own soft panel, all the same color; only the one under the pointer is lighter */
@@ -1183,6 +1183,11 @@ const PIC2 = { practice: `<svg viewBox="0 0 48 40" width="58" fill="none" stroke
 const PEDALS = `<svg viewBox="0 0 150 62" width="160" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${[4, 57, 110].map(x => `<rect x="${x}" y="3" width="36" height="56" rx="5"/><circle cx="${x + 11}" cy="14" r="4"/><circle cx="${x + 25}" cy="14" r="4"/><path d="M${x + 11} 14v-3M${x + 25} 14l2-2"/><circle cx="${x + 18}" cy="29" r="2.4" stroke="#6d655c"/><circle cx="${x + 18}" cy="46" r="6"/>`).join('')}</svg>`;
 let fxOff = false; try { fxOff = sessionStorage.getItem('dgu-fx') === 'off'; } catch (e) {}
 STEPS.push({ id: 'fx', q: 'Turn off reverb, delay, and modulation', cls: 'fx', when: () => !nomicNow && !fxOff, opts: () => [['off', "They're off", '', PEDALS]] }); // CJ Dec 26: the last thing before the tool, once the input is connected
+// CJ Dec 29 ("Wording and fewer screens"): the very first time on a device, Step 1 skips "Practice or Audition?" and "How long?": Practice, 2 minutes. From the second time on both are asked
+let first = false; try { first = STEP === 1 && !localStorage.getItem(LS + '-min'); } catch (e) {}
+if (first) { P.mode = 'practice'; STEPS.forEach(s => { if (s.id === 'mode' || s.id === 'min') { const w = s.when; s.when = () => !first && w(); } }); }
+// CJ Dec 29: say that the browser will ask, until it has allowed the microphone (can't be read: say it)
+let asks = true; const allowed = () => granted().then(g => { asks = !g; const e = $('qs').querySelector('.allow'); if (e) e.hidden = g; }); allowed();
 let at = 0, nomicNow = false, swap = false; // swap = only the key changes, from the Audition results
 const live = () => STEPS.filter(s => !s.when || s.when()), val = v => typeof v === 'function' ? v() : v;
 // CJ Dec 27: the Audition results offer "Change key": pick one and the Audition starts again in that key, everything else stays
@@ -1231,9 +1236,10 @@ function draw() {
     ${s.id === 'i' ? `<div class="ends"><button type="button" class="back">‹ Back</button><button type="button" class="go">Next</button><button type="button" class="nxs all">All chords</button></div>` : ''}
     ${mine ? `<div class="ends"><button type="button" class="back">‹ Back</button><button type="button" class="nxs allk">${allKeys ? 'My keys' : 'All keys'}</button></div>` : ''}
     ${s.id === 'mode' ? '<p class="just"><span><i>Practice is just for you.</i> <i>Mess up as much as you want.</i></span> <span>Only Audition scores go to your dashboard.</span></p>' : ''}
+    ${s.id === 'mic' && !which && !micMsg ? `<p class="just allow"${asks ? '' : ' hidden'}>Your browser will ask to use your microphone. Click Allow.</p>` : ''}
     ${s.id === 'mic' && micMsg ? `<p class="msg" role="alert">${micMsg}</p>` : ''}
     ${at && s.id !== 'i' && !mine ? '<button type="button" class="back">‹ Back</button>' : ''}`;
-  if (s.id === 'i') picked(); scrollTo(0, 0);
+  if (s.id === 'mic') allowed(); if (s.id === 'i') picked(); scrollTo(0, 0);
 }
 const picked = () => { $('qs').querySelectorAll('.qo').forEach(b => b.setAttribute('aria-pressed', String(A.picks.includes(+b.dataset.v)))); $('qs').querySelector('.go').disabled = !A.picks.length; };
 let busy = false;
@@ -1283,7 +1289,7 @@ function finish() {
   const x = live().findIndex(s => s.id === 'fx'); if (x >= 0) { at = x; return draw(); }
   if (hand) return drawHand();
   try { sessionStorage.removeItem(LS); } catch (e) {}
-  seen = true; P.mode = nomicNow ? 'practice' : A.mode || 'practice'; home = P.i; remember(); $('qs').hidden = true; $('tool').hidden = false; start();
+  seen = true; first = false; P.mode = nomicNow ? 'practice' : A.mode || 'practice'; home = P.i; remember(); $('qs').hidden = true; $('tool').hidden = false; start();
   setTimeout(() => { if (tapAc && $('qs').hidden) tapAc.suspend(); }, 400);
 }
 
