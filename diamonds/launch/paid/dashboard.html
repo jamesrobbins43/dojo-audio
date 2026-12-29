@@ -62,12 +62,12 @@ h2{margin:0 0 18px;font-size:26px;font-weight:600}
 /* CJ Dec 26: title top left on the same line as the tabs, tabs at the very top */
 .top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:0 20px;margin-bottom:28px}.top h1{display:flex;align-items:center;gap:12px;margin:0;font-size:22px;white-space:nowrap;text-align:left}.logo{flex:none;display:block;width:auto;height:38px}#in .logo{height:84px}
 /* CJ Dec 27: one unbroken line under all tabs, rising around the open one */
-#tabs{display:flex;justify-content:center;justify-self:center;gap:22px;padding:0 18px;box-shadow:inset 0 -1px #6b6359}#tabs:empty{box-shadow:none;padding:0}
+#tabs{display:flex;justify-content:center;justify-self:center;gap:22px;padding:0 18px;box-shadow:inset 0 -1px #3d3a36}#tabs:empty{box-shadow:none;padding:0}
 .cup{justify-self:end;display:grid;place-items:center;width:60px;height:52px;border-radius:16px;color:var(--brand)}.cup svg{width:40px;height:40px}.cup:hover{color:#8fe8ff}@media(max-width:900px){.cup{margin-right:12px}}
 #place:empty{display:none}#place{margin-top:var(--gap)}#place a{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:20px 44px;background:var(--card);border-radius:18px;padding:24px 28px;color:inherit;text-decoration:none}#place a:hover{background:#2a2a2a}#place h2{display:flex;align-items:center;gap:14px;margin:0;line-height:1.25}#place svg{flex:none;color:var(--brand)}#place h2 small{margin-left:8px;font:16px var(--body);color:var(--muted)}.won{display:flex;flex-wrap:wrap;gap:18px 44px}.won>div{text-align:center}.won i{display:block;font:600 17px/1.4 var(--body);color:var(--soft)}.won p{margin:4px 0 0;font:17px/1.4 var(--body);color:var(--soft)}.won b{display:block;font:700 34px/1.15 Outfit,sans-serif;color:var(--brand)}.won .two2{display:flex;justify-content:center;gap:24px}@media(max-width:760px){#place a{grid-template-columns:minmax(0,1fr)}}
 /* CJ Dec 29: further apart, capital letters, no dark background */
 #tabs button{min-height:52px;padding:10px 14px;font-size:16px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;color:#a59c90;border:1px solid transparent;border-bottom:0;border-radius:12px 12px 0 0}
-#tabs button:hover{color:var(--brand)}#tabs [aria-pressed=true]{color:var(--brand);background:var(--bg);border-color:#6b6359}
+#tabs button:hover{color:var(--brand)}#tabs [aria-pressed=true]{color:var(--brand);background:var(--bg);border-color:#3d3a36}
 .tog{display:flex;border:1px solid #3a3a3a;border-radius:999px;padding:3px}
 .tog button{border-radius:999px;padding:8px 18px;min-height:40px;font-weight:600;color:var(--muted)}.tog [aria-pressed=true]{background:var(--brand);color:#001218}
 .mid{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 14px;margin-bottom:36px}.mid>span{font-family:var(--body);color:var(--muted)}
@@ -154,7 +154,7 @@ table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}th
 @media(max-width:620px){#tabs{gap:10px;padding:0 10px;justify-self:stretch}#tabs button{flex:1 1 auto;padding:10px 4px;font-size:14px}.line{grid-template-columns:repeat(2,minmax(0,1fr))}.keys th,.keys td{padding-left:2px;padding-right:2px}.kb{font-size:24px}.tog button{padding:8px 13px;white-space:nowrap}}
 @media(max-width:360px){#tabs button{font-size:13px!important}#tabs:has(>:nth-child(4)) button{font-size:12px!important}#tabs:has(>:nth-child(5)) button{font-size:10.5px!important}.top h1{white-space:normal}}
 @media(max-width:400px){.top h1{font-size:19px;gap:8px}.top .logo{height:27px}}
-@media(max-width:800px){#tabs:has(>:nth-child(6)){gap:2px;padding:0 6px}#tabs:has(>:nth-child(6)) button{padding:10px 6px;font-size:14px}}@media(max-width:480px){#tabs#tabs:has(>:nth-child(6)){gap:0;padding:0 2px}#tabs#tabs:has(>:nth-child(6)) button{padding:10px 1px;letter-spacing:.02em}#tabs button{font-size:14px;padding:10px 4px}#tabs:has(>:nth-child(4)){gap:4px;padding:0 6px}#tabs:has(>:nth-child(4)) button{font-size:13px}#tabs:has(>:nth-child(5)) button{font-size:11.5px;padding:10px 2px}}
+@media(max-width:900px){#tabs:has(>:nth-child(6)){gap:2px;padding:0 6px}#tabs:has(>:nth-child(6)) button{padding:10px 6px;font-size:14px}}@media(max-width:480px){#tabs#tabs:has(>:nth-child(6)){gap:0;padding:0 2px}#tabs#tabs:has(>:nth-child(6)) button{padding:10px 1px;letter-spacing:.02em}#tabs button{font-size:14px;padding:10px 4px}#tabs:has(>:nth-child(4)){gap:4px;padding:0 6px}#tabs:has(>:nth-child(4)) button{font-size:13px}#tabs:has(>:nth-child(5)) button{font-size:11.5px;padding:10px 2px}}
 </style></head><body>
 <main id="app"><div class="empty" style="margin-top:20vh;background:none">Loading your scores</div></main><footer id="test" hidden></footer><nav id="play" aria-label="Play"></nav>
 <script>/* DIAMONDS: saves a finished round to the signed-in student's account (localStorage 'dgu-student' = {id, name}).
@@ -250,6 +250,7 @@ table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}th
   const TOP = (() => { try { return parent !== window && parent.location.href ? parent : window; } catch (e) { return window; } })();
   const key = () => { try { return (TOP.location.hash.match(/[#&]start=([0-9a-f]{48})/) || [])[1] || ''; } catch (e) { return ''; } }, unkey = () => { try { TOP.history.replaceState(TOP.history.state, '', TOP.location.pathname + TOP.location.search); } catch (e) {} };
   const SAY = { used: 'That button was already used, or it is too old. Type your email to go on.', both: 'Both emails already have their own scores, so they can\u2019t be joined here.', email: 'Please check your email address.', closed: 'Sign-in isn\u2019t open yet.', wait: 'We just sent you a code. Give it a minute, then try again.', many: 'That\u2019s a lot of codes for one day. Please try again tomorrow.', full: 'We\u2019ve reached today\u2019s limit for sign-in emails. Please try again tomorrow.', busy: 'Too many people signed up from this internet connection today. Please try again tomorrow.', gone: 'That one can\u2019t be brought along anymore.', send: 'The email didn\u2019t go out. Please try again in a minute.', code: 'That code didn\u2019t work. Check the newest email, or get a new code.' };
+  // CJ Dec 29 2026: "When someone has to sign in with the code, call it a one-time sign-in." A sign-in has no end date. It is only asked again after Sign out, on another device or browser, or when the browser clears its storage (Safari does that by itself after 7 days without a visit), so never write "only once".
   // CJ Dec 29 2026: "make the words a little bigger. And make the black background in these sections just a little less black": softer screen, softer white. The same in intake.js.
   const CSS = `
 html:has(.dgs),body:has(.dgs){background:#212121!important}
@@ -258,20 +259,20 @@ html:has(.dgs),body:has(.dgs){background:#212121!important}
 .dgs h2{margin:0;font-size:28px;line-height:1.2;font-weight:700;text-wrap:balance}.dgs p{margin:10px 0 0;font:17px/1.5 var(--b);color:#d3cbbf;text-wrap:balance}
 .dgs input{width:min(360px,100%);height:56px;margin-top:30px;border:1px solid #5a5550;border-radius:12px;background:#2d2d2d;color:#e8e1d6;font:19px var(--b);padding:0 18px;text-align:center;outline:none}
 .dgs input:focus{border-color:#18CEFB}.dgs input[aria-invalid=true]{border-color:#e8c548}.dgs input.s-c{font-size:30px;letter-spacing:.3em;padding-left:calc(18px + .3em)}
-.dgs p.s-n{font-size:15px;color:#bfb6a9;max-width:400px}.dgs p.s-m{min-height:26px;margin-top:14px;color:#e8c548}
+.dgs p.s-o{margin:0 0 12px;font-weight:600;color:#18CEFB}.dgs p.s-n{font-size:15px;color:#bfb6a9;max-width:400px}.dgs p.s-m{min-height:26px;margin-top:14px;color:#e8c548}
 .dgs .s-go{margin-top:12px;background:#18CEFB;color:#001218;border:0;border-radius:999px;padding:13px 38px;font:700 17px Outfit,sans-serif;cursor:pointer}.dgs .s-go:hover{background:#6fe0fd}.dgs .s-go:disabled{opacity:.35;cursor:default}
 .dgs .s-l{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin-top:20px}.dgs .s-l button{background:none;border:0;color:#bfb6a9;font:16px var(--b);padding:10px 12px;min-height:44px;cursor:pointer}.dgs .s-l button:hover{color:#f1ebe2}
 .dgs button:focus-visible{outline:3px solid #18CEFB;outline-offset:3px}`;
   const open = o => run(o, false), link = o => run(o, true);
   function run({ el, onDone, free, email: given }, join) {
     if (!document.getElementById('dgs-css')) { const s = document.createElement('style'); s.id = 'dgs-css'; s.textContent = CSS; document.head.appendChild(s); }
-    el.innerHTML = '<div class="dgs"></div>'; const box = el.firstChild, size = () => { if (!box.isConnected) return removeEventListener('resize', size); box.style.setProperty('--z', Math.max(1, Math.min(1.4, innerWidth / 900, innerHeight / 560)).toFixed(3)); }; addEventListener('resize', size); size(); let email = given || '', step = !join && key() ? 'start' : 'email', busy = false, mine = null, other = false; const NOTED = '<p class="s-n" role="status">Sign in with this email first. Then we\u2019ll add your other one.</p>';
+    el.innerHTML = '<div class="dgs"></div>'; const box = el.firstChild, size = () => { if (!box.isConnected) return removeEventListener('resize', size); box.style.setProperty('--z', Math.max(1, Math.min(1.4, innerWidth / 900, innerHeight / 560)).toFixed(3)); }; addEventListener('resize', size); size(); let email = given || '', step = !join && key() ? 'start' : 'email', busy = false, mine = null, other = false; const ONCE = '<p class="s-o">One-Time Sign-In</p>', NOTED = '<p class="s-n" role="status">Sign in with this email first. Then we\u2019ll add your other one.</p>';
     const say = (t, bad) => { box.querySelector('.s-m').textContent = t; const i = box.querySelector('input'); if (!i) return; i.toggleAttribute('aria-invalid', false); if (bad) { i.setAttribute('aria-invalid', 'true'); i.focus(); } };
     const draw = () => {
       if (step === 'start') { box.innerHTML = '<form novalidate><h2>Your dashboard is ready</h2><p>Press START to open it.</p><p class="s-n">On days when the audition is in G or C, we\u2019ll email you, so you can get on the leaderboard. You can stop those emails anytime.</p><p class="s-m" role="alert"></p><button class="s-go">START</button></form>'; return; }
       box.innerHTML = step === 'email'
-        ? `<form novalidate><h2>${join ? 'What is your other email?' : 'What is your email?'}</h2><p>${join ? 'We\u2019ll send a code to that one too. Then both emails open the same dashboard.' : free ? 'No password needed. On days when the audition is in G or C, we\u2019ll email you, so you can get on the leaderboard. You can stop those emails anytime.' : 'We\u2019ll email you a code to open your dashboard.'}</p><input type="email" aria-label="Your email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="120" value="${esc(email)}"><p class="s-m" role="alert"></p><button class="s-go">${free && !join ? 'Continue' : 'Send my code'}</button>${free && !join ? '' : join ? mine ? '<div class="s-l"><button type="button" data-a="skip">Skip this</button></div>' : '' : other ? NOTED : '<div class="s-l"><button type="button" data-a="old">Been here with another email?</button></div>'}</form>`
-        : `<form novalidate><h2>${known ? 'You\u2019ve been here before' : 'Type your code'}</h2><p>We sent 6 numbers to ${esc(email)}.</p><input class="s-c" type="text" inputmode="numeric" autocomplete="one-time-code" aria-label="Your code" maxlength="7"><p class="s-m" role="alert"></p><button class="s-go">Sign in</button><div class="s-l"><button type="button" data-a="new">Get a new code</button><button type="button" data-a="back">Use another email</button></div></form>`;
+        ? `<form novalidate>${free || join ? '' : ONCE}<h2>${join ? 'What is your other email?' : 'What is your email?'}</h2><p>${join ? 'We\u2019ll send a code to that one too. Then both emails open the same dashboard.' : free ? 'No password needed. On days when the audition is in G or C, we\u2019ll email you, so you can get on the leaderboard. You can stop those emails anytime.' : 'We\u2019ll email you a code to open your dashboard.'}</p><input type="email" aria-label="Your email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="120" value="${esc(email)}"><p class="s-m" role="alert"></p><button class="s-go">${free && !join ? 'Continue' : 'Send my code'}</button>${free && !join ? '' : join ? mine ? '<div class="s-l"><button type="button" data-a="skip">Skip this</button></div>' : '' : other ? NOTED : '<div class="s-l"><button type="button" data-a="old">Been here with another email?</button></div>'}</form>`
+        : `<form novalidate>${join ? '' : ONCE}<h2>${known ? 'You\u2019ve been here before' : 'Type your code'}</h2><p>We sent 6 numbers to ${esc(email)}.${join ? '' : '<br>After this, you stay signed in here.'}</p><input class="s-c" type="text" inputmode="numeric" autocomplete="one-time-code" aria-label="Your code" maxlength="7"><p class="s-m" role="alert"></p><button class="s-go">Sign in</button><div class="s-l"><button type="button" data-a="new">Get a new code</button><button type="button" data-a="back">Use another email</button></div></form>`;
       box.querySelector('input').focus({ preventScroll: true });
     };
     const work = async f => { if (busy) return; busy = true; const b = box.querySelector('.s-go'); b.disabled = true; try { await f(); } catch (e) { say(SAY[e] || 'No connection. Please try again.', e === 'email' || e === 'code'); } busy = false; b.disabled = false; };
@@ -403,11 +404,14 @@ html:has(.dgi:not(.in-all)),body:has(.dgi:not(.in-all)){background:#212121!impor
 </script>
 <script>/* DIAMONDS: the Coaching tab (CJ Dec 26 2026). Owned by the "Build weekly coaching with CJ" thread; build-app.py joins it into the dashboard.
    dguCoach.open(el, {id, name, keys, kinds, scores:{1..4}, last:[{at, step, key, kind, total}]}) draws the tab, close() lets go of the mic, reset(id) clears a student.
-   A student who has joined picks one of three auditions, Pitch, Speed or Timing (CJ Dec 27: not Memory); it opens over the page (coach1-3.html, made from the live steps by coaching/mkcoach.py) and hands its recording back through dguCoach.from().
-   TEST VERSION: nothing is uploaded and nothing is for sale. Recordings (IndexedDB 'dgu-coach'), test replies and the pretend "joined" switch stay on this device. */
+   A student who has joined records a Step 3 play-along (CJ Dec 27: only that); it opens over the page (coach3.html, made from the live step by coaching/mkcoach.py) and hands its recording back through dguCoach.from().
+   TWO VERSIONS:
+   Test (default): nothing is uploaded and nothing is for sale. Recordings (IndexedDB 'dgu-coach'), test replies and the pretend "joined" switch stay on this device.
+   Real: window.DGU_COACH_LIVE = true before this code, on a page with signin.js. Joined = the locked page /weekly-coaching-members opens for them; the pass on it goes along with each send. Recordings go to the server
+   dgu-coach (coaching-reply/worker.js), which also has the past weeks and CJ's replies. window.DGU_COACH_JOIN = the address where they can buy it; without it JOIN only says it isn't open yet. */
 (function () {
   if (window.dguCoach) return;
-  const D = window.dguStudent, SK = 'dgu-coach', ASK = 60, REPLY = 300, PRICE = '$40', STEPS = ['Pitch', 'Speed', 'Timing', 'Memory'], BASE = 'https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/11095fecec8dc1a004c2490fd178776b0f6ce5c3/diamonds/simple/', TESTERS = ['test-student', 'claude-check'];
+  const D = window.dguStudent, REAL = window.DGU_COACH_LIVE === true && !!window.dguSignin, API = window.DGU_COACH_API || 'https://dgu-coach.corban-robbe.workers.dev', DOOR = '/weekly-coaching-members', SK = REAL ? 'dgu-coach-real' : 'dgu-coach', ASK = 60, REPLY = 300, PRICE = '$40', STEPS = ['Pitch', 'Speed', 'Timing', 'Memory'], BASE = 'https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/11095fecec8dc1a004c2490fd178776b0f6ce5c3/diamonds/simple/', TESTERS = ['test-student', 'claude-check'];
   const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
   const key = k => esc(k[0]) + (k[1] === 'b' || k[1] === '#' ? `<span class="acc">${k[1] === 'b' ? '\u266d' : '\u266f'}</span>` : '');
   const col = s => s >= 90 ? '#18CEFB' : s >= 70 ? '#4ade80' : s >= 50 ? '#e8c548' : '#ff5c5c', two = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
@@ -448,12 +452,50 @@ html:has(.dgi:not(.in-all)),body:has(.dgi:not(.in-all)){background:#212121!impor
   const mem = {}; let dbp;
   const db = () => dbp || (dbp = new Promise((ok, no) => { const r = indexedDB.open('dgu-coach', 1); r.onupgradeneeded = () => r.result.createObjectStore('takes'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }));
   const tx = async (mode, f) => { const d = await db(); return new Promise((ok, no) => { const t = d.transaction('takes', mode), r = f(t.objectStore('takes')); t.oncomplete = () => ok(r && r.result); t.onerror = t.onabort = () => no(t.error); }); };
-  const keep = async (k, v) => { mem[k] = v; try { await tx('readwrite', s => s.put(v, k)); } catch (e) {} }, take = async k => { if (mem[k]) return mem[k]; try { return await tx('readonly', s => s.get(k)); } catch (e) { return null; } }, drop = async k => { delete mem[k]; try { await tx('readwrite', s => s.delete(k)); } catch (e) {} };
+  const keep = async (k, v) => { mem[k] = v; try { await tx('readwrite', s => s.put(v, k)); } catch (e) {} }, take = async k => { if (mem[k]) return mem[k]; let x = null; try { x = await tx('readonly', s => s.get(k)); } catch (e) {} return x || (REAL ? far(k) : null); }, drop = async k => { delete mem[k]; try { await tx('readwrite', s => s.delete(k)); } catch (e) {} };
 
-  let el = null, I = null, T = null, rec = null, msg = '', nudge = false, starting = 0, player = null, url = '';
+  let oops = '', el = null, I = null, T = null, rec = null, msg = '', nudge = false, starting = 0, player = null, url = '';
   const fresh = id => ({ id, joined: false, side: 'me', draft: null, list: [] });
   const read = id => { const s = D.get(SK); return s && s.id === id && Array.isArray(s.list) ? s : fresh(id); }, newer = (a, b) => b && (!a || b.at > a.at), save = () => { const s = D.get(SK); // CJ's tool may have answered while this tab was open: never write over a newer reply
-    if (s && s.id === T.id && Array.isArray(s.list)) s.list.forEach(x => { const m = T.list.find(q => q.id === x.id); if (m && newer(m.reply, x.reply)) { m.reply = x.reply; delete m.dr; delete mem[x.id + '-reply']; } }); D.put(SK, T); }, tester = () => TESTERS.includes(I.id);
+    if (s && s.id === T.id && Array.isArray(s.list)) s.list.forEach(x => { const m = T.list.find(q => q.id === x.id); if (m && newer(m.reply, x.reply)) { m.reply = x.reply; delete m.dr; delete mem[x.id + '-reply']; } }); D.put(SK, T); }, tester = () => !REAL && TESTERS.includes(I.id);
+
+  // ---------- the real server ----------
+  let pass = '', sending = '', asked = 0; // sending = the student whose recording is on its way
+  const auth = () => ({ Authorization: 'Bearer ' + window.dguSignin.token() });
+  async function door() { // have they paid? Only a member can open this page. The pass on it is never stored or shown
+    const r = await fetch(DOOR, { credentials: 'same-origin', cache: 'no-store' }); if (r.status === 401 || r.status === 403) { pass = ''; return false; } if (!r.ok) throw r.status;
+    const p = new DOMParser().parseFromString(await r.text(), 'text/html').getElementById('dgu-coach-pass'), v = p && p.dataset.pass || ''; pass = /^[0-9a-f]{64}$/.test(v) ? v : ''; return true;
+  }
+  async function far(k) { // a recording of theirs that is not on this device
+    const x = T.list.find(q => k === q.id || k === q.id + '-ask' || k === q.id + '-reply'); if (!x) return null;
+    try { const r = await fetch(`${API}/item/${encodeURIComponent(x.id)}/${k === x.id ? 'audio' : k.slice(x.id.length + 1)}`, { headers: auth(), cache: 'no-store' }); if (!r.ok) return null; return mem[k] = { blob: await r.blob() }; } catch (e) { return null; }
+  }
+  async function refresh(now) { // who has joined, their past weeks and CJ's replies
+    if (!REAL || !I || !el || (!now && Date.now() - asked < 6e4)) return; asked = Date.now(); const id = I.id, was = JSON.stringify([T.joined, T.seen, T.list]); let bad = false;
+    const [d, m] = await Promise.all([door().catch(() => null), fetch(API + '/mine', { headers: auth(), cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null)]); if (!I || I.id !== id) return;
+    if (d != null) { T.joined = d; T.seen = true; } else bad = true;
+    if (m && Array.isArray(m.items)) { const old = T.list; T.list = m.items.map(({ id, at, dur, what, ask, reply }) => ({ id, at, dur, what, ask, reply })); T.list.forEach(x => { const o = old.find(q => q.id === x.id); if (o && newer(o.reply, x.reply)) delete mem[x.id + '-reply']; }); old.forEach(o => { if (!T.list.some(x => x.id === o.id) && Date.now() - o.at < 6e4) T.list.push(o); }); }
+    if (bad && !T.seen) msg = 'This did not load. Check your internet, then try again.'; D.put(SK, T);
+    if (el && !rec && !full && !starting && !sending && !(player && !player.a.paused) && (msg || was !== JSON.stringify([T.joined, T.seen, T.list]))) draw();
+  }
+  const post = (form, up) => new Promise((ok, no) => { const x = new XMLHttpRequest(); x.open('POST', API + '/send'); Object.entries({ ...auth(), 'X-Pass': pass }).forEach(h => x.setRequestHeader(...h)); x.upload.onprogress = e => e.lengthComputable && up(Math.floor(e.loaded / e.total * 100));
+    x.onload = () => { let j = {}; try { j = JSON.parse(x.responseText); } catch (e) {} ok({ status: x.status, ...j }); }; x.onerror = x.onabort = no; x.send(form); });
+  function small(it) { // the server takes 40,000 characters: the least important details go first
+    const n = () => JSON.stringify(it).length, d = it.snap.dash; if (n() > 39000 && d && d.keys) d.keys.forEach(k => { if (k.chords) k.chords = k.chords.map(c => c.slice(0, 2)); }); if (n() > 39000 && d && d.keys) d.keys.forEach(k => { delete k.chords; }); if (n() > 39000 && it.what.line) it.what.line.forEach(l => { delete l.f; }); if (n() > 39000) it.snap.dash = null; return JSON.stringify(it);
+  }
+  async function deliver(item, song, voice) { // '' = it arrived, otherwise what to tell them. The recording stays here until it has arrived
+    const me = I.id, S = () => I && I.id === me ? T : read(me), KEPT = ' Your recording is still here.', dr = T.draft;
+    const form = new FormData(); form.set('item', small(item)); form.set('audio', song.blob, 'playing.wav'); if (voice) form.set('ask', voice.blob, 'voice');
+    const up = n => { const b = el && el.querySelector('[data-c=send]'); if (b) b.textContent = n < 100 ? `Sending ${n}%` : 'Sending'; };
+    const done = async x => { const s = S(); if (!s.list.some(q => q.id === x.id)) s.list.push(x); s.draft = null; D.put(SK, s); mem[x.id] = song; if (voice) mem[x.id + '-ask'] = voice; await Promise.all([me + '-draft', me + '-draft-ask'].map(drop)); return ''; };
+    let r; try { if (!pass) await door(); r = await post(form, up); if (r.status === 403) { await door(); r = await post(form, up); } } catch (e) { r = { status: 0 }; }
+    const { line, ...what } = item.what; if (r.status === 200 && r.id) return done({ id: r.id, at: r.at, dur: item.dur, what, ask: voice ? item.ask : null, reply: null });
+    // no answer, or "one a week": it may have arrived all the same
+    if (!r.status || r.status === 409) { try { const m = await fetch(API + '/mine', { headers: auth(), cache: 'no-store' }).then(q => q.json()), x = (m.items || [])[0]; if (x && dr && x.at > dr.at - 6e5 && Math.abs(x.dur - dr.dur) < .01 && x.what.total === what.total) return done(x); if (r.status === 409) { asked = 0; return 'You already sent one this week.' + KEPT; } } catch (e) {} }
+    return (r.status === 401 ? 'Please sign in again, then press Send.' : r.status === 403 ? 'This needs the Weekly Coaching membership. If you have it, reload the page and press Send again.' : 'It did not send. Check your internet, then press Send again.') + KEPT;
+  }
+  window.addEventListener('beforeunload', e => { if (sending) e.preventDefault(); });
+
   const dk = () => I.id + '-draft', KIND = { open: 'Open Chords', triad: 'Triads' };
   const about = w => [KIND[w.kind], w.shape, 'Key of ' + key(w.key), w.part && 'Play-along ' + esc(w.part.replace('+ ', 'with '))].filter(Boolean).join(' \u00b7 ');
   const score = w => `<div class="dgc-tot" style="color:${col(w.total)}">${w.total}<small>%</small></div>`;
@@ -464,11 +506,11 @@ html:has(.dgi:not(.in-all)),body:has(.dgi:not(.in-all)){background:#212121!impor
   async function play(box) {
     const b = box.querySelector('button'), face = on => { b.innerHTML = on ? PAUSE : PLAY; b.setAttribute('aria-label', on ? 'Pause' : 'Play the recording'); };
     if (player && player.box === box) { if (player.a.paused) { player.a.play().then(() => face(true)).catch(() => {}); } else { player.a.pause(); face(false); } return; }
-    hush(); const x = await take(box.dataset.k); if (!box.isConnected) return;
-    if (!x) { box.querySelector('span').textContent = 'Not on this device'; return; }
+    hush(); const t0 = box.querySelector('span'); if (REAL) t0.textContent = 'Loading'; const x = await take(box.dataset.k); if (!box.isConnected) return; if (REAL) t0.textContent = two(+box.dataset.dur); if (player) return;
+    if (!x) { box.querySelector('span').textContent = REAL ? 'Try again' : 'Not on this device'; return; }
     url = URL.createObjectURL(x.blob); const a = new Audio(url), me = player = { a, box }, dur = +box.dataset.dur;
     const tick = () => { if (player !== me) return; box.querySelector('.bar i').style.width = Math.min(100, a.currentTime / dur * 100) + '%'; box.querySelector('span').textContent = two(a.currentTime); if (!a.ended) requestAnimationFrame(tick); };
-    a.onended = () => { if (player === me) hush(); }; a.play().then(() => { face(true); tick(); }).catch(() => { if (player === me) { hush(); box.querySelector('span').textContent = 'Could not play'; } });
+    a.onended = () => { if (player === me) hush(); }; a.play().then(() => { face(true); tick(); }).catch(e => { if (player === me) { hush(); box.querySelector('span').textContent = e && e.name === 'NotAllowedError' ? 'Press again' : 'Could not play'; } });
   }
 
   // the voice question (student, up to a minute) and the test version of CJ's reply
@@ -522,7 +564,7 @@ html:has(.dgi:not(.in-all)),body:has(.dgi:not(.in-all)){background:#212121!impor
   }
   function recorder() {
     if (T.joined && now()) return '';
-    if (T.joined && T.draft && T.draft.what) { const w = T.draft.what, busy = isRec('ask'); return `<section class="dgc-box"><h3>${num(1, 'Your playing')}</h3><p class="sub">${STEPS[w.step - 1]} \u00b7 ${about(w)}</p>${score(w)}${playerUI(dk(), T.draft.dur)}</section>${question()}${busy ? '' : '<div class="dgc-ends dgc-send"><button class="q" data-c="again">Start over</button><button class="go" data-c="send">Send to CJ</button></div><p class="sub" style="text-align:center">Your score and dashboard go with it.</p>'}`; }
+    if (T.joined && T.draft && T.draft.what) { const w = T.draft.what, busy = isRec('ask'); return `<section class="dgc-box"><h3>${num(1, 'Your playing')}</h3><p class="sub">${STEPS[w.step - 1]} \u00b7 ${about(w)}</p>${score(w)}${playerUI(dk(), T.draft.dur)}</section>${question()}${busy ? '' : '<div class="dgc-ends dgc-send">' + (sending ? '' : '<button class="q" data-c="again">Start over</button>') + `<button class="go" data-c="send"${sending ? ' disabled' : ''}>${sending ? 'Sending' : 'Send to CJ'}</button>` + '</div>' + (oops ? `<p class="sub warn" role="alert" style="text-align:center">${oops}</p>` : '') + '<p class="sub" style="text-align:center">Your score and dashboard go with it.</p>'}`; }
     // CJ Dec 27: only Step 3's audition: they choose the key and the play-along in it. Before joining nothing here does anything
     return `<section class="dgc-box dgc-voice"><h3>${num(1, 'Your playing')}</h3><p class="sub">Choose a key and a play-along, then record it.</p>${warn()}${recB('data-c="pick" data-au="3"' + (T.joined ? '' : ' disabled'), 'playing', '2 minutes')}</section><section class="dgc-box dgc-voice"><h3>${VOICE2}</h3><p class="sub">${VSAY}</p>${recB('disabled')}</section>`;
   }
@@ -544,18 +586,19 @@ html:has(.dgi:not(.in-all)),body:has(.dgi:not(.in-all)){background:#212121!impor
   async function from(what, o) { // called by the audition
     if (!full || !el) return; if (what === 'close') { shut(); return draw(); } if (what !== 'done') return;
     const id = I.id, a = await wav(o.x, o.sr), w = JSON.parse(JSON.stringify(o.what)); await drop(id + '-draft-ask'); await keep(id + '-draft', { blob: a.blob }); if (!full || !el || !I || I.id !== id) return;
-    T.draft = { dur: a.dur, at: Date.now(), what: w }; msg = ''; save(); await findDevs(); shut(); draw(0);
+    T.draft = { dur: a.dur, at: Date.now(), what: w }; msg = oops = ''; save(); await findDevs(); shut(); draw(0);
   }
   const track = () => { const x = sent()[0]; return !x ? '' : now() ? `<div class="dgc-tr">You can send your next one<b>${long(opens(x))}</b></div>` : '<div class="dgc-tr"><b class="yes">You can send your next one now</b></div>'; };
   const reply = x => `<section class="dgc-box dgc-cj"><p class="fr">From CJ<span>${long(x.reply.at)}</span></p>${x.reply.dur ? playerUI(x.id + '-reply', x.reply.dur) : ''}${x.reply.t ? `<p class="m">${esc(x.reply.t)}</p>` : ''}</section>`;
   const theirs = x => `${x.what ? `<p class="sub">${STEPS[x.what.step - 1]} \u00b7 ${about(x.what)} \u00b7 <b style="color:${col(x.what.total)}">${x.what.total}%</b></p>` : ''}${playerUI(x.id, x.dur)}${x.ask ? `<p class="sub" style="margin-top:22px">Voice</p>${playerUI(x.id + '-ask', x.ask.dur)}` : ''}`;
   // CJ Dec 26 17:55 ET: the price sits next to the title, and Record does nothing until they have joined
-  const head = () => T.joined ? '<h2>Weekly Coaching with CJ</h2>' : `<div class="dgc-hd"><h2>Weekly Coaching with CJ</h2><span class="pr">${PRICE} <small>a month</small></span><button class="go" data-c="join">JOIN</button></div>${nudge ? '<p class="sub" role="status" style="text-align:center">Not open yet. This is a preview, and nothing is for sale.</p>' : ''}`;
+  const head = () => T.joined ? '<h2>Weekly Coaching with CJ</h2>' : `<div class="dgc-hd"><h2>Weekly Coaching with CJ</h2><span class="pr">${PRICE} <small>a month</small></span>${REAL && window.DGU_COACH_JOIN ? `<a class="go" href="${esc(window.DGU_COACH_JOIN)}" target="_top">JOIN</a>` : '<button class="go" data-c="join">JOIN</button>'}</div>${nudge ? '<p class="sub" role="status" style="text-align:center">Not open yet. This is a preview, and nothing is for sale.</p>' : ''}`;
   const CHECK = '<svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="#001218" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.500l4.700 4.700L19 7.500"/></svg>';
   const wks = new Set(); document.addEventListener('toggle', e => { const w = e.target.dataset && e.target.dataset.w; if (w) e.target.open ? wks.add(w) : wks.delete(w); }, true);
   let mail = ''; // the signed-in email, the same one the server writes to; until sign-in is on: the one from the student's own form. Only shown, never sent along
   async function findMail() { let m = ''; try { const u = window.dguSignin && await window.dguSignin.me(); m = u && u.email || ''; } catch (e) {} if (!m && I) { const c = D.get('dgu-contact'); if (c && c.id === I.id) m = c.email || ''; } if (m !== mail) { mail = m; if (now() && !rec) draw(); } }
   function me() {
+    if (REAL && !T.seen) return `<h2>Weekly Coaching with CJ</h2>${msg ? `<p class="lead" role="status">${msg}</p><div class="dgc-ends"><button class="go" data-c="load">Try again</button></div>` : '<p class="lead">Loading</p>'}`;
     const L = sent(), cur = now(), answered = L.find(x => x.reply);
     const intro = T.joined ? '' : `<p class="lead">Every week, send me two things: a clip of you playing, and a voice clip with it. I\u2019ll send you encouragement and tell you what to do next, based on where you\u2019re at.</p><div class="dgc-3"><div>${PLAYING}<b>Your Playing</b><span>Choose a key and a play-along, and record it, up to 2 minutes.</span></div><div class="plus">${MIC}<b>Your Voice</b><span>Ask a question or tell me what you\u2019re stuck on, up to 1 minute.</span></div><div>${CHAT}<b>Hear from CJ</b><span>You\u2019ll get my encouragement and your next step.</span></div></div>`;
     // CJ Dec 27: after sending no recordings anymore, only "Sent to CJ", the reply within 48 hours by email (CJ's own promise) and the address it goes to, not changeable here
@@ -580,17 +623,25 @@ html:has(.dgi:not(.in-all)),body:has(.dgi:not(.in-all)){background:#212121!impor
     if (pop && el && !e.target.closest('.dgc-pop,[data-c=pop]')) { pop = false; const w = e.target.closest('[data-c]'); if (!w) return draw(); }
     const b = e.target.closest('[data-c]'); if (!b || !el || !el.contains(b)) return; const c = b.dataset.c, focus = q => { const f = el && el.querySelector(q); if (f) f.focus({ preventScroll: true }); };
     if (c === 'play') return play(b.closest('.dgc-pl'));
+    if (c === 'load') { msg = ''; draw(); return refresh(true); }
+    if (sending) return;
     if (c === 'pop') { pop = !pop; draw(); return focus(pop ? '.dgc-pop [aria-pressed=true]' : '[data-c=pop]'); }
     if (c === 'mic') { D.put('dgu-coach-mic', b.dataset.id); pop = false; draw(); return focus('[data-c=pop]'); }
     if (c === 'pick') return pick(+b.dataset.au);
     if (c === 'ask' || c === 'answer') { b.disabled = true; await start(c === 'ask' ? 'ask' : 'reply:' + b.dataset.id); return focus('.dgc-rec,[data-c=' + c + ']'); }
     if (c === 'unask') { delete T.draft.ask; msg = ''; save(); await drop(dk() + '-ask'); draw(); return focus('[data-c=ask]'); }
     if (c === 'stop') { b.disabled = true; return stop(); }
-    if (c === 'again') { T.draft = null; msg = ''; nudge = false; save(); await Promise.all([dk(), dk() + '-ask'].map(drop)); draw(); return focus('[data-c=pick]'); }
+    if (c === 'again') { oops = ''; T.draft = null; msg = ''; nudge = false; save(); await Promise.all([dk(), dk() + '-ask'].map(drop)); draw(); return focus('[data-c=pick]'); }
     if (c === 'join') { nudge = true; draw(); return focus('[data-c=join]'); }
     if (c === 'send') {
-      if (!T.joined || !T.draft || now()) return; b.disabled = true; const x = await take(dk()); if (!x) { T.draft = null; msg = 'That recording is gone from this device. Please record it again.'; save(); return draw(); }
-      b.textContent = 'Sending'; const me = I.id, full = await dash(); if (!I || I.id !== me || !T.draft || now()) return; const id = I.id + '-' + Date.now().toString(36); const q = T.draft.ask && await take(dk() + '-ask'); await keep(id, x); if (q) await keep(id + '-ask', q); T.list.push({ id, at: Date.now(), tz: new Date().getTimezoneOffset(), zone: Intl.DateTimeFormat().resolvedOptions().timeZone, dur: T.draft.dur, what: T.draft.what, ask: q ? T.draft.ask : null, snap: { name: I.name, keys: I.keys, kinds: I.kinds, scores: I.scores, last: I.last, dash: full } }); T.draft = null; msg = ''; save(); await Promise.all([dk(), dk() + '-ask'].map(drop)); return draw(0);
+      if (!T.joined || !T.draft || now()) return; b.disabled = true; oops = ''; const x = await take(dk()); if (!x) { T.draft = null; msg = 'That recording is gone from this device. Please record it again.'; save(); return draw(); }
+      b.textContent = 'Sending'; const me = I.id, full = await dash(); if (!I || I.id !== me || !T.draft || now()) return;
+      if (REAL) {
+        const q = T.draft.ask && await take(dk() + '-ask'); if (!I || I.id !== me || !T.draft || sending) return; sending = me; hush(); draw();
+        let e; try { e = await deliver({ tz: new Date().getTimezoneOffset(), zone: Intl.DateTimeFormat().resolvedOptions().timeZone, dur: T.draft.dur, what: JSON.parse(JSON.stringify(T.draft.what)), ask: q ? T.draft.ask : null, snap: { name: I.name, keys: I.keys, kinds: I.kinds, scores: I.scores, last: I.last, dash: full } }, x, q); } catch (err) { e = 'It did not send. Press Send again. Your recording is still here.'; }
+        sending = ''; if (I && I.id === me) { oops = e; T = read(me); draw(e ? undefined : 0); if (!asked) refresh(true); } return;
+      }
+      const id = I.id + '-' + Date.now().toString(36); const q = T.draft.ask && await take(dk() + '-ask'); await keep(id, x); if (q) await keep(id + '-ask', q); T.list.push({ id, at: Date.now(), tz: new Date().getTimezoneOffset(), zone: Intl.DateTimeFormat().resolvedOptions().timeZone, dur: T.draft.dur, what: T.draft.what, ask: q ? T.draft.ask : null, snap: { name: I.name, keys: I.keys, kinds: I.kinds, scores: I.scores, last: I.last, dash: full } }); T.draft = null; msg = ''; save(); await Promise.all([dk(), dk() + '-ask'].map(drop)); return draw(0);
     }
     if (c === 'reply') { const x = T.list.find(q => q.id === b.dataset.id); if (!x || x.reply) return; const t = ((x.dr || {}).t || '').trim(), dur = (x.dr || {}).dur || 0; x.bad = !t && !dur; if (!x.bad) { x.reply = { t, dur, at: Date.now() }; delete x.dr; delete x.bad; } save(); draw(); return; }
     if (c === 'as') { stop(); await findDevs(); const k = b.dataset.as; T.side = k === 'cj' ? 'cj' : 'me'; if (k !== 'cj') T.joined = k === 'in'; nudge = false; msg = ''; save(); draw(0); return focus(`[data-as=${k}]`); }
@@ -600,11 +651,11 @@ html:has(.dgi:not(.in-all)),body:has(.dgi:not(.in-all)){background:#212121!impor
   document.addEventListener('input', e => { const d = e.target.dataset; if (!el || !d || !d.r || !el.contains(e.target)) return; const x = T.list.find(q => q.id === d.id); if (x) { x.dr = { ...(x.dr || {}), [d.r]: e.target.value }; save(); } }); // a half-written reply survives leaving the tab
 
   function sync() { // a reply that came in from CJ's tool shows up by itself
-    if (!el || !T) return; const s = D.get(SK); if (!s || s.id !== T.id || !Array.isArray(s.list)) return; let hit = false;
+    if (!el || !T) return; if (REAL) return refresh(); const s = D.get(SK); if (!s || s.id !== T.id || !Array.isArray(s.list)) return; let hit = false;
     s.list.forEach(x => { const m = T.list.find(q => q.id === x.id); if (m && newer(m.reply, x.reply)) { m.reply = x.reply; delete m.dr; delete mem[x.id + '-reply']; hit = true; } }); if (hit && !rec && !full && !starting) draw();
   }
   window.addEventListener('storage', e => { if (e.key === SK) sync(); }); document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
-  function open(box, info) { close(); if (!document.getElementById('dgc-css')) { const s = document.createElement('style'); s.id = 'dgc-css'; s.textContent = CSS; document.head.appendChild(s); } el = box; I = { keys: [], kinds: [], scores: {}, last: [], ...info }; T = read(I.id); if (T.draft && (!T.draft.what || T.draft.what.step !== 3)) T.draft = null; msg = ''; nudge = false; mail = ''; draw(); findMail(); findDevs().then(() => { if (el === box && devs.length > 1 && T.draft && !rec) draw(); }); }
+  function open(box, info) { close(); if (!document.getElementById('dgc-css')) { const s = document.createElement('style'); s.id = 'dgc-css'; s.textContent = CSS; document.head.appendChild(s); } el = box; I = { keys: [], kinds: [], scores: {}, last: [], ...info }; T = read(I.id); if (T.draft && (!T.draft.what || T.draft.what.step !== 3)) T.draft = null; msg = ''; nudge = false; mail = ''; oops = ''; draw(); refresh(true); findMail(); findDevs().then(() => { if (el === box && devs.length > 1 && T.draft && !rec) draw(); }); }
   // leaving the tab in the middle of a recording keeps what was played so far
   function close() { hush(); stop(); shut(); el = null; }
   async function reset(id) { stop(true); hush(); const s = D.get(SK); if (s && s.id === id) { D.put(SK, null); await Promise.all([id + '-draft', id + '-draft-ask', ...s.list.flatMap(x => [x.id, x.id + '-ask', x.id + '-reply'])].map(drop)); } msg = ''; nudge = false; if (I && I.id === id) T = fresh(id); }
@@ -1140,7 +1191,7 @@ function abClick(b){const k=b.dataset.ab,o=b.dataset.o,on=b.getAttribute('aria-p
   b.setAttribute('aria-pressed',on);keep(500)}
 // Support tab (CJ Dec 29: "I just want as much feedback and knowledge about problems as possible. We can always remove it in the future"). To remove it: supOn=()=>false.
 // Goes to dgu-mail /support, which knows name and email from the sign-in. The tab shows only when /me says support:true. On the test page nothing is sent.
-const UK='dgu-support',supOn=()=>!!PF&&(!LIVE||!!(ME&&ME.support===true)),VER='caf21ae5';
+const UK='dgu-support',supOn=()=>!!PF&&(!LIVE||!!(ME&&ME.support===true)),VER='774d1a36';
 let SU={},suS=''; // SU = what is being written {who,kind,text,id}, kept on this device until it is sent; suS = '', busy, sent or the words of an error
 const readSup=()=>{if(SU.who===S.id)return;const c=D.get(UK);SU=c&&c.who===S.id?c:{who:S.id,kind:'question',text:''};suS=''},keepSup=()=>D.put(UK,SU.text.trim()?SU:null);
 const supQ=()=>SU.kind==='problem'?'What Went Wrong?':'What\u2019s Your Question?';
