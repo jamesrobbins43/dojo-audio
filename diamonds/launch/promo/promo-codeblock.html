@@ -230,10 +230,12 @@ html:has(#dgu-ds),body:has(#dgu-ds){background:#000!important}
       color=function(v){return v>=90?'#18cefb':v>=70?'#4ade80':v>=50?'#facc15':'#f87171'},avg=function(v){return (v[0]+v[1]+v[2]+v[3])/4};
   function draw(v){var p=[[170,130-.94*v[0]],[170+.92*v[1],130],[170,130+.94*v[2]],[170-.92*v[3],130]];
     shape.setAttribute('d','M'+p.map(function(q){return q[0].toFixed(1)+' '+q[1].toFixed(1)}).join('L')+'Z');
-    dots.forEach(function(d,i){d.setAttribute('cx',p[i][0]);d.setAttribute('cy',p[i][1]);d.setAttribute('opacity',Math.min(1,Math.max(0,(v[i]-30)/15)))});num.textContent=Math.round(avg(v))+'%'}
-  function go(n,from){var to=SETS[n],t0=performance.now();num.style.fill=color(avg(to));dots.forEach(function(d,i){d.setAttribute('fill',color(to[i]))});
-    (function f(t){var k=Math.min(1,Math.max(0,(t-t0)/800)),e=1-Math.pow(1-k,3);draw(to.map(function(v,i){return from[i]+(v-from[i])*e}));
-      if(k<1)requestAnimationFrame(f);else if(SETS[n+1])setTimeout(function(){go(n+1,to)},1500)})(t0)}
+    dots.forEach(function(d,i){d.setAttribute('cx',p[i][0]);d.setAttribute('cy',p[i][1]);d.setAttribute('opacity',Math.min(1,Math.max(0,(v[i]-30)/15)))});num.textContent=Math.round(avg(v))+'%';num.style.fill=color(Math.max(50,Math.round(avg(v))))}
+  /* one side after the other, the order of the steps: Pitch, Speed, Timing, Memory (CJ Dec 29) */
+  var TURN=[2,1,0,3],GAP=450;
+  function go(n,from){var to=SETS[n],t0=performance.now();
+    (function f(t){var end=true;draw(to.map(function(v,i){var k=Math.min(1,Math.max(0,(t-t0-TURN.indexOf(i)*GAP)/800));if(k<1)end=false;if(k>0)dots[i].setAttribute('fill',color(v));return from[i]+(v-from[i])*(1-Math.pow(1-k,3))}));
+      if(!end)requestAnimationFrame(f);else if(SETS[n+1])setTimeout(function(){go(n+1,to)},1300)})(t0)}
   draw([0,0,0,0]);
   new IntersectionObserver(function(e,o){if(e.some(function(x){return x.isIntersecting})){o.disconnect();setTimeout(function(){go(0,[0,0,0,0])},500)}},{threshold:.5}).observe(box);
 })();
