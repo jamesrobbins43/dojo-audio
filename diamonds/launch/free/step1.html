@@ -1310,7 +1310,7 @@ function draw() {
   if (s.id === 'mic') allowed(); if (s.id === 'i') picked(); scrollTo(0, 0);
 }
 const picked = () => { $('qs').querySelectorAll('.qo').forEach(b => b.setAttribute('aria-pressed', String(A.picks.includes(+b.dataset.v)))); $('qs').querySelector('.go').disabled = !A.picks.length; };
-let busy = false;
+let busy = false, goKey = null; // goKey = the dashboard sent only a key: it is taken once the kind of chords is chosen
 // CJ Dec 26: a very soft tap on every click in the opening questions. It has its own player, apart from the listening, and rests once the tool opens.
 let tapAc = null;
 function tapTone(c, t) { // CJ Dec 26: no pitch in it, and neither high nor bassy: a short, soft tap (softened noise, about two hundredths of a second)
@@ -1336,7 +1336,7 @@ $('qs').addEventListener('click', async e => {
   if (s.id === 'mic') { busy = true; await pickMic(v); busy = false; keepInput(); return (stream || nomicNow) && (A.done || at >= live().length) ? finish() : draw(); }
   if (s.id === 'fx') { fxOff = true; try { sessionStorage.setItem('dgu-fx', 'off'); } catch (e) {} return finish(); }
   if (s.id === 'i') { A.picks = [0, 1, 2, 3, 4, 5, 6, 7].filter(i => A.picks.includes(i) !== (i === +v)); return picked(); } // several chords, kept in key order
-  const n = /^\d+$/.test(v) ? +v : v; if (n !== A[s.id] && s.id !== 'min') { A.i = 0; if (s.id === 'sec' || s.id === 'key') A.picks = []; } A[s.id] = n; if (s.id === 'key') share(A.key, A.sec); at++; at < live().length && !swap ? draw() : finish();
+  const n = /^\d+$/.test(v) ? +v : v; if (n !== A[s.id] && s.id !== 'min') { A.i = 0; if (s.id === 'sec' || s.id === 'key') A.picks = []; } A[s.id] = n; if (s.id === 'key') share(A.key, A.sec); at++; if (s.id === 'sec' && goKey != null) { A.key = goKey; goKey = null; share(A.key, A.sec); at++; } at < live().length && !swap ? draw() : finish();
 });
 async function granted() { try { return (await navigator.permissions.query({ name: 'microphone' })).state === 'granted'; } catch (e) { return false; } }
 async function pickMic(v) {
@@ -1862,12 +1862,26 @@ document.addEventListener('pointerdown', e => { if (!$('pop').hidden && !$('pop'
 document.addEventListener('keydown', e => { if (tuning) { if (e.key === 'Escape') tuneDone(); if (e.code === 'Space' && !e.target.closest('button')) e.preventDefault(); return; } if (e.key === 'Escape') popDown(); if (e.code === 'Space' && !e.target.closest('button,select,input')) { e.preventDefault(); if (!$('fin').hidden && !$('tool').hidden) start(); } }); // Space never scrolls
 
 // ---------- open ----------
+/* CJ Dec 29: "If in the dashboard I've selected a specific key in a specific chord, then I click on that score, it needs to take me to that spot in the settings."
+   The dashboard opens a step with ?dgu-key=Bb&dgu-kind=open (or triad; either may be missing). Used once, then taken out of the address; Back still leads to the questions it skipped. */
+const LINK = true; // false = the page ignores the dashboard's link
+function asked() {
+  if (!LINK) return null;
+  try { const w = window.top, u = new URL(w.location.href), q = u.searchParams, k = KEYS.indexOf(q.get('dgu-key')), c = { open: 'anchor', triad: 'triad' }[q.get('dgu-kind')]; if (!q.has('dgu-key') && !q.has('dgu-kind')) return null;
+    q.delete('dgu-key'); q.delete('dgu-kind'); w.history.replaceState(w.history.state, '', u.pathname + u.search + u.hash);
+    return { key: k >= 0 && !locked(k) ? k : null, sec: c || null }; } catch (e) { return null; }
+}
 (async () => {
   kind = lastKind; spellKey(P.key); if (await granted()) await findDevs();
   let back = null; try { back = JSON.parse(sessionStorage.getItem(LS) || 'null'); } catch (e) {}
   let again = true; try { again = window.parent.performance.getEntriesByType('navigation')[0].type === 'reload'; } catch (e) {} // only the browser's own reload after Allow comes back to the input question; opening a step always asks everything
   if (back && (!again || Date.now() - back.t > 12e4 || (course && course.t > back.t))) back = null; // an older visit, or another step was used since
   ask('sec'); if (back && back.sec) { Object.assign(A, back); if (locked(A.key)) { A.key = FREE[0]; A.picks = []; A.i = 0; } at = Math.max(0, live().findIndex(s => s.id === 'mic')); draw(); }
+  const to = asked(); if (to && (to.sec || to.key != null)) {
+    if (to.sec) A.sec = to.sec; A.i = 0; A.picks = []; if (to.key != null) { A.key = to.key; if (to.sec) share(A.key, A.sec); else goKey = to.key; }
+    if (to.sec) { at = live().findIndex(s => s.id === 'key') + (to.key != null ? 1 : 0); draw(); }
+    $('qs').style.visibility = 'hidden'; opening = reconnect(); await Promise.race([opening, new Promise(r => setTimeout(r, 1500))]); $('qs').style.visibility = ''; return; // no flash of the input question while a remembered input connects
+  }
   opening = reconnect();
 })();
 
