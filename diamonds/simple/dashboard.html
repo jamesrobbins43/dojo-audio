@@ -107,7 +107,7 @@ table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}th
 .svd{position:sticky;bottom:92px;width:max-content;max-width:100%;box-sizing:border-box;margin:22px auto 0;padding:8px 18px;border-radius:999px;background:#2e2e2e;font:16px/1.5 var(--body);color:var(--soft);text-align:center}.svd{pointer-events:none;min-height:40px;transition:opacity .3s}.svd:empty,.svd.off{opacity:0}.svd .q{pointer-events:auto}.svd .q{margin-left:10px;min-height:36px;font-weight:600;color:var(--brand)}.svd .no2{color:#e8c548}
 /* CJ Dec 27: the congratulations for a new leaderboard spot */
 .yay{width:min(520px,calc(100vw - 32px));max-height:calc(100dvh - 32px);box-sizing:border-box;padding:40px 28px 28px;border:0;border-radius:24px;background:#1f1f1f;color:var(--fg);text-align:center;overflow:auto;box-shadow:0 20px 80px rgba(0,0,0,.7)}.yay::backdrop{background:rgba(8,8,8,.82)}.yay .tr{position:relative;display:grid;place-items:center;width:110px;height:96px;margin:0 auto 14px;color:var(--brand)}.yay .tr svg{width:84px;height:84px}.yay .tr .logo{width:auto;height:88px}.yay .rt{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 34px;margin:20px 0 28px;font-size:32px;line-height:1.3;font-weight:700;color:var(--brand)}.yay .rt small{display:block;font:17px/1.4 var(--body);color:var(--soft)}.yay .tr i{position:absolute;left:50%;top:50%;width:11px;height:11px;margin:-5.500px;background:var(--brand);opacity:0;transform:rotate(45deg)}
-.yay h2{margin:0;font-size:32px;line-height:1.2;font-weight:700;text-wrap:balance;outline:none}.yay>p{text-wrap:balance;margin:10px 0 0;font:20px/1.5 var(--body);color:var(--soft)}.yay .won{justify-content:center;gap:18px 40px;margin:26px 0 30px}@media(max-width:480px){.yay{padding:26px 20px 18px}.yay .tr{margin-bottom:6px}.yay .won{gap:14px 30px;margin:20px 0 22px}}.yay .won b{font-size:42px}.yay .bt{display:flex;flex-direction:column;align-items:center;gap:8px}.yay .go{letter-spacing:0}.yay .q{min-height:44px;padding:8px 20px;border-radius:999px;font:600 17px var(--body);color:var(--soft)}.yay .q:hover{background:#333;color:var(--fg)}
+.yay h2{margin:0;font-size:32px;line-height:1.2;font-weight:700;text-wrap:balance;outline:none}.yay>p{text-wrap:balance;margin:10px 0 0;font:20px/1.5 var(--body);color:var(--soft)}.yay .won{justify-content:center;gap:18px 40px;margin:26px 0 30px}@media(max-width:480px){.yay{padding:26px 20px 18px}.yay .tr{margin-bottom:6px}.yay .won{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:14px 12px;margin:20px 0 22px}.yay .won>div:only-child{grid-column:1/-1}.yay .won i{white-space:normal;text-wrap:balance}}.yay .won b{font-size:42px}.yay .bt{display:flex;flex-direction:column;align-items:center;gap:8px}.yay .go{letter-spacing:0}.yay .q{min-height:44px;padding:8px 20px;border-radius:999px;font:600 17px var(--body);color:var(--soft)}.yay .q:hover{background:#333;color:var(--fg)}
 @media(prefers-reduced-motion:no-preference){.yay[open]{animation:yy .35s both}.yay .tr svg{animation:yt .6s .1s cubic-bezier(.3,1.6,.5,1) both}.yay .tr i{animation:yd 1.1s .3s ease-out both}}@keyframes yy{from{opacity:0;transform:translateY(14px)}}@keyframes yt{from{opacity:0;transform:scale(.4)}}@keyframes yd{0%{opacity:0;transform:rotate(45deg)}20%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(45deg) scale(.5)}}
 #err{font:17px/1.5 var(--body);color:#e8c548;text-align:center;margin:0 0 24px}
 @media(max-width:760px){.row4{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -646,7 +646,7 @@ html:has(.dgi:not(.in-all)),body:has(.dgi:not(.in-all)){background:#212121!impor
 <script>/* DIAMONDS: where a student stands on the leaderboards (CJ Dec 26 2026). Owned by the "Build Diamonds leaderboards page" thread. Inline it in each page that needs it.
    dguPlaces(id) -> promise of the Top 10 places, best first: [{board, place, of, score}] ([] when there are none, or on any error). The four boards (CJ Dec 27 2026):
      'day' = today's Daily Audition, of = 'Open Chords'|'Triads'. The other three come from the dashboard scores: 'overall' = Open Chords and Triads together,
-     'chords' = one kind only, of = 'Open Chords'|'Triads', 'growth' = points the Overall score went up in 30 days. score in %, for growth in points.
+     'chords' = the month's board (CJ Dec 29: starts over on the 1st, Eastern), of = 'Open Chords in December'|'Triads in December', so each month counts as a new spot, 'growth' = points the Overall score went up in 30 days. score in %, for growth in points.
    dguBoards(id) -> everything the leaderboards page shows, including a place below the Top 10. */
 (function () {
   if (window.dguPlaces) return;
@@ -662,13 +662,16 @@ html:has(.dgi:not(.in-all)),body:has(.dgi:not(.in-all)){background:#212121!impor
     const name = ls('dgu-board-name'), find = (l, k) => { const x = kept.filter(q => q.of === k && q.day === top.audition.day).flatMap(q => l.filter(e => e.score === q.score && (e.name || '') === name)).sort((a, b) => a.rank - b.rank)[0]; return x ? { rank: x.rank, score: x.score } : null; };
     const out = { day: top.audition.day, aud: top.audition, daily: {} };
     for (const k of ['open', 'triads']) { const b = top.boards[k], m = mine && mine.boards[k]; out.daily[k] = { list: b.entries, me: m ? m.day : find(b.entries, k) }; }
-    for (const k of ['overall', 'open', 'triads', 'growth']) { const b = tot && tot.boards && tot.boards[k]; out[k] = b ? { list: b.entries, me: b.me } : null; }
+    const T = tot && tot.boards || {}; out.month = tot && tot.month || out.day.slice(0, 7);
+    // open and triads = this month only. A server without months: everything was played in December 2026 anyway
+    const src = { overall: T.overall, open: T.monthOpen || (out.month < '2027' ? T.open : null), triads: T.monthTriads || (out.month < '2027' ? T.triads : null), growth: T.growth };
+    for (const k in src) { const b = src[k]; out[k] = b ? { list: b.entries, me: b.me } : null; }
     return out;
   };
   window.dguPlaces = async id => {
     try {
-      const B = await window.dguBoards(id), out = [], add = (b, board, of) => { const m = b && b.me; if (m && m.rank <= 10) out.push({ board, place: m.rank, of: KIND[of] || '', score: m.score }); };
-      add(B.daily.open, 'day', 'open'); add(B.daily.triads, 'day', 'triads'); add(B.overall, 'overall'); add(B.open, 'chords', 'open'); add(B.triads, 'chords', 'triads'); add(B.growth, 'growth');
+      const B = await window.dguBoards(id), out = [], in_ = ' in ' + new Date(B.month + '-15T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', month: 'long' }), add = (b, board, of, more = '') => { const m = b && b.me; if (m && m.rank <= 10) out.push({ board, place: m.rank, of: of ? KIND[of] + more : '', score: m.score }); };
+      add(B.daily.open, 'day', 'open'); add(B.daily.triads, 'day', 'triads'); add(B.overall, 'overall'); add(B.open, 'chords', 'open', in_); add(B.triads, 'chords', 'triads', in_); add(B.growth, 'growth');
       const o = ['day', 'overall', 'chords', 'growth']; return out.sort((a, b) => a.place - b.place || o.indexOf(a.board) - o.indexOf(b.board));
     } catch (e) { return []; }
   };
@@ -1219,7 +1222,7 @@ function abClick(b){const k=b.dataset.ab,o=b.dataset.o,on=b.getAttribute('aria-p
   b.setAttribute('aria-pressed',on);keep(500)}
 // Support tab (CJ Dec 29: "I just want as much feedback and knowledge about problems as possible. We can always remove it in the future"). To remove it: supOn=()=>false.
 // Goes to dgu-mail /support, which knows name and email from the sign-in. The tab shows only when /me says support:true. On the test page nothing is sent.
-const UK='dgu-support',supOn=()=>!!PF&&(!LIVE||!!(ME&&ME.support===true)),VER='71b8bc69';
+const UK='dgu-support',supOn=()=>!!PF&&(!LIVE||!!(ME&&ME.support===true)),VER='92b5e50f';
 let SU={},suS=''; // SU = what is being written {who,kind,text,id}, kept on this device until it is sent; suS = '', busy, sent or the words of an error
 const readSup=()=>{if(SU.who===S.id)return;const c=D.get(UK);SU=c&&c.who===S.id?c:{who:S.id,kind:'question',text:''};suS=''},keepSup=()=>D.put(UK,SU.text.trim()?SU:null);
 const supQ=()=>SU.kind==='problem'?'What Went Wrong?':'What\u2019s Your Question?';
