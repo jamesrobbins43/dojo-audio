@@ -252,6 +252,10 @@ html body :is(#step a,#qs .opts:not(.keys,.chords) .qo b,#qs .slide .now b,#qs .
 /* Dec 29: on phones "Hear the chords" pushed Practice / Audition off the right edge; it stands between the input and the toggle now */
 @media (max-width:600px){.top #ico{grid-column:1;grid-row:1;justify-self:start}.top #hear{grid-column:2;grid-row:1;justify-self:start;padding:8px 5px;margin-left:-4px}.top #tog{grid-column:2;grid-row:1}.top #over{grid-column:3;grid-row:1}}
 @media (max-width:385px){.top #hear{margin-left:-14px}#tool:has(#hear:not([hidden])) #tog button{padding-left:10px;padding-right:10px}}
+/* Dec 29: phones, the chord list across the top is the only one here, so it gets the size Steps 1 and 2 use beside the chord, where it fits */
+@media (min-width:350px) and (max-width:600px){#tool:has(#fin[hidden]) .top .kc b{font-size:16px}#tool:has(#fin[hidden]) .top .kc i{font-size:13px}#tool:has(#fin[hidden]) .top .kc .on{color:#fff}}
+@media (min-width:385px) and (max-width:600px){#tool:has(#fin[hidden]) .top .kc b{font-size:17px}#tool:has(#fin[hidden]) .top .kc i{font-size:14px}}
+@media (min-width:350px) and (max-width:600px){#tool:has(#fin[hidden]) .top .kc{gap:3px}}@media (min-width:385px) and (max-width:600px){#tool:has(#fin[hidden]) .top .kc{gap:5px}}
 
 #bg{position:fixed;inset:0;z-index:0;background:#111;overflow:hidden}#bg i{position:absolute;inset:0;background-position:50% 50%;background-size:cover}
 /* CJ: the center must never be bright, high in contrast or busy: behind the tool the photo is blurred and darker, the outside stays sharp */
@@ -266,6 +270,12 @@ main{position:relative;z-index:1}#pop{z-index:20}.opts:not(.keys,.chords) .qo,.s
 @media (min-width:601px){#side:has(#say){display:flex;flex-direction:column;gap:18px;padding-left:14px}#side:has(#say) #res:not(.on){display:none}#side:not(:has(#res.on)):has(#say){padding-top:84px}
 #side #say{width:auto;min-height:0;justify-content:flex-start;text-align:left;white-space:normal;text-wrap:balance}#side #say>span{min-width:0}#side #res.on~#say{font-size:22px!important}}
 @media (min-width:601px) and (max-width:800px){#side:has(#say){padding-left:6px;gap:10px}#side #pitch .pts{margin-top:10px}#side #good{font-size:19px}#side #say{font-size:27px!important}#side #say.long{font-size:22px!important}#side:has(#say.long) #how{display:none}#side .sus{width:130px}}
+/* CJ Dec 29: small words have to be easy to read. The step tabs and the key chart use the body font like Steps 3 and 4 (chord names keep their look), and on phones both are bigger and brighter */
+html body :is(#step a,.kc i,.ksh,.kk){font-family:var(--body)!important}
+@media (max-width:600px){#step a:not(.dash){padding:5px 9px 5px!important;color:#b9afa3;border-bottom-color:#6b6359}#step a[aria-current]{color:var(--brand)}#step a b,#step a small{font-size:13px;letter-spacing:.03em;margin-top:2px}
+ .up .kc>span,.kc>span{color:#c9c0b4}.up .kc b{font-size:17px}.up .kc i{font-size:14px;min-width:21px;font-weight:600}.up .kc>span{gap:7px;padding:2px 7px 2px 3px;line-height:1.2}.up .kc .on{color:#fff}.up .ksh{font-size:16px}.keyis.up{left:-4px}
+ .top .kc b{font-size:15px}.top .kc i{font-size:12.5px}.top .keyis{gap:8px}#tool:not(:has(#fin[hidden])) .kc .on{color:#c9c0b4}}
+@media (max-width:376px){#step a:not(.dash){padding-left:6px!important;padding-right:6px!important}.up .kc b{font-size:16px}.up .kc i{font-size:13px;min-width:19px}.up .kc>span{gap:5px;padding-right:5px}.top .kc>span{min-width:31px}}
 @media (max-width:600px){#side{display:contents}}
 @media (max-width:720px){#low{left:4px;bottom:12px;gap:0}#next{right:4px;bottom:12px}}
 @media (max-width:600px){#tool{padding-bottom:92px!important}}
