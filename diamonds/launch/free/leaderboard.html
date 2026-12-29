@@ -21,6 +21,7 @@ function measure(doc,ox,oy){var all=doc.body?doc.body.getElementsByTagName('*'):
     if(hit)B.push([x0,y0,x1,y1]);else{var q=doc.createRange();q.selectNodeContents(own);var l=q.getClientRects();for(var j=0;j<l.length;j++)B.push([l[j].left+ox,l[j].top+oy,l[j].right+ox,l[j].bottom+oy])}
   }}
 function bar(){var b=document.getElementById('play');if(!b)return 0;var r=b.getBoundingClientRect();return r.height&&getComputedStyle(b).position==='fixed'&&r.bottom>=innerHeight-2?innerHeight-r.top:0}
+function B0(e){return !!e&&e.checkVisibility()&&e.getBoundingClientRect().height>8}   // phones and tablets: the two logos stand at the end of the page instead (.lgs)
 function tick(){
   var tour=document.querySelector('html.touring,body.touring');
   if(!g.isConnected){document.documentElement.appendChild(g);last=null}
@@ -37,7 +38,7 @@ function tick(){
   var se=document.scrollingElement;
   g.style.opacity=.38;
   /* the dashboard's bottom bar has the logo itself, as a link (CJ Dec 29): no second one while that bar shows. Sign-in and form screens have no bar and keep this one */
-  var own=document.querySelector('#play [data-dgu-logo]');if(own&&own.checkVisibility&&own.checkVisibility()&&own.getBoundingClientRect().width>8){g.style.opacity=0;return}
+  var own=document.querySelector('#play [data-dgu-logo],.lgs');if(own&&B0(document.getElementById('play'))){g.style.opacity=0;return}
   if(se&&se.scrollHeight>innerHeight+160&&getComputedStyle(document.documentElement).overflowY!=='hidden'){put(L[0]);if(!free(L[0]))g.style.opacity=tour?0:.15;return}   // a long page scrolls under it: stay in the corner, almost gone while words pass under it
   var i=0;while(i<L.length&&!free(L[i]))i++;var best=L[i]||L[0];
   if(tour&&i>=L.length){g.style.opacity=0;return put(best)}   // the walkthrough's card fills the bottom of a phone: never on its words
