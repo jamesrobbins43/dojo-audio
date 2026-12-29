@@ -22,6 +22,7 @@ function measure(doc,ox,oy){var all=doc.body?doc.body.getElementsByTagName('*'):
   }}
 function bar(){var b=document.getElementById('play');if(!b)return 0;var r=b.getBoundingClientRect();return r.height&&getComputedStyle(b).position==='fixed'&&r.bottom>=innerHeight-2?innerHeight-r.top:0}
 function tick(){
+  var tour=document.querySelector('html.touring,body.touring');
   if(!g.isConnected){document.documentElement.appendChild(g);last=null}
   var d=document.querySelector('dialog[open]')||document;      // a pop-up opened: come back on top of it
   if(top&&(d!==last||!g.matches(':popover-open'))){try{if(g.matches(':popover-open'))g.hidePopover();g.showPopover()}catch(e){}last=d}
@@ -29,13 +30,15 @@ function tick(){
   g.style.width=w+'px';g.style.height=h+'px';
   var L=[];[0,28,56,70].forEach(function(v){L.push(['left',up+v],['right',up+v])});if(small)L.push(['mid',up]);[84,112,140].forEach(function(v){L.push(['left',up+v],['right',up+v])});
   B=[];measure(document,0,0);
+  if(tour){var tc=document.querySelector('.tg-c');if(tc){tc=tc.getBoundingClientRect();B.push([tc.left-6,tc.top-6,tc.right+6,tc.bottom+6])}}
   function X(p){return p[0]==='left'?m:p[0]==='right'?innerWidth-m-w:Math.round(innerWidth*.54)}
   function free(p){var x0=X(p)-4,x1=x0+w+8,y1=innerHeight-p[1]+3,y0=y1-h-6;for(var i=0;i<B.length;i++){var b=B[i];if(b[0]<x1&&b[2]>x0&&b[1]<y1&&b[3]>y0)return false}return true}
   function put(p){spot=p;bad=good=0;g.style.left=X(p)+'px';g.style.bottom=p[1]+'px'}
   var se=document.scrollingElement;
   g.style.opacity=.38;
-  if(se&&se.scrollHeight>innerHeight+160&&getComputedStyle(document.documentElement).overflowY!=='hidden'){put(L[0]);if(!free(L[0]))g.style.opacity=.15;return}   // a long page scrolls under it: stay in the corner, almost gone while words pass under it
+  if(se&&se.scrollHeight>innerHeight+160&&getComputedStyle(document.documentElement).overflowY!=='hidden'){put(L[0]);if(!free(L[0]))g.style.opacity=tour?0:.15;return}   // a long page scrolls under it: stay in the corner, almost gone while words pass under it
   var i=0;while(i<L.length&&!free(L[i]))i++;var best=L[i]||L[0];
+  if(tour&&i>=L.length){g.style.opacity=0;return put(best)}   // the walkthrough's card fills the bottom of a phone: never on its words
   if(!spot||!L.some(function(p){return p[0]===spot[0]&&p[1]===spot[1]}))return put(best);
   if(best[0]===spot[0]&&best[1]===spot[1]){bad=good=0;return}
   if(!free(spot)){good=0;if(++bad>0)put(best)}else if(++good>5)put(best)}
@@ -65,7 +68,7 @@ html body{font-family:var(--font)!important}html body *{font-family:inherit!impo
 /* questions: small and quiet (CJ Dec 25: "small and not take up a lot of space on the screen, minimalist") */
 #qs{min-height:calc(100dvh/var(--zq,1));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:68px 20px 40px;text-align:center}
 #qs h2{font-size:24px;font-weight:600;line-height:1.2;margin:0 0 22px} /* CJ Dec 25: more space under the question */
-.just{margin:0;max-width:560px;font:19px/1.5 var(--body)!important;color:#d8d0c4;text-wrap:balance}.just span{display:block;text-wrap:balance}.just i{font-style:normal}#qs:has(.just){gap:16px;padding-top:56px;padding-bottom:12px}#qs:has(.just) .back{padding-top:4px;padding-bottom:4px}@media (max-width:600px){.just{font-size:16px!important}.just i{display:block}}
+.just{margin:0;max-width:560px;font:19px/1.5 var(--body)!important;color:#d8d0c4;text-wrap:balance}.just span{display:block;text-wrap:balance}.just i{font-style:normal}.just[hidden]{display:none}#qs:has(.just){gap:16px;padding-top:56px;padding-bottom:12px}#qs:has(.just) .back{padding-top:4px;padding-bottom:4px}@media (max-width:600px){.just{font-size:16px!important}.just i{display:block}}
 .opts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:720px}
 .qo{background:none;border:0;border-radius:12px;padding:14px 16px 11px;min-width:104px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:10px;transition:background .15s}
 /* CJ Dec 25: "a subtle background to show two distinct sections, not an outline": every choice is its own soft panel, all the same color; only the one under the pointer is lighter */
@@ -260,6 +263,9 @@ html body :is(#step a,.kc i,.ksh,.kk){font-family:var(--body)!important}
  #row{grid-column:1/-1;grid-row:2;margin-top:8px;gap:0}#row .qo{width:84px;padding:7px 1px}#row .qo b{font-size:14px;white-space:nowrap}#row .num{font-size:12px}}
 @media (max-width:540px){.opts.big{display:flex;gap:10px}.opts.big .qo{flex:1 1 auto}}
 @media (max-width:600px){#fin .sum{flex-direction:column;gap:14px}#fin ul{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-auto-flow:row;width:100%}}
+/*step1only*//* Dec 29: phones with the browser's bars showing (iPhone Safari, 390 x 664): the chord, the score and the bottom buttons fit without scrolling */
+@media (max-width:600px) and (max-height:800px){#tool:has(#fin[hidden]){padding-bottom:66px!important}#tool:has(#fin[hidden]) #stage{gap:8px}#tool:has(#fin[hidden]) .mid{gap:6px}#tool:has(#fin[hidden]) #board{height:168px}#tool:has(#fin[hidden]) #say{min-height:36px}#tool:has(#fin[hidden]) #res #head{margin-top:6px}#tool:has(#fin[hidden]):has(#three:not([hidden]):not(:empty)) #res{min-height:92px}#tool:has(#fin[hidden]):has(#three:not([hidden]):not(:empty)) #board{height:150px}}
+@media (max-width:600px) and (max-height:655px){#tool:has(#fin[hidden]) #board{height:156px}}/*end*/
 @media (max-width:480px){.opts:not(.keys,.chords,.big){flex-wrap:nowrap;gap:8px}.opts:not(.keys,.chords,.big) .qo{padding:16px 6px 13px;min-width:0;flex:1 1 0}}
 @media (prefers-reduced-motion:reduce){*,*::before{transition:none!important;animation:none!important}}
 </style></head><body>
@@ -1223,6 +1229,11 @@ const PIC2 = { practice: `<svg viewBox="0 0 48 40" width="58" fill="none" stroke
 const PEDALS = `<svg viewBox="0 0 150 62" width="160" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${[4, 57, 110].map(x => `<rect x="${x}" y="3" width="36" height="56" rx="5"/><circle cx="${x + 11}" cy="14" r="4"/><circle cx="${x + 25}" cy="14" r="4"/><path d="M${x + 11} 14v-3M${x + 25} 14l2-2"/><circle cx="${x + 18}" cy="29" r="2.4" stroke="#6d655c"/><circle cx="${x + 18}" cy="46" r="6"/>`).join('')}</svg>`;
 let fxOff = false; try { fxOff = sessionStorage.getItem('dgu-fx') === 'off'; } catch (e) {}
 STEPS.push({ id: 'fx', q: 'Turn off reverb, delay, and modulation', cls: 'fx', when: () => !nomicNow && !fxOff, opts: () => [['off', "They're off", '', PEDALS]] }); // CJ Dec 26: the last thing before the tool, once the input is connected
+// CJ Dec 29 ("Wording and fewer screens"): the very first time on a device, Step 1 skips "Practice or Audition?" and "How long?": Practice, 2 minutes. From the second time on both are asked
+let first = false; try { first = STEP === 1 && !localStorage.getItem(LS + '-min'); } catch (e) {}
+if (first) { P.mode = 'practice'; STEPS.forEach(s => { if (s.id === 'mode' || s.id === 'min') { const w = s.when; s.when = () => !first && w(); } }); }
+// CJ Dec 29: say that the browser will ask, until it has allowed the microphone (can't be read: say it)
+let asks = true; const allowed = () => granted().then(g => { asks = !g; const e = $('qs').querySelector('.allow'); if (e) e.hidden = g; }); allowed();
 let at = 0, nomicNow = false, swap = false; // swap = only the key changes, from the Audition results
 const live = () => STEPS.filter(s => !s.when || s.when()), val = v => typeof v === 'function' ? v() : v;
 // CJ Dec 27: the Audition results offer "Change key": pick one and the Audition starts again in that key, everything else stays
@@ -1271,9 +1282,10 @@ function draw() {
     ${s.id === 'i' ? `<div class="ends"><button type="button" class="back">‹ Back</button><button type="button" class="go">Next</button><button type="button" class="nxs all">All chords</button></div>` : ''}
     ${mine ? `<div class="ends"><button type="button" class="back">‹ Back</button><button type="button" class="nxs allk">${allKeys ? 'My keys' : 'All keys'}</button></div>` : ''}
     ${s.id === 'mode' ? '<p class="just"><span><i>Practice is just for you.</i> <i>Mess up as much as you want.</i></span> <span>Only Audition scores go to your dashboard.</span></p>' : ''}
+    ${s.id === 'mic' && !which && !micMsg ? `<p class="just allow"${asks ? '' : ' hidden'}>Your browser will ask to use your microphone. Click Allow.</p>` : ''}
     ${s.id === 'mic' && micMsg ? `<p class="msg" role="alert">${micMsg}</p>` : ''}
     ${at && s.id !== 'i' && !mine ? '<button type="button" class="back">‹ Back</button>' : ''}`;
-  if (s.id === 'i') picked(); scrollTo(0, 0);
+  if (s.id === 'mic') allowed(); if (s.id === 'i') picked(); scrollTo(0, 0);
 }
 const picked = () => { $('qs').querySelectorAll('.qo').forEach(b => b.setAttribute('aria-pressed', String(A.picks.includes(+b.dataset.v)))); $('qs').querySelector('.go').disabled = !A.picks.length; };
 let busy = false;
@@ -1323,7 +1335,7 @@ function finish() {
   const x = live().findIndex(s => s.id === 'fx'); if (x >= 0) { at = x; return draw(); }
   if (hand) return drawHand();
   try { sessionStorage.removeItem(LS); } catch (e) {}
-  seen = true; P.mode = nomicNow ? 'practice' : A.mode || 'practice'; home = P.i; remember(); $('qs').hidden = true; $('tool').hidden = false; start();
+  seen = true; first = false; P.mode = nomicNow ? 'practice' : A.mode || 'practice'; home = P.i; remember(); $('qs').hidden = true; $('tool').hidden = false; start();
   setTimeout(() => { if (tapAc && $('qs').hidden) tapAc.suspend(); }, 400);
 }
 

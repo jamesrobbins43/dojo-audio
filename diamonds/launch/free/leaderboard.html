@@ -22,6 +22,7 @@ function measure(doc,ox,oy){var all=doc.body?doc.body.getElementsByTagName('*'):
   }}
 function bar(){var b=document.getElementById('play');if(!b)return 0;var r=b.getBoundingClientRect();return r.height&&getComputedStyle(b).position==='fixed'&&r.bottom>=innerHeight-2?innerHeight-r.top:0}
 function tick(){
+  var tour=document.querySelector('html.touring,body.touring');
   if(!g.isConnected){document.documentElement.appendChild(g);last=null}
   var d=document.querySelector('dialog[open]')||document;      // a pop-up opened: come back on top of it
   if(top&&(d!==last||!g.matches(':popover-open'))){try{if(g.matches(':popover-open'))g.hidePopover();g.showPopover()}catch(e){}last=d}
@@ -29,13 +30,15 @@ function tick(){
   g.style.width=w+'px';g.style.height=h+'px';
   var L=[];[0,28,56,70].forEach(function(v){L.push(['left',up+v],['right',up+v])});if(small)L.push(['mid',up]);[84,112,140].forEach(function(v){L.push(['left',up+v],['right',up+v])});
   B=[];measure(document,0,0);
+  if(tour){var tc=document.querySelector('.tg-c');if(tc){tc=tc.getBoundingClientRect();B.push([tc.left-6,tc.top-6,tc.right+6,tc.bottom+6])}}
   function X(p){return p[0]==='left'?m:p[0]==='right'?innerWidth-m-w:Math.round(innerWidth*.54)}
   function free(p){var x0=X(p)-4,x1=x0+w+8,y1=innerHeight-p[1]+3,y0=y1-h-6;for(var i=0;i<B.length;i++){var b=B[i];if(b[0]<x1&&b[2]>x0&&b[1]<y1&&b[3]>y0)return false}return true}
   function put(p){spot=p;bad=good=0;g.style.left=X(p)+'px';g.style.bottom=p[1]+'px'}
   var se=document.scrollingElement;
   g.style.opacity=.38;
-  if(se&&se.scrollHeight>innerHeight+160&&getComputedStyle(document.documentElement).overflowY!=='hidden'){put(L[0]);if(!free(L[0]))g.style.opacity=.15;return}   // a long page scrolls under it: stay in the corner, almost gone while words pass under it
+  if(se&&se.scrollHeight>innerHeight+160&&getComputedStyle(document.documentElement).overflowY!=='hidden'){put(L[0]);if(!free(L[0]))g.style.opacity=tour?0:.15;return}   // a long page scrolls under it: stay in the corner, almost gone while words pass under it
   var i=0;while(i<L.length&&!free(L[i]))i++;var best=L[i]||L[0];
+  if(tour&&i>=L.length){g.style.opacity=0;return put(best)}   // the walkthrough's card fills the bottom of a phone: never on its words
   if(!spot||!L.some(function(p){return p[0]===spot[0]&&p[1]===spot[1]}))return put(best);
   if(best[0]===spot[0]&&best[1]===spot[1]){bad=good=0;return}
   if(!free(spot)){good=0;if(++bad>0)put(best)}else if(++good>5)put(best)}
