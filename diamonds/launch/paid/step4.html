@@ -64,6 +64,7 @@ html body{font-family:var(--font)!important}html body *{font-family:inherit!impo
 /* questions: small and quiet (CJ Dec 25: "small and not take up a lot of space on the screen, minimalist") */
 #qs{min-height:calc(100dvh/var(--zq,1));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:68px 20px 40px;text-align:center}
 #qs h2{font-size:24px;font-weight:600;line-height:1.2;margin:0 0 22px} /* CJ Dec 25: more space under the question */
+.just{margin:0;max-width:560px;font:19px/1.5 var(--body)!important;color:#d8d0c4;text-wrap:balance}.just span{display:block;text-wrap:balance}.just i{font-style:normal}#qs:has(.just){gap:16px;padding-top:56px;padding-bottom:12px}#qs:has(.just) .back{padding-top:4px;padding-bottom:4px}@media (max-width:600px){.just{font-size:16px!important}.just i{display:block}}
 .opts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:720px}
 .qo{background:none;border:0;border-radius:12px;padding:14px 16px 11px;min-width:104px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:10px;transition:background .15s}
 /* CJ Dec 25: "a subtle background to show two distinct sections, not an outline": every choice is its own soft panel, all the same color; only the one under the pointer is lighter */
@@ -288,6 +289,12 @@ html body{font-family:var(--font)!important}html body *{font-family:inherit!impo
 /* CJ Dec 29: "When Brandon Grotesque font is this small, it has to be the body font. It's too hard to read when it's this small." Small words and numbers use the body font; headings, chord names, key letters, the chord diagrams and the beat counts keep their look */
 html body :is(#step a,#qs .opts:not(.keys,.chords) .qo b,#qs .slide .now b,#qs .same b,.lab i,.num,.kc i,.ksh,.kk,#name .two i,.p7,#left,#fin .no,#fin .tm,#fin .pp b,#fin .qx b,#pop h3){font-family:var(--body)!important}
 @media (max-width:360px){#qs:has(.t7) .plays .qo:first-child b{font-size:13.500px}#qs:has(.t7) .plays .qo:first-child .p7{gap:2px}}
+/* CJ Dec 29: "Practice is just for you" (page.html, .just): here the sync button stands under it too, so everything sits closer */
+#qs:has(.just):has(.syncs){gap:9px;padding-top:50px;padding-bottom:8px}#qs:has(.just):has(.syncs) h2{margin-bottom:8px}#qs:has(.just):has(.syncs) .opts.big .qo{padding-top:14px;padding-bottom:12px}#qs:has(.just):has(.syncs) .back{padding-top:2px;padding-bottom:2px;min-height:32px}
+@media (max-width:360px){#qs:has(.just):has(.syncs) .opts.big .qo{padding:11px 14px 9px;gap:6px}}
+/* Dec 29: on phones "Hear the chords" pushed Practice / Audition off the right edge; it stands between the input and the toggle now */
+@media (max-width:600px){.top #ico{grid-column:1;grid-row:1;justify-self:start}.top #hear{grid-column:2;grid-row:1;justify-self:start;padding:8px 5px;margin-left:-4px}.top #tog{grid-column:2;grid-row:1}.top #over{grid-column:3;grid-row:1}}
+@media (max-width:385px){.top #hear{margin-left:-14px}#tool:has(#hear:not([hidden])) #tog button{padding-left:10px;padding-right:10px}}
 
 #bg{position:fixed;inset:0;z-index:0;background:#111;overflow:hidden}#bg i{position:absolute;inset:0;background-position:50% 50%;background-size:cover}
 /* CJ: the center must never be bright, high in contrast or busy: behind the tool the photo is blurred and darker, the outside stays sharp */
@@ -3752,8 +3759,11 @@ const lineUp = cells => { const l = listFor(P.sec), t = !!l[0].pair; return `<ol
 // A signed-in student's finished round goes to their dashboard (save.js, made by the dashboard thread). Nobody signed in = nothing is sent or shown
 const plain = h => { const d = document.createElement('i'); d.innerHTML = h || ''; return d.textContent.trim().replace(/♯/g, '#').replace(/♭/g, 'b'); };
 const plainName = i => { const c = listFor(P.sec)[i]; return (c.pair || [c.name]).map(n => plain(n).replace(/^([A-G]b?)5$/, '$1')).join(' '); };
+/* CJ Dec 29: "when they're in practice mode, no scores are sent. It's a low pressure. They can screw up as much as they want ... all the scoring from the dashboard is only from ... audition mode" */
+const FREELY = 'No scores are sent.'; // last line of the Practice intro; the same words in all four steps
 function keep(o) {
-  try { if (!nomicNow && window.dguSave && window.dguSave({ step: STEP, mode: P.mode === 'record' ? 'audition' : 'practice', kind: P.sec === 'triad' ? 'triad' : 'open', key: plain(KEYS[P.key]), shape: P.sec === 'triad' ? INVS_W[P.inv][0] : null, sec: null, ...o }))
+  if (P.mode !== 'record') return;
+  try { if (!nomicNow && window.dguSave && window.dguSave({ step: STEP, mode: 'audition', kind: P.sec === 'triad' ? 'triad' : 'open', key: plain(KEYS[P.key]), shape: P.sec === 'triad' ? INVS_W[P.inv][0] : null, sec: null, ...o }))
     $('fin').insertAdjacentHTML('beforeend', '<a class="dash" href="/diamonds-dashboard" target="_top">See your dashboard</a>'); } catch (e) {}
 }
 const pctOf = v => `<b class="sc" style="color:${scol(v)}">${v}%</b>`;
@@ -3860,6 +3870,7 @@ function draw() {
     ${at === 0 && seen ? `<button type="button" class="same">${P.sec === 'triad' ? as({ key: 2, sec: 'triad' }, () => icon(listFor('triad')[0], 44, true)) : icon(COURSE[7].anchor[0], 44)}<span><b>Same as last time</b><small>${lastLine()}</small></span></button>` : ''}
     ${s.id === 'i' ? `<div class="ends"><button type="button" class="back">‹ Back</button><button type="button" class="go">Next</button><button type="button" class="nxs all">All chords</button></div>` : ''}
     ${mine ? `<div class="ends"><button type="button" class="back">‹ Back</button><button type="button" class="nxs allk">${allKeys ? 'My keys' : 'All keys'}</button></div>` : ''}
+    ${s.id === 'mode' && !nomicNow ? '<p class="just"><span><i>Practice is just for you.</i> <i>Mess up as much as you want.</i></span> <span>Only Audition scores go to your dashboard.</span></p>' : ''}
     ${s.id === 'mic' && micMsg ? `<p class="msg" role="alert">${micMsg}</p>` : ''}
     ${at && s.id !== 'i' && !mine ? '<button type="button" class="back">‹ Back</button>' : ''}`;
   if (stream && !nomicNow && !which && (s.id === 'sec' || s.id === 'mode' || s.id === 'part')) $('qs').insertAdjacentHTML('beforeend', '<button type="button" class="syncs"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.300-4L4 8.700M4 4v4.700h4.700M4 13a8 8 0 0 0 14.300 4l1.700-1.700M20 20v-4.700h-4.700"/></svg>' + (synced ? 'Synced' : window.DGU3.CAL != null ? 'Sync again' : 'Sync your guitar') + '</button>'); synced = false;
@@ -4013,7 +4024,7 @@ function start(keepIt = true) {
   if (STEP === 4 && !rec()) return recall.start(); // one chord at a time, without the band
   // a three second intro says what to do while the track loads
   D.pairs = STEP === 3 && !rec() ? pairs() : null;
-  intro(rec() ? (P.sec !== 'triad' && !P.part && !window.DGU_DAILY ? 'Warm-up' : nomicNow ? 'Play-along' : 'Audition') : 'Practice', rec() ? `Strum each chord right when it changes.${STEP === 4 ? '<br>No diagrams this time.' : ''}` : 'Two chords, back and forth.<br>Strum right on beat 1.', rec() ? 'rec' : '');
+  intro(rec() ? (P.sec !== 'triad' && !P.part && !window.DGU_DAILY ? 'Warm-up' : nomicNow ? 'Play-along' : 'Audition') : 'Practice', rec() ? `Strum each chord right when it changes.${STEP === 4 ? '<br>No diagrams this time.' : ''}` : 'Two chords, back and forth.<br>Strum right on beat 1.' + (nomicNow ? '' : '<br>' + FREELY), rec() ? 'rec' : '');
   D.gate = new Promise(go => { introT = setTimeout(() => { go(); introT = setTimeout(() => { if (!playing()) { $('intro').className = 'load'; $('intro').innerHTML = `<span>${rec() ? 'Loading the band' : 'Get ready'}</span>`; } }, 60); }, 2900); });
   D.start(!nomicNow, same);
 }
@@ -4394,7 +4405,7 @@ function finished() {
   keep({ total: T, ...(sec == null ? {} : { sec: +sec.toFixed(2) }), parts: { memory: T, ...(p == null ? {} : { pitch: p }) }, chords: Object.keys(by).map(i => { const l = by[i], q = l.filter(c => c.p != null), t = l.filter(c => c.t != null); return [P.sec === 'triad' ? plainName(+i) : plain(chordHTML(D.LETTER()[l[0].n])), clamp(avg(l.map(c => c.s))), t.length ? +avg(t.map(c => c.t)).toFixed(2) : null, q.length ? clamp(avg(q.map(c => c.p))) : null, [...l].sort((a, b) => a.s - b.s)[0].why]; }) });
   celebrate(praise(T));
 }
-return { start() { stop(); $('tool').classList.add('mem'); H.max = .9; intro('Practice', 'A chord name comes up.<br>Play it from memory.'); $('name').innerHTML = '&nbsp;'; $('mb').classList.remove('on'); say(''); btns([]); introT = setTimeout(() => { introEnd(); begin1(); buttons(); }, 3000); }, stop, pause, off: () => !!(R && R.off), names() { if (R && R.t0 != null) $('name').innerHTML = nm(R.c.n); }, get R() { return R; }, H, block, open };
+return { start() { stop(); $('tool').classList.add('mem'); H.max = .9; intro('Practice', 'A chord name comes up.<br>Play it from memory.' + (nomicNow ? '' : '<br>' + FREELY)); $('name').innerHTML = '&nbsp;'; $('mb').classList.remove('on'); say(''); btns([]); introT = setTimeout(() => { introEnd(); begin1(); buttons(); }, 3000); }, stop, pause, off: () => !!(R && R.off), names() { if (R && R.t0 != null) $('name').innerHTML = nm(R.c.n); }, get R() { return R; }, H, block, open };
 })();
 // interface icon: a small pop-up over the tool
 function popUp() { stop(); $('pop').innerHTML = `<h3>${which ? 'Which interface?' : 'Input'}</h3>` + micOpts(26).map(([v, l, d, pic]) => `<button type="button" data-v="${esc(v)}" class="${v === micWas() ? 'was' : ''}">${pic}<span>${esc(l)}</span></button>`).join('') + (stream && !which ? '<button type="button" class="resync">Sync again</button>' : '') + (micMsg ? `<p class="msg" style="margin-top:16px">${micMsg}</p>` : ''); $('pop').hidden = false; $('ico').classList.add('on'); }
