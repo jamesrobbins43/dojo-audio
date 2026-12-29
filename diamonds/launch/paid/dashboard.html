@@ -883,7 +883,7 @@ function noteClick(n,id){const v=i=>(($(i)||{}).value||'').trim();let ok=true;
 const alertNote=()=>{const e=document.querySelector('.new .nb span');e.textContent='That did not save. This browser is not letting the page keep notes.';e.style.color='#e8c548'};
 document.addEventListener('input',e=>{if(e.target.id==='note')D.put(DK(),{id:S.id,t:e.target.value})}); // a half-written note survives leaving the page
 // the Coaching tab (coaching.js, thread "Build weekly coaching with CJ"); close() stops its microphone before anything is redrawn
-const COACH=!FREE&&!!window.dguCoach;
+const COACH=false;
 // the Chords tab (chords.js, CJ Dec 27: every chord diagram, for paid members only)
 const CHORDS=!FREE&&!!window.dguChords;
 const closeCoach=()=>{if(window.dguCoach)dguCoach.close();if(window.dguChords)dguChords.close()};
