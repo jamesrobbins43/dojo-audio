@@ -8,8 +8,8 @@ var top=typeof g.showPopover==='function';if(top)g.setAttribute('popover','manua
 g.style.cssText='position:fixed!important;inset:auto;margin:0;padding:0;border:0;background:none;overflow:visible;display:block!important;max-width:none;opacity:.38;pointer-events:none!important;user-select:none;transition:opacity .25s;z-index:2147483647';
 var spot=null,bad=0,good=0,last=null;
 var B=[];                                                     // everything to read or press near the bottom of the screen, measured once per look
-function measure(doc,ox,oy){var all=doc.body?doc.body.getElementsByTagName('*'):[],W=innerWidth,H=innerHeight,v=doc.defaultView;
-  for(var i=0;i<all.length;i++){var e=all[i],n=e.tagName,r=e.getBoundingClientRect(),y1=r.bottom+oy,y0=r.top+oy,x0=r.left+ox,x1=r.right+ox;
+function measure(doc,ox,oy){var all=doc.host?doc.querySelectorAll('*'):doc.body?doc.body.getElementsByTagName('*'):[],W=innerWidth,H=innerHeight,dc=doc.host?doc.ownerDocument:doc,v=dc.defaultView;
+  for(var i=0;i<all.length;i++){var e=all[i],n=e.tagName;if(e.shadowRoot)measure(e.shadowRoot,ox,oy);var r=e.getBoundingClientRect(),y1=r.bottom+oy,y0=r.top+oy,x0=r.left+ox,x1=r.right+ox;
     if(!r.width||y1<H-260||y0>H||x1<0||x0>W)continue;
     if(n==='IFRAME'){try{if(e.contentDocument&&v.getComputedStyle(e).visibility!=='hidden')measure(e.contentDocument,x0,y0)}catch(z){}continue}
     if(e.namespaceURI!=='http://www.w3.org/1999/xhtml'&&n!=='svg')continue;
@@ -18,7 +18,7 @@ function measure(doc,ox,oy){var all=doc.body?doc.body.getElementsByTagName('*'):
     var c=null;if(!hit&&small){c=v.getComputedStyle(e);hit=!/^rgba\(.*, 0\)$|^transparent$/.test(c.backgroundColor)||(parseFloat(c.borderTopWidth)>0&&c.borderTopStyle!=='none')}
     if(!hit&&!own)continue;
     if(e.checkVisibility&&!e.checkVisibility({checkOpacity:true,checkVisibilityCSS:true}))continue;
-    if(hit)B.push([x0,y0,x1,y1]);else{var q=doc.createRange();q.selectNodeContents(own);var l=q.getClientRects();for(var j=0;j<l.length;j++)B.push([l[j].left+ox,l[j].top+oy,l[j].right+ox,l[j].bottom+oy])}
+    if(hit)B.push([x0,y0,x1,y1]);else{var q=dc.createRange();q.selectNodeContents(own);var l=q.getClientRects();for(var j=0;j<l.length;j++)B.push([l[j].left+ox,l[j].top+oy,l[j].right+ox,l[j].bottom+oy])}
   }}
 function bar(){var b=document.getElementById('play');if(!b)return 0;var r=b.getBoundingClientRect();return r.height&&getComputedStyle(b).position==='fixed'&&r.bottom>=innerHeight-2?innerHeight-r.top:0}
 function B0(e){return !!e&&e.checkVisibility()&&e.getBoundingClientRect().height>8}   // phones and tablets: the two logos stand at the end of the page instead (.lgs)
