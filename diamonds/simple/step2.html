@@ -22,6 +22,7 @@ html body{font-family:var(--font)!important}html body *{font-family:inherit!impo
 /* questions: small and quiet (CJ Dec 25: "small and not take up a lot of space on the screen, minimalist") */
 #qs{min-height:calc(100dvh/var(--zq,1));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:68px 20px 40px;text-align:center}
 #qs h2{font-size:24px;font-weight:600;line-height:1.2;margin:0 0 22px} /* CJ Dec 25: more space under the question */
+.just{margin:0;max-width:560px;font:19px/1.5 var(--body)!important;color:#d8d0c4;text-wrap:balance}.just span{display:block;text-wrap:balance}.just i{font-style:normal}#qs:has(.just){gap:16px;padding-top:56px;padding-bottom:12px}#qs:has(.just) .back{padding-top:4px;padding-bottom:4px}@media (max-width:600px){.just{font-size:16px!important}.just i{display:block}}
 .opts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:720px}
 .qo{background:none;border:0;border-radius:12px;padding:14px 16px 11px;min-width:104px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:10px;transition:background .15s}
 /* CJ Dec 25: "a subtle background to show two distinct sections, not an outline": every choice is its own soft panel, all the same color; only the one under the pointer is lighter */
@@ -1122,8 +1123,11 @@ const lineUp = cells => { const l = listFor(P.sec), t = !!l[0].pair; return `<ol
 // A signed-in student's finished round goes to their dashboard (save.js, made by the dashboard thread). Nobody signed in = nothing is sent or shown
 const plain = h => { const d = document.createElement('i'); d.innerHTML = h || ''; return d.textContent.trim().replace(/♯/g, '#').replace(/♭/g, 'b'); };
 const plainName = i => { const c = listFor(P.sec)[i]; return (c.pair || [c.name]).map(n => plain(n).replace(/^([A-G]b?)5$/, '$1')).join(' '); };
+/* CJ Dec 29: "when they're in practice mode, no scores are sent. It's a low pressure. They can screw up as much as they want ... all the scoring from the dashboard is only from ... audition mode" */
+const FREELY = 'No scores are sent.'; // last line of the Practice intro; the same words in all four steps
 function keep(o) {
-  try { if (!nomicNow && window.dguSave && window.dguSave({ step: STEP, mode: P.mode === 'record' ? 'audition' : 'practice', kind: P.sec === 'triad' ? 'triad' : 'open', key: plain(KEYS[P.key]), shape: P.sec === 'triad' ? INVS_W[P.inv][0] : null, sec: null, ...o }))
+  if (P.mode !== 'record') return;
+  try { if (!nomicNow && window.dguSave && window.dguSave({ step: STEP, mode: 'audition', kind: P.sec === 'triad' ? 'triad' : 'open', key: plain(KEYS[P.key]), shape: P.sec === 'triad' ? INVS_W[P.inv][0] : null, sec: null, ...o }))
     $('fin').insertAdjacentHTML('beforeend', '<a class="dash" href="/diamonds-dashboard-test" target="_top">See your dashboard</a>'); } catch (e) {}
 }
 const pctOf = v => `<b class="sc" style="color:${scol(v)}">${v}%</b>`;
@@ -1224,6 +1228,7 @@ function draw() {
     ${at === 0 && seen ? `<button type="button" class="same">${P.sec === 'triad' ? as({ key: 2, sec: 'triad' }, () => icon(listFor('triad')[0], 44, true)) : icon(COURSE[7].anchor[0], 44)}<span><b>Same as last time</b><small>${lastLine()}</small></span></button>` : ''}
     ${s.id === 'i' ? `<div class="ends"><button type="button" class="back">‹ Back</button><button type="button" class="go">Next</button><button type="button" class="nxs all">All chords</button></div>` : ''}
     ${mine ? `<div class="ends"><button type="button" class="back">‹ Back</button><button type="button" class="nxs allk">${allKeys ? 'My keys' : 'All keys'}</button></div>` : ''}
+    ${s.id === 'mode' ? '<p class="just"><span><i>Practice is just for you.</i> <i>Mess up as much as you want.</i></span> <span>Only Audition scores go to your dashboard.</span></p>' : ''}
     ${s.id === 'mic' && micMsg ? `<p class="msg" role="alert">${micMsg}</p>` : ''}
     ${at && s.id !== 'i' && !mine ? '<button type="button" class="back">‹ Back</button>' : ''}`;
   if (s.id === 'i') picked(); scrollTo(0, 0);
@@ -1528,7 +1533,7 @@ function deal() { // every chord once in a random order, then again; never the s
 function start() {
   stop(); chrome(); $('fin').hidden = true; $('stage').hidden = false; $('board').innerHTML = ''; $('name').innerHTML = P.sec === 'triad' ? '<span class="two"><i>&nbsp;</i>&nbsp;</span>' : '&nbsp;'; $('capo').hidden = true; $('left').hidden = true; $('tap').hidden = true; watch(0, '#5d554b'); glow('var(--brand)'); say('');
   const rec = P.mode === 'record', how = nomicNow ? 'Tap or press Space as you strum.' : 'Strum it as fast as you can.';
-  $('intro').innerHTML = rec ? `<b>Audition</b><span>Every chord comes up twice.<br>Strum it as fast as you can.</span>` : `<b>Practice</b><span>A chord comes up. ${how}<br>How many can you play in ${minTxt(mins)}?</span>`;
+  $('intro').innerHTML = rec ? `<b>Audition</b><span>Every chord comes up twice.<br>Strum it as fast as you can.</span>` : `<b>Practice</b><span>A chord comes up. ${how}<br>How many can you play in ${minTxt(mins)}?${nomicNow ? '' : '<br>' + FREELY}</span>`;
   $('intro').className = rec ? 'rec' : ''; $('tool').classList.add('wait'); $('intro').hidden = false;
   const T = rec ? 0 : mins; // minutes, 0 = no clock
   introT = setTimeout(() => { $('intro').hidden = true; $('tool').classList.remove('wait'); R = { order: [], i: 0, res: [], rec, end: T ? performance.now() + T * 60000 : 0 }; deal(); if (rec) deal(); $('left').textContent = ''; $('left').hidden = false; run(); nextChord(); }, 3000);
