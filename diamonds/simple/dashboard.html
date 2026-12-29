@@ -269,6 +269,7 @@ html:has(.dgs),body:has(.dgs){background:#212121!important}
    dguIntake.open({el, profile, onDone, onCancel}) draws into el. No profile = first visit, one question per screen. With a profile = every answer on one page, to change.
    account: {email, name, nick, notify} = the student is signed in with an emailed code: the email is not asked, the notification checkbox sits with the nickname, nothing is written to
    'dgu-contact', and onDone(profile, {name, notify}) gets the private answers. Rejecting with 'nick' goes back to the nickname.
+   FIRST VISIT (CJ Dec 29 2026, 6:22 PM): the keys come first and onKeys(keys) saves them right away; then Quick Start (onDone(profile) with only {keys, at}: no nickname, so not on any leaderboard) or the other questions.
    free: ['G','C'] (only with account) = the free version: these keys are always picked, no notification checkbox, and onDone(profile, {name}) leaves an earlier choice alone.
    Without account (the test page), onDone(profile) gets {nick, status:'band'|'audition'|'fun', keys:['G','C'], at}. It never gets the name, email or email permission: /profile can be read by anyone,
    so those stay on this device (localStorage 'dgu-contact') until students have a private sign-in. onDone may return a promise; a rejected one shows a retry message. */
@@ -307,6 +308,7 @@ html:has(.dgi:not(.in-all)),body:has(.dgi:not(.in-all)){background:#212121!impor
 .dgi .in-ends{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px}
 .dgi .in-nx{background:#18CEFB;color:#001218;border:0;border-radius:999px;padding:13px 36px;font:700 17px Outfit,sans-serif;cursor:pointer}.dgi .in-nx:hover{background:#6fe0fd}.dgi .in-nx:disabled{opacity:.35;cursor:default}
 .dgi .in-bk{background:none;border:0;border-radius:999px;color:#b3a99c;font:16px var(--b);padding:12px 18px;min-height:44px;cursor:pointer}.dgi .in-bk:hover{color:#f1ebe2}
+.dgi .in-go{display:flex;flex-direction:column;align-items:stretch;gap:14px;width:min(360px,100%);margin-top:32px}.dgi .in-go button{min-height:58px;font-size:19px}.dgi .in-mo{background:rgba(255,255,255,.09);color:inherit;border:0;border-radius:999px;padding:13px 24px;font:600 19px Outfit,sans-serif;cursor:pointer}.dgi .in-mo:hover{background:rgba(255,255,255,.16)}
 .dgi button:focus-visible,.dgi .in-ck input:focus-visible{outline:3px solid #18CEFB;outline-offset:3px}
 .dgi .in-ds{display:flex;gap:9px;margin-top:30px}.dgi .in-ds i{width:8px;height:8px;border-radius:50%;background:#3a3a3a}.dgi .in-ds .in-on{background:#18CEFB}
 .dgi.in-all{justify-content:flex-start}.dgi.in-all h1{margin:0;font-size:28px;line-height:1.2;font-weight:700}.dgi.in-all h2{font-size:20px}.dgi.in-all .in-sub{font-size:16px;margin-top:4px}.dgi.in-all .in-f{margin-top:12px}.dgi.in-all section{width:100%;margin-top:34px}.dgi.in-all .in-ck{margin-top:12px}
@@ -322,8 +324,8 @@ html:has(.dgi:not(.in-all)),body:has(.dgi:not(.in-all)){background:#212121!impor
     keys: { q: a => a.status === 'fun' ? 'Which keys do you want to play in?' : a.status === 'audition' ? 'Which keys does the band play in?' : 'Which keys does your band play in?', sub: a => a.free.length ? `Start free in ${list(a.free.map(letter))}. Your other keys open when you get Diamonds.` : 'You\u2019ll practice and be scored in these keys. You can change them anytime.', f: a => `<div class="in-ks">${KEYS.map(([k, c]) => `<button type="button" class="in-o" data-key="${k}" aria-pressed="${a.keys.includes(k)}"${a.free.includes(k) ? ' disabled' : ''}><span>${letter(k)}</span><small>${a.free.includes(k) ? 'Free' : c}</small></button>`).join('')}</div>`, bad: a => a.keys.length ? '' : 'Pick at least one key.' }
   }, ALL = Object.keys(Q);
   const contact = id => { const c = D.get(CK); return c && c.id === id ? c : null; };
-  function open({ el, profile, account, free, onDone, onCancel }) {
-    const ORDER = account ? ALL.filter(k => k !== 'email') : ALL, tell = o => Object.fromEntries(Object.entries(o || {}).filter(([, v]) => v != null && v !== ''));
+  function open({ el, profile, account, free, onDone, onCancel, onKeys }) {
+    const ASK = ALL.filter(k => !(account && k === 'email')), ORDER = profile ? ASK : ['keys', 'go', ...ASK.filter(k => k !== 'keys')], tell = o => Object.fromEntries(Object.entries(o || {}).filter(([, v]) => v != null && v !== ''));
     const id = (D.who() || {}).id, c = account ? null : contact(id), edit = !!profile, a = { name: '', email: '', notify: false, nick: '', status: '', keys: [], ...(c || {}), ...tell(account), ...tell(profile), signed: !!account, free: account ? [].concat(free || []).filter((k, i, l) => NAMES.includes(k) && l.indexOf(k) === i) : [] };
     a.keys = (Array.isArray(a.keys) ? a.keys : []).filter(k => NAMES.includes(k)); a.free.forEach(k => a.keys.includes(k) || a.keys.push(k));
     // changing answers on another device: name and email were never sent there, so leaving both empty is fine
@@ -335,33 +337,41 @@ html:has(.dgi:not(.in-all)),body:has(.dgi:not(.in-all)){background:#212121!impor
     el.innerHTML = ''; const box = document.createElement('div'); box.className = 'dgi' + (edit ? ' in-all' : ''); el.appendChild(box);
     const size = () => { if (!box.isConnected) return removeEventListener('resize', size); const z = edit ? 1 : Math.max(1, Math.min(1.6, innerWidth / 800, innerHeight / 560)), s = getComputedStyle(el); box.style.setProperty('--z', z.toFixed(3)); box.style.minHeight = Math.floor((innerHeight - parseFloat(s.paddingTop) - parseFloat(s.paddingBottom)) / z) + 'px'; }; // one question fills the window exactly, inside the page's own margins
     addEventListener('resize', size); size();
-    const q = (k, h) => `<h${h} id="dgi-${k}">${Q[k].q(a)}</h${h}>${Q[k].sub ? `<p class="in-sub">${Q[k].sub(a)}</p>` : ''}<div class="in-f" role="group" aria-labelledby="dgi-${k}">${Q[k].f(a)}</div>`;
+    const q = (k, h) => `<h${h} id="dgi-${k}">${k === 'keys' && !edit ? 'What are your band\u2019s most important keys?' : Q[k].q(a)}</h${h}>${Q[k].sub ? `<p class="in-sub">${Q[k].sub(a)}</p>` : ''}<div class="in-f" role="group" aria-labelledby="dgi-${k}">${Q[k].f(a)}</div>`;
     const draw = () => {
       box.innerHTML = edit
         ? `<form novalidate><h1>${title}</h1>${ORDER.map(k => `<section>${q(k, 2)}</section>`).join('')}<p class="in-msg" role="alert"></p><div class="in-ends"><button type="button" class="in-bk">Cancel</button><button class="in-nx">Save</button></div></form>`
-        : `<form novalidate>${q(ORDER[at], 2)}<p class="in-msg" role="alert"></p><div class="in-ends">${at ? '<button type="button" class="in-bk">\u2039 Back</button>' : ''}<button class="in-nx">${at === ORDER.length - 1 ? 'Done' : 'Next'}</button></div><div class="in-ds" role="img" aria-label="Question ${at + 1} of ${ORDER.length}">${ORDER.map((_, i) => `<i${i <= at ? ' class="in-on"' : ''}></i>`).join('')}</div></form>`;
+        : ORDER[at] === 'go' ? `<form novalidate><h2>Your keys are saved</h2><p class="in-sub">Go right to your dashboard, or keep setting up your profile.<br>You can finish your profile anytime.</p><div class="in-go"><button type="button" class="in-nx" data-go="quick">Quick Start</button><button type="button" class="in-mo" data-go="more">Keep Setting Up Your Profile</button></div><p class="in-msg" role="alert"></p><div class="in-ends"><button type="button" class="in-bk">\u2039 Back</button></div></form>`
+        : `<form novalidate>${q(ORDER[at], 2)}<p class="in-msg" role="alert"></p><div class="in-ends">${at ? '<button type="button" class="in-bk">\u2039 Back</button>' : ''}<button class="in-nx">${at === ORDER.length - 1 ? 'Done' : 'Next'}</button></div>${at > 1 ? `<div class="in-ds" role="img" aria-label="Question ${at - 1} of ${ORDER.length - 2}">${ORDER.slice(2).map((_, i) => `<i${i <= at - 2 ? ' class="in-on"' : ''}></i>`).join('')}</div>` : ''}</form>`;
       scrollTo(0, 0); if (!edit) { const i = box.querySelector('input'); if (i) i.focus({ preventScroll: true }); }
     };
     const say = (t, k) => { box.querySelector('.in-msg').textContent = t; const i = k && box.querySelector(`input[data-k=${k}]`); if (i) { i.setAttribute('aria-invalid', 'true'); i.focus(); } };
-    const next = async () => {
-      if (saving) return;
-      for (const k of edit ? ORDER : [ORDER[at]]) { const m = bad(k); if (m) return say(m, k); }
-      if (!edit && at < ORDER.length - 1) { at++; return draw(); }
-      const p = { nick: tidy(a.nick), status: a.status, keys: NAMES.filter(k => a.keys.includes(k)), at: new Date().toISOString() }, b = box.querySelector('.in-nx');
-      if (!account && (tidy(a.email) || c)) D.put(CK, { id, name: tidy(a.name), email: tidy(a.email), notify: !!a.notify, at: p.at });
+    const next = async quick => {
+      if (saving || (!edit && ORDER[at] === 'go' && !quick)) return;
+      for (const k of quick ? [] : edit ? ORDER : [ORDER[at]]) { const m = bad(k); if (m) return say(m, k); }
+      if (!edit && ORDER[at] === 'keys' && onKeys) {
+        const b = box.querySelector('.in-nx'); saving = true; b.disabled = true;
+        try { await onKeys(NAMES.filter(k => a.keys.includes(k))); } catch (e) { saving = false; b.disabled = false; return say('That did not save. Check your connection and try again.'); }
+        saving = false; if (!box.isConnected) return;
+      }
+      if (!edit && !quick && at < ORDER.length - 1) { at++; return draw(); }
+      const all = NAMES.filter(k => a.keys.includes(k)), now = new Date().toISOString(), p = quick ? { keys: all, at: now } : { nick: tidy(a.nick), status: a.status, keys: all, at: now }, b = box.querySelector('.in-nx');
+      if (!quick && !account && (tidy(a.email) || c)) D.put(CK, { id, name: tidy(a.name), email: tidy(a.email), notify: !!a.notify, at: p.at });
       saving = true; b.disabled = true;
-      try { await (account ? onDone(p, a.free.length ? { name: tidy(a.name) } : { name: tidy(a.name), notify: !!a.notify }) : onDone(p)); } catch (e) {
+      try { await (account && !quick ? onDone(p, a.free.length ? { name: tidy(a.name) } : { name: tidy(a.name), notify: !!a.notify }) : onDone(p)); } catch (e) {
         if (account && (e === 'nick' || (e && e.message === 'nick'))) { if (!edit) { at = ORDER.indexOf('nick'); draw(); } say('That nickname can\u2019t be used. Please pick another.', 'nick'); }
         else say('That did not save. Check your connection and try again.');
       }
       saving = false; b.disabled = false;
     };
-    box.addEventListener('submit', e => { e.preventDefault(); next(); });
+    box.addEventListener('submit', e => { e.preventDefault(); next(false); });
     box.addEventListener('input', e => { const i = e.target, k = i.dataset.k; if (!k) return; a[k] = i.type === 'checkbox' ? i.checked : i.value; i.removeAttribute('aria-invalid'); say(''); });
     box.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b || saving) return;
       if (b.classList.contains('in-bk')) { if (edit) { if (onCancel) onCancel(); } else { at--; draw(); } return; }
-      if (b.dataset.s) { a.status = b.dataset.s; box.querySelectorAll('[data-s]').forEach(x => x.setAttribute('aria-pressed', x === b)); const h = box.querySelector('#dgi-keys'); if (h) h.textContent = Q.keys.q(a); say(''); if (!edit) { at++; draw(); } }
+      if (b.dataset.s) { a.status = b.dataset.s; box.querySelectorAll('[data-s]').forEach(x => x.setAttribute('aria-pressed', x === b)); const h = box.querySelector('#dgi-keys'); if (h) h.textContent = Q.keys.q(a); say(''); if (!edit) next(); }
+      if (b.dataset.go === 'more') { at++; draw(); }
+      if (b.dataset.go === 'quick') next(true);
       if (b.dataset.key) { const k = b.dataset.key, on = !a.keys.includes(k); a.keys = on ? [...a.keys, k] : a.keys.filter(x => x !== k); b.setAttribute('aria-pressed', on); say(''); }
     });
     draw();
@@ -1105,7 +1115,7 @@ function cheer(){if(quiet())return;
   const ex=exPlaces(),L=ex?EXPL:PL;if(!L.length)return;
   const today=new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'}),all=D.get(YK)||{},seen=all[S.id]||{},now=Date.now(),isNew=x=>{const q=seen[x.board+(x.of||'')];return !q||x.place<q.p||(x.board==='day'?q.d!==today:now-q.t>30*DAY)};
   const N=L.filter(isNew);L.forEach(x=>{const k=x.board+(x.of||''),q=seen[k];seen[k]={p:isNew(x)?x.place:Math.min(q.p,x.place),d:today,t:now}});D.put(YK,{...all,[S.id]:seen});if(!N.length)return;
-  popup('yay',`<div class="tr" aria-hidden="true">${Array.from({length:12},(_,i)=>{const a=i/12*2*Math.PI,r=i%2?120:86;return `<i style="--x:${R(Math.cos(a)*r)}px;--y:${R(Math.sin(a)*r)}px"></i>`}).join('')}${CUP}</div><h2 id="yay-h" tabindex="-1">Congratulations, ${esc(S.name)}!</h2><p>You made the leaderboard${ex?' (example)':''}.</p>${won(N)}<div class="bt"><a class="go" href="${BOARDS}" target="_top">See the leaderboard</a><button class="q" data-yx>Close</button></div>`)}
+  popup('yay',`<div class="tr" aria-hidden="true">${Array.from({length:12},(_,i)=>{const a=i/12*2*Math.PI,r=i%2?120:86;return `<i style="--x:${R(Math.cos(a)*r)}px;--y:${R(Math.sin(a)*r)}px"></i>`}).join('')}${CUP}</div><h2 id="yay-h" tabindex="-1">Congratulations${S.name?', '+esc(S.name):''}!</h2><p>You made the leaderboard${ex?' (example)':''}.</p>${won(N)}<div class="bt"><a class="go" href="${BOARDS}" target="_top">See the leaderboard</a><button class="q" data-yx>Close</button></div>`)}
 // the explanation opens at once on hover, or with a click, a tap or the keyboard
 let WB=null,held=false;
 function why(b){if(WB===b&&$('#why'))return;noWhy();WB=b;const s=+b.dataset.why,l=of(s),m=missing(l),d=s>2?doneOf(l):null,e=document.createElement('div');e.id='why';e.setAttribute('role','status');
@@ -1187,7 +1197,7 @@ function saidSave(){const e=$('.svd');if(!e)return;clearTimeout(abS);e.classList
 // one save at a time, always with everything on screen; what changes meanwhile goes with the next one
 function keep(ms){abOpen++;abBad=false;clearTimeout(abT);saidSave();abT=setTimeout(storeAbout,ms)}
 function storeAbout(){clearTimeout(abT);if(!abOpen&&!abBad)return abQ;abQ=abQ.then(async()=>{const id=S&&S.id,n=abOpen,a=JSON.parse(JSON.stringify(AB)),k=abKeys;if(!id)return;
-    try{if(k){await D.lock(async()=>{const h=await D.head({id});h.profile={...(h.profile||OWN),keys:k,at:new Date().toISOString()};await D.store(D.addr(id),h);if(S&&S.id===id){H=h;OWN=okPF(h.profile);PF=FREE?{...OWN,keys:FREE}:OWN;S={id,name:PF.nick,keys:OWN.keys};D.put('dgu-student',S);sift();const c=D.get('dgu-dash-copy');if(c&&c.id===id)D.put('dgu-dash-copy',{...c,pf:OWN})}});if(abKeys===k)abKeys=null}
+    try{if(k){await D.lock(async()=>{const h=await D.head({id});h.profile={...(h.profile||OWN),keys:k,at:new Date().toISOString()};await D.store(D.addr(id),h);if(S&&S.id===id){H=h;OWN=okPF(h.profile);PF=FREE?{...OWN,keys:FREE}:OWN;S={id,name:PF.nick||'',keys:OWN.keys};D.put('dgu-student',S);sift();const c=D.get('dgu-dash-copy');if(c&&c.id===id)D.put('dgu-dash-copy',{...c,pf:OWN})}});if(abKeys===k)abKeys=null}
       if(LIVE){const m=await G.save({about:a});if(!m||!m.about)throw 'about';if(S&&S.id===id){ME=m;D.put('dgu-student',S)}}else D.put(AK,{id,a});
       abOpen=Math.max(0,abOpen-n);abBad=false}catch(e){if(e==='signin'){abOpen=0;return load()}abBad=true}saidSave()});return abQ}
 document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.abt;if(!k)return;AB[k]=e.target.value;keep(900)});
@@ -1206,7 +1216,7 @@ function abClick(b){const k=b.dataset.ab,o=b.dataset.o,on=b.getAttribute('aria-p
   b.setAttribute('aria-pressed',on);keep(500)}
 // Support tab (CJ Dec 29: "I just want as much feedback and knowledge about problems as possible. We can always remove it in the future"). To remove it: supOn=()=>false.
 // Goes to dgu-mail /support, which knows name and email from the sign-in. The tab shows only when /me says support:true. On the test page nothing is sent.
-const UK='dgu-support',supOn=()=>!!PF&&(!LIVE||!!(ME&&ME.support===true)),VER='6cef855f';
+const UK='dgu-support',supOn=()=>!!PF&&(!LIVE||!!(ME&&ME.support===true)),VER='b293d7da';
 let SU={},suS=''; // SU = what is being written {who,kind,text,id}, kept on this device until it is sent; suS = '', busy, sent or the words of an error
 const readSup=()=>{if(SU.who===S.id)return;const c=D.get(UK);SU=c&&c.who===S.id?c:{who:S.id,kind:'question',text:''};suS=''},keepSup=()=>D.put(UK,SU.text.trim()?SU:null);
 const supQ=()=>SU.kind==='problem'?'What Went Wrong?':'What\u2019s Your Question?';
@@ -1262,7 +1272,7 @@ function bar(){const l=A.length,n=l?nextPick().s:1; // the same step as "Work on
   $('#play').innerHTML=lgA(0,' data-dgu-logo')+lgA(1)+`<div>${STEPS.map((t,i)=>`<a href="${link(i+1)}" target="_top"${i+1===n?' class="on"':''}><small>${i+1!==n?'Step '+(i+1):l?'Next':'Start'}</small>${t}${TRI}</a>`).join('')}</div>`}
 function foot(){
   if(S)bar();
-  $('#test').hidden=!S;if(S)$('#test').innerHTML=ask?`<span>${ask==='empty'?'Clear every score and start as a new student?':'Replace the scores with seven weeks of example scores?'}</span><button class="yes" data-yes>Yes</button><button data-no>Cancel</button>`:busy?'<span>Saving</span>':`<span>Signed in as ${esc(S.name)}</span>${PF&&(!LIVE||ME)?'<button data-info>Your Profile</button>':''}${PF&&window.dguTour?'<button data-tour>Walkthrough</button>':''}${LIVE?'':'<button data-ask="empty">Start as a new student</button><button data-ask="demo">Fill with example scores</button>'}<button data-out>Sign out</button><div class="lgs">${lgA(0)+lgA(1)}</div>`}
+  $('#test').hidden=!S;if(S)$('#test').innerHTML=ask?`<span>${ask==='empty'?'Clear every score and start as a new student?':'Replace the scores with seven weeks of example scores?'}</span><button class="yes" data-yes>Yes</button><button data-no>Cancel</button>`:busy?'<span>Saving</span>':`<span>Signed in${S.name?' as '+esc(S.name):''}</span>${PF&&(!LIVE||ME)?'<button data-info>Your Profile</button>':''}${PF&&window.dguTour?'<button data-tour>Walkthrough</button>':''}${LIVE?'':'<button data-ask="empty">Start as a new student</button><button data-ask="demo">Fill with example scores</button>'}<button data-out>Sign out</button><div class="lgs">${lgA(0)+lgA(1)}</div>`}
 let ask='',busy=false;
 const sift=()=>{AA=ALL.map(clean).filter(x=>x&&x.mode==='audition').sort((a,b)=>a.t-b.t);A=PF?AA.filter(x=>PF.keys.includes(x.key)):AA};
 // the emailed sign-in. false = nothing to show yet: the sign-in, or a retry when there is no connection and nobody is known here
@@ -1278,13 +1288,16 @@ async function load(){if(!await signedIn())return;if(!S){PF=null;draw();return}
   catch(e){const c=D.get('dgu-dash-copy');ALL=c&&c.id===S.id?c.r:q();PF=OWN=c&&c.id===S.id?okPF(c.pf):null;err='Your newest scores could not load. Showing the ones saved on this device.'}
   if(FREE&&PF)PF={...PF,keys:FREE}; // the free pages count only the free keys; the saved answers and scores stay whole for when they buy
   useKeys();sift();readAbout();
-  findPlaces();if(PF){S={id:S.id,name:PF.nick,keys:OWN.keys};D.put('dgu-student',S)}else if(!err&&(!LIVE||ME))return info();else if(!err)err='Your account could not load. Check your connection and reload the page.';
+  findPlaces();if(PF){S={id:S.id,name:PF.nick||'',keys:OWN.keys};D.put('dgu-student',S)}else if(!err&&(!LIVE||ME))return info();else if(!err)err='Your account could not load. Check your connection and reload the page.';
   draw();const due=D.get(TK);if(!due||due.id!==S.id)countUp();if(PF&&due&&due.id===S.id&&V.view==='growth')tour();remind()}
-const okPF=p=>p&&p.nick&&Array.isArray(p.keys)&&p.keys.filter(k=>NOTES[k]).length?{...p,keys:p.keys.filter(k=>NOTES[k])}:null;
+const okPF=p=>p&&Array.isArray(p.keys)&&p.keys.filter(k=>NOTES[k]).length?{...p,keys:p.keys.filter(k=>NOTES[k])}:null;
 // the intake form (intake.js, CJ Dec 26): opens by itself for a student with no answers yet, and from "Your Profile" to change them
 function info(){noWhy();closeCoach();form=true;$('#test').hidden=true;const back=()=>{form=false;window.scrollTo(0,0);return load()};
-  window.dguIntake.open({el:$('#app'),profile:OWN||undefined,...(LIVE&&ME?{account:ME}:{}),...(FREE?{free:FREE}:{}),onCancel:back,onDone:async(p,own)=>{const first=!PF;if(LIVE)try{ME=await G.save({...own,nick:p.nick})}catch(e){if(e==='signin'){await back();return}throw e}
-    await D.lock(async()=>{const h=await D.head(S);h.profile=p;h.name=p.nick;await D.store(D.addr(S.id),h)});if(first){D.put(TK,{id:S.id});V.view='growth'}await back()}})}
+  window.dguIntake.open({el:$('#app'),profile:OWN||undefined,...(LIVE&&ME?{account:ME}:{}),...(FREE?{free:FREE}:{}),onCancel:back,
+    // CJ Dec 29, 6:22 PM: the keys are saved the moment they are picked; Quick Start then needs nothing else. No nick in the profile = on no leaderboard
+    onKeys:async keys=>{await D.lock(async()=>{const h=await D.head(S);h.profile={...(h.profile||{}),keys,at:new Date().toISOString()};await D.store(D.addr(S.id),h)});D.put(TK,{id:S.id})},
+    onDone:async(p,own)=>{const first=!PF;if(LIVE&&own)try{ME=await G.save({...own,nick:p.nick})}catch(e){if(e==='signin'){await back();return}throw e}
+    await D.lock(async()=>{const h=await D.head(S);h.profile=p;if(p.nick)h.name=p.nick;await D.store(D.addr(S.id),h)});if(first){D.put(TK,{id:S.id});V.view='growth'}await back()}})}
 // CJ Dec 27: the walkthrough (tour.js) opens once, right after a new student's intake form; it stays due until they finish or skip it. The footer button shows it again.
 const TK='dgu-tour',tour=()=>{if(!window.dguTour||dguTour.on())return;if(V.view!=='growth'||V.mix||V.gk||V.step){V.view='growth';V.mix=V.gk='';V.step=0;draw()}dguTour.start(()=>D.put(TK,null))};
 // a new set of scores; the old set stays stored, so nothing is destroyed
