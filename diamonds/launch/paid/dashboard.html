@@ -16,10 +16,11 @@ h2{margin:0 0 18px;font-size:26px;font-weight:600}
 /* CJ Dec 26: title top left on the same line as the tabs, tabs at the very top */
 .top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:0 20px;margin-bottom:28px}.top h1{display:flex;align-items:center;gap:12px;margin:0;font-size:22px;white-space:nowrap;text-align:left}.logo{flex:none;display:block;width:auto;height:38px}#in .logo{height:84px}
 /* CJ Dec 27: one unbroken line under all tabs, rising around the open one */
-#tabs{display:flex;justify-content:center;justify-self:center;gap:8px;padding:0 14px;box-shadow:inset 0 -1px #6b6359}#tabs:empty{box-shadow:none;padding:0}
+#tabs{display:flex;justify-content:center;justify-self:center;gap:22px;padding:0 18px;box-shadow:inset 0 -1px #6b6359}#tabs:empty{box-shadow:none;padding:0}
 .cup{justify-self:end;display:grid;place-items:center;width:60px;height:52px;border-radius:16px;color:var(--brand)}.cup svg{width:40px;height:40px}.cup:hover{color:#8fe8ff}@media(max-width:900px){.cup{margin-right:12px}}
 #place:empty{display:none}#place{margin-top:var(--gap)}#place a{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:20px 44px;background:var(--card);border-radius:18px;padding:24px 28px;color:inherit;text-decoration:none}#place a:hover{background:#2a2a2a}#place h2{display:flex;align-items:center;gap:14px;margin:0;line-height:1.25}#place svg{flex:none;color:var(--brand)}#place h2 small{margin-left:8px;font:16px var(--body);color:var(--muted)}.won{display:flex;flex-wrap:wrap;gap:18px 44px}.won>div{text-align:center}.won i{display:block;font:600 17px/1.4 var(--body);color:var(--soft)}.won p{margin:4px 0 0;font:17px/1.4 var(--body);color:var(--soft)}.won b{display:block;font:700 34px/1.15 Outfit,sans-serif;color:var(--brand)}.won .two2{display:flex;justify-content:center;gap:24px}@media(max-width:760px){#place a{grid-template-columns:minmax(0,1fr)}}
-#tabs button{min-height:52px;padding:10px 12px;font-size:20px;font-weight:600;white-space:nowrap;color:#938b7f;background:linear-gradient(#6b6359,#6b6359) 0 100%/100% 1px no-repeat border-box,#070707;border:1px solid transparent;border-bottom:0;border-radius:12px 12px 0 0}
+/* CJ Dec 29: further apart, capital letters, no dark background */
+#tabs button{min-height:52px;padding:10px 14px;font-size:16px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;color:#a59c90;border:1px solid transparent;border-bottom:0;border-radius:12px 12px 0 0}
 #tabs button:hover{color:var(--brand)}#tabs [aria-pressed=true]{color:var(--brand);background:var(--bg);border-color:#6b6359}
 .tog{display:flex;border:1px solid #3a3a3a;border-radius:999px;padding:3px}
 .tog button{border-radius:999px;padding:8px 18px;min-height:40px;font-weight:600;color:var(--muted)}.tog [aria-pressed=true]{background:var(--brand);color:#001218}
@@ -77,6 +78,9 @@ table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}th
 @media(max-width:420px){#play div{gap:6px}#play a{font-size:18px}#play small{font-size:14px}}
 .lkd{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:52px;min-height:44px;padding:8px 14px;border-radius:12px;background:#181818;font-size:19px;font-weight:600;color:#9a9186;text-decoration:none}.lkd:hover{background:#2e2e2e;color:var(--fg)}
 .more{margin:34px 0 0;padding:30px 24px;border-radius:18px;background:var(--card);text-align:center}.more h2{margin:0}.more .lkd{background:#2a2a2a;color:var(--soft)}.more .lkd:hover{background:#383838}.more .go{margin-top:26px}
+/* CJ Dec 29: "When Brandon Grotesque font is this small, it has to be the body font. It's too hard to read." skin() at the end of the script marks everything under 24px */
+[data-sm][data-sm][data-sm]{font-family:"DGU Digits","DGU Accidentals",avenir-next-lt-pro,"Avenir Next",Avenir,"Nunito Sans",sans-serif!important}@media(max-width:600px){[data-sm][data-sm][data-sm]{letter-spacing:-.02em!important}}
+@media(min-width:1101px){.top:has(#tabs>:nth-child(4)){grid-template-columns:auto 1fr auto}}@media(max-width:480px){#tabs:has(>:nth-child(4)) .lg{display:none}}
 /* CJ Dec 28: the Videos tab */
 .vids{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:30px 26px}.vids.one{max-width:820px;margin:0 auto}.vids article{min-width:0;background:var(--card);border-radius:18px;overflow:hidden}.vids h2{margin:0;padding:18px 22px 22px;font-size:22px;line-height:1.3;text-align:center;overflow-wrap:anywhere}
 .vid{position:relative;aspect-ratio:16/9;background:#070707}.vid>*{position:absolute;inset:0;display:block;width:100%;height:100%;border:0;border-radius:0;padding:0;background:none}.vid img{width:100%;height:100%;object-fit:cover}.vid i{position:absolute;left:50%;top:50%;display:grid;place-items:center;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;background:var(--brand);box-shadow:0 6px 24px rgba(0,0,0,.5)}.vid i svg{width:38px;height:38px;fill:#001218}.vid button:hover i,.vid a:hover i{background:#5fdcfc}
@@ -93,10 +97,10 @@ table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}th
 #err{font:17px/1.5 var(--body);color:#e8c548;text-align:center;margin:0 0 24px}
 @media(max-width:760px){.row4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:1100px){.top{grid-template-columns:1fr auto;gap:4px 12px}.top h1{font-size:20px;line-height:1.15;min-height:36px;gap:10px}.top .logo{height:32px}#tabs{grid-row:2;grid-column:1/-1}.cup{grid-row:1;grid-column:2;width:52px;height:42px}.cup svg{width:32px;height:32px}}
-@media(max-width:360px){#tabs button{font-size:14px!important}.top h1{white-space:normal}}
+@media(max-width:620px){#tabs{gap:10px;padding:0 10px;justify-self:stretch}#tabs button{flex:1 1 auto;padding:10px 4px;font-size:14px}.line{grid-template-columns:repeat(2,minmax(0,1fr))}.keys th,.keys td{padding-left:2px;padding-right:2px}.kb{font-size:24px}.tog button{padding:8px 13px;white-space:nowrap}}
+@media(max-width:360px){#tabs button{font-size:13px!important}#tabs:has(>:nth-child(4)) button{font-size:12px!important}#tabs:has(>:nth-child(5)) button{font-size:10.5px!important}.top h1{white-space:normal}}
 @media(max-width:400px){.top h1{font-size:19px;gap:8px}.top .logo{height:27px}}
-@media(max-width:400px){#tabs{padding:0 6px!important;gap:2px!important}#tabs button{font-size:15px!important;padding:10px 3px!important}}
-@media(max-width:620px){#tabs{gap:4px;padding:0 10px;justify-self:stretch}#tabs button{flex:1 1 auto;padding:10px 4px;font-size:16px}.line{grid-template-columns:repeat(2,minmax(0,1fr))}.keys th,.keys td{padding-left:2px;padding-right:2px}.kb{font-size:24px}.tog button{padding:8px 13px;white-space:nowrap}}
+@media(max-width:480px){#tabs button{font-size:14px;padding:10px 4px}#tabs:has(>:nth-child(4)){gap:4px;padding:0 6px}#tabs:has(>:nth-child(4)) button{font-size:13px}#tabs:has(>:nth-child(5)) button{font-size:11.5px;padding:10px 2px}}
 </style></head><body>
 <main id="app"><div class="empty" style="margin-top:20vh;background:none">Loading your scores</div></main><footer id="test" hidden></footer><nav id="play" aria-label="Play"></nav>
 <script>/* DIAMONDS: saves a finished round to the signed-in student's account (localStorage 'dgu-student' = {id, name}).
@@ -671,12 +675,12 @@ html:has(.dgi:not(.in-all)),body:has(.dgi:not(.in-all)){background:#212121!impor
   // el = what is lit, side = where the words go if there is room
   const STEPS = [
     { el: '.dia', side: 'right', h: 'This is your diamond', t: 'It shows your score in four skills: Pitch, Speed, Timing, and Memory. The higher your scores, the more of the diamond turns blue. Click a skill to practice it.', grow: true },
-    { el: '.dg>.p1', side: 'right', h: 'Pitch', t: 'Step 1. How in tune and clean each chord sounds.' },
-    { el: '.dg>.p2', side: 'right', h: 'Speed', t: 'Step 2. How fast you can find a chord and play it.' },
-    { el: '.dg>.p3', side: 'right', h: 'Timing', t: 'Step 3. How well you change chords right on the beat, playing along with a band.' },
-    { el: '.dg>.p4', side: 'left', h: 'Memory', t: 'Step 4. How well you play along with no chord diagrams to look at.' },
-    { el: '#tabs [data-view=growth]', side: 'below', h: 'Growth', t: 'This is the page you\u2019re on. After your first auditions, it also shows how far you\u2019ve come since day one, and your scores in every key, down to every single chord.' },
-    { el: '#tabs [data-view=chords]', side: 'below', h: 'Chords', t: 'Every chord diagram, in all 12 keys. Click one to see it up close.' },
+    { el: '.dg>.p1', side: 'right', h: 'Pitch Score', t: 'How clean and in tune your chords are.' },
+    { el: '.dg>.p2', side: 'right', h: 'Speed Score', t: 'How fast you can play each chord.' },
+    { el: '.dg>.p3', side: 'right', h: 'Timing Score', t: 'How well you change chords on the beat.' },
+    { el: '.dg>.p4', side: 'left', h: 'Memory Score', t: 'How well you play without chord diagrams.' },
+    { el: '#tabs [data-view=growth]', side: 'below', h: 'Growth', t: 'See how much you\u2019ve improved since day one. After your first audition, your scores for each key and chord show up here.' },
+    { el: '#tabs [data-view=chords]', side: 'below', h: 'Chord Library', t: 'Every chord diagram, in all 12 keys. Click one to see it up close.' },
     { el: '#tabs [data-view=videos]', side: 'below', h: 'Videos', t: 'Video lessons to help you along the way.' },
     { el: '#tabs [data-view=notes]', side: 'below', h: 'Notes', t: 'Your practice journal. Write down what you worked on and what to come back to.' },
     { el: '#tabs [data-view=coach]', side: 'below', h: 'Coaching', t: 'Weekly coaching with CJ. Send a clip of your playing and find out what to do next.' },
@@ -967,12 +971,14 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')noWhy()});window.add
 // CJ Dec 27 17:31: the Profile tab, in CJ's order. The keys are the same answer as in the intake form. Everything else is private (church, location): with an emailed sign-in it is kept in the student's own account
 // (dgu-mail, me.about), never on /profile. On the test page it stays on this device. The tab waits until the server knows 'about'.
 const CHORDTYPES=['Worship Style Open Chords','Standard Open Chords','Worship Style Triads','Standard Triads','Bar Chords','Power Chords','Dyads','Lead Parts'],ALLKEYS=['A','Bb','B','C','Db','D','Eb','E','F','Gb','G','Ab'],SM=['Stereo','Mono','Not sure'];
-const ASK=[['Your church',[['church','Name of church','text',100,'organization'],['place','Location','text',100,'','City and state'],['band','Most common band instrumentation','many',['Vocals','Acoustic Guitar','Electric Guitar','Second Electric Guitar','Bass','Drums','Piano or Keys','Pads','Tracks']],['bandMore','Anything else in the band?','text',200]]],
+const ASK=[['Your church',[['church','Name of church','text',100,'organization'],['place','Location','text',100,'','City and state'],['band','Most common band instrumentation','many',['Drums','Bass','Acoustic Guitar','Piano','Electric Rhythm','Electric Lead','Synth/Organ/Pads','Tracks']],['bandMore','Anything else in the band?','text',200]]],
   ['What you play',[['keys','Keys you play in','keys'],['chords','Chord types you need for your band','many',CHORDTYPES]]],
   ['Your setup',[['guitar','Your guitar','text',200],['amp','Your amp or modeler','text',200],['pedals','Your pedals','text',400],['monitor','What monitor system does your church use?','one',['In-Ear Monitors','Floor Monitors','Both','Not sure']],['monSM','Is the monitor system stereo or mono?','one',SM],['fohSM','Are the front of house speakers stereo or mono?','one',SM],['dress','Dress code','text',300],['need','What do you and your band need most?','long',800]]]];
 const AK='dgu-about',profOn=()=>!!PF&&(!LIVE||!!(ME&&ME.about&&typeof ME.about==='object'));
 let AB={},abT=0,abQ=Promise.resolve(),abOpen=0,abBad=false,abKeys=null; // AB = the answers on screen, abOpen = changes not saved yet
-function readAbout(){if(abOpen||abBad)return;const c=LIVE?null:D.get(AK);AB={...(LIVE?ME&&ME.about||{}:c&&c.id===S.id?c.a:{})}}
+function readAbout(){if(abOpen||abBad)return;const c=LIVE?null:D.get(AK);AB={...(LIVE?ME&&ME.about||{}:c&&c.id===S.id?c.a:{})};
+  // CJ Dec 29: new instrument choices; answers from before move to the new name or go away
+  if(Array.isArray(AB.band)){const l=AB.band.map(x=>({'Electric Guitar':'Electric Rhythm','Second Electric Guitar':'Electric Lead','Piano or Keys':'Piano',Pads:'Synth/Organ/Pads'})[x]||x);AB.band=ASK[0][1].find(x=>x[0]==='band')[3].filter(x=>l.includes(x))}}
 function profile(){const v=k=>AB[k],arr=k=>Array.isArray(v(k))?v(k):[],btn=(k,o,on,t)=>`<button type="button" data-ab="${k}" data-o="${esc(o)}" aria-pressed="${on}">${t||esc(o)}</button>`;
   const field=([k,q,t,o,ac,ph])=>{if(t==='text'||t==='long'){const at=`id="ab-${k}" data-abt="${k}" maxlength="${o}" autocomplete="${ac||'off'}"${ph?` placeholder="${ph}"`:''}`,x=esc(typeof v(k)==='string'?v(k):'');return `<div class="qa"><label for="ab-${k}">${q}</label>${t==='long'?`<textarea ${at} rows="3">${x}</textarea>`:`<input type="text" ${at} value="${x}">`}</div>`}
     const own=abKeys||OWN.keys,b=t==='keys'?ALLKEYS.map(x=>FREE&&FREE.includes(x)?`<button type="button" disabled aria-pressed="true" aria-label="${said(x)}, always on">${acc(x)}</button>`:btn(k,x,own.includes(x),acc(x))):o.map(x=>btn(k,x,t==='many'?arr(k).includes(x):v(k)===x));
@@ -1001,7 +1007,7 @@ function abClick(b){const k=b.dataset.ab,o=b.dataset.o,on=b.getAttribute('aria-p
 function draw(){
   noWhy();
   closeCoach();if(V.view==='coach'&&!COACH||V.view==='chords'&&!CHORDS||V.view==='profile'&&!profOn()||V.view==='videos'&&!vidOn())V.view='growth';
-  $('#app').innerHTML=S?`<header class="top"><h1>${LOGO}<span>Diamonds Dashboard</span></h1><nav id="tabs" aria-label="Dashboard">${[['growth','Growth'],...(CHORDS?[['chords','Chords']]:[]),...(vidOn()?[['videos','Videos']]:[]),...(JOURNAL?[['notes','Notes']]:[]),...(COACH?[['coach','Coaching']]:[]),...(profOn()?[['profile','Profile']]:[])].filter((x,i,a)=>a.length>1).map(([k,t])=>`<button data-view="${k}" aria-pressed="${k===V.view}">${t}</button>`).join('')}</nav>${BOARDS?`<a class="cup" href="${BOARDS}" target="_top" aria-label="Leaderboards" data-tip="Leaderboards">${CUP}</a>`:''}</header>${err?`<p id="err">${err}</p>`:''}<div>${({growth,notes,profile,videos:vids,chords:()=>'<div id="chords"></div>',coach:()=>'<div id="coach"></div>'})[V.view]()}</div>`
+  $('#app').innerHTML=S?`<header class="top"><h1>${LOGO}<span>Diamonds Dashboard</span></h1><nav id="tabs" aria-label="Dashboard">${[['growth','Growth'],...(CHORDS?[['chords','<span class="lg">Chord </span>Library']]:[]),...(vidOn()?[['videos','Videos']]:[]),...(JOURNAL?[['notes','Notes']]:[]),...(COACH?[['coach','Coaching']]:[]),...(profOn()?[['profile','Profile']]:[])].filter((x,i,a)=>a.length>1).map(([k,t])=>`<button data-view="${k}" aria-pressed="${k===V.view}">${t}</button>`).join('')}</nav>${BOARDS?`<a class="cup" href="${BOARDS}" target="_top" aria-label="Leaderboards" data-tip="Leaderboards">${CUP}</a>`:''}</header>${err?`<p id="err">${err}</p>`:''}<div>${({growth,notes,profile,videos:vids,chords:()=>'<div id="chords"></div>',coach:()=>'<div id="coach"></div>'})[V.view]()}</div>`
     :`<div id="in">${LOGO}<h1 style="margin:0">Diamonds Dashboard</h1><p>Use The Diamonds Test as a student. Your scores are saved as you play.</p><button class="go" data-in>Test Student</button></div>`;
   foot();showPlace();if(S&&V.view==='coach')openCoach();if(S&&V.view==='chords')dguChords.open($('#chords'),{key:V.gk||(PF?PF.keys[0]:'')})}
 // the step they played last is blue; a new student starts with Step 1
@@ -1050,12 +1056,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
   const y=window.scrollY,tb=b.closest('.keys'),y0=tb&&tb.getBoundingClientRect().top,sel=tb?`.kb[aria-label="${b.getAttribute('aria-label')}"]`:Object.entries(d).map(([k,v])=>`[data-${k}="${v}"]`).join('');draw();const t2=tb&&document.querySelector('.keys');window.scrollTo(0,d.view?0:t2?window.scrollY+t2.getBoundingClientRect().top-y0:y);const f=sel&&document.querySelector(sel);if(f)f.focus({preventScroll:true})});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!busy&&!ask&&!form&&!(window.dguTour&&dguTour.on())&&V.view!=='notes'&&V.view!=='coach'&&V.view!=='chords'&&V.view!=='profile'&&V.view!=='videos')load()});
 window.addEventListener('pageshow',e=>{if(e.persisted&&!form&&!(window.dguTour&&dguTour.on()))load()});
-// CJ Dec 27: "The row shouldn't move when something is clicked." The website's own font code gives small text its body font (data-dgub) about 0.3 s after every redraw, so the words changed width twice. This marks new text the same way before it is drawn; the rule is copied from that code ("small" in the site's Code Injection) and does nothing without it.
-const NAMES=/^(m|\d+|maj|min|dim|aug|sus|add|[A-G][\u266d\u266f#b]?(m|maj|min|dim|aug|sus|add|\d|\/[A-G])*[\u266d\u266f#b]?)$/;
-function skin(e){if(e.nodeType===3)e=e.parentElement;if(!e||e.nodeType!==1)return;[e,...e.querySelectorAll('*')].forEach(x=>{if(/svg/.test(x.namespaceURI)||/^(SCRIPT|STYLE|OPTION|TITLE|NOSCRIPT|IFRAME|LINK|META)$/.test(x.tagName)||x.hasAttribute('data-dgub'))return;
-  const t=(/^(SELECT|INPUT|TEXTAREA)$/.test(x.tagName)?'field':[...x.childNodes].filter(n=>n.nodeType===3).map(n=>n.data).join('')).trim();if(!t||!/[a-z]/.test(t)||NAMES.test(t)||x.isContentEditable||x.closest('h1,h2,h3,h4,h5,h6'))return;
-  const c=getComputedStyle(x),s=parseFloat(c.fontSize),w=parseInt(c.fontWeight,10)||400;if(c.textTransform==='uppercase'||s<8||s>(w>=600?17.5:t.split(' ').length>3?26:19.5)||!/^("DGU \w+", ?)*"?brandon/.test(c.fontFamily))return;x.setAttribute('data-dgub','1')})}
-new MutationObserver(m=>{if(document.querySelector('style[data-dguf]'))m.forEach(r=>r.addedNodes.forEach(skin))}).observe(document.body,{childList:true,subtree:true});
+// CJ Dec 29: everything under 24px gets the body font; only bigger headings, scores and chord names keep the heading font. A small sign inside a bigger one (the % of a score, the m of a chord) keeps the font of the bigger one.
+// It is marked before it is drawn, with a mark of its own (data-sm): the website's own font code sets and takes away its mark (data-dgub) about 0.3 s later, by a lower size limit, so words changed width after every click (CJ Dec 27: "The row shouldn't move when something is clicked.").
+const says=x=>[...x.childNodes].some(n=>n.nodeType===3&&n.data.trim());
+function skin(e){if(e.nodeType===3)e=e.parentElement;if(!e||e.nodeType!==1)return;[e,...e.querySelectorAll('*')].forEach(x=>{if(/svg/.test(x.namespaceURI)||/^(SCRIPT|STYLE|OPTION|TITLE|NOSCRIPT|IFRAME|LINK|META)$/.test(x.tagName)||x.hasAttribute('data-sm')||!says(x)&&!/^(SELECT|INPUT|TEXTAREA)$/.test(x.tagName))return;
+  let p=x,s=0;for(;;){const c=getComputedStyle(p);s=Math.max(s,parseFloat(c.fontSize));if(c.display!=='inline'||!p.parentElement||!says(p.parentElement))break;p=p.parentElement}if(s<24)x.setAttribute('data-sm','')})}
+new MutationObserver(m=>m.forEach(r=>r.addedNodes.forEach(skin))).observe(document.body,{childList:true,subtree:true});
 load();
 // CJ Dec 26: no site header on the dashboard. The site page's loader hides it for data-dgu-full and refits the frame on resize.
 try{if(parent!==window&&parent.document.documentElement.hasAttribute('data-dgu-tool')){parent.document.documentElement.setAttribute('data-dgu-full','');parent.dispatchEvent(new Event('resize'))}}catch(e){}
