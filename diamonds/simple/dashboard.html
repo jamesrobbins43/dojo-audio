@@ -981,7 +981,7 @@ const topK=()=>PF?PF.keys.filter(k=>Array.isArray(AB.top)&&AB.top.includes(k)).s
 const MOST=()=>PF&&OWN&&OWN.status==='fun'?'most used key':'band\u2019s most used key',mostBtn=()=>`<button type="button" data-mk="" class="mkb${topK().length?'':' nw'}">${STAR}<span>${topK().length?'Change Most Used Key':OWN&&OWN.status==='fun'?'Pick Your Most Used Key':'Pick Your Band\u2019s Most Used Key'}</span></button>`;
 const starLine=()=>profOn()&&!topK().length?`<div class="stl">${mostBtn()}</div>`:'';
 // CJ Dec 29: "Once there's a score, put that color outline around the chord background": the key's own total for the chosen kind, in the score colors
-const keyLine=k=>{const l=A.filter(x=>x.key===k&&(!V.mix||x.kind===V.mix));return l.length?` style="box-shadow:inset 0 0 0 2px ${col(lev(tag(l,1,true),1/0))}a6"`:''};
+const keyLine=k=>{const l=A.filter(x=>x.key===k&&(!V.mix||x.kind===V.mix));return l.length?` style="box-shadow:inset 0 0 0 2px ${col(lev(tag(l,1,true),1/0))}"`:''};
 function mostAsk(){const t=topK()[0];popup('mk',`<button class="mkx" data-yx aria-label="Close">\u00d7</button><h2 id="mk-h" tabindex="-1">${OWN.status==='fun'?'What Key Do You Play In Most?':'What Key Does Your Band Play In Most?'}</h2><p>We\u2019ll put it first on your dashboard.</p><div class="mks">${PF.keys.map(k=>`<button type="button" data-mk="${k}" aria-pressed="${k===t}" aria-label="${said(k)}">${acc(k)}${k===t?STAR:''}</button>`).join('')}</div>`)}
 function growth(){
   if(!A.length)return `${diamond()}<div class="empty" style="background:none;padding-top:28px"><p style="margin:0 0 24px">${AA.length?'No auditions in your keys yet. The next one starts filling your diamond.':'Your first audition starts filling your diamond.'}</p><a class="go" style="white-space:nowrap;padding-left:26px;padding-right:26px;letter-spacing:.01em" target="_top" href="${LINK[0]}">Start with Step 1: Pitch</a></div><section id="place"></section>${extras()}`;
@@ -1216,7 +1216,7 @@ function abClick(b){const k=b.dataset.ab,o=b.dataset.o,on=b.getAttribute('aria-p
   b.setAttribute('aria-pressed',on);keep(500)}
 // Support tab (CJ Dec 29: "I just want as much feedback and knowledge about problems as possible. We can always remove it in the future"). To remove it: supOn=()=>false.
 // Goes to dgu-mail /support, which knows name and email from the sign-in. The tab shows only when /me says support:true. On the test page nothing is sent.
-const UK='dgu-support',supOn=()=>!!PF&&(!LIVE||!!(ME&&ME.support===true)),VER='b293d7da';
+const UK='dgu-support',supOn=()=>!!PF&&(!LIVE||!!(ME&&ME.support===true)),VER='29b759c0';
 let SU={},suS=''; // SU = what is being written {who,kind,text,id}, kept on this device until it is sent; suS = '', busy, sent or the words of an error
 const readSup=()=>{if(SU.who===S.id)return;const c=D.get(UK);SU=c&&c.who===S.id?c:{who:S.id,kind:'question',text:''};suS=''},keepSup=()=>D.put(UK,SU.text.trim()?SU:null);
 const supQ=()=>SU.kind==='problem'?'What Went Wrong?':'What\u2019s Your Question?';
