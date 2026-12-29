@@ -179,7 +179,7 @@ html body{font-family:var(--font)!important}html body *{font-family:inherit!impo
 #fin .col{width:12px;height:36px;align-items:flex-end;margin:7px 0 5px}#fin .col i{width:100%;height:var(--v)}
 #fin .line .pts{display:flex;flex-direction:column;gap:3px;margin-top:10px}#fin .tag{position:absolute;top:calc(100% + 7px);left:0;right:0;text-align:center}#fin .line:has(.tag){margin-bottom:36px!important}}
 @media (min-width:601px){#fin .line{gap:11px}#fin .line.tri{gap:22px}}@media (max-width:600px){#fin .line.tri{gap:13px}}
-/* CJ Dec 29: "put it at the bottom of the score with an arrow. Just say dashboard": centered under the buttons, in line with Settings and in the same style */#fin .dash{position:absolute;left:50%;translate:-50% 0;bottom:22px;display:flex;align-items:center;gap:10px;border-radius:12px;padding:11px 12px;font:600 14.5px var(--body)!important;color:#978e82;text-decoration:none;white-space:nowrap}#fin .dash:hover{background:#1f1f1f;color:var(--fg)}@media (max-width:720px){#fin .dash{bottom:12px}}@media (min-width:601px){#tool:has(#fin:not([hidden]) .dash){padding-bottom:66px!important}#fin:has(.dash) .ends{margin-top:14px}#fin:has(.dash) .sum{margin-bottom:8px}}@media (min-width:601px) and (max-height:560px){#tool:has(#fin:not([hidden]) .dash){padding-bottom:50px!important}#fin:has(.dash) .ends{margin-top:8px}}@media (max-width:350px){#fin .dash{left:55%;padding:11px 6px}}
+/* CJ Dec 29: "put it at the bottom of the score with an arrow. Just say dashboard": centered under the buttons, in line with Settings and in the same style */#fin .dash{position:absolute;left:50%;translate:-50% 0;bottom:22px;display:flex;align-items:center;gap:10px;border-radius:12px;padding:11px 12px;font:600 14.5px var(--body)!important;color:#978e82;text-decoration:none;white-space:nowrap}#fin .dash:hover{background:#1f1f1f;color:var(--fg)}#fin .dash .dl{width:16px;height:18px;margin:-4px -2px -4px 0;flex:none}@media (max-width:720px){#fin .dash{bottom:12px}}@media (min-width:601px){#tool:has(#fin:not([hidden]) .dash){padding-bottom:66px!important}#fin:has(.dash) .ends{margin-top:14px}#fin:has(.dash) .sum{margin-bottom:8px}}@media (min-width:601px) and (max-height:560px){#tool:has(#fin:not([hidden]) .dash){padding-bottom:50px!important}#fin:has(.dash) .ends{margin-top:8px}}@media (max-width:376px){#fin .dash{left:54%;padding:11px 6px}}@media (max-width:330px){#fin .dash{left:57%;gap:7px}}
 #fin .line .mk{position:relative;box-shadow:0 0 0 2px var(--c)}#fin .tag{font:600 17px/1.2 var(--body)!important;color:var(--c)}@media (max-width:600px){#fin .tag{flex:1 0 100%;font-size:15px!important}}
 @media (min-width:601px) and (max-height:600px){#fin .col{height:34px;margin:6px 0 5px}#fin .line{margin-bottom:6px}#fin .line li{padding:10px 5px}}
 @media (max-width:600px){#fin .line{display:flex;flex-direction:column;gap:7px;width:100%}#fin .line li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-height:44px;padding:7px 14px;text-align:left}#fin .line li>.no{width:26px}#fin .line .nm{width:54px}#fin .line.tri .nm{width:auto;min-width:92px}#fin .line .tw{margin:0 .8em 0 0}#fin .line .sc{width:52px}#fin .line .why{flex:1;font-size:14px!important}
@@ -1145,7 +1145,7 @@ const FREELY = 'No scores are sent.'; // last line of the Practice intro; the sa
 function keep(o) {
   if (P.mode !== 'record') return;
   try { if (!nomicNow && window.dguSave && window.dguSave({ step: STEP, mode: 'audition', kind: P.sec === 'triad' ? 'triad' : 'open', key: plain(KEYS[P.key]), shape: P.sec === 'triad' ? INVS_W[P.inv][0] : null, sec: null, ...o }))
-    $('fin').insertAdjacentHTML('beforeend', '<a class="dash" href="/diamonds-dashboard-test" target="_top"><svg viewBox="0 0 20 14" width="16" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7H2M7.5 1.5 2 7l5.5 5.5"/></svg>Dashboard</a>'); } catch (e) {}
+    $('fin').insertAdjacentHTML('beforeend', '<a class="dash" href="/diamonds-dashboard-test" target="_top"><svg viewBox="0 0 20 14" width="16" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7H2M7.5 1.5 2 7l5.5 5.5"/></svg>' + $('step').querySelector('.dash svg').outerHTML.replace('<svg', '<svg class="dl"') + 'Dashboard</a>'); } catch (e) {} // CJ Dec 29: "make sure to put the diamond logo with that"
 }
 const pctOf = v => `<b class="sc" style="color:${scol(v)}">${v}%</b>`;
 const basic = (c, i) => c.pair || i > 5 ? nameHTML(c) : nameHTML({ ...c, name: c.name.split('/')[0] }); // CJ Dec 25: options screen only: C/G just says C; the 1/3 and 5/7 (places 6 and 7) stay slash chords
@@ -1190,7 +1190,7 @@ const STEPS = [
   { id: 'inv', q: 'Which shape?', when: () => false, opts: () => [] }, // never asked anymore; the Daily Audition's build (mkdaily.py) looks this entry up by its id
   { id: 'mic', q: 'Where is your guitar plugged in?', cls: 'big', when: () => !stream && !nomicNow, opts: () => micOpts(46) },
   // CJ Dec 26: Practice or Audition is chosen before the chords. Practice = pick the chords to work on, Audition = the whole key
-  { id: 'mode', q: 'Practice or Audition?', cls: 'big', when: () => !nomicNow, opts: () => [['practice', 'Practice', 'Work on your chords', PIC2.practice], ['record', 'Audition', 'Every chord twice, scored', PIC2.record]] },
+  { id: 'mode', q: 'Practice or Audition?', cls: 'big', when: () => !nomicNow, opts: () => [['practice', 'Practice', 'Work on your chords', PIC2.practice], ['record', 'Audition', tri() ? 'Every chord 3 times, scored' : 'Every chord twice, scored', PIC2.record]] },
   { id: 'min', q: 'How long do you want to practice?', cls: 'mins', when: () => nomicNow ? STEP === 2 : A.mode !== 'record', opts: () => MINS.map(m => [m, minTxt(m), '', PIE(m)]) }
 ];
 const PIC2 = { practice: `<svg viewBox="0 0 48 40" width="58" fill="none" stroke="#18CEFB" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M37 20a13 13 0 1 1-4-9.4M37 5v7h-7"/></svg>`,
@@ -1534,7 +1534,7 @@ function pulse(rms) { loud = !H.live || H.cal < 6 || rms < Math.max(H.floor * 4,
 function beat() { level += (loud - level) * (loud > level ? .35 : .07); const g = $('glow').style; g.opacity = .3 + .36 * level; g.transform = `scale(${1 + .1 * level})`; beating = level > .005 || loud ? requestAnimationFrame(beat) : 0; }
 // ================= Step 2: Speed =================
 /* A chord pops up and the stopwatch runs until it is strummed right. The rules are the live Step 2's: Practice = a timed round, chords keep coming in a random order;
-   Audition = every chord twice in a random order, no time limit (CJ Dec 27: with a time limit the fast ones get more chords, so more chances for a mistake); a wrong chord keeps the clock running. Everything around it is the simple Step 1's. */
+   Audition = every chord twice (triads: 3 times) in a random order, no time limit (CJ Dec 27: with a time limit the fast ones get more chords, so more chances for a mistake); a wrong chord keeps the clock running. Everything around it is the simple Step 1's. */
 const secs = t => t.toFixed(2);
 // 100 at one second or faster, then gently down, steeper further out, never below 10: 1.5 s 95, 2 s 89, 3 s 73, 4 s 45
 const SPEED = t => { if (t <= 1) return 100; if (t <= 2) return Math.floor(100 * (1 - (Math.exp((t - 1) / 2) - 1) / (Math.exp(2) - 1))); return Math.max(10, Math.floor(89.85 - 79.85 * Math.pow((t - 2) / 2.5, 1.1))); }; // CJ Dec 26: a greater drop once past 2 seconds: 2 s 89, 2.5 s 76 (was 82), 3 s 60 (73), 3.5 s 44 (60), 4 s 27 (45), 10 from 4.5 s (5)
@@ -1553,13 +1553,16 @@ const shuffled = l => { const a = [...l]; for (let i = a.length - 1; i > 0; i--)
 function deal() { // every chord once in a random order, then again; never the same one twice in a row
   const l = listFor(P.sec), a = shuffled(only ? only.filter(i => i < l.length) : l.map((c, i) => i)), last = R.order[R.order.length - 1]; if (a.length > 1 && a[0] === last) a.push(a.shift()); R.order.push(...a);
 }
+// CJ Dec 29: "For the triads in the speed round audition, do it 3 times. Do each chord shape 3 times randomly." Mixed all together, never the same shape twice in a row
+const TIMES = () => P.sec === 'triad' ? 3 : 2;
+function mixed() { const l = listFor(P.sec).flatMap((c, i) => [i, i, i]); let a; do a = shuffled(l); while (a.some((x, k) => x === a[k - 1])); return a; }
 function start() {
   stop(); chrome(); $('fin').hidden = true; $('stage').hidden = false; $('board').innerHTML = ''; $('name').innerHTML = P.sec === 'triad' ? '<span class="two"><i>&nbsp;</i>&nbsp;</span>' : '&nbsp;'; $('capo').hidden = true; $('left').hidden = true; $('tap').hidden = true; watch(0, '#5d554b'); glow('var(--brand)'); say('');
   const rec = P.mode === 'record', how = nomicNow ? 'Tap or press Space as you strum.' : 'Strum it as fast as you can.';
-  $('intro').innerHTML = rec ? `<b>Audition</b><span>Every chord comes up twice.<br>Strum it as fast as you can.</span>` : `<b>Practice</b><span>A chord comes up. ${how}<br>How many can you play in ${minTxt(mins)}?${nomicNow ? '' : '<br>' + FREELY}</span>`;
+  $('intro').innerHTML = rec ? `<b>Audition</b><span>Every chord comes up ${TIMES() === 3 ? '3 times' : 'twice'}.<br>Strum it as fast as you can.</span>` : `<b>Practice</b><span>A chord comes up. ${how}<br>How many can you play in ${minTxt(mins)}?${nomicNow ? '' : '<br>' + FREELY}</span>`;
   $('intro').className = rec ? 'rec' : ''; $('tool').classList.add('wait'); $('intro').hidden = false;
   const T = rec ? 0 : mins; // minutes, 0 = no clock
-  introT = setTimeout(() => { $('intro').hidden = true; $('tool').classList.remove('wait'); R = { order: [], i: 0, res: [], rec, end: T ? performance.now() + T * 60000 : 0 }; deal(); if (rec) deal(); $('left').textContent = ''; $('left').hidden = false; run(); nextChord(); }, 3000);
+  introT = setTimeout(() => { $('intro').hidden = true; $('tool').classList.remove('wait'); R = { order: [], i: 0, res: [], rec, end: T ? performance.now() + T * 60000 : 0 }; if (rec && TIMES() === 3) R.order = mixed(); else { deal(); if (rec) deal(); } $('left').textContent = ''; $('left').hidden = false; run(); nextChord(); }, 3000);
 }
 function run() { // the stopwatch, and the time left in a Practice round
   cancelAnimationFrame(tick); const f = () => { if (!R) return; const now = performance.now();
