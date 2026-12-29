@@ -4381,7 +4381,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') popDown(); i
   let back = null; try { back = JSON.parse(sessionStorage.getItem(LS) || 'null'); } catch (e) {}
 P.key = KEYS.indexOf(DAY.key); P.sec = DAY.board === 'triads' ? 'triad' : 'anchor'; P.part = D.PARTS.findIndex(p => p.label === DAY.section); P.mode = 'record'; nomic = false; spellKey(P.key);
   await (opening = reconnect()); // an input that was used before is ready at once
-  ask('sec'); if (back && back.sec) { Object.assign(A, back, { key: P.key, part: P.part, mode: 'record' }); at = Math.max(0, live().findIndex(s => s.id === 'mic')); draw(); }
+  ask('sec');
 })();
 
 })();
