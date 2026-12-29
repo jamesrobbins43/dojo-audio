@@ -36,6 +36,8 @@ function tick(){
   function put(p){spot=p;bad=good=0;g.style.left=X(p)+'px';g.style.bottom=p[1]+'px'}
   var se=document.scrollingElement;
   g.style.opacity=.38;
+  /* the dashboard's bottom bar has the logo itself, as a link (CJ Dec 29): no second one while that bar shows. Sign-in and form screens have no bar and keep this one */
+  var own=document.querySelector('#play [data-dgu-logo]');if(own&&own.checkVisibility&&own.checkVisibility()&&own.getBoundingClientRect().width>8){g.style.opacity=0;return}
   if(se&&se.scrollHeight>innerHeight+160&&getComputedStyle(document.documentElement).overflowY!=='hidden'){put(L[0]);if(!free(L[0]))g.style.opacity=tour?0:.15;return}   // a long page scrolls under it: stay in the corner, almost gone while words pass under it
   var i=0;while(i<L.length&&!free(L[i]))i++;var best=L[i]||L[0];
   if(tour&&i>=L.length){g.style.opacity=0;return put(best)}   // the walkthrough's card fills the bottom of a phone: never on its words
