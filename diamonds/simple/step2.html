@@ -1209,6 +1209,7 @@ let first = false; try { first = STEP === 1 && !localStorage.getItem(LS + '-min'
 if (first) { P.mode = 'practice'; STEPS.forEach(s => { if (s.id === 'mode' || s.id === 'min') { const w = s.when; s.when = () => !first && w(); } }); }
 // CJ Dec 29: say that the browser will ask, until it has allowed the microphone (can't be read: say it)
 let asks = true; const allowed = () => granted().then(g => { asks = !g; const e = $('qs').querySelector('.allow'); if (e) e.hidden = g; }); allowed();
+const SAME = false; // CJ Dec 29: "Remove the same as last time option in the settings for now on all of the tools": true brings it back
 let at = 0, nomicNow = false, swap = false; // swap = only the key changes, from the Audition results
 const live = () => STEPS.filter(s => !s.when || s.when()), val = v => typeof v === 'function' ? v() : v;
 // CJ Dec 27: the Audition results offer "Change key": pick one and the Audition starts again in that key, everything else stays
@@ -1253,7 +1254,7 @@ function draw() {
   const was = s.id === 'mic' ? micWas() : String(A[s.id]), mine = s.id === 'key' && at > 0 && myKeys().length % 12 > 0;
   $('qs').innerHTML = `<h2>${s.id === 'mic' && which ? 'Which interface?' : val(s.q)}</h2>
     <div class="opts ${val(s.cls) || ''}">${s.opts().map(([v, l, d, pic, n]) => `<button type="button" class="qo${seen && String(v) === was ? ' was' : ''}${s.id === 'key' && locked(v) ? ' lk' : ''}" data-v="${esc(v)}"${s.id === 'key' && locked(v) ? ` aria-label="${esc(KEYS[v].replace('b', ' flat'))}, locked. See the full course"` : ''}>${s.id === 'key' && locked(v) ? LOCK : ''}${pic ? `<span class="pic">${pic}</span>` : ''}<span class="t">${n ? `<i class="num">${n}</i>` : ''}<b>${s.id === 'key' || s.id === 'i' ? tight(l) : esc(l)}</b>${d ? `<small>${esc(d)}</small>` : ''}</span></button>`).join('')}</div>
-    ${at === 0 && seen ? `<button type="button" class="same">${P.sec === 'triad' ? as({ key: 2, sec: 'triad' }, () => icon(listFor('triad')[0], 44, true)) : icon(COURSE[7].anchor[0], 44)}<span><b>Same as last time</b><small>${lastLine()}</small></span></button>` : ''}
+    ${SAME && at === 0 && seen ? `<button type="button" class="same">${P.sec === 'triad' ? as({ key: 2, sec: 'triad' }, () => icon(listFor('triad')[0], 44, true)) : icon(COURSE[7].anchor[0], 44)}<span><b>Same as last time</b><small>${lastLine()}</small></span></button>` : ''}
     ${s.id === 'i' ? `<div class="ends"><button type="button" class="back">‹ Back</button><button type="button" class="go">Next</button><button type="button" class="nxs all">All chords</button></div>` : ''}
     ${mine ? `<div class="ends"><button type="button" class="back">‹ Back</button><button type="button" class="nxs allk">${allKeys ? 'My keys' : 'All keys'}</button></div>` : ''}
     ${s.id === 'mode' ? '<p class="just"><span><i>Practice is just for you.</i> <i>Mess up as much as you want.</i></span> <span>Only Audition scores go to your dashboard.</span></p>' : ''}
@@ -1650,7 +1651,8 @@ document.addEventListener('keydown', e => { if (tuning) { if (e.key === 'Escape'
 (async () => {
   kind = lastKind; spellKey(P.key); if (await granted()) await findDevs();
   let back = null; try { back = JSON.parse(sessionStorage.getItem(LS) || 'null'); } catch (e) {}
-  if (back && (Date.now() - back.t > 12e4 || (course && course.t > back.t))) back = null; // an older visit, or another step was used since
+  let again = true; try { again = window.parent.performance.getEntriesByType('navigation')[0].type === 'reload'; } catch (e) {} // only the browser's own reload after Allow comes back to the input question; opening a step always asks everything
+  if (back && (!again || Date.now() - back.t > 12e4 || (course && course.t > back.t))) back = null; // an older visit, or another step was used since
   ask('sec'); if (back && back.sec) { Object.assign(A, back); if (locked(A.key)) { A.key = FREE[0]; A.picks = []; A.i = 0; } at = Math.max(0, live().findIndex(s => s.id === 'mic')); draw(); }
   opening = reconnect();
 })();
