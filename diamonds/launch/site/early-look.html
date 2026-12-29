@@ -1,0 +1,20 @@
+<!-- DGU early look for CJ (CJ Dec 29 2026: "put a very, very small diamonds icon in the bottom of the page. I'll click on that"). On Members Home only: a tiny icon at the very bottom that opens the course. ?dgu-early=<pass id> opens the sign-up for a hidden free pass; the id is never written here. Delete from here to "end DGU early look" to undo. -->
+<script>
+(function(){
+  var m=location.search.match(/[?&]dgu-early=([0-9a-f-]{36})\b/);
+  if(m){var n=0,t=setInterval(function(){
+    if(++n>60)return clearInterval(t);
+    var api=window.UserAccountApi;if(!api||!api.joinPricingPlan)return;
+    clearInterval(t);api.joinPricingPlan(m[1],undefined,'/diamonds-dashboard',false,'MEMBER_AREA_BLOCK')},250)}
+  if(!/^\/members\/?$/.test(location.pathname))return;
+  function go(){
+    if(document.getElementById('dgu-early')||!document.querySelector('[class^="mh-"],[class*=" mh-"]'))return;
+    var a=document.createElement('a');a.id='dgu-early';a.href='/diamonds-dashboard';a.setAttribute('aria-label','Diamonds');
+    a.style.cssText='display:block;width:14px;height:14px;padding:12px;margin:0 auto;box-sizing:content-box;line-height:0;opacity:.35;border:0';
+    a.innerHTML='<svg viewBox="0 0 20 20" width="14" height="14" fill="#8fb7c6" aria-hidden="true"><path d="M10 0l4.4 4.6L10 9.2 5.6 4.6zM4.8 5.4L9.2 10l-4.4 4.6L.4 10zM15.2 5.4l4.4 4.6-4.4 4.6-4.4-4.6zM10 10.8l4.4 4.6L10 20l-4.4-4.6z"/></svg>';
+    var f=document.querySelector('#footer-sections,footer');(f&&f.offsetHeight?f:document.querySelector('main')||document.body).appendChild(a);
+  }
+  document.readyState==='loading'?document.addEventListener('DOMContentLoaded',go):go();
+})();
+</script>
+<!-- end DGU early look -->
