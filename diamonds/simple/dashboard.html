@@ -706,6 +706,8 @@ html:has(.dgi:not(.in-all)),body:has(.dgi:not(.in-all)){background:#212121!impor
   // el = what is lit, side = where the words go if there is room
   const STEPS = [
     { el: '.dia', side: 'right', h: 'This is your diamond', t: 'It shows your score in four skills: Pitch, Speed, Timing, and Memory. The higher your scores, the more of the diamond turns blue. Click a skill to practice it.', grow: true },
+    // CJ Dec 29: practice is low pressure, scores come only from Audition
+    { el: '.dia', side: 'right', h: 'Only Auditions count', t: 'Make all the mistakes you want in Practice. It never changes your scores. They come only from Audition.' },
     { el: '.dg>.p1', side: 'right', h: 'Pitch Score', t: 'How clean and in tune your chords are.' },
     { el: '.dg>.p2', side: 'right', h: 'Speed Score', t: 'How fast you can play each chord.' },
     { el: '.dg>.p3', side: 'right', h: 'Timing Score', t: 'How well you change chords on the beat.' },
