@@ -3741,7 +3741,7 @@ const micOpts = w => which ? boxes().map(d => ['d:' + d.deviceId, clean(d.label)
 const micWas = () => which ? 'd:' + mic : nomic ? 'none' : kind;
 /* CJ Dec 27: "If they already hooked up their interface in the last tool, they don't need to be asked to connect their interface again ... It should automatically stay connected."
    The input chosen last is remembered for all four steps, and a step opens it by itself. Not plugged in or not allowed: the question comes as before.
-   "Practice without Score" and "They're off" carry over in the same tab only. */
+   "They're off" carries over in the same tab only. */
 const INPUT = 'dgu-input'; let opening = null;
 function keepInput() { try { if (nomicNow) return sessionStorage.setItem(INPUT, 'none'); if (!stream) return; sessionStorage.removeItem(INPUT); const d = devs.find(d => d.deviceId === mic); if (d) localStorage.setItem(INPUT, JSON.stringify({ kind, id: mic, label: clean(d.label) })); } catch (e) {} }
 async function reconnect() {
@@ -4484,7 +4484,7 @@ function asked() {
   const to = asked(); if (to && (to.sec || to.key != null)) {
     if (to.sec) A.sec = to.sec; A.i = 0; A.picks = []; if (to.key != null) { A.key = to.key; if (to.sec) share(A.key, A.sec); else goKey = to.key; }
     if (to.sec) { at = live().findIndex(s => s.id === 'key') + (to.key != null ? 1 : 0); draw(); }
-    $('qs').style.visibility = 'hidden'; opening = reconnect(); await Promise.race([opening, new Promise(r => setTimeout(r, 1500))]); $('qs').style.visibility = ''; return; // no flash of the input question while a remembered input connects
+    $('qs').style.visibility = 'hidden'; opening = reconnect(); await Promise.race([opening, new Promise(r => setTimeout(r, 1500))]); if (nomic && !nomicNow) draw(); $('qs').style.visibility = ''; return; // no flash of the input question while a remembered input connects
   }
   opening = reconnect();
 })();
