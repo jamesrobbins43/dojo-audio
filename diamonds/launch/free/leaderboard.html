@@ -69,9 +69,9 @@ h1{margin:0;font-size:24px;line-height:1.2;font-weight:700}
 /* CJ Dec 27: four boards in two groups, the Daily Audition and the overall score */
 .boards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,1.9vw,24px);align-items:stretch}#play{grid-column:span 2}
 .hd{margin:0 0 20px;text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.75),0 0 10px rgba(0,0,0,.45)}.hd h2{margin:0;font-size:28px;line-height:1.2;font-weight:700}.hd p{margin:6px 0 0;font:18px/1.5 var(--body);color:var(--soft);text-wrap:balance}#tot{margin-top:46px}
-/* CJ Dec 27: 90%, then 50%, then 70% dark, then "way less transparent": 93%, the photo barely shows through */
+/* CJ Dec 27: 90%, then 50%, then 70% dark, then "way less transparent": 93%; Dec 29: "a little less transparent": 97% */
 .bd,#play,#res{--muted:#d8d0c4;text-shadow:0 1px 3px rgba(0,0,0,.75),0 0 10px rgba(0,0,0,.45)}.go,.tog,.bars{text-shadow:none}
-.bd,#play{background:rgba(17,17,17,.93);border-radius:18px;padding:18px 14px;min-width:0}
+.bd,#play{background:rgba(17,17,17,.97);border-radius:18px;padding:18px 14px;min-width:0}
 .bd .ttl{display:grid;place-items:center;height:48px;margin:0;text-align:center;font-size:24px;line-height:1.2;font-weight:700}.bd .d{margin:6px 0 20px;text-align:center;font:16px/1.4 var(--body);color:var(--muted)}
 ol{list-style:none;margin:0;padding:0}
 li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:58px;padding:8px 14px 8px 10px;border-radius:12px}
@@ -87,7 +87,7 @@ li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center
 /* CJ Dec 27: the audition fills the whole screen, like the play-alongs. The boards come back when it is over */
 #full{position:fixed;inset:0;z-index:9;background:#111}#full iframe{display:block;width:100%;height:100%;border:0}#full.off{visibility:hidden;pointer-events:none}html.playing{overflow:hidden;scrollbar-gutter:auto}
 #full p{position:absolute;inset:0;margin:0;display:grid;place-content:center;font:20px/1.5 var(--body);color:var(--soft)}#full iframe{position:relative}
-#res{margin-bottom:clamp(14px,1.9vw,24px);padding:24px 20px;text-align:center;background:rgba(17,17,17,.93);border-radius:18px}#res .lk{margin-top:14px;padding:8px 14px;min-height:40px;font:600 17px var(--body);color:var(--soft)}#res .lk:hover{color:var(--fg)}#res h2{margin:0;font-size:28px;line-height:1.25;font-weight:700;text-wrap:balance}#res p{margin:8px 0 0;font:18px/1.5 var(--body);color:var(--soft)}
+#res{margin-bottom:clamp(14px,1.9vw,24px);padding:24px 20px;text-align:center;background:rgba(17,17,17,.97);border-radius:18px}#res .lk{margin-top:14px;padding:8px 14px;min-height:40px;font:600 17px var(--body);color:var(--soft)}#res .lk:hover{color:var(--fg)}#res h2{margin:0;font-size:28px;line-height:1.25;font-weight:700;text-wrap:balance}#res p{margin:8px 0 0;font:18px/1.5 var(--body);color:var(--soft)}
 #res form{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:20px}#res input{width:min(230px,100%);height:48px;border:1px solid #444;border-radius:12px;background:#1f1f1f;color:var(--fg);font:18px var(--body);padding:0 16px;text-align:center}#res input:focus{outline:none;border-color:var(--brand)}#res .bad{color:#ff8a8a}
 .go{display:inline-block;background:var(--brand);color:#001218;border-radius:999px;padding:13px 34px;font-size:18px;font-weight:700;letter-spacing:.04em;text-decoration:none}.go:hover{background:#6fe0fd}
 .get{display:inline-block;margin-top:22px;padding:11px 22px;border:2px solid var(--brand);border-radius:999px;color:var(--brand);font-size:17px;font-weight:600;line-height:1.3;text-decoration:none;text-wrap:balance}.get:hover{background:rgba(24,206,251,.16)}

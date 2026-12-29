@@ -1110,7 +1110,7 @@ const STEP = 2, PAGES = [['PITCH', '/diamonds-free-pitch'], ['SPEED', '/diamonds
   $('step').innerHTML = PAGES.map(([n, p], i) => i + 1 === STEP ? `<a aria-current="page">Step ${i + 1} <b>${n}</b></a>` : `<a href="${SITE ? '' : 'https://www.dontgiveup.pro'}${(u && u[i + 1]) || p}" target="${SITE ? '_top' : '_blank'}" rel="noopener">Step ${i + 1} <small>${n}</small></a>`).join('');
   // CJ Dec 26: a diamond just left of the tabs opens the dashboard, on every screen. Dec 27: it is the Diamonds logo (diamonds-logo/diamonds-logo-blue-shades.svg)
   $('step').insertAdjacentHTML('afterbegin', `<a class="dash" href="${SITE ? '' : 'https://www.dontgiveup.pro'}/diamonds-free" target="${SITE ? '_top' : '_blank'}" rel="noopener" aria-label="Dashboard"><svg viewBox="-427.55 -490.09 855.09 980.19" width="25" height="29" aria-hidden="true"><path fill="#18CEFB" d="M-15.12 -479.19A20 20 0 0 1 15.12 -479.19L188.67 -278.74A20 20 0 0 1 188.67 -252.56L15.12 -52.11A20 20 0 0 1 -15.12 -52.11L-188.67 -252.56A20 20 0 0 1 -188.67 -278.74Z"/><path fill="#0F8FBC" d="M214.88 -213.54A20 20 0 0 1 245.12 -213.54L418.67 -13.09A20 20 0 0 1 418.67 13.09L245.12 213.54A20 20 0 0 1 214.88 213.54L41.33 13.09A20 20 0 0 1 41.33 -13.09Z"/><path fill="#0B6A92" d="M-15.12 52.11A20 20 0 0 1 15.12 52.11L188.67 252.56A20 20 0 0 1 188.67 278.74L15.12 479.19A20 20 0 0 1 -15.12 479.19L-188.67 278.74A20 20 0 0 1 -188.67 252.56Z"/><path fill="#13AEDB" d="M-245.12 -213.54A20 20 0 0 1 -214.88 -213.54L-41.33 -13.09A20 20 0 0 1 -41.33 13.09L-214.88 213.54A20 20 0 0 1 -245.12 213.54L-418.67 13.09A20 20 0 0 1 -418.67 -13.09Z"/></svg><span>Dashboard</span></a>`);
-  $('step').addEventListener('click', () => { if ($('qs').hidden) return remember(); try { sessionStorage.removeItem(LS); } catch (e) {} }); } // left in the middle of the questions: a key picked there is saved already, and nothing else is kept
+  $('step').addEventListener('click', e => { const a = e.target.closest('a[href]:not(.dash)'); if (a && LINK) carry(a); if ($('qs').hidden) return remember(); try { sessionStorage.removeItem(LS); } catch (e) {} }); } // left in the middle of the questions: a key picked there is saved already, and nothing else is kept
 // CJ Dec 26: no site header anywhere in the tool, the questions included (it comes back while the page is edited)
 if (SITE) try { const d = window.parent.document, c = d.createElement('style'); c.textContent = 'html[data-dgu-tool] header,html[data-dgu-tool] #header,html[data-dgu-tool] .header-announcement-bar-wrapper{display:none!important}'; d.head.appendChild(c); window.parent.dispatchEvent(new Event('resize')); } catch (e) {}
 // CJ Dec 26: a question mark by the scores, with a quick breakdown of each one
@@ -1354,7 +1354,8 @@ async function pickMic(v) {
   const d = l.find(d => d.deviceId === mic) || l[0]; if (d && d.deviceId !== mic && !await openMic(d.deviceId)) return;
   kind = v; micMsg = '';
 }
-function finish() {
+let didPlay = false; // something was played since the page was opened
+function finish() { didPlay = true;
   if (A.picks.length || A.key !== P.key || A.sec !== P.sec) P.picks = A.picks.slice();
   P.key = A.key; P.sec = A.sec; mins = A.min || mins; try { localStorage.setItem(LS + '-min', mins); } catch (e) {} only = null; P.i = 0; if (P.i >= listFor(P.sec).length) P.i = 0;
   const m = live().findIndex(s => s.id === 'mic'); if (m >= 0) { at = m; return draw(); } // still no input
@@ -1700,7 +1701,13 @@ document.addEventListener('keydown', e => { if (tuning) { if (e.key === 'Escape'
 // ---------- open ----------
 /* CJ Dec 29: "If in the dashboard I've selected a specific key in a specific chord, then I click on that score, it needs to take me to that spot in the settings."
    The dashboard opens a step with ?dgu-key=Bb&dgu-kind=open (or triad; either may be missing). Used once, then taken out of the address; Back still leads to the questions it skipped. */
-const LINK = true; // false = the page ignores the dashboard's link
+const LINK = true; // false = the page ignores the dashboard's link, and the step names don't carry one
+/* CJ Dec 29, asked if the next step should already know the chords and key just played: "Yes, I like that. They'll always have the option of going back."
+   The step names get the same ending as the dashboard's links. Playing or on the score: what was played. In the questions: only what was answered there, or what was played before Settings was opened. */
+function carry(a) {
+  try { const u = new URL(a.href), q = u.searchParams, open = !$('qs').hidden, played = !open || (didPlay && (at === 0 || swap)), chose = open && at > live().findIndex(s => s.id === 'key'), from = played ? P : chose ? A : null; q.delete('dgu-key'); q.delete('dgu-kind');
+    if (from) { q.set('dgu-key', KEYS[from.key]); q.set('dgu-kind', from.sec === 'triad' ? 'triad' : 'open'); } a.href = u.href; } catch (e) {}
+}
 function asked() {
   if (!LINK) return null;
   try { const w = window.top, u = new URL(w.location.href), q = u.searchParams, k = KEYS.indexOf(q.get('dgu-key')), c = { open: 'anchor', triad: 'triad' }[q.get('dgu-kind')]; if (!q.has('dgu-key') && !q.has('dgu-kind')) return null;

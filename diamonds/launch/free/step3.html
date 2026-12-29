@@ -262,7 +262,7 @@ html body{font-family:var(--font)!important}html body *{font-family:inherit!impo
 @media (max-width:400px){#next span{display:none}}
 #next b{font-weight:inherit}
 @media (min-width:721px){#tool:not(:has(#fin:not([hidden]))){padding-bottom:78px!important}}
-.plays small .ad{font-size:.84em}
+.plays small .ad{font-size:max(.84em,12.5px)}
 #qs:has(.plays){--zq:var(--zp,1)}
 @media (max-width:600px) and (max-height:700px){#qs:has(.plays){gap:9px;padding:58px 12px 12px}#qs:has(.plays) h2{margin:0 0 4px;font-size:21px}#qs .opts.plays{gap:7px!important}#qs .opts.plays .qo{padding:8px 6px 7px!important;gap:6px}.plays .pic svg{height:18px}.plays .qo b{font-size:17px}.plays .qo small{margin-top:1px}#qs:has(.plays) .back{padding-top:4px;padding-bottom:4px}}
 @media (max-width:376px){#step .dash{margin:0;padding:7px 4px!important}}
@@ -337,6 +337,7 @@ html body :is(#step a,#qs .opts:not(.keys,.chords) .qo b,#qs .slide .now b,#qs .
 /* CJ Dec 29: "the background in certain areas is too bright, and so you can't see the count. Make the backgrounds just a touch darker": while a round is on */
 #bg i{transition:filter .4s}body:has(#tool:not([hidden])):has(#fin[hidden]) #bg i{filter:brightness(.65)}
 @media (min-width:601px){#fin .line .no{font-size:20px}}
+#qs .kq{margin:-8px 0 -6px;font:500 17px/1.3 var(--body)!important;color:#cfc7bc}
 
 #bg{position:fixed;inset:0;z-index:0;background:#111;overflow:hidden}#bg i{position:absolute;inset:0;background-position:50% 50%;background-size:cover}
 /* CJ: the center must never be bright, high in contrast or busy: behind the tool the photo is blurred and darker, the outside stays sharp */
@@ -3742,7 +3743,7 @@ const STEP = 3, PAGES = [['PITCH', '/diamonds-free-pitch'], ['SPEED', '/diamonds
   $('step').innerHTML = PAGES.map(([n, p], i) => i + 1 === STEP ? `<a aria-current="page">Step ${i + 1} <b>${n}</b></a>` : `<a href="${SITE ? '' : 'https://www.dontgiveup.pro'}${(u && u[i + 1]) || p}" target="${SITE ? '_top' : '_blank'}" rel="noopener">Step ${i + 1} <small>${n}</small></a>`).join('');
   // CJ Dec 26: a diamond just left of the tabs opens the dashboard, on every screen. Dec 27: it is the Diamonds logo (diamonds-logo/diamonds-logo-blue-shades.svg)
   $('step').insertAdjacentHTML('afterbegin', `<a class="dash" href="${SITE ? '' : 'https://www.dontgiveup.pro'}/diamonds-free" target="${SITE ? '_top' : '_blank'}" rel="noopener" aria-label="Dashboard"><svg viewBox="-427.55 -490.09 855.09 980.19" width="25" height="29" aria-hidden="true"><path fill="#18CEFB" d="M-15.12 -479.19A20 20 0 0 1 15.12 -479.19L188.67 -278.74A20 20 0 0 1 188.67 -252.56L15.12 -52.11A20 20 0 0 1 -15.12 -52.11L-188.67 -252.56A20 20 0 0 1 -188.67 -278.74Z"/><path fill="#0F8FBC" d="M214.88 -213.54A20 20 0 0 1 245.12 -213.54L418.67 -13.09A20 20 0 0 1 418.67 13.09L245.12 213.54A20 20 0 0 1 214.88 213.54L41.33 13.09A20 20 0 0 1 41.33 -13.09Z"/><path fill="#0B6A92" d="M-15.12 52.11A20 20 0 0 1 15.12 52.11L188.67 252.56A20 20 0 0 1 188.67 278.74L15.12 479.19A20 20 0 0 1 -15.12 479.19L-188.67 278.74A20 20 0 0 1 -188.67 252.56Z"/><path fill="#13AEDB" d="M-245.12 -213.54A20 20 0 0 1 -214.88 -213.54L-41.33 -13.09A20 20 0 0 1 -41.33 13.09L-214.88 213.54A20 20 0 0 1 -245.12 213.54L-418.67 13.09A20 20 0 0 1 -418.67 -13.09Z"/></svg><span>Dashboard</span></a>`);
-  $('step').addEventListener('click', () => { if ($('qs').hidden) return remember(); try { sessionStorage.removeItem(LS); } catch (e) {} }); } // left in the middle of the questions: a key picked there is saved already, and nothing else is kept
+  $('step').addEventListener('click', e => { const a = e.target.closest('a[href]:not(.dash)'); if (a && LINK) carry(a); if ($('qs').hidden) return remember(); try { sessionStorage.removeItem(LS); } catch (e) {} }); } // left in the middle of the questions: a key picked there is saved already, and nothing else is kept
 // CJ Dec 26: no site header anywhere in the tool, the questions included (it comes back while the page is edited)
 if (SITE) try { const d = window.parent.document, c = d.createElement('style'); c.textContent = 'html[data-dgu-tool] header,html[data-dgu-tool] #header,html[data-dgu-tool] .header-announcement-bar-wrapper{display:none!important}'; d.head.appendChild(c); window.parent.dispatchEvent(new Event('resize')); } catch (e) {}
 // CJ Dec 26: a question mark by the scores, with a quick breakdown of each one
@@ -3790,7 +3791,7 @@ const micOpts = w => which ? boxes().map(d => ['d:' + d.deviceId, clean(d.label)
 const micWas = () => which ? 'd:' + mic : nomic ? 'none' : kind;
 /* CJ Dec 27: "If they already hooked up their interface in the last tool, they don't need to be asked to connect their interface again ... It should automatically stay connected."
    The input chosen last is remembered for all four steps, and a step opens it by itself. Not plugged in or not allowed: the question comes as before.
-   "Practice without Score" and "They're off" carry over in the same tab only. */
+   "They're off" carries over in the same tab only. */
 const INPUT = 'dgu-input'; let opening = null;
 function keepInput() { try { if (nomicNow) return sessionStorage.setItem(INPUT, 'none'); if (!stream) return; sessionStorage.removeItem(INPUT); const d = devs.find(d => d.deviceId === mic); if (d) localStorage.setItem(INPUT, JSON.stringify({ kind, id: mic, label: clean(d.label) })); } catch (e) {} }
 async function reconnect() {
@@ -3991,7 +3992,8 @@ async function pickMic(v) {
   const d = l.find(d => d.deviceId === mic) || l[0]; if (d && d.deviceId !== mic && !await openMic(d.deviceId)) return;
   kind = v; micMsg = '';
 }
-function finish() {
+let didPlay = false; // something was played since the page was opened
+function finish() { didPlay = true;
   if (A.picks.length || A.key !== P.key || A.sec !== P.sec) P.picks = A.picks.slice();
   P.key = A.key; P.sec = A.sec; P.i = 0; P.part = A.part || 0; mins = A.min || mins; try { localStorage.setItem(LS + '-min' + STEP, mins); } catch (e) {} window.DGU3.audio();
   const m = live().findIndex(s => s.id === 'mic'); if (m >= 0) { at = m; return draw(); } // still no input
@@ -4517,7 +4519,13 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') popDown(); i
 // ---------- open ----------
 /* CJ Dec 29: "If in the dashboard I've selected a specific key in a specific chord, then I click on that score, it needs to take me to that spot in the settings."
    The dashboard opens a step with ?dgu-key=Bb&dgu-kind=open (or triad; either may be missing). Used once, then taken out of the address; Back still leads to the questions it skipped. */
-const LINK = true; // false = the page ignores the dashboard's link
+const LINK = true; // false = the page ignores the dashboard's link, and the step names don't carry one
+/* CJ Dec 29, asked if the next step should already know the chords and key just played: "Yes, I like that. They'll always have the option of going back."
+   The step names get the same ending as the dashboard's links. Playing or on the score: what was played. In the questions: only what was answered there, or what was played before Settings was opened. */
+function carry(a) {
+  try { const u = new URL(a.href), q = u.searchParams, open = !$('qs').hidden, played = !open || (didPlay && (at === 0 || swap)), chose = open && at > live().findIndex(s => s.id === 'key'), from = played ? P : chose ? A : null; q.delete('dgu-key'); q.delete('dgu-kind');
+    if (from) { q.set('dgu-key', KEYS[from.key]); q.set('dgu-kind', from.sec === 'triad' ? 'triad' : 'open'); } a.href = u.href; } catch (e) {}
+}
 function asked() {
   if (!LINK) return null;
   try { const w = window.top, u = new URL(w.location.href), q = u.searchParams, k = KEYS.indexOf(q.get('dgu-key')), c = { open: 'anchor', triad: 'triad' }[q.get('dgu-kind')]; if (!q.has('dgu-key') && !q.has('dgu-kind')) return null;
@@ -4529,11 +4537,11 @@ function asked() {
   let back = null; try { back = JSON.parse(sessionStorage.getItem(LS) || 'null'); } catch (e) {}
   let again = true; try { again = window.parent.performance.getEntriesByType('navigation')[0].type === 'reload'; } catch (e) {} // only the browser's own reload after Allow comes back to the input question; opening a step always asks everything
   if (back && (!again || Date.now() - back.t > 12e4 || (course && course.t > back.t))) back = null; // an older visit, or another step was used since
-  ask('sec'); if (back && back.sec) { Object.assign(A, back); if (locked(A.key)) { A.key = FREE[0]; A.picks = []; A.i = 0; } at = Math.max(0, live().findIndex(s => s.id === 'mic')); draw(); }
+  ask('sec'); if (back && back.sec) { Object.assign(A, back); if (locked(A.key)) { A.key = FREE[0]; A.picks = []; A.i = 0; } at = Math.max(0, live().findIndex(s => s.id === 'mic')); draw(); /* comes back for */ if (A.key != null && live()[at].id === 'mic') $('qs').querySelector('h2').insertAdjacentHTML('afterend', `<p class="kq">${tight(`Key of ${keyHTML(KEYS[A.key])} · ${A.sec === 'triad' ? 'Triads' : 'Open Chords'}`)}</p>`); }
   const to = asked(); if (to && (to.sec || to.key != null)) {
     if (to.sec) A.sec = to.sec; A.i = 0; A.picks = []; if (to.key != null) { A.key = to.key; if (to.sec) share(A.key, A.sec); else goKey = to.key; }
     if (to.sec) { at = live().findIndex(s => s.id === 'key') + (to.key != null ? 1 : 0); draw(); }
-    $('qs').style.visibility = 'hidden'; opening = reconnect(); await Promise.race([opening, new Promise(r => setTimeout(r, 1500))]); $('qs').style.visibility = ''; return; // no flash of the input question while a remembered input connects
+    $('qs').style.visibility = 'hidden'; opening = reconnect(); await Promise.race([opening, new Promise(r => setTimeout(r, 1500))]); if (nomic && !nomicNow) draw(); $('qs').style.visibility = ''; return; // no flash of the input question while a remembered input connects
   }
   opening = reconnect();
 })();
