@@ -196,7 +196,7 @@ html body{font-family:var(--font)!important}html body *{font-family:inherit!impo
 /* Step 2: the stopwatch under the chord, the time left bottom right */
 #board{width:240px;display:flex;justify-content:center}@media (min-width:601px){#board{width:300px}}#clock{font-size:46px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;color:#5d554b}#clock small{font-size:.34em;font-weight:500;margin-left:.3em;color:var(--muted)}
 #clock.pop1{animation:pop1 .35s ease-out}@keyframes pop1{40%{transform:scale(1.12)}}
-#say:empty{visibility:hidden}#tap{background:var(--brand);color:#001218;border:0;border-radius:999px;padding:12px 34px;font:600 18px var(--body)!important;margin-top:-46px;position:relative;touch-action:manipulation}
+#say:empty{visibility:hidden}#tap{background:var(--brand);color:#001218;border:0;border-radius:999px;padding:12px 34px;font:600 18px var(--body)!important;margin-top:-46px;position:relative;touch-action:manipulation}/* triads: the instruction stands beside the diagram, so the button has its own place under the seconds (kept free while it is hidden) */.mid:not(:has(#say)) #tap{margin-top:0}#tool:has(#ico.off) .mid:not(:has(#say)) #tap[hidden]{display:block!important;visibility:hidden}
 #left{position:absolute;right:30px;top:auto;bottom:28px;font-size:24px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums;color:#c9c0b4}
 
 #fin .sum{align-items:baseline}#fin .tot small{font:500 19px var(--body)!important;margin-left:.5em;color:#d8d0c4}#fin .tot small:only-child{margin-left:.5em}#fin .tot:not(.sec):has(+.sec+.parts) small{font-size:27px!important;margin-left:.06em;color:inherit}#fin .tot.pct small:only-child{font-size:27px!important;margin-left:.06em;color:inherit}#fin .tot.sec{font-size:40px;color:var(--fg)}#fin .three3 .hq{margin-left:-26px}@media (max-width:600px){#fin .sum.three3{display:grid;grid-template-columns:auto auto;justify-content:center;gap:12px 22px}#fin .three3 .pct{grid-column:1/-1;justify-self:center}#fin .three3 .tot.sec{font-size:30px}#fin .three3 .tot.sec small{font-size:15px!important}#fin .three3 .hq{position:absolute;margin:0;right:22px}}#fin .sum:has(.parts){align-items:center;gap:26px}#fin .sum:has(.parts) .parts{gap:18px}#fin .sum:has(.parts) .tot.sec small{font-size:16px!important}
@@ -1037,7 +1037,11 @@ const SHAPE = [2, 2, 2, 2, 2, 0, 0, 1, 1, 1, 1, 1]; // by key, from C up: 0 = A,
 Object.defineProperty(P, 'inv', { get: () => SHAPE[P.key], set() {}, enumerable: true });
 P.picks = []; P.tst = 'worship'; P.set = 1; // CJ Dec 25: the course only uses worship style open chords and worship style triads, triads only on the highest three strings (G, B, High E)
 let seen = false, lastKind = '', mic = '', nomic = false;
-try { const s = JSON.parse(localStorage.getItem(LS) || 'null') || JSON.parse(localStorage.getItem('dgu-course') || 'null');
+// Dec 29 (tester): the key and the kind of chords come from the step used last ('dgu-course', every step writes it); LS keeps this step's own things
+let course = null; try { course = JSON.parse(localStorage.getItem('dgu-course') || 'null'); if (!course || !COURSE[course.key]) course = null; } catch (e) {}
+const share = (key, sec) => { try { if (SITE) localStorage.setItem('dgu-course', JSON.stringify({ key, sec, tst: 'worship', set: 1, inv: SHAPE[key], t: Date.now() })); } catch (e) {} };
+try { const s = JSON.parse(localStorage.getItem(LS) || 'null') || (course && {});
+  if (s && course) { if (course.key !== s.key || (course.sec === 'triad') !== (s.sec === 'triad')) { s.i = 0; s.picks = []; } s.key = course.key; s.sec = course.sec; s.seen = true; }
   if (s && COURSE[s.key]) { seen = !!s.seen; mic = s.mic || ''; lastKind = s.kind || ''; nomic = !!s.nomic; P.key = s.key; P.sec = s.sec === 'triad' ? 'triad' : 'anchor'; P.i = s.i >= 0 && s.i < listFor(P.sec).length ? s.i : 0; if (Array.isArray(s.picks)) P.picks = s.picks.filter(i => i >= 0 && i < listFor(P.sec).length); if (s.mode === 'record') P.mode = 'record'; } } catch (e) {}
 /* CJ Dec 27: "give everybody the ability to sign up in the key of G for free. And they can do the entire program in the key of G" ... "Let's make the key of C free as well."
    The page sets window.DGU_FREE = ['G', 'C']: only those keys can be played, the others show a lock and open the promo page. Without it nothing changes. */
@@ -1050,14 +1054,14 @@ const STEP = 2, PAGES = [['PITCH', '/diamonds-pitch-test'], ['SPEED', '/diamonds
   $('step').innerHTML = PAGES.map(([n, p], i) => i + 1 === STEP ? `<a aria-current="page">Step ${i + 1} <b>${n}</b></a>` : `<a href="${SITE ? '' : 'https://www.dontgiveup.pro'}${(u && u[i + 1]) || p}" target="${SITE ? '_top' : '_blank'}" rel="noopener">Step ${i + 1} <small>${n}</small></a>`).join('');
   // CJ Dec 26: a diamond just left of the tabs opens the dashboard, on every screen. Dec 27: it is the Diamonds logo (diamonds-logo/diamonds-logo-blue-shades.svg)
   $('step').insertAdjacentHTML('afterbegin', `<a class="dash" href="${SITE ? '' : 'https://www.dontgiveup.pro'}/diamonds-dashboard-test" target="${SITE ? '_top' : '_blank'}" rel="noopener" aria-label="Dashboard"><svg viewBox="-427.55 -490.09 855.09 980.19" width="25" height="29" aria-hidden="true"><path fill="#18CEFB" d="M-15.12 -479.19A20 20 0 0 1 15.12 -479.19L188.67 -278.74A20 20 0 0 1 188.67 -252.56L15.12 -52.11A20 20 0 0 1 -15.12 -52.11L-188.67 -252.56A20 20 0 0 1 -188.67 -278.74Z"/><path fill="#0F8FBC" d="M214.88 -213.54A20 20 0 0 1 245.12 -213.54L418.67 -13.09A20 20 0 0 1 418.67 13.09L245.12 213.54A20 20 0 0 1 214.88 213.54L41.33 13.09A20 20 0 0 1 41.33 -13.09Z"/><path fill="#0B6A92" d="M-15.12 52.11A20 20 0 0 1 15.12 52.11L188.67 252.56A20 20 0 0 1 188.67 278.74L15.12 479.19A20 20 0 0 1 -15.12 479.19L-188.67 278.74A20 20 0 0 1 -188.67 252.56Z"/><path fill="#13AEDB" d="M-245.12 -213.54A20 20 0 0 1 -214.88 -213.54L-41.33 -13.09A20 20 0 0 1 -41.33 13.09L-214.88 213.54A20 20 0 0 1 -245.12 213.54L-418.67 13.09A20 20 0 0 1 -418.67 -13.09Z"/></svg><span>Dashboard</span></a>`);
-  $('step').addEventListener('click', () => remember()); }
+  $('step').addEventListener('click', () => { if ($('qs').hidden) return remember(); try { sessionStorage.removeItem(LS); } catch (e) {} }); } // left in the middle of the questions: a key picked there is saved already, and nothing else is kept
 // CJ Dec 26: no site header anywhere in the tool, the questions included (it comes back while the page is edited)
 if (SITE) try { const d = window.parent.document, c = d.createElement('style'); c.textContent = 'html[data-dgu-tool] header,html[data-dgu-tool] #header,html[data-dgu-tool] .header-announcement-bar-wrapper{display:none!important}'; d.head.appendChild(c); window.parent.dispatchEvent(new Event('resize')); } catch (e) {}
 // CJ Dec 26: a question mark by the scores, with a quick breakdown of each one
 const HELP = [...(STEP === 2 ? [['Speed', 'How fast you strum after the chord shows.']] : []), ['Pitch', 'How in tune each string is. The string that is furthest off counts the most.'], ['Right notes', 'The right frets, with no missed or extra strings.'], ['Clean sound', 'Every string rings clearly, without buzz.'], ['Total', STEP === 2 ? 'Half is Speed, half is the other three.' : 'The average of your chords. Pitch counts the most.']];
 const helpQ = () => `<span class="hq"><button type="button" class="q" aria-label="What the scores mean" aria-expanded="false">?</button><span class="qx" role="note">${HELP.map(([n, t]) => `<span><b>${n}</b>${t}</span>`).join('')}</span></span>`;
 document.addEventListener('click', e => { const q = e.target.closest && e.target.closest('.q'), on = q && q.getAttribute('aria-expanded') !== 'true'; document.querySelectorAll('.q').forEach(b => b.setAttribute('aria-expanded', String(b === q && on))); });
-const remember = () => { try { localStorage.setItem(LS, JSON.stringify({ seen: true, key: P.key, sec: P.sec, inv: P.inv, i: P.i, picks: P.picks, mode: P.mode, mic, kind, nomic })); ; if (SITE) localStorage.setItem('dgu-course', JSON.stringify({ key: P.key, sec: P.sec, tst: 'worship', set: 1, inv: P.inv })); } catch (e) {} }; // the other steps open with the same key and chords
+const remember = () => { try { localStorage.setItem(LS, JSON.stringify({ seen: true, key: P.key, sec: P.sec, inv: P.inv, i: P.i, picks: P.picks, mode: P.mode, mic, kind, nomic })); share(P.key, P.sec); } catch (e) {} }; // the other steps open with the same key and chords
 
 // ---------- pictures: every option of every question has one ----------
 const as = (o, fn) => { const keep = {}; for (const k in o) { keep[k] = P[k]; P[k] = o[k]; } try { return fn(); } finally { Object.assign(P, keep); } }; // look at another key or set without choosing it
@@ -1271,7 +1275,7 @@ $('qs').addEventListener('click', async e => {
   if (e.target.closest('.back') && swap && live()[at].id === 'key') { swap = false; $('qs').hidden = true; $('tool').hidden = false; return scrollTo(0, 0); } // back to the results
   if (e.target.closest('.back')) { if (which) which = false; else at--; A.done = false; micMsg = ''; return draw(); }
   if (e.target.closest('.allk')) { allKeys = !allKeys; draw(); return $('qs').querySelector('.allk').focus({ preventScroll: true }); }
-  if (e.target.closest('.same')) { A.sec = P.sec; A.key = P.key; busy = true; await opening; if (!stream && !nomic && await granted()) await openMic(mic); busy = false; at = live().findIndex(s => s.id === 'key') + 1; return at < live().length ? draw() : finish(); } // on to the first question after these two
+  if (e.target.closest('.same')) { A.sec = P.sec; A.key = P.key; share(A.key, A.sec); busy = true; await opening; if (!stream && !nomic && await granted()) await openMic(mic); busy = false; at = live().findIndex(s => s.id === 'key') + 1; return at < live().length ? draw() : finish(); } // on to the first question after these two
   if (e.target.closest('.all')) { A.picks = [0, 1, 2, 3, 4, 5, 6, 7]; A.i = 0; at++; return at < live().length ? draw() : finish(); } // CJ Dec 26: one click, straight on
   if (e.target.closest('.go')) { if (live()[at].id !== 'min') A.i = A.picks[0]; at++; return at < live().length ? draw() : finish(); }
   const b = e.target.closest('.qo'); if (!b) return; const s = live()[at], v = b.dataset.v;
@@ -1279,13 +1283,13 @@ $('qs').addEventListener('click', async e => {
   if (s.id === 'mic') { busy = true; await pickMic(v); busy = false; keepInput(); return (stream || nomicNow) && (A.done || at >= live().length) ? finish() : draw(); }
   if (s.id === 'fx') { fxOff = true; try { sessionStorage.setItem('dgu-fx', 'off'); } catch (e) {} return finish(); }
   if (s.id === 'i') { A.picks = [0, 1, 2, 3, 4, 5, 6, 7].filter(i => A.picks.includes(i) !== (i === +v)); return picked(); } // several chords, kept in key order
-  const n = /^\d+$/.test(v) ? +v : v; if (n !== A[s.id] && s.id !== 'min') { A.i = 0; if (s.id === 'sec' || s.id === 'key') A.picks = []; } A[s.id] = n; at++; at < live().length && !swap ? draw() : finish();
+  const n = /^\d+$/.test(v) ? +v : v; if (n !== A[s.id] && s.id !== 'min') { A.i = 0; if (s.id === 'sec' || s.id === 'key') A.picks = []; } A[s.id] = n; if (s.id === 'key') share(A.key, A.sec); at++; at < live().length && !swap ? draw() : finish();
 });
 async function granted() { try { return (await navigator.permissions.query({ name: 'microphone' })).state === 'granted'; } catch (e) { return false; } }
 async function pickMic(v) {
   await opening; // still connecting by itself
   if (v === 'none') { closeMic(); nomic = nomicNow = true; which = false; kind = v; micMsg = ''; return; }
-  nomicNow = false; try { sessionStorage.setItem(LS, JSON.stringify(A)); } catch (e) {} // some browsers reload the page after Allow: come back to this question
+  nomicNow = false; try { sessionStorage.setItem(LS, JSON.stringify({ ...A, t: Date.now() })); } catch (e) {} // some browsers reload the page after Allow: come back to this question
   if (v.startsWith('d:')) { if (await openMic(v.slice(2))) { which = false; kind = 'box'; } return; }
   if (!stream && !await openMic('')) return; // the browser hides the names of the inputs until it is allowed to listen
   await findDevs(); const l = v === 'box' ? boxes() : devs.filter(d => isMic(d.label));
@@ -1637,6 +1641,7 @@ document.addEventListener('keydown', e => { if (tuning) { if (e.key === 'Escape'
 (async () => {
   kind = lastKind; spellKey(P.key); if (await granted()) await findDevs();
   let back = null; try { back = JSON.parse(sessionStorage.getItem(LS) || 'null'); } catch (e) {}
+  if (back && (Date.now() - back.t > 12e4 || (course && course.t > back.t))) back = null; // an older visit, or another step was used since
   ask('sec'); if (back && back.sec) { Object.assign(A, back); if (locked(A.key)) { A.key = FREE[0]; A.picks = []; A.i = 0; } at = Math.max(0, live().findIndex(s => s.id === 'mic')); draw(); }
   opening = reconnect();
 })();
