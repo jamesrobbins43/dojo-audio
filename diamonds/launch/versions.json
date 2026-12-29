@@ -1,9 +1,9 @@
 {
- "dashboard": "diamonds-dashboard 3f7cf54fd",
- "step1": "diamonds-live 7932b762e",
- "step2": "diamonds-live 7932b762e",
- "step3": "diamonds-play-along 13546df07",
- "step4": "diamonds-play-along 13546df07",
+ "dashboard": "diamonds-dashboard 586b1a569",
+ "step1": "diamonds-live 6f6314ff7",
+ "step2": "diamonds-live 6f6314ff7",
+ "step3": "diamonds-play-along 980e9cfc9",
+ "step4": "diamonds-play-along 980e9cfc9",
  "leaderboard": "diamonds-leaderboards 6966ab89d",
  "daily": "diamonds-leaderboards 6966ab89d"
 }
