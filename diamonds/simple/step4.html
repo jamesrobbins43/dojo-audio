@@ -3744,7 +3744,7 @@ const micWas = () => which ? 'd:' + mic : nomic ? 'none' : kind;
 const INPUT = 'dgu-input'; let opening = null;
 function keepInput() { try { if (nomicNow) return sessionStorage.setItem(INPUT, 'none'); if (!stream) return; sessionStorage.removeItem(INPUT); const d = devs.find(d => d.deviceId === mic); if (d) localStorage.setItem(INPUT, JSON.stringify({ kind, id: mic, label: clean(d.label) })); } catch (e) {} }
 async function reconnect() {
-  let s = null; try { if (sessionStorage.getItem(INPUT) === 'none') { nomic = nomicNow = true; kind = 'none'; return regone(); } s = JSON.parse(localStorage.getItem(INPUT)); } catch (e) {}
+  let s = null; try { if (sessionStorage.getItem(INPUT) === 'none') { nomic = true; kind = 'none'; return; } /* no interface last time: asked again, marked */ s = JSON.parse(localStorage.getItem(INPUT)); } catch (e) {}
   if (!s && mic && (lastKind === 'box' || lastKind === 'mic')) s = { kind: lastKind, id: mic, label: '' }; // connected in this step before this was remembered
   if (!s || !await granted()) return; await findDevs(); const d = devs.find(d => d.deviceId === s.id) || (s.label && devs.find(d => clean(d.label) === s.label));
   if (!d || stream || nomicNow || busy) return;
@@ -3917,7 +3917,7 @@ $('qs').addEventListener('click', async e => {
   if (e.target.closest('.syncs')) return syncFromQ();
   if (e.target.closest('.okh')) { hand = false; try { localStorage.setItem(HANDKEY, 1); } catch (e) {} return finish(); }
   if (e.target.closest('.back') && swap && live()[at].id === 'key') { swap = false; $('qs').hidden = true; $('tool').hidden = false; return scrollTo(0, 0); } // back to the results
-  if (e.target.closest('.back')) { if (which) which = false; else at--; A.done = false; micMsg = ''; return draw(); }
+  if (e.target.closest('.back')) { if (which) which = false; else if (nomicNow && at && live()[at - 1].id === 'key') nomicNow = false; else at--; A.done = false; micMsg = ''; return draw(); }
   if (e.target.closest('.allk')) { allKeys = !allKeys; draw(); return $('qs').querySelector('.allk').focus({ preventScroll: true }); }
   if (e.target.closest('.same')) { A.sec = P.sec; A.key = P.key; share(A.key, A.sec); busy = true; await opening; if (!stream && !nomic && await granted()) await openMic(mic); busy = false; at = live().findIndex(s => s.id === 'key') + 1; return at < live().length ? draw() : finish(); } // on to the first question after these two
   if (e.target.closest('.all')) { A.picks = [0, 1, 2, 3, 4, 5, 6, 7]; A.i = 0; at++; return at < live().length ? draw() : finish(); } // CJ Dec 26: one click, straight on
