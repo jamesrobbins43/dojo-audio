@@ -123,7 +123,11 @@ html body{font-family:var(--font)!important}html body *{font-family:inherit!impo
 #low{position:absolute;bottom:22px;left:18px;display:flex;gap:4px}#next{position:absolute;bottom:22px}#next,#low button,#over{display:flex;align-items:center;gap:10px;background:none;border:0;border-radius:12px;padding:11px 12px;font:600 14.5px var(--body)!important;color:#978e82;transition:background .15s,color .15s}#next svg,#sets svg{width:16px;height:11px}#next:hover,#low button:hover,#over:hover{background:#1c1c1c}
 #next{right:18px}#over{grid-column:3;justify-self:end;margin-right:-10px}#next:hover,#low button:hover,#over:hover{color:var(--fg)}#tool:has(#fin:not([hidden])) #over,#tool:has(#row:not([hidden])) #over{display:none}
 /* CJ Dec 26: far too small on a desktop screen. Everything grows with the window, keeping the proportions of the small window; phones stay as they are (sizes set by the script) */
-#qs{zoom:var(--zq,1)}#tool,#pop{zoom:var(--zt,1)}#step{zoom:var(--zt,1)} /* CJ Dec 26: the tabs keep one size on every screen */
+#qs{zoom:var(--zq,1)}/* CJ Dec 29: "put a little more height space between elements": this screen grows a little less, so the gaps have room */
+@media (min-height:470px){#qs:has(.just:not([hidden])){zoom:var(--zj,1);min-height:calc(100dvh/var(--zj,1));gap:34px;padding-top:58px;padding-bottom:14px}#qs:has(.just:not([hidden])) h2{margin-bottom:8px}#qs:has(.just:not([hidden])) .back{margin-top:-4px}}
+@media (max-width:600px) and (max-height:610px){#qs:has(.just:not([hidden])){gap:24px}}
+@media (max-width:600px) and (max-height:580px){#qs:has(.just:not([hidden])){gap:16px}}
+#tool,#pop{zoom:var(--zt,1)}#step{zoom:var(--zt,1)} /* CJ Dec 26: the tabs keep one size on every screen */
 
 @media (min-width:721px){.keys{grid-template-columns:repeat(6,96px)}} /* two rows of keys, so they can be bigger */
 .keys.mine{display:flex;flex-wrap:wrap;justify-content:center;max-width:606px}.keys.mine .qo{width:96px}.nxs.allk{color:var(--muted)}.nxs.allk:hover{color:var(--fg)}
@@ -174,7 +178,7 @@ html body{font-family:var(--font)!important}html body *{font-family:inherit!impo
 #fin .col{width:12px;height:36px;align-items:flex-end;margin:7px 0 5px}#fin .col i{width:100%;height:var(--v)}
 #fin .line .pts{display:flex;flex-direction:column;gap:3px;margin-top:10px}#fin .tag{position:absolute;top:calc(100% + 7px);left:0;right:0;text-align:center}#fin .line:has(.tag){margin-bottom:36px!important}}
 @media (min-width:601px){#fin .line{gap:11px}#fin .line.tri{gap:22px}}@media (max-width:600px){#fin .line.tri{gap:13px}}
-#fin .dash{font:15px var(--body)!important;color:#b3a99c;text-decoration:underline;text-underline-offset:4px;margin-top:6px}#fin .dash:hover{color:var(--fg)}@media (min-width:601px){#fin .dash{position:absolute;right:30px;bottom:26px;margin:0}}
+/* CJ Dec 29: "put it at the bottom of the score with an arrow. Just say dashboard": centered under the buttons, in line with Settings and in the same style */#fin .dash{position:absolute;left:50%;translate:-50% 0;bottom:22px;display:flex;align-items:center;gap:10px;border-radius:12px;padding:11px 12px;font:600 14.5px var(--body)!important;color:#978e82;text-decoration:none;white-space:nowrap}#fin .dash:hover{background:#1f1f1f;color:var(--fg)}@media (max-width:720px){#fin .dash{bottom:12px}}@media (min-width:601px){#tool:has(#fin:not([hidden]) .dash){padding-bottom:66px!important}#fin:has(.dash) .ends{margin-top:14px}#fin:has(.dash) .sum{margin-bottom:8px}}@media (min-width:601px) and (max-height:560px){#tool:has(#fin:not([hidden]) .dash){padding-bottom:50px!important}#fin:has(.dash) .ends{margin-top:8px}}@media (max-width:350px){#fin .dash{left:55%;padding:11px 6px}}
 #fin .line .mk{position:relative;box-shadow:0 0 0 2px var(--c)}#fin .tag{font:600 17px/1.2 var(--body)!important;color:var(--c)}@media (max-width:600px){#fin .tag{flex:1 0 100%;font-size:15px!important}}
 @media (min-width:601px) and (max-height:600px){#fin .col{height:34px;margin:6px 0 5px}#fin .line{margin-bottom:6px}#fin .line li{padding:10px 5px}}
 @media (max-width:600px){#fin .line{display:flex;flex-direction:column;gap:7px;width:100%}#fin .line li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-height:44px;padding:7px 14px;text-align:left}#fin .line li>.no{width:26px}#fin .line .nm{width:54px}#fin .line.tri .nm{width:auto;min-width:92px}#fin .line .tw{margin:0 .8em 0 0}#fin .line .sc{width:52px}#fin .line .why{flex:1;font-size:14px!important}
@@ -247,7 +251,10 @@ html body{font-family:var(--font)!important}html body *{font-family:inherit!impo
 html body :is(#step a,#qs .opts:not(.keys,.chords) .qo b,#qs .slide .now b,#qs .same b,.lab i,.num,.kc i,.ksh,.kk,#name .two i,.p7,#left,#fin .no,#fin .tm,#fin .pp b,#fin .qx b,#pop h3){font-family:var(--body)!important}
 @media (max-width:360px){#qs:has(.t7) .plays .qo:first-child b{font-size:13.500px}#qs:has(.t7) .plays .qo:first-child .p7{gap:2px}}
 /* CJ Dec 29: "Practice is just for you" (page.html, .just): here the sync button stands under it too, so everything sits closer */
-#qs:has(.just):has(.syncs){gap:9px;padding-top:50px;padding-bottom:8px}#qs:has(.just):has(.syncs) h2{margin-bottom:8px}#qs:has(.just):has(.syncs) .opts.big .qo{padding-top:14px;padding-bottom:12px}#qs:has(.just):has(.syncs) .back{padding-top:2px;padding-bottom:2px;min-height:32px}
+#qs:has(.just):has(.syncs){gap:9px;padding-top:50px;padding-bottom:8px}#qs:has(.just):has(.syncs) h2{margin-bottom:8px}#qs:has(.just):has(.syncs) .back{padding-top:2px;padding-bottom:2px;min-height:32px}
+/* CJ Dec 29: "put a little more height space between elements": everything here a little smaller on a computer, and the gaps grow with the height of the screen */
+#qs:has(.just):has(.syncs):not(:has(.plays)){zoom:var(--zr,1);min-height:calc(100dvh/var(--zr,1));padding-top:50px;padding-bottom:8px;--g:clamp(9px,calc((100dvh/var(--zr,1) - 402px)*.3),30px);gap:var(--g)}#qs:has(.just):has(.syncs):not(:has(.plays)) h2{margin-bottom:4px}#qs:has(.just):has(.syncs) .opts.big .qo{padding-top:14px;padding-bottom:12px}
+@media (max-width:600px){#qs:has(.just):has(.syncs):not(:has(.plays)){--g:clamp(9px,calc((100dvh - 540px)*.13),28px)}}
 @media (max-width:360px){#qs:has(.just):has(.syncs) .opts.big .qo{padding:11px 14px 9px;gap:6px}}
 /* Dec 29: on phones "Hear the chords" pushed Practice / Audition off the right edge; it stands between the input and the toggle now */
 @media (max-width:600px){.top #ico{grid-column:1;grid-row:1;justify-self:start}.top #hear{grid-column:2;grid-row:1;justify-self:start;padding:8px 5px;margin-left:-4px}.top #tog{grid-column:2;grid-row:1}.top #over{grid-column:3;grid-row:1}}
@@ -259,6 +266,16 @@ html body :is(#step a,#qs .opts:not(.keys,.chords) .qo b,#qs .slide .now b,#qs .
 /* Dec 29: people on a mic: keep the band quieter than the guitar */
 #intro .hp{display:block;font-style:normal;margin-top:.55em;color:var(--warn)}
 @media (max-width:600px){#intro .hp{font-size:.86em}}@media (max-width:376px){#tool:has(.hp) #intro b{font-size:32px!important}#tool:has(.hp) #intro span{font-size:18px!important;line-height:1.35!important}#qs .hpq{display:none}} /* no room there on the smallest phones: the intro says it */
+/* CJ Dec 29: "Once the score pops up, we don't need the 7 chords in the key up on the top left" */
+#tool:not(:has(#fin[hidden])) .kc,#tool:not(:has(#fin[hidden])) .kc~.ksh{visibility:hidden}
+@media (min-width:601px) and (max-width:1099px){#tool:not(:has(#fin[hidden])) .kc~.ksh{visibility:visible}} /* there it says "Key of E" and the shape in words, no chords */
+/* CJ Dec 29: "During the timing play along, put this in the center and make it just a touch bigger" (the key's chords; Step 3, computers. Phones have it in the middle already) */
+@media (min-width:601px){#tool.st3:has(#fin[hidden]) .top{position:relative;padding-bottom:49px}#tool.st3:has(#fin[hidden]) .tl{position:static}#tool.st3:has(#fin[hidden]) .top .tl .keyis{position:absolute;left:50%;top:auto;bottom:0;transform:translateX(-50%)}
+ .st3:has(#fin[hidden]) .top .kc>span{min-width:40px}.st3:has(#fin[hidden]) .top .kc b{font-size:15.5px}.st3:has(#fin[hidden]) .top .kc i{font-size:12.5px}.st3:has(#fin[hidden]) .top .ksh{left:calc(100% + 14px);top:50%;transform:translateY(-50%)}}
+#qs:has(.plays):has(.syncs){zoom:var(--zp,1);min-height:calc(100dvh/var(--zp,1))}
+#qs:has(.just:not([hidden])):has(.syncs) .back{margin-top:0}
+@media (min-width:601px) and (max-height:560px){#tool:has(#fin:not([hidden]) .dash){padding-bottom:62px!important}}
+@media (max-width:600px){#tool:not(:has(#fin[hidden])) .top .keyis{display:none!important}}
 
 #bg{position:fixed;inset:0;z-index:0;background:#111;overflow:hidden}#bg i{position:absolute;inset:0;background-position:50% 50%;background-size:cover}
 /* CJ: the center must never be bright, high in contrast or busy: behind the tool the photo is blurred and darker, the outside stays sharp */
@@ -288,6 +305,9 @@ html body :is(#step a,.kc i,.ksh,.kk){font-family:var(--body)!important}
  #row{grid-column:1/-1;grid-row:2;margin-top:8px;gap:0}#row .qo{width:84px;padding:7px 1px}#row .qo b{font-size:14px;white-space:nowrap}#row .num{font-size:12px}}
 @media (max-width:540px){.opts.big{display:flex;gap:10px}.opts.big .qo{flex:1 1 auto}}
 @media (max-width:600px){#fin .sum{flex-direction:column;gap:14px}#fin ul{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-auto-flow:row;width:100%}}
+/* CJ Dec 29: "Once the score pops up, we don't need the 7 chords in the key up on the top left." Nothing else moves; in between, only "Key of ..." stands there already */
+@media (min-width:1100px){#tool:not(:has(#fin[hidden])) .keyis{visibility:hidden}}
+@media (max-width:600px){#tool:not(:has(#fin[hidden])) .top .keyis{display:none!important}}
 @media (max-width:480px){.opts:not(.keys,.chords,.big){flex-wrap:nowrap;gap:8px}.opts:not(.keys,.chords,.big) .qo{padding:16px 6px 13px;min-width:0;flex:1 1 0}}
 @media (prefers-reduced-motion:reduce){*,*::before{transition:none!important;animation:none!important}}
 </style></head><body>
@@ -2928,7 +2948,7 @@ renderSetup(); syncMute(); idleView();
 (() => {
 const $ = id => document.getElementById(id);
 const placeStatus = () => {};
-{ const grow = () => { const w = innerWidth, h = innerHeight, z = H => w <= 600 ? 1 : Math.min(2.4, Math.max(1, Math.min(w / 760, h / H))).toFixed(3), r = document.documentElement.style; r.setProperty('--zq', z(407)); r.setProperty('--zt', z(540)); r.setProperty('--zp', z(526)); }; grow(); addEventListener('resize', grow); }
+{ const grow = () => { const w = innerWidth, h = innerHeight, z = H => w <= 600 ? 1 : Math.min(2.4, Math.max(1, Math.min(w / 760, h / H))).toFixed(3), r = document.documentElement.style; r.setProperty('--zq', z(407)); r.setProperty('--zr', z(486)); r.setProperty('--zj', z(462)); r.setProperty('--zt', z(540)); r.setProperty('--zp', z(526)); }; grow(); addEventListener('resize', grow); }
 // ---------- Audio analysis (pure functions, no DOM) ----------
 const NQ = (() => {
   const OPEN = [40, 45, 50, 55, 59, 64]; // E2 A2 D3 G3 B3 E4 (low to high)
@@ -3734,7 +3754,7 @@ const FREELY = 'No scores are sent.'; // last line of the Practice intro; the sa
 function keep(o) {
   if (P.mode !== 'record') return;
   try { if (!nomicNow && window.dguSave && window.dguSave({ step: STEP, mode: 'audition', kind: P.sec === 'triad' ? 'triad' : 'open', key: plain(KEYS[P.key]), shape: P.sec === 'triad' ? INVS_W[P.inv][0] : null, sec: null, ...o }))
-    $('fin').insertAdjacentHTML('beforeend', '<a class="dash" href="/diamonds-dashboard-test" target="_top">See your dashboard</a>'); } catch (e) {}
+    $('fin').insertAdjacentHTML('beforeend', '<a class="dash" href="/diamonds-dashboard-test" target="_top"><svg viewBox="0 0 20 14" width="16" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7H2M7.5 1.5 2 7l5.5 5.5"/></svg>Dashboard</a>'); } catch (e) {}
 }
 const pctOf = v => `<b class="sc" style="color:${scol(v)}">${v}%</b>`;
 const basic = (c, i) => c.pair || i > 5 ? nameHTML(c) : nameHTML({ ...c, name: c.name.split('/')[0] }); // CJ Dec 25: options screen only: C/G just says C; the 1/3 and 5/7 (places 6 and 7) stay slash chords
@@ -3775,7 +3795,7 @@ const few = () => !allKeys && myKeys().length > 0;
 const partAdds = (p, i) => i ? [p.label.replace(/^\+ /, '').split(' ').pop()] : p.label.split(' ');
 const partNew = (p, i) => { const t = partAdds(p, i).map(KEYSOF); return i ? 'adds ' + t[0] : t.join(' and '); };
 const KEYSOF = n => { const o = { 1: 0, '2m': 2, '3m': 4, 4: 5, 5: 7, '6m': 9 }, F = [0, 1, 3, 5, 6, 8, 10].includes(+A.key) && +A.key ? ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'] : ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'], at = x => F[(+A.key + x) % 12]; return n === '1/3' ? at(0) + '/' + at(4) : n === '5/7' ? at(7) + '/' + at(11) : at(o[n]) + (n.endsWith('m') ? 'm' : ''); };
-const partPic = (p, i) => { const on = partAdds(p, i), w = 104, bw = 24, x = b => b * (bw + 2.7); return `<svg viewBox="0 0 ${w} 26" width="${w}" aria-hidden="true">${(p.progs.find(g => g.bars.some(bar => bar.some(c => on.includes(c.n) && (!i || c.n === on[0])))) || p.progs[0]).bars.map((bar, b) => bar.map(c => `<rect x="${(x(b) + c.at / 4 * bw).toFixed(1)}" y="2" width="${(c.b / 4 * bw - (c.b < 4 ? 1.2 : 0)).toFixed(1)}" height="22" rx="2.500" fill="${on.includes(c.n) ? '#18CEFB' : '#5a544c'}"/>`).join('')).join('')}</svg>`; };
+const partPic = (p, i) => { const on = partAdds(p, i), w = 104, bw = 24, x = b => b * (bw + 2.7); return `<svg viewBox="0 0 ${w} 26" width="${w}" aria-hidden="true">${(p.progs.find(g => g.bars.some(bar => bar.some(c => on.includes(c.n) && (!i || c.n === on[0])))) || p.progs[0]).bars.map((bar, b) => bar.map(c => `<rect x="${(x(b) + c.at / 4 * bw).toFixed(1)}" y="2" width="${(c.b / 4 * bw - (c.b < 4 ? 1.2 : 0)).toFixed(1)}" height="22" rx="2.500" fill="${on.includes(c.n) ? '#e9e1d5' : '#4d4842'}"/>`).join('')).join('')}</svg>`; };
 const STEPS = [
   { id: 'sec', q: 'Which chords?', cls: 'big', opts: () => [['anchor', 'Open Chords', '', icon(COURSE[7].anchor[0], 94)], ['triad', 'Triads', '', as({ key: 2, sec: 'triad' }, () => icon(listFor('triad')[0], 94, true))]] },
   { id: 'key', q: 'Which key?', cls: () => 'keys' + (few() ? ' mine' : ''), opts: () => (few() ? myKeys() : ORDER).map(k => [k, keyHTML(KEYS[k]), !tri() && capoOf(k) ? `${KEYS[COURSE[k].shapeKey]} capo ${capoOf(k)}` : '', '']) }, // no pictures on the keys (CJ Dec 25)
@@ -3850,7 +3870,7 @@ function draw() {
     ${s.id === 'mic' && micMsg ? `<p class="msg" role="alert">${micMsg}</p>` : ''}
     ${at && s.id !== 'i' && !mine ? '<button type="button" class="back">‹ Back</button>' : ''}`;
   if (s.id === 'mic') allowed();
-  if (stream && !nomicNow && !which && (s.id === 'sec' || s.id === 'mode' || s.id === 'part')) $('qs').insertAdjacentHTML('beforeend', '<button type="button" class="syncs"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.300-4L4 8.700M4 4v4.700h4.700M4 13a8 8 0 0 0 14.300 4l1.700-1.700M20 20v-4.700h-4.700"/></svg>' + (synced ? 'Synced' : window.DGU3.CAL != null ? 'Sync again' : 'Sync your guitar') + '</button>'); synced = false;
+  if (stream && !nomicNow && !which && (s.id === 'sec' || s.id === 'mode' || s.id === 'part')) $('qs').insertAdjacentHTML('beforeend', '<button type="button" class="syncs"' + (window.DGU3.CAL != null ? ' title="Sync again"' : '') + '><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="' + (synced || window.DGU3.CAL != null ? '3.2" style="color:var(--brand)' : '2') + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (synced || window.DGU3.CAL != null ? '<path d="M4.500 12.800l5 5L19.500 7"/>' : '<path d="M20 11a8 8 0 0 0-14.300-4L4 8.700M4 4v4.700h4.700M4 13a8 8 0 0 0 14.300 4l1.700-1.700M20 20v-4.700h-4.700"/>') + '</svg>' + (synced || window.DGU3.CAL != null ? 'Synced' : 'Sync your guitar') + '</button>'); synced = false;
   if (onMic() && s.id === 'part') { const e = document.createElement('p'); e.className = 'just hpq'; e.textContent = QUIET; $('qs').querySelector('.back,.go,.ends') ? $('qs').querySelector('.opts').after(e) : $('qs').append(e); }
   if (s.id === 'part' && !nomicNow) { $('qs').querySelector('h2').insertAdjacentHTML('afterend', '<div class="r7"><p class="t7">&nbsp;</p></div>'); { const y = $('qs').querySelector('.syncs'); if (y) $('qs').querySelector('.r7').append(y); } $('qs').querySelectorAll('.qo').forEach(b => b.insertAdjacentHTML('beforeend', '<span class="p7">&nbsp;</span>')); show7(); }
   if (s.id === 'part') { const n = addNext; addNext = -1; const q = n > 0 && $('qs').querySelectorAll('.qo')[n]; if (q) q.classList.add('nx'); }
@@ -3924,6 +3944,7 @@ const LOUD = -4; // about as loud as one of the chord's own strings
 const D = window.DGU3, host = $('dgu-numbers-play-along'), wrap3 = host.shadowRoot.querySelector('.wrap');
 const again = (el, c) => { el.classList.remove(c); void el.getBoundingClientRect(); el.classList.add(c); }; // play an animation from its start
 const calm = matchMedia('(prefers-reduced-motion:reduce)'), glow = c => $('tool').style.setProperty('--glow', c);
+$('tool').classList.add('st' + STEP);
 let introT = 0, home = 0, last = null; // last = the scored take on the results screen
 const rec = () => P.mode === 'record', many = () => rec() && D.count() > 1;
 // one diagram in the play-along: Step 3 only, in the same style as every other chord picture
@@ -4027,18 +4048,25 @@ setInterval(() => { if (!playing() || rec() || nomicNow) return; let c = false; 
 const PN = STEP === 4 ? [['timing', 'Timing'], ['notes', 'Memory'], ['pitch', 'Pitch'], ['sustain', 'Sustain'], ['clean', 'Clean sound']] : [['timing', 'Timing'], ['notes', 'Right notes'], ['pitch', 'Pitch'], ['sustain', 'Sustain'], ['clean', 'Clean sound']];
 const strip = c => `<span class="strip" aria-hidden="true"><u style="left:${c.zone[0].toFixed(1)}%;width:${(c.zone[1] - c.zone[0]).toFixed(1)}%"></u><s style="left:${c.one.toFixed(1)}%"></s>${c.dots.map(d => `<i class="${d.r}" style="left:${Math.max(4, Math.min(96, d.x)).toFixed(1)}%"></i>`).join('')}</span>`;
 // CJ Dec 27: "The next play along needs to go to the next section that adds an additional chord ... Maybe the button should say add a chord." / "When it says add a chord, just send them back to the 7 play along options." The next one is marked there (Claude's idea)
-let addNext = -1; const nextPart = () => !rec() || window.DGU_DAILY ? '' : `<button type="button" class="nxs np">${P.part + 1 < D.PARTS.length ? 'Add a chord' : 'See all 7 play-alongs'}</button>`;
+// CJ Dec 29: "Instead of add a chord in the button, put in there whatever the next one is. And if they're on the very last one, suggest they do whatever play along has the lowest score." One click starts it
+// Not done yet counts as the lowest (not the optional warm-up), the one just played doesn't count ("Go again"). Same scores as on "Which play-along?" (seven.js); no connection: the seven to choose from
+let addNext = -1; const label7 = i => i || P.sec === 'triad' ? D.PARTS[i].label : 'Warm-up';
+const nextPart = () => !rec() || window.DGU_DAILY ? '' : P.part + 1 < D.PARTS.length ? `<button type="button" class="nxs np" data-p="${P.part + 1}">Next: ${label7(P.part + 1)}</button>` : '<button type="button" class="nxs np" style="visibility:hidden">Lowest score: + 1/3</button>';
+async function low7() { const b = $('fin').querySelector('.np:not([data-p])'); if (!b) return; const me = P.part, id = id7(P.key, P.sec); let v; try { v = await Promise.race([get7(P.key, P.sec), new Promise(r => setTimeout(r, 4000))]); } catch (e) {}
+  if (!b.isConnected || P.part !== me || id7(P.key, P.sec) !== id) return; let p = -1;
+  if (v) D.PARTS.forEach((q, i) => { const s = v[q.label] ?? -1; if (i === me || s < 0 && !i && kind7(P.sec) === 'open') return; if (p < 0 || s < (v[D.PARTS[p].label] ?? -1)) p = i; });
+  if (p >= 0) { b.dataset.p = p; b.textContent = (v[D.PARTS[p].label] == null ? 'Not done yet: ' : 'Lowest score: ') + label7(p); } else b.textContent = 'See all 7 play-alongs'; b.style.visibility = ''; }
 function finished() {
   light(null); const r = nomicNow ? null : D.result(); last = r; $('stage').hidden = true; note(''); $('tool').classList.add('end');
   const ends = `<div class="ends"><button type="button" class="go">Go again</button>${nextPart()}${r && r.rec && !r.none ? '<button type="button" class="nxs lb"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M6 3.500v17l14-8.500z"/></svg><span>Listen back</span></button>' : ''}${many() ? '<button type="button" class="new">Same chords, new order</button>' : ''}</div>`;
-  if (!r) { $('fin').innerHTML = `<div class="work">${rec() ? 'You played it all the way through.' : 'You kept it going to the end.'}</div>${ends}`; return celebrate(praise(80)); }
-  if (r.none) { $('fin').hidden = false; $('fin').innerHTML = `<div class="work">No strums were heard. Check that your guitar comes through your ${kind === 'mic' ? 'mic' : 'interface'}.</div>${ends}`; return; }
+  if (!r) { $('fin').innerHTML = `<div class="work">${rec() ? 'You played it all the way through.' : 'You kept it going to the end.'}</div>${ends}`; low7(); return celebrate(praise(80)); }
+  if (r.none) { $('fin').hidden = false; $('fin').innerHTML = `<div class="work">No strums were heard. Check that your guitar comes through your ${kind === 'mic' ? 'mic' : 'interface'}.</div>${ends}`; low7(); return; }
   const C = r.chords, hl = hilo(C.map(c => c.score)), nm = c => tight(chordHTML(D.LETTER()[c.n])), S = PN.filter(([k]) => r[k] != null);
   $('fin').innerHTML = `<div class="sum"><div class="tot" style="color:${scol(r.total)}">${r.total}<small>%</small></div><div class="parts">${S.map(([k, n]) => `<div><b style="color:${scol(r[k])}">${r[k]}</b><span>${n}</span></div>`).join('')}${helpQ()}</div></div>
     ${r.capo ? `<div class="work">${esc(r.capo)}</div>` : ''}
     <ol class="line${STEP === 3 ? ' tm3' : ''}" style="--n:${C.length};--w:${C.length > 5 ? 112 : 150}px">${C.map((c, i) => { const t = hl(i); return `<li data-n="${c.n}"${t ? ` class="mk" style="--c:${scol(c.score)}"` : ''}><i class="no">${c.n}</i><span class="nm">${nm(c)}</span>${pctOf(c.score)}${STEP === 3 ? strip(c) : ''}<span class="why">${tight(c.why.replace(/([A-G])([♯♭])/g, '$1<span class="acc">$2</span>'))}</span>${t ? `<em class="tag">${t}</em>` : ''}</li>`; }).join('')}</ol>${ends}`;
   if (!rec()) { was3[pairId()] = { ...was3[pairId()], ...Object.fromEntries(C.map(c => [c.n, c.score])) }; try { localStorage.setItem(WAS, JSON.stringify(was3)); } catch (e) {} }
-  send(r); celebrate(praise(r.total));
+  send(r); low7(); celebrate(praise(r.total));
 }
 function send(r) { // to the dashboard of a signed-in student, which knows D5 as D. Triads go as pairs (E and C#m are one shape)
   const parts = {}; PN.forEach(([k]) => { if (r[k] != null) parts[STEP === 4 && k === 'notes' ? 'memory' : k] = r[k]; });
@@ -4049,7 +4077,7 @@ function send(r) { // to the dashboard of a signed-in student, which knows D5 as
 }
 $('fin').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; b.blur();
   if (b.classList.contains('lb')) return D.listen(n => { const on = n != null; b.querySelector('span').textContent = on ? 'Stop' : 'Listen back'; b.querySelector('path').setAttribute('d', on ? 'M5 5h14v14H5z' : 'M6 3.500v17l14-8.500z'); $('fin').querySelectorAll('li').forEach(l => l.classList.toggle('now', on && l.dataset.n === n)); });
-  if (b.classList.contains('np')) { addNext = P.part + 1; return ask('part'); }
+  if (b.classList.contains('np')) { if (!b.dataset.p) return ask('part'); P.part = +b.dataset.p; remember(); return start(false); }
   if ('sync' in b.dataset) return syncOnly ? sync(true) : start(); if (b.classList.contains('go')) start(); else if (b.classList.contains('new')) start(false); });
 function pause() { if (window.DGU_DAILY) return; if (STEP === 4 && !rec()) return recall.pause(); if (!playing()) return; D.pause(); buttons(); }
 $('pz').onclick = pause;
@@ -4075,11 +4103,13 @@ function keep7(total) { // an Audition is over
   v[part7()] = [w, o && o[0] === w ? Math.max(o[1], total) : total]; try { localStorage.setItem(SEVEN, JSON.stringify(a)); } catch (e) {}
 }
 const got7 = {}; // what was shown last, so the numbers stand there at once
+async function get7(key, sec) { // the scores of the seven: null = the student's could not be read
+  let v = null; if (window.dguStudent && dguStudent.plays) v = await dguStudent.plays(STEP, kind7(sec), plain(KEYS[key]));
+  if (!v && window.dguStudent && dguStudent.who()) return null; return v || Object.fromEntries(Object.entries(own7()[id7(key, sec)] || {}).map(([k, x]) => [k, x[1]]));
+}
 async function show7() { // on "Which play-along?"
   if (nomicNow) return; const id = id7(A.key, A.sec); let v = null; if (got7[id]) put7(got7[id]);
-  try { if (window.dguStudent && dguStudent.plays) v = await dguStudent.plays(STEP, kind7(A.sec), plain(KEYS[A.key])); } catch (e) { return; } // no connection: no numbers rather than wrong ones
-  if (!v && window.dguStudent && dguStudent.who()) return;
-  if (!v) v = Object.fromEntries(Object.entries(own7()[id] || {}).map(([k, x]) => [k, x[1]]));
+  try { v = await get7(A.key, A.sec); } catch (e) { return; } if (!v) return; // no connection: no numbers rather than wrong ones
   got7[id] = v; if (!$('qs').hidden && live()[at] && live()[at].id === 'part' && id7(A.key, A.sec) === id) put7(v);
 }
 function put7(v) {
