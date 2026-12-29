@@ -305,6 +305,9 @@ html body :is(#step a,#qs .opts:not(.keys,.chords) .qo b,#qs .slide .now b,#qs .
 @media (min-width:350px) and (max-width:600px){#tool:has(#fin[hidden]) .top .kc b{font-size:16px}#tool:has(#fin[hidden]) .top .kc i{font-size:13px}#tool:has(#fin[hidden]) .top .kc .on{color:#fff}}
 @media (min-width:385px) and (max-width:600px){#tool:has(#fin[hidden]) .top .kc b{font-size:17px}#tool:has(#fin[hidden]) .top .kc i{font-size:14px}}
 @media (min-width:350px) and (max-width:600px){#tool:has(#fin[hidden]) .top .kc{gap:3px}}@media (min-width:385px) and (max-width:600px){#tool:has(#fin[hidden]) .top .kc{gap:5px}}
+/* Dec 29: people on a mic: keep the band quieter than the guitar */
+#intro .hp{display:block;font-style:normal;margin-top:.55em;color:var(--warn)}
+@media (max-width:600px){#intro .hp{font-size:.86em}}@media (max-width:376px){#tool:has(.hp) #intro b{font-size:32px!important}#tool:has(.hp) #intro span{font-size:18px!important;line-height:1.35!important}#qs .hpq{display:none}} /* no room there on the smallest phones: the intro says it */
 
 #bg{position:fixed;inset:0;z-index:0;background:#111;overflow:hidden}#bg i{position:absolute;inset:0;background-position:50% 50%;background-size:cover}
 /* CJ: the center must never be bright, high in contrast or busy: behind the tool the photo is blurred and darker, the outside stays sharp */
@@ -3897,6 +3900,7 @@ function draw() {
     ${at && s.id !== 'i' && !mine ? '<button type="button" class="back">‹ Back</button>' : ''}`;
   if (s.id === 'mic') allowed();
   if (stream && !nomicNow && !which && (s.id === 'sec' || s.id === 'mode' || s.id === 'part')) $('qs').insertAdjacentHTML('beforeend', '<button type="button" class="syncs"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.300-4L4 8.700M4 4v4.700h4.700M4 13a8 8 0 0 0 14.300 4l1.700-1.700M20 20v-4.700h-4.700"/></svg>' + (synced ? 'Synced' : window.DGU3.CAL != null ? 'Sync again' : 'Sync your guitar') + '</button>'); synced = false;
+  if (onMic() && s.id === 'part') { const e = document.createElement('p'); e.className = 'just hpq'; e.textContent = QUIET; $('qs').querySelector('.back,.go,.ends') ? $('qs').querySelector('.opts').after(e) : $('qs').append(e); }
   if (s.id === 'part' && !nomicNow) { $('qs').querySelector('h2').insertAdjacentHTML('afterend', '<div class="r7"><p class="t7">&nbsp;</p></div>'); { const y = $('qs').querySelector('.syncs'); if (y) $('qs').querySelector('.r7').append(y); } $('qs').querySelectorAll('.qo').forEach(b => b.insertAdjacentHTML('beforeend', '<span class="p7">&nbsp;</span>')); show7(); }
   if (s.id === 'part') { const n = addNext; addNext = -1; const q = n > 0 && $('qs').querySelectorAll('.qo')[n]; if (q) q.classList.add('nx'); }
   if (s.id === 'i') picked(); scrollTo(0, 0);
@@ -4036,6 +4040,8 @@ D.on.chord = light;
 // CJ Dec 27: "show a cumulative score that's changing with every chord that's being registered while the play alongs are going"
 let soFar = null; setInterval(() => { const s = playing() && !nomicNow && !$('tool').classList.contains('mem') ? D.so() : null, v = s ? s.v : null; if (v === soFar) return; soFar = v; $('run').innerHTML = v == null ? '' : `${v}<small>%</small>`; if (v != null) { $('run').style.color = scol(v); again($('run'), 'in'); } }, 120);
 const intro = (h, t, c) => { $('intro').innerHTML = `<b>${h}</b><span>${t}</span>`; $('intro').className = c || ''; $('tool').classList.add('wait'); $('intro').hidden = false; };
+// CJ Dec 29: "if they're using their phone or an external mic ... the sound of the play-along is going to come through the recording". No headphones (CJ: "then they can't hear their guitar"). Only for people who chose Mic, before anything with the band
+const QUIET = 'Keep the band quieter than your guitar, so the mic hears you.', onMic = () => !!stream && !nomicNow && kind === 'mic';
 const introEnd = () => { $('intro').hidden = true; $('intro').className = ''; $('tool').classList.remove('wait'); };
 function stop() { clearTimeout(introT); introEnd(); recall.stop(); D.stop(); note(''); $('pz').hidden = true; $('tool').classList.remove('sync', 'end'); }
 let same = false; // true = the same play-along again, false = another one of this section
@@ -4047,8 +4053,8 @@ function start(keepIt = true) {
   if (STEP === 4 && !rec()) return recall.start(); // one chord at a time, without the band
   // a three second intro says what to do while the track loads
   D.pairs = STEP === 3 && !rec() ? pairs() : null;
-  intro(rec() ? (P.sec !== 'triad' && !P.part && !window.DGU_DAILY ? 'Warm-up' : nomicNow ? 'Play-along' : 'Audition') : 'Practice', rec() ? `Strum each chord right when it changes.${STEP === 4 ? '<br>No diagrams this time.' : ''}` : 'Two chords, back and forth.<br>Strum right on beat 1.' + (nomicNow ? '' : '<br>' + FREELY), rec() ? 'rec' : '');
-  D.gate = new Promise(go => { introT = setTimeout(() => { go(); introT = setTimeout(() => { if (!playing()) { $('intro').className = 'load'; $('intro').innerHTML = `<span>${rec() ? 'Loading the band' : 'Get ready'}</span>`; } }, 60); }, 2900); });
+  intro(rec() ? (P.sec !== 'triad' && !P.part && !window.DGU_DAILY ? 'Warm-up' : nomicNow ? 'Play-along' : 'Audition') : 'Practice', (rec() ? `Strum each chord right when it changes.${STEP === 4 ? '<br>No diagrams this time.' : ''}` : 'Two chords, back and forth.<br>Strum right on beat 1.' + (nomicNow ? '' : '<br>' + FREELY)) + (onMic() ? `<br><em class="hp">${QUIET}</em>` : ''), rec() ? 'rec' : '');
+  D.gate = new Promise(go => { introT = setTimeout(() => { go(); introT = setTimeout(() => { if (!playing()) { $('intro').className = 'load'; $('intro').innerHTML = `<span>${rec() ? 'Loading the band' : 'Get ready'}</span>`; } }, 60); }, onMic() ? 4500 : 2900); });
   D.start(!nomicNow, same);
 }
 D.on.built = layout;
