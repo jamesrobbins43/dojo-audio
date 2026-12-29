@@ -21,7 +21,7 @@ html body{font-family:var(--font)!important}html body *{font-family:inherit!impo
 /* questions: small and quiet (CJ Dec 25: "small and not take up a lot of space on the screen, minimalist") */
 #qs{min-height:calc(100dvh/var(--zq,1));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:68px 20px 40px;text-align:center}
 #qs h2{font-size:24px;font-weight:600;line-height:1.2;margin:0 0 22px} /* CJ Dec 25: more space under the question */
-.just{margin:0;max-width:560px;font:19px/1.5 var(--body)!important;color:#d8d0c4;text-wrap:balance}.just span{display:block;text-wrap:balance}.just i{font-style:normal}#qs:has(.just){gap:16px;padding-top:56px;padding-bottom:12px}#qs:has(.just) .back{padding-top:4px;padding-bottom:4px}@media (max-width:600px){.just{font-size:16px!important}.just i{display:block}}
+.just{margin:0;max-width:560px;font:19px/1.5 var(--body)!important;color:#d8d0c4;text-wrap:balance}.just span{display:block;text-wrap:balance}.just i{font-style:normal}.just[hidden]{display:none}#qs:has(.just){gap:16px;padding-top:56px;padding-bottom:12px}#qs:has(.just) .back{padding-top:4px;padding-bottom:4px}@media (max-width:600px){.just{font-size:16px!important}.just i{display:block}}
 .opts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:720px}
 .qo{background:none;border:0;border-radius:12px;padding:14px 16px 11px;min-width:104px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:10px;transition:background .15s}
 /* CJ Dec 25: "a subtle background to show two distinct sections, not an outline": every choice is its own soft panel, all the same color; only the one under the pointer is lighter */
@@ -3790,6 +3790,11 @@ let fxOff = false; try { fxOff = sessionStorage.getItem('dgu-fx') === 'off'; } c
 STEPS.push({ id: 'fx', q: 'Turn off reverb, delay, and modulation', cls: 'fx', when: () => !nomicNow && !fxOff, opts: () => [['off', "They're off", '', PEDALS]] }); // CJ Dec 26: the last thing before the tool, once the input is connected
 { const at = id => STEPS.findIndex(s => s.id === id), p = STEPS.splice(at('part'), 1)[0], md = STEPS[at('mode')], aud = () => A.mode === 'record'; p.when = aud; delete md.when; md.q = () => nomicNow ? 'Practice or Play-along?' : 'Practice or Audition?'; STEPS.splice(at('mode') + 1, 0, p,
   { id: 'min', q: 'How long do you want to practice?', cls: 'mins', when: () => !aud(), opts: () => MINS.map(m => [m, minTxt(m), '', PIE(m)]) }); }
+// CJ Dec 29 ("Wording and fewer screens"): the very first time on a device, Step 1 skips "Practice or Audition?" and "How long?": Practice, 2 minutes. From the second time on both are asked
+let first = false; try { first = STEP === 1 && !localStorage.getItem(LS + '-min' + STEP); } catch (e) {}
+if (first) { P.mode = 'practice'; STEPS.forEach(s => { if (s.id === 'mode' || s.id === 'min') { const w = s.when; s.when = () => !first && w(); } }); }
+// CJ Dec 29: say that the browser will ask, until it has allowed the microphone (can't be read: say it)
+let asks = true; const allowed = () => granted().then(g => { asks = !g; const e = $('qs').querySelector('.allow'); if (e) e.hidden = g; }); allowed();
 let at = 0, nomicNow = false, swap = false; // swap = only the key changes, from the Audition results
 const live = () => STEPS.filter(s => !s.when || s.when()), val = v => typeof v === 'function' ? v() : v;
 // CJ Dec 27: the Audition results offer "Change key": pick one and the Audition starts again in that key, everything else stays
@@ -3838,8 +3843,10 @@ function draw() {
     ${s.id === 'i' ? `<div class="ends"><button type="button" class="back">‹ Back</button><button type="button" class="go">Next</button><button type="button" class="nxs all">All chords</button></div>` : ''}
     ${mine ? `<div class="ends"><button type="button" class="back">‹ Back</button><button type="button" class="nxs allk">${allKeys ? 'My keys' : 'All keys'}</button></div>` : ''}
     ${s.id === 'mode' && !nomicNow ? '<p class="just"><span><i>Practice is just for you.</i> <i>Mess up as much as you want.</i></span> <span>Only Audition scores go to your dashboard.</span></p>' : ''}
+    ${s.id === 'mic' && !which && !micMsg ? `<p class="just allow"${asks ? '' : ' hidden'}>Your browser will ask to use your microphone. Click Allow.</p>` : ''}
     ${s.id === 'mic' && micMsg ? `<p class="msg" role="alert">${micMsg}</p>` : ''}
     ${at && s.id !== 'i' && !mine ? '<button type="button" class="back">‹ Back</button>' : ''}`;
+  if (s.id === 'mic') allowed();
   if (stream && !nomicNow && !which && (s.id === 'sec' || s.id === 'mode' || s.id === 'part')) $('qs').insertAdjacentHTML('beforeend', '<button type="button" class="syncs"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.300-4L4 8.700M4 4v4.700h4.700M4 13a8 8 0 0 0 14.300 4l1.700-1.700M20 20v-4.700h-4.700"/></svg>' + (synced ? 'Synced' : window.DGU3.CAL != null ? 'Sync again' : 'Sync your guitar') + '</button>'); synced = false;
   if (s.id === 'part' && !nomicNow) { $('qs').querySelector('h2').insertAdjacentHTML('afterend', '<div class="r7"><p class="t7">&nbsp;</p></div>'); { const y = $('qs').querySelector('.syncs'); if (y) $('qs').querySelector('.r7').append(y); } $('qs').querySelectorAll('.qo').forEach(b => b.insertAdjacentHTML('beforeend', '<span class="p7">&nbsp;</span>')); show7(); }
   if (s.id === 'part') { const n = addNext; addNext = -1; const q = n > 0 && $('qs').querySelectorAll('.qo')[n]; if (q) q.classList.add('nx'); }
@@ -3894,7 +3901,7 @@ function finish() {
   const x = live().findIndex(s => s.id === 'fx'); if (x >= 0) { at = x; return draw(); }
   if (hand) return drawHand();
   try { sessionStorage.removeItem(LS); } catch (e) {}
-  seen = true; P.mode = A.mode || 'practice'; home = P.i; remember(); $('qs').hidden = true; $('tool').hidden = false; start(false);
+  seen = true; first = false; P.mode = A.mode || 'practice'; home = P.i; remember(); $('qs').hidden = true; $('tool').hidden = false; start(false);
   setTimeout(() => { if (tapAc && $('qs').hidden) tapAc.suspend(); }, 400);
 }
 
