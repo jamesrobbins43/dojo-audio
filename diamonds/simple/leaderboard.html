@@ -129,7 +129,9 @@ async function start(){const a=live&&live.aud;if(!a||(F&&!$('#full').classList.c
 function close(){shut();draw();$('#play').scrollIntoView({block:'nearest'});const b=$('#play [data-start]');if(b)b.focus({preventScroll:true})}
 const dev=()=>{let d=get('dgu-board-dev','');if(!d){d=Math.random().toString(36).slice(2)+Date.now().toString(36);put('dgu-board-dev',d)}return d};
 const nick=()=>get('dgu-board-name','')||(who&&who.name&&who.name!=='Test Student'?String(who.name).slice(0,20):''); // the intake form's nickname is the name posted on the site
-const post=(p,b)=>fetch(API+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json()),wait=ms=>new Promise(r=>setTimeout(r,ms));
+// testers' made-up students (id claude-…, CJ Dec 29): a finished audition shows its result, but nothing is sent, so they are never on the live board
+const FAKE=!!who&&/^claude-/.test(who.id);
+const post=(p,b)=>FAKE?Promise.resolve(p==='/score'?{ok:true,rank:99,best:b.score,score:b.score,newBest:false}:{ok:true}):fetch(API+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json()),wait=ms=>new Promise(r=>setTimeout(r,ms));
 const say=(h,p,bad)=>{RES.innerHTML=`<h2>${h}</h2>${p?`<p${bad?' class="bad"':''}>${p}</p>`:''}<button type="button" class="lk" data-look>See my score</button>`;RES.hidden=false;full(false);window.scrollTo(0,0)};
 async function done(score,aud){const f=F,ep=++takes,t0=Date.now(),back=g=>{if(F!==f||ep!==takes)return;land=()=>{land=null;clearTimeout(auto);g()};if(asked===ep)return land();if(stay!==ep)auto=setTimeout(land,Math.max(0,LOOK-(Date.now()-t0)))};const board=/:triads$/.test(aud)?'triads':'open',day=aud.split(':')[0],name=nick(),bk='dgu-aud-best:'+aud,had=parseInt(get(bk,''),10);let j;
   try{j=await post('/score',{name,loc:get('dgu-board-loc',''),dev:dev(),score,aud})}catch(e){return back(()=>say('Your score could not be sent','Check your internet, then play another take.',true))}
