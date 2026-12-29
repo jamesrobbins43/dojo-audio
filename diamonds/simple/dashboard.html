@@ -77,6 +77,9 @@ table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}th
 @media(max-width:420px){#play div{gap:6px}#play a{font-size:18px}#play small{font-size:14px}}
 .lkd{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:52px;min-height:44px;padding:8px 14px;border-radius:12px;background:#181818;font-size:19px;font-weight:600;color:#9a9186;text-decoration:none}.lkd:hover{background:#2e2e2e;color:var(--fg)}
 .more{margin:34px 0 0;padding:30px 24px;border-radius:18px;background:var(--card);text-align:center}.more h2{margin:0}.more .lkd{background:#2a2a2a;color:var(--soft)}.more .lkd:hover{background:#383838}.more .go{margin-top:26px}
+/* CJ Dec 29: "When Brandon Grotesque font is this small, it has to be the body font. It's too hard to read." skin() at the end of the script marks everything under 24px */
+[data-dgub][data-dgub]{font-family:"DGU Digits","DGU Accidentals",avenir-next-lt-pro,"Avenir Next",Avenir,"Nunito Sans",sans-serif!important}
+#tabs:has(:nth-child(5)) button{padding-left:8px;padding-right:8px}#tabs:has(:nth-child(5)){gap:5px}@media(max-width:480px){#tabs:has(:nth-child(5)) .lg{display:none}}
 /* CJ Dec 28: the Videos tab */
 .vids{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:30px 26px}.vids.one{max-width:820px;margin:0 auto}.vids article{min-width:0;background:var(--card);border-radius:18px;overflow:hidden}.vids h2{margin:0;padding:18px 22px 22px;font-size:22px;line-height:1.3;text-align:center;overflow-wrap:anywhere}
 .vid{position:relative;aspect-ratio:16/9;background:#070707}.vid>*{position:absolute;inset:0;display:block;width:100%;height:100%;border:0;border-radius:0;padding:0;background:none}.vid img{width:100%;height:100%;object-fit:cover}.vid i{position:absolute;left:50%;top:50%;display:grid;place-items:center;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;background:var(--brand);box-shadow:0 6px 24px rgba(0,0,0,.5)}.vid i svg{width:38px;height:38px;fill:#001218}.vid button:hover i,.vid a:hover i{background:#5fdcfc}
@@ -671,12 +674,12 @@ html:has(.dgi:not(.in-all)),body:has(.dgi:not(.in-all)){background:#212121!impor
   // el = what is lit, side = where the words go if there is room
   const STEPS = [
     { el: '.dia', side: 'right', h: 'This is your diamond', t: 'It shows your score in four skills: Pitch, Speed, Timing, and Memory. The higher your scores, the more of the diamond turns blue. Click a skill to practice it.', grow: true },
-    { el: '.dg>.p1', side: 'right', h: 'Pitch', t: 'Step 1. How in tune and clean each chord sounds.' },
-    { el: '.dg>.p2', side: 'right', h: 'Speed', t: 'Step 2. How fast you can find a chord and play it.' },
-    { el: '.dg>.p3', side: 'right', h: 'Timing', t: 'Step 3. How well you change chords right on the beat, playing along with a band.' },
-    { el: '.dg>.p4', side: 'left', h: 'Memory', t: 'Step 4. How well you play along with no chord diagrams to look at.' },
-    { el: '#tabs [data-view=growth]', side: 'below', h: 'Growth', t: 'This is the page you\u2019re on. After your first auditions, it also shows how far you\u2019ve come since day one, and your scores in every key, down to every single chord.' },
-    { el: '#tabs [data-view=chords]', side: 'below', h: 'Chords', t: 'Every chord diagram, in all 12 keys. Click one to see it up close.' },
+    { el: '.dg>.p1', side: 'right', h: 'Pitch Score', t: 'How clean and in tune your chords are.' },
+    { el: '.dg>.p2', side: 'right', h: 'Speed Score', t: 'How fast you can play each chord.' },
+    { el: '.dg>.p3', side: 'right', h: 'Timing Score', t: 'How well you change chords on the beat.' },
+    { el: '.dg>.p4', side: 'left', h: 'Memory Score', t: 'How well you play without chord diagrams.' },
+    { el: '#tabs [data-view=growth]', side: 'below', h: 'Growth', t: 'See how much you\u2019ve improved since day one. After your first audition, your scores for each key and chord show up here.' },
+    { el: '#tabs [data-view=chords]', side: 'below', h: 'Chord Library', t: 'Every chord diagram, in all 12 keys. Click one to see it up close.' },
     { el: '#tabs [data-view=videos]', side: 'below', h: 'Videos', t: 'Video lessons to help you along the way.' },
     { el: '#tabs [data-view=notes]', side: 'below', h: 'Notes', t: 'Your practice journal. Write down what you worked on and what to come back to.' },
     { el: '#tabs [data-view=coach]', side: 'below', h: 'Coaching', t: 'Weekly coaching with CJ. Send a clip of your playing and find out what to do next.' },
@@ -1001,7 +1004,7 @@ function abClick(b){const k=b.dataset.ab,o=b.dataset.o,on=b.getAttribute('aria-p
 function draw(){
   noWhy();
   closeCoach();if(V.view==='coach'&&!COACH||V.view==='chords'&&!CHORDS||V.view==='profile'&&!profOn()||V.view==='videos'&&!vidOn())V.view='growth';
-  $('#app').innerHTML=S?`<header class="top"><h1>${LOGO}<span>Diamonds Dashboard</span></h1><nav id="tabs" aria-label="Dashboard">${[['growth','Growth'],...(CHORDS?[['chords','Chords']]:[]),...(vidOn()?[['videos','Videos']]:[]),...(JOURNAL?[['notes','Notes']]:[]),...(COACH?[['coach','Coaching']]:[]),...(profOn()?[['profile','Profile']]:[])].filter((x,i,a)=>a.length>1).map(([k,t])=>`<button data-view="${k}" aria-pressed="${k===V.view}">${t}</button>`).join('')}</nav>${BOARDS?`<a class="cup" href="${BOARDS}" target="_top" aria-label="Leaderboards" data-tip="Leaderboards">${CUP}</a>`:''}</header>${err?`<p id="err">${err}</p>`:''}<div>${({growth,notes,profile,videos:vids,chords:()=>'<div id="chords"></div>',coach:()=>'<div id="coach"></div>'})[V.view]()}</div>`
+  $('#app').innerHTML=S?`<header class="top"><h1>${LOGO}<span>Diamonds Dashboard</span></h1><nav id="tabs" aria-label="Dashboard">${[['growth','Growth'],...(CHORDS?[['chords','<span class="lg">Chord </span>Library']]:[]),...(vidOn()?[['videos','Videos']]:[]),...(JOURNAL?[['notes','Notes']]:[]),...(COACH?[['coach','Coaching']]:[]),...(profOn()?[['profile','Profile']]:[])].filter((x,i,a)=>a.length>1).map(([k,t])=>`<button data-view="${k}" aria-pressed="${k===V.view}">${t}</button>`).join('')}</nav>${BOARDS?`<a class="cup" href="${BOARDS}" target="_top" aria-label="Leaderboards" data-tip="Leaderboards">${CUP}</a>`:''}</header>${err?`<p id="err">${err}</p>`:''}<div>${({growth,notes,profile,videos:vids,chords:()=>'<div id="chords"></div>',coach:()=>'<div id="coach"></div>'})[V.view]()}</div>`
     :`<div id="in">${LOGO}<h1 style="margin:0">Diamonds Dashboard</h1><p>Use The Diamonds Test as a student. Your scores are saved as you play.</p><button class="go" data-in>Test Student</button></div>`;
   foot();showPlace();if(S&&V.view==='coach')openCoach();if(S&&V.view==='chords')dguChords.open($('#chords'),{key:V.gk||(PF?PF.keys[0]:'')})}
 // the step they played last is blue; a new student starts with Step 1
@@ -1050,12 +1053,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
   const y=window.scrollY,tb=b.closest('.keys'),y0=tb&&tb.getBoundingClientRect().top,sel=tb?`.kb[aria-label="${b.getAttribute('aria-label')}"]`:Object.entries(d).map(([k,v])=>`[data-${k}="${v}"]`).join('');draw();const t2=tb&&document.querySelector('.keys');window.scrollTo(0,d.view?0:t2?window.scrollY+t2.getBoundingClientRect().top-y0:y);const f=sel&&document.querySelector(sel);if(f)f.focus({preventScroll:true})});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!busy&&!ask&&!form&&!(window.dguTour&&dguTour.on())&&V.view!=='notes'&&V.view!=='coach'&&V.view!=='chords'&&V.view!=='profile'&&V.view!=='videos')load()});
 window.addEventListener('pageshow',e=>{if(e.persisted&&!form&&!(window.dguTour&&dguTour.on()))load()});
-// CJ Dec 27: "The row shouldn't move when something is clicked." The website's own font code gives small text its body font (data-dgub) about 0.3 s after every redraw, so the words changed width twice. This marks new text the same way before it is drawn; the rule is copied from that code ("small" in the site's Code Injection) and does nothing without it.
-const NAMES=/^(m|\d+|maj|min|dim|aug|sus|add|[A-G][\u266d\u266f#b]?(m|maj|min|dim|aug|sus|add|\d|\/[A-G])*[\u266d\u266f#b]?)$/;
-function skin(e){if(e.nodeType===3)e=e.parentElement;if(!e||e.nodeType!==1)return;[e,...e.querySelectorAll('*')].forEach(x=>{if(/svg/.test(x.namespaceURI)||/^(SCRIPT|STYLE|OPTION|TITLE|NOSCRIPT|IFRAME|LINK|META)$/.test(x.tagName)||x.hasAttribute('data-dgub'))return;
-  const t=(/^(SELECT|INPUT|TEXTAREA)$/.test(x.tagName)?'field':[...x.childNodes].filter(n=>n.nodeType===3).map(n=>n.data).join('')).trim();if(!t||!/[a-z]/.test(t)||NAMES.test(t)||x.isContentEditable||x.closest('h1,h2,h3,h4,h5,h6'))return;
-  const c=getComputedStyle(x),s=parseFloat(c.fontSize),w=parseInt(c.fontWeight,10)||400;if(c.textTransform==='uppercase'||s<8||s>(w>=600?17.5:t.split(' ').length>3?26:19.5)||!/^("DGU \w+", ?)*"?brandon/.test(c.fontFamily))return;x.setAttribute('data-dgub','1')})}
-new MutationObserver(m=>{if(document.querySelector('style[data-dguf]'))m.forEach(r=>r.addedNodes.forEach(skin))}).observe(document.body,{childList:true,subtree:true});
+// CJ Dec 29: everything under 24px gets the body font; only bigger headings, scores and chord names keep the heading font. A small sign inside a bigger one (the % of a score, the m of a chord) keeps the font of the bigger one.
+// It is marked before it is drawn, with the same mark (data-dgub) as the website's own font code. That code marks small text about 0.3 s later, so words changed width after every click (CJ Dec 27: "The row shouldn't move when something is clicked.").
+const says=x=>[...x.childNodes].some(n=>n.nodeType===3&&n.data.trim());
+function skin(e){if(e.nodeType===3)e=e.parentElement;if(!e||e.nodeType!==1)return;[e,...e.querySelectorAll('*')].forEach(x=>{if(/svg/.test(x.namespaceURI)||/^(SCRIPT|STYLE|OPTION|TITLE|NOSCRIPT|IFRAME|LINK|META)$/.test(x.tagName)||x.hasAttribute('data-dgub')||!says(x)&&!/^(SELECT|INPUT|TEXTAREA)$/.test(x.tagName))return;
+  let p=x,s=0;for(;;){const c=getComputedStyle(p);s=Math.max(s,parseFloat(c.fontSize));if(c.display!=='inline'||!p.parentElement||!says(p.parentElement))break;p=p.parentElement}if(s<24)x.setAttribute('data-dgub','1')})}
+new MutationObserver(m=>m.forEach(r=>r.addedNodes.forEach(skin))).observe(document.body,{childList:true,subtree:true});
 load();
 // CJ Dec 26: no site header on the dashboard. The site page's loader hides it for data-dgu-full and refits the frame on resize.
 try{if(parent!==window&&parent.document.documentElement.hasAttribute('data-dgu-tool')){parent.document.documentElement.setAttribute('data-dgu-full','');parent.dispatchEvent(new Event('resize'))}}catch(e){}
