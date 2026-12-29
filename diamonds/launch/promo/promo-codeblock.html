@@ -277,7 +277,8 @@ html:has(#dgu-ds),body:has(#dgu-ds){background:#000!important}
         ks=all('.dk rect',db),kt=all('.dk text',db),
         /* where the G button is, in the pointer's own drawing: the keys are a separate picture and sit lower on phones */
         keyG=function(){var b=ks[1].getBoundingClientRect(),m=pt.ownerSVGElement.getScreenCTM().inverse();return {x:m.a*(b.left+b.width*.62)+m.e,y:m.d*(b.top+b.height*.66)+m.f}},
-        show=function(k,A,B){var s=mix(A.s,B.s,k),g=mix(A.g,B.g,k),v=s.map(Math.round),o=Math.round((s[0]+s[1]+s[2]+s[3])/4),p=[[193,284-1.06*s[0]],[193+1.06*s[1],284],[193,284+1.06*s[2]],[193-1.06*s[3],284]];
+        /* the four sides change one after the other: Pitch, Speed, Timing, Memory (CJ Dec 29) */
+        show=function(k0,A,B){var k=soft(k0),s=A.s.map(function(v,i){return v+(B.s[i]-v)*soft(Math.min(1,Math.max(0,k0*1.9-[.6,.3,0,.9][i])))}),g=mix(A.g,B.g,k),v=s.map(Math.round),o=Math.round((s[0]+s[1]+s[2]+s[3])/4),p=[[193,284-1.06*s[0]],[193+1.06*s[1],284],[193,284+1.06*s[2]],[193-1.06*s[3],284]];
           q('.dv').setAttribute('d','M'+p.join('L')+'Z');dp.forEach(function(c,i){c.setAttribute('cx',p[i][0]);c.setAttribute('cy',p[i][1]);c.setAttribute('fill',hue(v[i]))});
           sc2.forEach(function(t,i){var n=i<4?v[i]:o;t.firstChild.textContent=n;t.setAttribute('fill',hue(n))});
           q('.gl').setAttribute('d','M'+g.map(function(n,i){return (448+35*i)+' '+gy(n)}).join('L'));gp.forEach(function(c,i){c.setAttribute('cy',gy(g[i]))});
@@ -287,14 +288,14 @@ html:has(#dgu-ds),body:has(#dgu-ds){background:#000!important}
       run(220,620,function(k){move(1,1-.2*Math.sin(Math.PI*k))});               /* press */
       run(420,700,ring);
       run(260,720,function(k){var e=soft(k);pill.setAttribute('x',231.5+(311-231.5)*e);pill.setAttribute('width',82-31*e);tO.setAttribute('fill',e>.5?'#a9a69e':'#04161d');tT.setAttribute('fill',e>.5?'#04161d':'#a9a69e')});
-      run(1100,820,function(k){show(soft(k),A,B)});
+      run(1700,820,function(k){show(k,A,B)});
       /* then one key: the pointer clicks G and every score climbs (CJ Dec 28 1:13) */
       var G;run(650,2750,function(k){G=keyG();var e=soft(k);aim(340+(G.x-340)*e,78+(G.y-78)*e)});
       run(220,3420,function(k){aim(G.x,G.y,1-.2*Math.sin(Math.PI*k))});
       run(420,3500,function(k){rip.setAttribute('cx',G.x);rip.setAttribute('cy',G.y);ring(k)});
       setTimeout(function(){ks[0].setAttribute('fill','#1f1f1f');kt[0].setAttribute('fill','#d6d2c8');ks[1].setAttribute('fill','#18cefb');kt[1].setAttribute('fill','#04161d')},3520);
-      run(1500,3650,function(k){show(soft(k),B,C)});
-      run(300,5400,function(k){if(k)pt.setAttribute('opacity',1-k)})},.92,1)})();
+      run(1700,3650,function(k){show(k,B,C)});
+      run(300,5450,function(k){if(k)pt.setAttribute('opacity',1-k)})},.92,1)})();
   /* the growth line draws itself from day one to today */
   (function(){var g=document.querySelector('#dgu-ds .gr svg');if(!g)return;
     var ln=g.querySelector('.ln'),end=g.querySelector('.end'),num=g.querySelector('.to'),len=ln.getTotalLength();
