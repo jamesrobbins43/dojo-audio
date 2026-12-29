@@ -973,10 +973,13 @@ function refCheck(r, x, sr, v) {
   const sl = []; for (let i = 0; i < S.length; i++) for (let j = i + 1; j < S.length; j++) { const dx = xo(S[j]) - xo(S[i]); if (Math.abs(dx) > 0.2) sl.push((d(S[j]) - d(S[i])) / dx); }
   const slope = Math.max(-6, Math.min(6, sl.length ? med(sl) : 0)), b = med(S.map(s => d(s) - slope * xo(s)));
   const dd = s => (lv[s].l - lv[s].e) - (ref[s][1] - ref[s][0]), md = med(S.map(dd));
+  const rise = s => { let N = 1; while (N < sr * .3) N <<= 1; const p = NQ.ring(x, sr).peakIdx, k = NQ.mf(v[s]) * N / sr, w = Math.max(2, k * (Math.pow(2, 40 / 1200) - 1)); let top = -300;
+    for (const t of [.15, .3, .45, .6]) { const at = p + Math.round(sr * t); if (at + N > x.length) break; const sp = NQ.spectrum(x, at, N); for (let i = Math.max(1, Math.floor(k - w)); i <= Math.ceil(k + w); i++) top = Math.max(top, sp[i]); } return Math.max(0, top - lv[s].e); };
   S.forEach(s => {
     const q = r.strings[s]; if (!q) return;
     const dev = d(s) - b - slope * xo(s), dec = dd(s) - md;
     q.dev = dev; q.dec = dec;
+    if (q.shared && dev <= -15 && dev + rise(s) > -15) return; // two strings on the same tone beat: silent at the start, loud a moment later. A string that doesn't ring never comes up
     if (dev <= (q.shared ? -15 : -18)) { q.present = false; q.shared = false; q.refMiss = true; }
     else if (q.present && (dev <= -12 || (dec <= -24 && dev <= -8))) { q.half = true; q.shared = false; }
   });
