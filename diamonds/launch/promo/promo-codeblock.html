@@ -466,7 +466,7 @@ window.addEventListener('dguwalk',show);show()})();</script><!-- end play button
 /* LAUNCH SWITCH: false = the page says "Coming Thursday"; FREE and Diamonds Only are closed, the two DOJO plans can be bought (CJ Dec 27). Set to true at the opening. */
 (function(){/* /diamonds#pricing opens right on the plans */
 if(/^#(pricing|plans)$/.test(location.hash)){var toPlans=function(){var p=document.getElementById('dgu-ds-get');if(p)p.scrollIntoView()};addEventListener('load',function(){toPlans();setTimeout(toPlans,600)});if(document.readyState==='complete')setTimeout(toPlans,300)}
-var OPEN=false,D=document.getElementById('dgu-ds');
+var OPEN=true,D=document.getElementById('dgu-ds');
 D.querySelector('.gs.st a').addEventListener('click',function(e){e.preventDefault();document.getElementById('dgu-ds-get').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
 var gs=D.querySelector('.gs:not(.st)');gs.hidden=!OPEN;gs.querySelector('a').addEventListener('click',function(e){e.preventDefault();document.getElementById('dgu-ds-get').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
 if(OPEN)D.querySelectorAll('.opens').forEach(function(x){x.remove()});
