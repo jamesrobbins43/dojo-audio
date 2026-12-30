@@ -1388,13 +1388,13 @@ function block(d) {
   const rms = Math.sqrt(s / d.length), sr = ac.sampleRate, low = H.prev.length ? Math.min(...H.prev) : rms;
   H.rms = rms; pulse(rms); H.prev.push(rms); if (H.prev.length > 2) H.prev.shift();
   const duo = STEP === 1 && P.mode === 'record'; // Audition: after a wrong chord the next strum may come while the first still rings, so its bright attack counts
-  const hi = duo || H.one || false ? highs(d) : 0, hiLow = H.hi.length ? Math.min(...H.hi) : hi; H.hi.push(hi); if (H.hi.length > 2) H.hi.shift();
+  const hi = duo || STEP === 2 || H.one || false ? highs(d) : 0, hiLow = H.hi.length ? Math.min(...H.hi) : hi; H.hi.push(hi); if (H.hi.length > 2) H.hi.shift();
   if (H.cal < 6) { H.floor = H.cal ? Math.min(H.floor, rms) : rms; H.cal++; keepPre(d); return; }
-  const again2 = duo && bad + (H.rec ? 1 : 0) > 0 && hi > hiLow * 2.2, base = again2 ? low * .5 : low, hit = rms > Math.max(H.floor * 6, 0.004) && (rms > low * 1.8 || (rms > low * (duo ? .85 : 1.03) && (H.one ? hi > hiLow * 1.7 : duo ? (bad || (H.rec && H.sure && H.len > sr * .8)) && hi > hiLow * 2.2 : false && !H.rec && hi > hiLow * 3))), t = H.len / sr, long = H.one ? PLONG : H.max || LONG, short = H.one ? PSHORT : duo ? .8 : SHORT; // two strums in a row, not too far apart, both count
+  const again2 = duo && bad + (H.rec ? 1 : 0) > 0 && hi > hiLow * 2.2, base = again2 ? low * .5 : low, hit = rms > Math.max(H.floor * 6, 0.004) && (rms > low * 1.8 || (rms > low * (duo ? .85 : 1.03) && (H.one ? hi > hiLow * 1.7 : duo ? (bad || (H.rec && H.sure && H.len > sr * .8)) && hi > hiLow * 2.2 : false && !H.rec && hi > hiLow * 3)) || (STEP === 2 && (H.rec && !H.br ? rms > low * .8 && hi > hiLow * 3 : (rms > low * 1.35 && hi > hiLow * 1.3) || (rms > low * .6 && hi > hiLow * 1.6)))), t = H.len / sr, long = H.one ? PLONG : H.max || LONG, short = H.one ? PSHORT : duo ? .8 : SHORT; // two strums in a row, not too far apart, both count
   if (!H.on) { H.rec = null; H.live = false; }
   else if (H.rec) {
     H.top = Math.max(H.top, rms);
-    if (hit && t > .13 && H.was < limit() && added(rms) > 2 * H.was) begin(d, base); // only a touch so far, and here comes the real pick
+    if (hit && t > .13 && ((H.was < limit() && added(rms) > 2 * H.was) || (STEP === 2 && H.br && t < .45 && added(rms) > 1.5 * H.was))) begin(d, base); // only a touch so far, and here comes the real pick
     else if (hit && t > short) { done(); begin(d, base); }
     else if (hit && t > (H.one ? 9 : .45)) begin(d, base); // strummed again too soon: listen to the newer one
     else { H.rec.push(d); H.len += d.length; if (H.len >= sr * long) done(); }
@@ -1424,11 +1424,11 @@ function tooSoft() { // true: let it go by
     if (H.one || STEP === 2) say(m); else askStrum(m); }
   return true;
 }
-function begin(d, low) { H.base = low; H.top = H.rms; H.was = added(H.top); H.gave = H.faint = false; H.at = performance.now() - 1000 * d.length / ac.sampleRate; H.old = H.one ? H.past.slice(0, -1) : null; H.rec = H.pre.concat([d]); H.len = H.rec.reduce((a, b) => a + b.length, 0); H.sure = false; H.n = 0; H.hum = []; H.peak = 0; H.last = d; }
+function begin(d, low) { H.base = low; H.br = H.rms <= low * 1.8; H.top = H.rms; H.was = added(H.top); H.gave = H.faint = false; H.at = performance.now() - 1000 * d.length / ac.sampleRate; H.old = H.one ? H.past.slice(0, -1) : null; H.rec = H.pre.concat([d]); H.len = H.rec.reduce((a, b) => a + b.length, 0); H.sure = false; H.n = 0; H.hum = []; H.peak = 0; H.last = d; }
 /* CJ Dec 25: nothing on the chord moves until it really is a strum. A tap dies away at once, noise has no pitch, hum repeats exactly at 60 or 50 times a second.
    Takes about a tenth of a second. What isn't a strum is not counted or scored either. */
 function sureStrum(d, rms, sr) {
-  H.peak = Math.max(H.peak, rms); const a = H.last; H.last = d; if (H.n++ < 2 || rms < H.peak * .35) return;
+  H.peak = Math.max(H.peak, rms); const a = H.last; H.last = d; if (H.n++ < (STEP === 2 && H.base > .012 ? 1 : 2) || rms < H.peak * .35) return;
   const N = 8, y = [], r = sr / N; for (const b of [a, d]) for (let i = 0; i + N <= b.length; i += N) { let s = 0; for (let k = 0; k < N; k++) s += b[i + k]; y.push(s / N); }
   const m = y.reduce((p, v) => p + v, 0) / y.length, same = l => { let p = 0, q = 1e-12, w = 1e-12; for (let i = l; i < y.length; i++) { const u = y[i] - m, v = y[i - l] - m; p += u * v; q += u * u; w += v * v; } return p / Math.sqrt(q * w); };
   if ([60, 50].some(h => Math.max(same(Math.floor(r / h)), same(Math.ceil(r / h))) > .95)) { // like hum, but a low B flat is close to that too: hum also keeps exactly the same level
@@ -1445,11 +1445,15 @@ function done() { const x = new Float32Array(H.len); let o = 0; H.rec.forEach(b 
    and their sound sits in a few clear tones instead of being spread out. Real takes: drop at most 6 dB, tones .69 and up; string noise: drop 14 dB and more, or tones .42 and under. */
 function rang(x, sr, pick) {
   const n = Math.round(sr * .03), rms = (a, l) => { let s = 0; for (let i = a; i < a + l; i++) s += x[i] * x[i]; return Math.sqrt(s / l); };
-  let pk = 0, at = 0; for (let i = 0; i + n < Math.min(x.length, sr * .5); i += n >> 1) { const v = rms(i, n); if (v > pk) { pk = v; at = i; } }
+  let pk = 0, at = 0; for (let i = STEP === 2 ? 4096 : 0; i + n < Math.min(x.length, sr * .5); i += n >> 1) { const v = rms(i, n); if (v > pk) { pk = v; at = i; } }
   const N = 8192 * (sr > 60000 ? 2 : 1), a = at + Math.round(sr * (pick ? .12 : .28)), b = at + Math.round(sr * .25), l = Math.round(sr * .2); if (Math.max(a + N, pick ? 0 : b + l) > x.length) return true; // too short to tell
-  if (!pick && rms(b, l) < pk * .2) return false; // -14 dB: it died at once
+  if (!pick && rms(b, l) < pk * .2) { if (STEP !== 2) return false; // -14 dB: it died at once
+    return tonal(x, at + Math.round(sr * .03), N / 2, sr, true); }
+  return tonal(x, a, N, sr);
+}
+function tonal(x, a, N, sr, short) { // notes, not just a scratch or a thump
   const S = NQ.spectrum(x, a, N), e = []; for (let k = Math.floor(70 * N / sr); k <= 1500 * N / sr; k++) e.push(Math.pow(10, S[k] / 10));
-  const all = e.reduce((p, v) => p + v, 0); let tones = 0;
+  const all = e.reduce((p, v) => p + v, 0); let tones = 0; if (short && e.slice(Math.ceil(80 * N / sr)).reduce((p, v) => p + v, 0) < all * .15) return false; // a hand landing on the strings is nearly all below 150 Hz
   for (let q = 0; q < 8; q++) { const m = e.indexOf(Math.max(...e)); for (let i = Math.max(0, m - 2); i <= Math.min(e.length - 1, m + 2); i++) { tones += e[i]; e[i] = 0; } }
   return tones > all * .55;
 }
@@ -1653,7 +1657,7 @@ function up() { // the chord shows and the clock starts
 }
 function strummed(x, sr) {
   if (!R || R.t0 == null) return; const t = (H.at - R.t0) / 1000, g = grade(x, sr); if (!g) return; if (!g.wrong) learn(); // a bump: the clock just runs on
-  if (t < .15) return say('Too early. Strum it again'); // nobody reacts that fast: it started before the chord showed
+  if (t < .15) return H.br ? 0 : say('Too early. Strum it again'); // nobody reacts that fast: it started before the chord showed
   const m = g.r.m, note = m && m.note && !m.note.open ? m.note : null;
   if (!m || m.wrong || note || m.ringing * 2 < m.of) { // one muted string still counts; a wrong chord or fret has to be fixed
     if (note) setMarks({ [note.s]: 'bad' });
