@@ -1513,6 +1513,22 @@ function optional(r, x, sr) {
 const thumbs = () => CUR.pair ? [] : fingersOf(CUR).map((f, s) => f === 'T' ? s : -1).filter(s => s >= 0);
 /* CJ Dec 28: "on the inversion, if someone doesn't hit that 7th note in the 5/7, don't reduce scoring as much for that missed note": 5 points (Claude's number, the same in every step). In the G shape it is the thumb note: 3 */
 const bass7 = () => P.sec === 'anchor' && P.i === 7 && !thumbs().length ? [played()[0]] : [], gentle = () => thumbs().concat(bass7()), LESS = s => thumbs().includes(s) ? .97 : .95;
+/* CJ Dec 30 2026 about a play-along: "i think pitch needs to be a hair tighter ... had some really sour chords and still got a 93". Speed had the same gap: a string that only doubles a lower one (in G: the open G, B and High E),
+   and a string that lands beside mains hum (a sharp G string near 100 or 200 Hz), was never checked for tuning. Now its own overtones tell, where no other string is as loud: two of them must agree. The method comes from tighter.py (Steps 3 + 4).
+   pl = the strings to check -> [cents], 5 cents of grace because overtones read a little sharp. Step 1 doesn't need it: there every string is picked by itself */
+function hiddenTune(x, sr, r, pl) {
+  const V = voicing(); let N = 1; while (N < sr * .6) N <<= 1; const k = NQ.peaks(NQ.spectrum(x, Math.min(r.ring.peakIdx + Math.round(sr * .05), Math.max(0, x.length - N)), N), sr, N, 65, 3200, 45);
+  const L = k.list.filter(p => !(p.d < k.max - 14 && [50, 60].some(b => { const n = Math.round(p.f / b); return n <= 6 && Math.abs(p.f - n * b) < .3; }))); // real hum sits right on its frequency
+  return pl.map(s => { const m = V[s], f = NQ.mf(m), twin = V.some((w, t) => w === m && t !== s && !(r.strings[t].cents != null && !r.strings[t].shared && pl.includes(t))), G = [];
+    for (let h = 1; h <= 5 && f * h < 3100; h++) {
+      let o = 99; V.forEach((w, t) => { if (w == null || t === s || w === m) return; const g = f * h / NQ.mf(w), q = Math.round(g); if (q >= 1 && Math.abs(1200 * Math.log2(g / q)) < 60) o = Math.min(o, q / h); }); if (o < 1.3) continue; // another string is as loud here
+      const l = L.filter(a => Math.abs(NQ.cents(a.f, f * h)) < 48).sort((a, b) => b.d - a.d); if (!l.length || l[0].d < k.max - 34) continue;
+      l.filter((a, i) => twin ? a.d > l[0].d - 12 : !i).forEach(a => G.push([h, NQ.cents(a.f, f * h)])); }
+    let best = null; G.forEach(([, c]) => { const near = G.filter(g => Math.abs(g[1] - c) < 6), n = new Set(near.map(g => g[0])).size; if (n < 2) return; const v = near.map(g => g[1]).sort((a, b) => a - b)[near.length >> 1]; if (!best || (twin ? Math.abs(v) > Math.abs(best[1]) : n > best[0] || (n === best[0] && Math.abs(v) < Math.abs(best[1])))) best = [n, v]; });
+    if (!best) return null;
+    if (V.some((w, t) => w != null && w < m && r.strings[t] && !r.strings[t].shared && r.strings[t].cents != null && Math.abs(r.strings[t].cents) > 5 && Math.abs(r.strings[t].cents - best[1]) < 6)) return null; // the lower string is off, and that is what sounds here: it counts once
+    return best[1]; }).filter(c => c != null).map(c => Math.sign(c) * Math.max(0, Math.abs(c) - 5));
+}
 function grade(x, sr) {
   if (!rang(x, sr)) return null;
   const r = analyze(x, sr), T0 = gentle().filter(s => r.strings[s] && !r.strings[s].off && ![-2, -1, 1, 2].some(k => higher(x, sr, r.strings[s].f * Math.pow(2, k / 12), -22)) && // another low note there = a wrong note, not a missed one
@@ -1542,7 +1558,8 @@ function grade(x, sr) {
   const right = off.filter(s => !bad.includes(s) && !reach.includes(s)), bz = r.noise == null ? 0 : Math.max(0, Math.min(1, (r.noise + 20) / 28)) * (P.mode === 'practice' ? 7.5 : 15);
   // a string on an overtone of an added note: never worse than the other strings, its own tuning counts whenever the note isn't played
   const added = s => may.on.some(o => o[0] === s && o[2]), rest = right.filter(s => !added(s)).map(s => Math.abs(q(s).cents)), usualOff = rest.length ? rest.reduce((a, b) => a + b, 0) / rest.length : 0, beside = s => { const c = q(s).cents; return added(s) ? Math.sign(c) * Math.min(Math.abs(c), usualOff) : c; };
-  const tc = right.map(beside).concat(bent.filter(s => !bad.includes(s)).map(() => 0), alone(pl, s => !off.includes(s) && !bad.includes(s) && !reach.includes(s))), T = tc.length ? tuneOf(tc) : 100 - bz;
+  const tc = right.map(beside).concat(bent.filter(s => !bad.includes(s)).map(() => 0), alone(pl, s => !off.includes(s) && !bad.includes(s) && !reach.includes(s))), hid = STEP === 2 ? hiddenTune(x, sr, r, pl.filter(s => q(s) && q(s).present && q(s).shared && !bad.includes(s) && !reach.includes(s) && !may.on.some(o => o[0] === s && Math.abs(o[1]) > 4))) : [],
+    T = tc.length ? (hid.length ? Math.min(tuneOf(tc), tuneOf(tc.concat(hid))) : tuneOf(tc)) : hid.length ? tuneOf(hid) : 100 - bz;
   const nf = Math.pow(.7, bad.length) * Math.pow(.85, extra.length) * Math.pow(.92, half.length) * reach.reduce((a, s) => a * LESS(s), 1), O = wrong ? 30 : Math.max(10, clamp((PW * T + (1 - PW) * (100 - bz)) * nf));
   return { r, may, reach, off, sure, bz, bad, half, extra, wrong, tc, nf, O, parts: [clamp(100 * nf), clamp(T), clamp(100 - bz)] };
 }
