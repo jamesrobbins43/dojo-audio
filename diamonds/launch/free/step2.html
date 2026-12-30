@@ -394,7 +394,7 @@ html body :is(#step a,.kc i,.ksh,.kk){font-family:var(--body)!important}
 <script>/* DIAMONDS: walkthrough videos (CJ Dec 29 2026: "a row of walkthrough videos just like i have rows of videos on the DGU home page"; "Also add a small Demo button for the Dashboard, and Steps 1-4").
    The SAME file goes into the dashboard and Steps 1-4. What there is to see comes from ONE list, so a new video needs no change to any page:
    dojo-audio, branch claude/diamonds-videos, diamonds/videos/list.json: [{"page":"pitch","title":"...","src":"https://...","pic":"https://..."}], in the order of the row.
-   src = .mp4, YouTube or Vimeo. page = the page whose Demo button plays it (dashboard, pitch, speed, timing, memory); none = only in the row. No src = not shown anywhere.
+   src = .mp4, YouTube or Vimeo. page = the page whose Demo button plays it (dashboard, pitch, speed, timing, memory; also intro, interface, leaderboard for other places); none = only in the row. No src = not shown anywhere.
    No list, no connection or no video for a page = no row, no button.
    dguWalk.row(el) puts the row in el (the same row each time, so a video in it survives a redraw); dguWalk.demo(page,el) puts the button in el; dguWalk.busy() = a video is playing. */
 (function(){
@@ -418,7 +418,7 @@ html body :is(#step a,.kc i,.ksh,.kk){font-family:var(--body)!important}
   function player(v){var y=yt(v.src),m=/^https:\/\/(?:www\.|player\.)?vimeo\.com\/(?:video\/)?(\d+)(?:\/(\w+)|\?(?:.*&)?h=(\w+))?/.exec(v.src),e;
     if(y||m){e=mk('iframe');e.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';e.allowFullscreen=true;e.referrerPolicy='strict-origin-when-cross-origin';e.src=y?'https://www.youtube-nocookie.com/embed/'+y+'?autoplay=1&rel=0&playsinline=1':'https://player.vimeo.com/video/'+m[1]+'?autoplay=1'+(m[2]||m[3]?'&h='+(m[2]||m[3]):'')}
     else{e=mk('video');e.controls=e.autoplay=e.playsInline=true;e.preload='auto';if(v.pic)e.poster=v.pic;var alt=v.alt;e.onerror=function(){if(alt){e.src=alt;alt='';e.play().catch(function(){})}};e.src=v.src}
-    e.title=v.title;return e}
+    e.setAttribute('aria-label',v.title);return e}
   function stop(){if(!row)return;row.querySelectorAll('.wk-c').forEach(function(c){if(c._b){var m=c.querySelector('video');if(m)m.pause();c.replaceChildren(c._b);c._b=null}})} // one at a time
   function card(v){var c=mk('div','wk-c'),b=mk('button'),y=yt(v.src),p=v.pic||(y?'https://i.ytimg.com/vi/'+y+'/maxresdefault.jpg':'');b.type='button';b.setAttribute('aria-label','Watch '+v.title);
     if(p){var g=mk('img');g.alt='';g.loading='lazy';g.src=p;g.onerror=function(){g.remove();name()};b.append(g)}else name();
@@ -437,9 +437,11 @@ html body :is(#step a,.kc i,.ksh,.kk){font-family:var(--body)!important}
   var todo={};
   function draw(){if(todo.row)paintRow(todo.row);if(todo.demo)paintDemo(todo.demo[0],todo.demo[1])}
   window.dguWalk={row:function(el){todo.row=el;paintRow(el)},demo:function(p,el){if(!el){el=here||(here=document.body.appendChild(mk('div','wk-fix')))}todo.demo=[p,el];paintDemo(p,el)},
-    busy:function(){if(box)return true;if(!row||!row.isConnected)return false;var m=row.querySelector('video');return m?!m.paused&&!m.ended:!!row.querySelector('iframe')},stop:stop};
+    busy:function(){if(box)return true;if(!row||!row.isConnected)return false;var m=row.querySelector('video');return m?!m.paused&&!m.ended:!!row.querySelector('iframe')},stop:stop,
+    // Dec 30: list() = every video there is; play(page) opens that page's video in the pop-up (false = there is none yet); window gets the event 'dguwalk' once the list is in
+    list:function(){return all.slice()},play:function(p){var v=all.find(function(x){return x.page===p});if(v)open(v);return !!v}};
   var s=mk('style');s.textContent=CSS;document.head.append(s);
-  fetch(LIST).then(function(r){return r.ok?r.json():[]}).then(function(l){all=(Array.isArray(l)?l:[]).filter(function(v){return v&&v.title&&safe(v.src)}).map(function(v){return {page:v.page||'',title:String(v.title),src:safe(v.src),alt:safe(v.alt),pic:safe(v.pic)}});draw()}).catch(function(){});
+  fetch(LIST).then(function(r){return r.ok?r.json():[]}).then(function(l){all=(Array.isArray(l)?l:[]).filter(function(v){return v&&v.title&&safe(v.src)}).map(function(v){return {page:v.page||'',title:String(v.title),src:safe(v.src),alt:safe(v.alt),pic:safe(v.pic)}});draw();window.dispatchEvent(new Event('dguwalk'))}).catch(function(){});
 })();
 </script><script>dguWalk.demo('speed')</script><script>
 (() => {
