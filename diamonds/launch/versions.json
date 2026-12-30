@@ -1,9 +1,9 @@
 {
  "dashboard": "diamonds-dashboard 23eb633ed",
- "step1": "diamonds-live 47f27e386",
- "step2": "diamonds-live 47f27e386",
- "step3": "diamonds-play-along ffc875c8f",
- "step4": "diamonds-play-along ffc875c8f",
+ "step1": "diamonds-live a5ede0527",
+ "step2": "diamonds-live a5ede0527",
+ "step3": "diamonds-play-along e9650ab91",
+ "step4": "diamonds-play-along e9650ab91",
  "leaderboard": "diamonds-leaderboards da55269db",
  "daily": "diamonds-leaderboards da55269db"
 }

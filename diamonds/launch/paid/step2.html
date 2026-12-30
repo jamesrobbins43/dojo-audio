@@ -228,6 +228,15 @@ html body{font-family:var(--font)!important}html body *{font-family:inherit!impo
 @media (max-width:600px){#tnr{gap:7px;padding:11px 8px}#tool:has(#fin[hidden]) #tnr{display:none}#tnp:not(.au){grid-column:1;grid-row:1;position:absolute;right:15px;top:200px;display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:0;border-radius:12px;padding:8px 9px;font:600 14px/1 var(--body)!important;color:#b9afa3}#tnp svg{width:20px;height:20px}#tool:has(#row:not([hidden])) #tnp{top:292px}#tool:has(#three:not([hidden])) #tnp{top:302px}}
 @media (max-width:345px){#tnr span{display:none}#tnp:not(.au){right:3px;font-size:13px!important}}
 .back.tq{display:inline-flex;align-items:center;gap:8px}
+/* CJ Dec 30, 1:01 PM ET, over the bar of all steps: "Make the Diamond a little smaller, make the Step and number a little more compact smaller, and the background is too bright behind the tabs, and Give the Demo button a subtle periodic pulse and make it a little smaller" */
+@media (min-width:601px){#step .dash svg{width:25px;height:28.6px}#step .dash{margin:-10px 13px -10px -52px}/* as wide as its negative margin */#step a:not(.dash){font-size:12px;padding:7px 13px 6px}#step b{font-size:14px;margin-left:3px}#step small{margin-left:3px}}
+@media (min-width:377px) and (max-width:600px){#step .dash svg{width:21px;height:24px}#step .dash{margin:-4px 7px -4px -42px}}@media (max-width:376px){#step .dash svg{width:20px;height:22.5px}}
+@media (max-width:600px){html body #step a:not(.dash){font-size:11.5px}}
+#bg::before{content:"";position:absolute;z-index:1;left:0;right:0;top:0;height:150px;background:linear-gradient(rgba(6,6,6,.86) 0,rgba(6,6,6,.82) 34%,rgba(6,6,6,.6) 56%,rgba(6,6,6,.28) 78%,transparent)}
+.wk-fix .wk-d{position:relative;min-height:34px;padding:0 13px;gap:7px;font-size:14px!important;animation:wkpulse 6s ease-out 2s infinite}.wk-fix .wk-d svg{width:9px;height:10.5px}.wk-fix .wk-d::after{content:"";position:absolute;inset:-6px}/* still easy to hit with a thumb */.wk-fix .wk-d:hover,.wk-fix .wk-d:focus-visible{animation:none}
+@media (min-width:1200px){body .wk-fix{top:18px}}/* level with the names */
+@keyframes wkpulse{0%{box-shadow:0 0 0 0 rgba(24,206,251,.36);transform:none}5%{transform:scale(1.035)}20%{box-shadow:0 0 0 11px rgba(24,206,251,0);transform:none}100%{box-shadow:0 0 0 0 rgba(24,206,251,0)}}
+@media (prefers-reduced-motion:reduce){.wk-fix .wk-d{animation:none}}
 /* the Demo button (walk.js) sits bottom right on phones; in a low window it covered Tuner, All chords or a key there, so it shows on the first question only (the one without Back) */
 @media (max-width:1199px) and (max-height:700px){body:has(#qs .back) .wk-fix{display:none}}
 /* one line of chords */
