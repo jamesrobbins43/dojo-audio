@@ -296,7 +296,7 @@ html body{font-family:var(--font)!important}html body *{font-family:inherit!impo
 /* CJ Dec 27: the key beside the interface icon; on phones a row of its own */
 #tool:is(.sync,.fromq) .keyis{visibility:hidden}
 @media (max-width:600px){#tool .top .keyis{display:flex!important}#tool:not(.mem):has(#fin[hidden]) .top{row-gap:6px}}
-#tool:has(#nums[aria-pressed=true]) .keyis{visibility:hidden} /* Numbers: the big key is there already, until "Removing key" */
+#tool:not(.drill):has(#nums[aria-pressed=true]) .keyis{visibility:hidden} /* Numbers: the big key is there already, until "Removing key" */
 /* CJ Dec 29: "When Brandon Grotesque font is this small, it has to be the body font. It's too hard to read when it's this small." Small words and numbers use the body font; headings, chord names, key letters, the chord diagrams and the beat counts keep their look */
 html body :is(#step a,#qs .opts:not(.keys,.chords) .qo b,#qs .slide .now b,#qs .same b,.lab i,.num,.kc i,.ksh,.kk,#name .two i,.p7,#left,#fin .no,#fin .tm,#fin .pp b,#fin .qx b,#pop h3){font-family:var(--body)!important}
 @media (max-width:360px){#qs:has(.t7) .plays .qo:first-child b{font-size:13.500px}#qs:has(.t7) .plays .qo:first-child .p7{gap:2px}}
@@ -338,6 +338,16 @@ html body :is(#step a,#qs .opts:not(.keys,.chords) .qo b,#qs .slide .now b,#qs .
 #bg i{transition:filter .4s}body:has(#tool:not([hidden])):has(#fin[hidden]) #bg i{filter:brightness(.65)}
 @media (min-width:601px){#fin .line .no{font-size:20px}}
 #qs .kq{margin:-8px 0 -6px;font:500 17px/1.3 var(--body)!important;color:#cfc7bc}
+/* the chords of Step 3 Practice, checked off one by one */
+.kc.drl>span{position:relative}.kc.drl .ck{position:absolute;left:50%;top:-13px;width:17px;height:13px;transform:translateX(-50%);fill:none;stroke:var(--brand);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;animation:ckin .35s ease both}@keyframes ckin{from{opacity:0;transform:translateX(-50%) scale(.4)}}
+#tool .top .kc.drl .ok:not(.on) :is(i,b){color:#e9e2d6}
+@media (min-width:601px){#tool:has(#fin[hidden]) .top .kc.drl{gap:6px}#tool.drill:has(#fin[hidden]) .top{padding-bottom:62px}}/* room for the check marks */
+@media (max-width:600px){#tool.drill:not(.mem):has(#fin[hidden]) .top{row-gap:19px}}
+@media (max-width:600px){#tool:has(#fin[hidden]) .top .kc.drl.many{gap:1px}#tool:has(#fin[hidden]) .top .kc.drl.many>span{min-width:0;padding-left:4px;padding-right:4px}#tool:has(#fin[hidden]) .top .kc.drl.many b{font-size:14px}#tool:has(#fin[hidden]) .top .kc.drl.many i{font-size:14px}}
+@media (min-width:350px) and (max-width:600px){#tool:has(#fin[hidden]) .top .kc.drl.many b{font-size:15px}#tool:has(#fin[hidden]) .top .kc.drl.many i{font-size:15px}}@media (min-width:385px) and (max-width:600px){#tool:has(#fin[hidden]) .top .kc.drl.many{gap:4px}#tool:has(#fin[hidden]) .top .kc.drl.many b{font-size:16.5px}#tool:has(#fin[hidden]) .top .kc.drl.many i{font-size:16px}}
+@media (max-width:349px){#tool:has(#fin[hidden]) .top .kc.drl.many>span{padding-left:2px;padding-right:2px}#tool:has(#fin[hidden]) .top .kc.drl.many b{font-size:12.5px}}
+@media (prefers-reduced-motion:reduce){.kc.drl .ck{animation:none}}
+@media (min-width:601px) and (max-height:560px){#tool.drill.wait:has(#fin[hidden]) .top{padding-bottom:49px}} /* a small window: the start screen needs the room, no checks there yet */
 
 #bg{position:fixed;inset:0;z-index:0;background:#111;overflow:hidden}#bg i{position:absolute;inset:0;background-position:50% 50%;background-size:cover}
 /* CJ: the center must never be bright, high in contrast or busy: behind the tool the photo is blurred and darker, the outside stays sharp */
@@ -710,7 +720,7 @@ function drawPair(it,qt){ // CJ Dec 29: "don't have the numbers in one place. Pu
   const pr=it.pr, B=it.beat, q=Math.max(0,qt-PLAY_OFFSET), beatN=Math.floor(q/B), bar=Math.floor(beatN/4), bib=beatN%4, n=pr.bars.length, i=Math.min(bar-1,n), end=i>=n;
   setBar(qt/audEnd(it)); const key=`d${bar}|${end?0:bib}`; if(key===lastKey) return; lastKey=key;
   $('chart').classList.remove('off'); setStatus(''); if(DGU3.on.chord) DGU3.on.chord(i<0?null:end||i%2===0?'1':pr.bars[i][0].n);
-  const side=i<0?-1:end?0:i%2, L=Math.min(Math.max(0,i-i%2),n-2), isNew=i<0||(!end&&i%(pr.round||8)===0), swap=side===0&&isNew&&i>0&&bib===0; // the next chord on the right shows a bar before it is played
+  const side=(DGU3.on.drill&&DGU3.on.drill(i,end),i<0)?-1:end?0:i%2, L=Math.min(Math.max(0,i-i%2),n-2), isNew=i<0||(!end&&i%(pr.round||8)===0), swap=side===0&&isNew&&i>0&&bib===0; // the next chord on the right shows a bar before it is played
   const col=(s,c)=>{ const on=side===s, nm=lab(settings.useNums?c:LN(c)), dg=rpaDg?rpaDg(s,0,c):null, t=rpaTag&&!end&&i>=0?rpaTag(0,on?i:i-1,0):null;
     return `<div class="pc${on?' on':''}${s&&end?' fadeout':''}${s&&swap?' fadein':''}">${t?`<span class="tag ${t.cls}">${t.txt}</span>`:''}<div class="pn">${on&&bib===0?hitCh(nm,q-beatN*B):nm}</div><div class="pb">${(end?s?[]:[0]:[0,1,2,3]).map(k=>`<span style="left:calc(50% + ${k}*var(--col,300px)/4)" class="${on&&k===(end?0:bib)?'now':'gh'}${k?'':' cc'}">${k+1}</span>`).join('')}</div>${dg?`<span class="dg">${dg}</span>`:''}</div>`; };
   $('main').innerHTML=`<div class="pair">${col(0,'1')}${col(1,pr.bars[L+1][0].n)}</div>`;
@@ -4070,7 +4080,7 @@ function pairs() { // which chords come up: new ones first, then the ones with t
 }
 function pairLayout() {
   const k = +getComputedStyle(document.documentElement).getPropertyValue('--zt') || 1; host.style.zoom = 1 / k; host.style.setProperty('--k', k);
-  const r = host.getBoundingClientRect(), W = r.width, nums = D.nums ? 62 * k : 0, H = r.height - barRoom(k), low = r.height < 420 * k, cgap = 0, dgap = 16 * k, band = Math.round((low ? 54 : 70) * k + cgap), col = Math.min((W - 28 * k) / (W < 560 ? 2.2 : 2.08), 330 * k), names = [...new Set(D.pr.bars.map(b => b[0].n))];
+  const r = host.getBoundingClientRect(), W = r.width, nums = 0, H = r.height - barRoom(k), low = r.height < 420 * k, cgap = 0, dgap = 16 * k, band = Math.round((low ? 54 : 70) * k + cgap), col = Math.min((W - 28 * k) / (W < 560 ? 2.2 : 2.08), 330 * k), names = [...new Set(D.pr.bars.map(b => b[0].n))];
   const tall = Math.max(...names.map(n => { const m = /viewBox="\S+ \S+ (\S+) (\S+)"/.exec(D.dg(n) || ''); return m ? m[2] / m[1] : 1.2; })), fs = Math.min(62 * k, col * .27, H * .16), ch = (W < 560 || low ? 25 : 34) * k, dw = Math.min(col * (W < 560 ? .88 : .66), 190 * k, (H - nums - band - fs * 1.4 - ch - dgap - 18 * k) / tall), used = fs * 1.4 + ch + dw * tall + dgap + 6 * k, top = Math.max(band, (H - nums - used) / 2);
   for (const [n, v] of Object.entries({ top, fs, dw, dh: dw * tall, band, cgap, dgap, ch, col, sh: dw / 4 - col * .375 })) host.style.setProperty('--' + n, v.toFixed(1) + 'px'); D.redraw(); onBar();
 }
@@ -4091,14 +4101,23 @@ const bandOnly = s => !!s && !!s.ear && s.ear[0] > 165 && s.ear[1] / (s.ear[0] -
 function buttons() {
   document.querySelectorAll('#tog [data-m]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === P.mode))); $('tog').hidden = nomicNow;
   $('ico').innerHTML = PIC.box(28) + `<span class="tip">${esc(nomicNow ? 'No interface' : devName())}</span>`; $('ico').classList.toggle('off', nomicNow);
-  $('hear').hidden = rec(); $('hear').setAttribute('aria-pressed', String(D.demo)); $('next').hidden = true; $('nums').setAttribute('aria-pressed', String(D.nums)); wrap3.classList.toggle('nums', D.nums);
+  $('hear').hidden = rec(); $('hear').setAttribute('aria-pressed', String(D.demo)); $('next').hidden = true; $('nums').setAttribute('aria-pressed', String(D.nums)); wrap3.classList.toggle('nums', D.nums && !drilling()); $('tool').classList.toggle('drill', drilling());
   const mem1 = STEP === 4 && !rec(), p = mem1 ? recall.off() : !!(D.S && D.S.paused && !D.counting); $('pause').hidden = !!window.DGU_DAILY; $('pz').hidden = !p || D.counting; if (p) $('pz').innerHTML = PAUSED; $('pause').innerHTML = p ? '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M7.500 4.8v14.400l12-7.200z"/></svg>' : '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4.200" height="14" rx="1.200"/><rect x="13.800" y="5" width="4.200" height="14" rx="1.200"/></svg>'; $('pause').setAttribute('aria-label', p ? 'Resume' : 'Pause'); $('pause').classList.toggle('on', p); capo();
 }
 const PAUSED = `<b>Paused</b><span>${matchMedia('(hover:none)').matches ? 'Tap to keep going' : 'Press the space bar to keep going'}</span>`; // CJ Dec 27: Space pauses Practice and Audition. The day's audition on the leaderboards page is played in one go (window.DGU_DAILY)
 D.on.resumed = () => buttons();
 // CJ Dec 27: the whole key, very small, beside the interface icon (keyLine in ui.js, as in Steps 1 and 2); the chord that is playing is lit. A triad has two names; only the one being played is lit
 let lit3 = ''; function light(n) { const id = [n, P.key, P.sec, P.inv].join(); if (id === lit3) return; lit3 = id; let c = null; if (n) { const l = listFor(P.sec); if (P.sec === 'triad') { const m = { '1/3': '1', '5/7': '5' }[n] || n, i = PAIRN.findIndex(p => p.includes(m)); c = i < 0 ? null : { pair: [l[i].pair[PAIRN[i].indexOf(m)]] }; } else c = l[NUMS.indexOf(n)]; } keyLine(c); }
-D.on.chord = light;
+D.on.chord = n => { if (!drilling()) light(n); };
+/* CJ Dec 29, 10:05 PM ET: "And somehow have like the list of chords. So after it's been done, it can get checked off." The two chords of Step 3 Practice: the list on top holds exactly the chords of this round, in the order of the key.
+   A chord is checked once its two times are over; the 1 chord, which is in every pair, together with the last one. With Numbers on the list stays (the big key line of the play-alongs is not shown then) */
+const drilling = () => STEP === 3 && !rec();
+let drill3 = ''; D.on.drill = (i, end) => { // i = the bar being played, -1 = before the first
+  const pr = D.pairs; if (!pr || !drilling()) return; const n = pr.bars.length, all = NUMS.concat('1/3', '5/7').filter((x, k, a) => a.indexOf(x) === k && pr.bars.some(b => b[0].n === x)), at = end ? n : Math.max(0, i), done = new Set(); for (let g = 0; g + ROUND <= at; g += ROUND) done.add(pr.bars[g + 1][0].n);
+  if (all.every(x => x === '1' || done.has(x))) done.add('1'); const now = i < 0 || end ? '' : pr.bars[i][0].n, id = [P.key, P.sec, P.inv, now, all, [...done]].join('|'); if (id === drill3) return; drill3 = id; lit3 = ''; keyLine();
+  const sc = [0, 2, 4, 5, 7, 9, 11].map(x => tight(keyHTML(SND[(P.key + x) % 12]))), nm = x => x === '1/3' ? `${sc[0]}<small>/${sc[2]}</small>` : x === '5/7' ? `${sc[4]}<small>/${sc[6]}</small>` : sc[parseInt(x) - 1] + (/m/.test(x) ? '<small>m</small>' : '');
+  document.querySelectorAll('.top .kc').forEach(e => { e.classList.add('drl'); e.classList.toggle('many', all.length > 6); e.setAttribute('aria-label', 'Chords of this round. Done: ' + (all.filter(x => done.has(x)).join(', ') || 'none yet')); e.innerHTML = all.map(x => `<span class="${x === now ? 'on' : ''}${done.has(x) ? ' ok' : ''}" data-n="${x}">${done.has(x) ? '<svg class="ck" viewBox="0 0 16 12" aria-hidden="true"><path d="M2 6.5 6 10.5 14 1.8"/></svg>' : ''}<i>${x}</i><b>${nm(x)}</b></span>`).join(''); });
+};
 // CJ Dec 27: "show a cumulative score that's changing with every chord that's being registered while the play alongs are going"
 let soFar = null; setInterval(() => { const s = playing() && !nomicNow && !bandOnly(D.S) && !$('tool').classList.contains('mem') ? D.so() : null, v = s ? s.v : null; if (v === soFar) return; soFar = v; $('run').innerHTML = v == null ? '' : `${v}<small>%</small>`; if (v != null) { $('run').style.color = scol(v); again($('run'), 'in'); } }, 120);
 const intro = (h, t, c) => { $('intro').innerHTML = `<b>${h}</b><span>${t}</span>`; $('intro').className = c || ''; $('tool').classList.add('wait'); $('intro').hidden = false; };
@@ -4116,7 +4135,7 @@ function start(keepIt = true) {
   if (!nomicNow && D.CAL == null) return sync();
   if (STEP === 4 && !rec()) return recall.start(); // one chord at a time, without the band
   // a three second intro says what to do while the track loads
-  D.pairs = STEP === 3 && !rec() ? pairs() : null;
+  D.pairs = drilling() ? pairs() : null; drill3 = ''; D.on.drill(-1);
   intro(rec() ? (P.sec !== 'triad' && !P.part && !window.DGU_DAILY ? 'Warm-up' : nomicNow ? 'Play-along' : 'Audition') : 'Practice', (rec() ? `<strong>${ONCE}</strong>${STEP === 4 ? '<br>No diagrams this time.' : ''}` : `<strong>${ONCE}</strong><br>Two chords, back and forth.` + (nomicNow ? '' : '<br>' + FREELY)) + (onMic() ? `<br><em class="hp">${rec() ? QUIET : QUIET.replace('band', 'click')}</em>` : ''), rec() ? 'rec' : '');
   D.gate = new Promise(go => { introT = setTimeout(() => { go(); introT = setTimeout(() => { if (!playing()) { $('intro').className = 'load'; $('intro').innerHTML = `<span>${rec() ? 'Loading the band' : 'Get ready'}</span>`; } }, 60); }, onMic() ? 5200 : 3800); });
   D.start(!nomicNow, same);
