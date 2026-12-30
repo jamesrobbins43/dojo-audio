@@ -28,6 +28,7 @@ ol{list-style:none;margin:0;padding:0}
 li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:58px;padding:8px 14px 8px 10px;border-radius:12px}
 .rk{text-align:center;font-size:18px;font-weight:600;color:var(--muted)}.t1 .rk,.t2 .rk,.t3 .rk{color:var(--brand);font-size:22px;font-weight:700}
 .nm{font-size:18px;line-height:1.25;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nm small{display:block;font:15px/1.35 var(--body);color:var(--muted);overflow:hidden;text-overflow:ellipsis}.no{font-weight:500;color:var(--muted)}
+.eg .nm small{width:fit-content;margin-top:3px;padding:1px 9px;border:1px solid #6d6860;border-radius:999px;font-size:15px;color:var(--soft)}
 .sc{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}.sc small{font-size:.62em;font-weight:500}
 .me{background:rgba(24,206,251,.2)}li.new{animation:land 2.4s ease-out}@keyframes land{0%{box-shadow:0 0 0 3px var(--brand),0 0 44px rgba(24,206,251,.75)}100%{box-shadow:0 0 0 0 transparent,0 0 0 transparent}}.me .nm small{color:var(--soft)}.far{margin-top:12px}
 .empty{padding:44px 14px 54px;text-align:center;font:18px/1.55 var(--body);color:var(--soft);text-wrap:balance}
@@ -99,11 +100,18 @@ const KINDS=[['open','Open Chords'],['triads','Triads']],sw=(d,v,l,opts=KINDS)=>
 const NONE='Play an Audition in any step, and you\u2019re on this board.',monthName=m=>dt(m+'-01',{month:'long'});
 function row(b,x,me,far){const g=b==='growth',sub=x.name&&x.loc?esc(x.loc):'';
   return `<li data-r="${b}|${me?'me':[x.name,x.loc].map(esc).join('|')}" class="t${x.rank}${me?' me':''}${far?' far':''}"${me?' aria-current="true"':''}><span class="rk">${x.rank}</span><span class="nm">${me?(x.name?esc(x.name):'You'):x.name?esc(x.name):'<span class="no">Mystery player</span>'}${sub?`<small>${sub}</small>`:''}</span><span class="sc" style="color:${g?'var(--fg)':col(x.score)}">${g?'+'+x.score:x.score+'<small>%</small>'}</span></li>`}
-function board(b,ttl,d,q,none,on,extra){let body;
+// CJ Dec 29, 8:40 PM: made-up names and scores on every board until real students take the spots. EXAMPLES = false turns them all off.
+// Each one is marked "Example" and has no place number. They only fill the empty spots up to 10, the lowest leaves first, and they exist only on this screen: not on the server, in emails or on the dashboard.
+const EXAMPLES=true,EXN=['Captain Capo','Fret Falcon','Reverb Rabbit','Pedal Panda','Strum Dragon','Treble Tiger','Delay Duck','Twang Turtle','Chorus Moose','Riff Raccoon','Bridge Badger','Tempo Toad','Octave Otter','Fuzz Fox'],EXS={overall:[81,74,66,59,47,38,31,22,16,9],open:[84,79,68,61,55,43,36,27,19,12],triads:[76,69,62,51,44,35,28,20,13,8],growth:[27,22,18,15,12,9,7,5,3,2]};
+function fill(b,k,l){if(!EXAMPLES||V.ex||l.length>=10)return l;let z=[...(b==='day'?D.day:b)+k].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);const rnd=n=>(z=(z*1103515245+12345)>>>0,(z>>>8)%n),day=b==='day'&&(()=>{let v=80+rnd(9);return EXS.open.map((_,i)=>i?v-=2+rnd(6):v)})(),o=rnd(EXN.length),has=new Set(l.map(x=>(x.name||'').toLowerCase()));
+  const N=EXN.map((_,i)=>EXN[(i*5+o)%EXN.length]).filter(n=>!has.has(n.toLowerCase())),X=(day||EXS[k]).slice(0,10-l.length).map((score,i)=>({eg:1,name:N[i],score}));
+  return [...l,...X].map((x,i)=>[x,i]).sort((p,q)=>q[0].score-p[0].score||p[1]-q[1]).map(p=>p[0])}
+function eg(b,x){return `<li data-r="${b}|eg|${x.name}" class="eg"><span class="rk"></span><span class="nm">${x.name}<small>Example</small></span><span class="sc" style="color:${b==='growth'?'var(--fg)':col(x.score)}">${b==='growth'?'+'+x.score:x.score+'<small>%</small>'}</span></li>`}
+function board(b,ttl,d,q,none,on,extra){let body;const k=b==='day'?V.kind:b==='chords'?V.tk:b,L=D&&q?fill(b,k,q.list):[];
   if(!D)body=`<div class="empty">${err?'The leaderboard could not load. Check your connection and reload.':'Loading'}</div>`;
-  else if(!q||!q.list.length)body=`<div class="empty">${none}</div>`;
-  else{const m=q.me||b==='day'&&own();body=`<ol>${q.list.map(x=>row(b,x,m&&m.rank===x.rank)).join('')}</ol>${m&&m.rank>q.list.length?`<ol>${row(b,m,true,true)}</ol>`:''}`}
-  if(b==='overall')return `<section class="bd on${D&&q&&q.list.length>5?' two':''}" aria-label="Overall">${body}</section>`;
+  else if(!L.length)body=`<div class="empty">${none}</div>`;
+  else{const m=q.me||b==='day'&&own();body=`<ol>${L.map(x=>x.eg?eg(b,x):row(b,x,m&&m.rank===x.rank)).join('')}</ol>${m&&m.rank>q.list.length?`<ol>${row(b,m,true,true)}</ol>`:''}`}
+  if(b==='overall')return `<section class="bd on${L.length>5?' two':''}" aria-label="Overall">${body}</section>`;
   if(extra)return `<section class="bd${on?' on':''}"><div class="sub"><h3 class="ttl">${ttl}</h3>${extra===true?'':extra}<p class="d">${d}</p></div>${body}</section>`;
   return `<section class="bd${on?' on':''}">${ttl[0]==='<'?`<div class="ttl">${ttl}</div>`:`<h3 class="ttl">${ttl}</h3>`}<p class="d">${d}</p>${body}</section>`}
 // made-up names, only drawn on this screen and never sent anywhere, so CJ can see full boards before students join
@@ -179,7 +187,7 @@ function draw(){D=V.ex?example():live;
   $('#app').innerHTML=`<header class="top"><h1>Diamonds Leaderboards</h1><a class="dash" target="_top" href="/diamonds-dashboard-test" aria-label="Dashboard"><svg viewBox="-427.55 -490.09 855.09 980.19" aria-hidden="true"><path fill="#18CEFB" d="M-15.12 -479.19A20 20 0 0 1 15.12 -479.19L188.67 -278.74A20 20 0 0 1 188.67 -252.56L15.12 -52.11A20 20 0 0 1 -15.12 -52.11L-188.67 -252.56A20 20 0 0 1 -188.67 -278.74Z"/><path fill="#0F8FBC" d="M214.88 -213.54A20 20 0 0 1 245.12 -213.54L418.67 -13.09A20 20 0 0 1 418.67 13.09L245.12 213.54A20 20 0 0 1 214.88 213.54L41.33 13.09A20 20 0 0 1 41.33 -13.09Z"/><path fill="#0B6A92" d="M-15.12 52.11A20 20 0 0 1 15.12 52.11L188.67 252.56A20 20 0 0 1 188.67 278.74L15.12 479.19A20 20 0 0 1 -15.12 479.19L-188.67 278.74A20 20 0 0 1 -188.67 252.56Z"/><path fill="#13AEDB" d="M-245.12 -213.54A20 20 0 0 1 -214.88 -213.54L-41.33 -13.09A20 20 0 0 1 -41.33 13.09L-214.88 213.54A20 20 0 0 1 -245.12 213.54L-418.67 13.09A20 20 0 0 1 -418.67 -13.09Z"/></svg><span>Dashboard</span></a></header><div id="slot"></div>
   <section id="over"${D&&!D.overall?' hidden':''}><div class="hd"><h2>Overall Score</h2><p>Open Chords and Triads together, in every key you chose</p></div>${board('overall','','',D&&D.overall,NONE,true)}</section>
   <section id="aud"><div class="hd"><h2>Daily Audition</h2><p>${D?dt(D.day,{weekday:'long',month:'long',day:'numeric'}):'\u00a0'}</p></div>
-  <div class="boards">${board('day',sw('kind',V.kind,'Daily Audition'),'Today\u2019s Top 10',D&&D.daily[V.kind],'No auditions yet today. Be the first!',true)}<section id="play" aria-label="Today\u2019s audition"></section></div></section>
+  <div class="boards">${board('day',sw('kind',V.kind,'Daily Audition'),D&&!D.daily[V.kind].list.length?'No auditions yet today. Be the first!':'Today\u2019s Top 10',D&&D.daily[V.kind],'No auditions yet today. Be the first!',true)}<section id="play" aria-label="Today\u2019s audition"></section></div></section>
   <section id="tot"${D&&!D.open?' hidden':''}><div class="pick">${sw('t',V.t,'Which board',[['chords','This Month'],['growth','Growth']])}</div>
   <div class="boards">${board('chords',D?monthName(D.month)+' Top 10':'Top 10','This month\u2019s Auditions, all four steps',D&&D[V.tk],NONE,V.t==='chords',sw('tk',V.tk,'Top 10 of the month'))}${board('growth','Fastest Growth','Points your overall score went up in the last 30 days',D&&D.growth,'Raise your overall score, and your growth shows up here.',V.t==='growth',true)}</div></section>`;
   $('#slot').replaceWith(RES);idle();
