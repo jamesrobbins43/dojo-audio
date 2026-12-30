@@ -398,7 +398,7 @@ html body :is(#step a,.kc i,.ksh,.kk){font-family:var(--body)!important}
 </script><script>dguWalk.demo('pitch')</script><script>
 /* Tips for better chords (CJ Dec 30 2026, from CJ's PDF): the word "Tips" beside the Tuner on the score screen opens all of that step's tips, the one that fits the score first; the dashboard links to the same lists. Source: project file chord-tips/code/tips.js, pasted into Steps 1-4 and joined into the dashboard. */
 window.dguTips = (() => {
-  const LIVE = false; // CJ hasn't said yes yet: only the test pages show the tips. true = the paid and free course pages (window.DGU_LAUNCH) too
+  const LIVE = true; // CJ Dec 30, 6:58 PM: "Yes, put Tips live". false = hidden on the paid and free course pages (window.DGU_LAUNCH), shown on the test pages only
   if (window.DGU_LAUNCH && !LIVE) return { L: {}, open() {}, link: () => '', line() {}, pitch: () => '', speed: () => '', timing: () => '', memory: () => '' };
   const L = {
     1: { t: 'How to get better pitch', a: 'Tips for better pitch', i: '<path d="M22 7v19a10 10 0 0 0 20 0V7M32 36v21"/><path stroke="#18CEFB" d="M12 10c-3.500 5.500-3.500 13 0 18.500M52 10c3.500 5.500 3.500 13 0 18.500"/>', l: {
