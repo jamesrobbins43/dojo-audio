@@ -4,4 +4,4 @@
 
     {"page":"pitch","title":"Pitch","src":"https://cdn.jsdelivr.net/gh/jamesrobbins43/dojo-audio@<commit>/diamonds/videos/pitch.mp4","alt":"<the same file on raw.githubusercontent.com>","pic":"https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/claude/diamonds-videos/diamonds/videos/pitch.webp"}
 
-page = whose Demo button plays it: dashboard, pitch, speed, timing, memory. No page = only in the row. The order of the list is the order of the row. YouTube and Vimeo links work as src too.
+page = which play button plays it: intro, dashboard, pitch, speed, timing, memory, leaderboard (all on /diamonds; the middle five also as the Demo button in the tools), interface (only on the students dashboard). YouTube and Vimeo links work as src too.
