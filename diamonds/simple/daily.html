@@ -3844,6 +3844,12 @@ function drawReady() {
 }
 // a guitar neck with the capo on its fret: no strings or fingers to read off
 function CAPO(n) { const w = 34, W = 6 * w; return `<svg viewBox="0 0 ${W + 12} 92" width="${W + 12}" fill="none" aria-hidden="true"><rect x="6" y="14" width="${W}" height="50" rx="3" fill="#3a2f26"/><path d="M8 14v50" stroke="#e9e2d6" stroke-width="5"/>${[1, 2, 3, 4, 5, 6].map(f => `<path d="M${6 + f * w} 14v50" stroke="#8a8178" stroke-width="2"/><text x="${6 + f * w - w / 2}" y="85" text-anchor="middle" font-size="15" font-weight="${f === n ? 700 : 500}" fill="${f === n ? '#18CEFB' : '#8a8178'}">${f}</text>`).join('')}<rect x="${6 + n * w - w / 2 - 6}" y="6" width="12" height="66" rx="6" fill="#18CEFB"/></svg>`; }
+// CJ Dec 29 ("Wording and fewer screens"): the very first time on a device, Step 1 skips "Practice or Audition?" and "How long?": Practice, 2 minutes. From the second time on both are asked
+let first = false; try { first = STEP === 1 && !localStorage.getItem(LS + '-min' + STEP); } catch (e) {}
+if (first) { P.mode = 'practice'; STEPS.forEach(s => { if (s.id === 'mode' || s.id === 'min') { const w = s.when; s.when = () => !first && w(); } }); }
+// CJ Dec 29: say that the browser will ask, until it has allowed the microphone (can't be read: say it)
+let asks = true; const allowed = () => granted().then(g => { asks = !g; const e = $('qs').querySelector('.allow'); if (e) e.hidden = g; }); allowed();
+const SAME = false; // CJ Dec 29: "Remove the same as last time option in the settings for now on all of the tools": true brings it back
 let at = 0, nomicNow = false, swap = false; // swap = only the key changes, from the Audition results
 const live = () => STEPS.filter(s => !s.when || s.when()), val = v => typeof v === 'function' ? v() : v;
 // CJ Dec 27: the Audition results offer "Change key": pick one and the Audition starts again in that key, everything else stays
