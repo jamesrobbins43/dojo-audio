@@ -160,7 +160,7 @@ html body{font-family:var(--font)!important}html body *{font-family:inherit!impo
 @media (min-width:601px) and (max-height:600px){#fin ul{margin:3px 0}#fin ul.three:has(.pts){margin:3px 0}#tool:has(#fin:not([hidden])){padding-top:62px;padding-bottom:48px;gap:4px}#fin{gap:10px}#fin li{min-height:46px;padding:6px 14px}}
 /* the tuner */
 .tn{display:inline-flex;align-items:center;gap:8px}.tn[hidden]{display:none}#tuneB{margin-top:14px}#res:not(.on) #tuneB{visibility:hidden}@media (min-width:601px) and (max-width:800px){#how:has(+#tuneB:not([hidden])){display:none}#side #tuneB{margin-top:8px;padding:7px 16px}}
-#tune{position:absolute;inset:0;z-index:12;background:rgba(8,8,8,.86);display:grid;place-items:center;padding:64px 16px 20px}#tune[hidden]{display:none}
+#tune{zoom:var(--zt,1);position:fixed;inset:0;z-index:2;overflow:auto;background:rgba(8,8,8,.86);display:grid;place-items:center;padding:64px 16px 20px}#tune[hidden]{display:none}
 #tune .tb{width:min(440px,100%);background:#1c1c1c;border-radius:18px;padding:20px 26px 22px;text-align:center}#tune h3{margin:0;font-size:21px;font-weight:600}#tune p{margin:0;font:17px/1.35 var(--body)!important;color:#d8d0c4}
 #tuT{min-height:23px;margin-top:4px!important}#tuT:empty{display:none}#tuW{font:19px/1.3 var(--body)!important;min-height:25px;margin-top:12px}#tuW b{margin-right:.35em}
 .mt{position:relative;height:10px;border-radius:9px;background:#34302b;margin:20px 0 0}.mt .mid0{position:absolute;left:50%;top:-8px;width:3px;height:26px;margin-left:-1.5px;border-radius:3px;background:#8a8178}.mt b{position:absolute;top:50%;left:50%;width:24px;height:24px;margin:-12px;border-radius:50%;background:var(--warn);opacity:0;transition:left .15s linear}
@@ -169,6 +169,15 @@ html body{font-family:var(--font)!important}html body *{font-family:inherit!impo
 .sts .off em::before{content:'';display:block;width:8px;height:8px;margin-top:3px;border-radius:50%;background:var(--warn)}.sts .ok em::before{content:'';display:block;width:6px;height:11px;margin-top:-1px;border:solid var(--brand);border-width:0 2.6px 2.6px 0;transform:rotate(42deg)}.sts .on{background:#2b2b2b;color:var(--fg)}.sts .on u{background:var(--brand)}
 #tune .cp{margin:0 0 12px;font-size:15px!important}#tune .go{background:var(--brand);color:#001218;border:0;border-radius:999px;padding:10px 30px;font:600 16px var(--body)!important}
 @media (max-height:600px){#tune{padding-top:56px;padding-bottom:10px}#tune .tb{padding:12px 24px 14px}.sts u{height:44px}.mt{margin-top:14px}.sts{margin:8px 0 10px}}
+/* the Tuner button (CJ Dec 29) */
+#tnr{position:absolute;z-index:2;left:18px;bottom:62px;display:flex;align-items:center;gap:10px;background:none;border:0;border-radius:12px;padding:11px 12px;font:600 14.5px var(--body)!important;color:#978e82;transition:background .15s,color .15s}#tnr:hover{background:#1c1c1c;color:var(--fg)}
+#tool:has(#fin[hidden]) #tnr.au,#tool:has(.yay:not([hidden])) #tnr,#tool:has(#fin:not([hidden]) .tn) #tnr{display:none}#tool:has(#fin:not([hidden])) #tnr{left:auto;right:18px;bottom:22px}
+@media (max-width:720px){#tnr{left:4px;bottom:54px}#tool:has(#fin:not([hidden])) #tnr{right:4px;bottom:12px}}
+/* triads: their three small chords stand on the left, so there it is beside Settings */@media (min-width:601px){#tool:has(#fin[hidden]):has(#three:not([hidden])) #tnr{left:130px;bottom:22px}}@media (min-width:601px) and (max-width:720px){#tool:has(#fin[hidden]):has(#three:not([hidden])) #tnr{left:114px;bottom:12px}}
+#tnp{display:none}
+@media (max-width:600px){#tnr{gap:7px;padding:11px 8px}#tool:has(#fin[hidden]) #tnr{display:none}#tnp:not(.au){grid-column:1;grid-row:1;position:absolute;right:15px;top:200px;display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:0;border-radius:12px;padding:8px 9px;font:600 14px/1 var(--body)!important;color:#b9afa3}#tnp svg{width:20px;height:20px}#tool:has(#row:not([hidden])) #tnp{top:292px}#tool:has(#three:not([hidden])) #tnp{top:302px}}
+@media (max-width:345px){#tnr span{display:none}#tnp:not(.au){right:3px;font-size:13px!important}}
+.back.tq{display:inline-flex;align-items:center;gap:8px}
 /* one line of chords */
 #fin .line{list-style:none;margin:0 0 12px;padding:0}#fin .no{font-style:normal;font-size:14px;font-weight:600;color:var(--brand);line-height:1.2}#fin .tw{display:inline-block;text-align:center;margin:0 .4em}#fin .tw .no{display:block}
 #fin .sc{font-size:22px;font-weight:700;line-height:1.2}#fin .tm{font-size:17px;font-weight:500;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}#fin .pp{font:13px/1.25 var(--body)!important;color:#b3a99c}#fin .pp b{font-size:18px;font-weight:600;line-height:1.2}
@@ -225,7 +234,7 @@ html body :is(#step a,.kc i,.ksh,.kk){font-family:var(--body)!important}
 @media (min-width:1100px){#tool:not(:has(#fin[hidden])) .keyis{visibility:hidden}}
 @media (max-width:600px){#tool:not(:has(#fin[hidden])) .top .keyis{display:none!important}}
 /* CJ Dec 29: "The E shape label next to the key is confusing. It's putting another chord name next to the other ones": gray, "Triads: E Shape", clear of the chords; on phones two lines */
-.keyis .ksh{color:#a39a8e;font-weight:500;font-size:15px}.up .ksh{margin-bottom:14px!important}@media (min-width:601px){.tl .ksh{top:calc(100% + 9px)}}@media (max-width:600px){.up .ksh{font-size:13.5px;line-height:1.3}.up .ksh span{display:block}}
+.keyis .ksh{color:#a39a8e;font-weight:500;font-size:15px}.up .ksh{margin-bottom:14px!important}@media (min-width:601px){.tl .ksh{top:calc(100% + 9px)}}/* narrower windows: the key's chords stand under the interface icon and the first small chord right below them, so it goes beside the icon */@media (min-width:601px) and (max-width:1099px){.tl .ksh{top:auto;bottom:calc(100% + 18px);left:46px}}@media (max-width:600px){.up .ksh{font-size:13.5px;line-height:1.3}.up .ksh span{display:block}}
 /* CJ Dec 29: "Make the backgrounds just a touch darker": only while playing; the same value in all four steps */
 #bg i{transition:filter .4s}body:has(#tool:not([hidden])):has(#fin[hidden]) #bg i{filter:brightness(.65)}
 /* CJ Dec 29: "looks like the flat symbol is touching its letter": the letter stands in the middle of the button and the flat hangs beside it, as on the dashboard */
@@ -257,8 +266,8 @@ html body :is(#step a,.kc i,.ksh,.kk){font-family:var(--body)!important}
  <div id="left" role="timer" aria-label="Time left" hidden></div>
  <div id="intro" role="status" hidden></div>
  <div id="fin" hidden></div>
- <div id="tune" role="dialog" aria-label="Tuner" hidden></div>
 </main>
+<div id="tune" role="dialog" aria-label="Tuner" hidden></div>
 <div id="pop" role="dialog" aria-label="Interface" hidden></div>
 <script>
 /* DIAMONDS: saves a finished round to the signed-in student's account (localStorage 'dgu-student' = {id, name}).
@@ -1256,7 +1265,7 @@ function draw() {
     ${s.id === 'mode' ? '<p class="just"><span><i>Practice is just for you.</i> <i>Mess up as much as you want.</i></span> <span>Only Audition scores go to your dashboard.</span></p>' : ''}
     ${s.id === 'mic' && !which && !micMsg ? `<p class="just allow"${asks ? '' : ' hidden'}>Your browser will ask to use your microphone. Click Allow.</p>` : ''}
     ${s.id === 'mic' && micMsg ? `<p class="msg" role="alert">${micMsg}</p>` : ''}
-    ${at && s.id !== 'i' && !mine ? '<button type="button" class="back">‹ Back</button>' : ''}`;
+    ${at && s.id !== 'i' && !mine ? STEP === 1 && s.id === 'mode' && stream ? `<div class="ends"><button type="button" class="back">‹ Back</button><button type="button" class="back tq">${FORK}Tuner</button></div>` : '<button type="button" class="back">‹ Back</button>' : ''}`;
   if (s.id === 'mic') allowed(); if (s.id === 'i') picked(); scrollTo(0, 0);
 }
 const picked = () => { $('qs').querySelectorAll('.qo').forEach(b => b.setAttribute('aria-pressed', String(A.picks.includes(+b.dataset.v)))); $('qs').querySelector('.go').disabled = !A.picks.length; };
@@ -1275,6 +1284,7 @@ $('qs').addEventListener('click', async e => {
   if (busy) return;
   if (e.target.closest('button')) tap();
   if (e.target.closest('.okh')) { hand = false; try { localStorage.setItem(HANDKEY, 1); } catch (e) {} return finish(); }
+  if (e.target.closest('.tq')) return openTuner();
   if (e.target.closest('.back') && swap && live()[at].id === 'key') { swap = false; $('qs').hidden = true; $('tool').hidden = false; return scrollTo(0, 0); } // back to the results
   if (e.target.closest('.back')) { if (which) which = false; else if (nomicNow && at && live()[at - 1].id === 'key') nomicNow = false; else at--; A.done = false; micMsg = ''; return draw(); }
   if (e.target.closest('.allk')) { allKeys = !allKeys; draw(); return $('qs').querySelector('.allk').focus({ preventScroll: true }); }
@@ -1635,7 +1645,7 @@ function chordUp() {
 }
 function chrome() {
   spellKey(P.key); keyLine();
-  document.querySelectorAll('#tog [data-m]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === P.mode))); $('tog').hidden = nomicNow; $('row').hidden = !nomicNow; $('next').hidden = P.mode === 'record' || nomicNow || chosen().length < 2; $('nextT').textContent = 'Next Chord'; $('hear').hidden = P.mode === 'record';
+  document.querySelectorAll('#tog [data-m]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === P.mode))); $('tog').hidden = nomicNow; $('row').hidden = !nomicNow; $('next').hidden = P.mode === 'record' || nomicNow || chosen().length < 2; $('nextT').textContent = 'Next Chord'; if ($('tnr')) ['tnr', 'tnp'].forEach(i => $(i).classList.toggle('au', P.mode === 'record')); $('hear').hidden = P.mode === 'record';
   $('row').innerHTML = nomicNow ? chordOpts(58).map(([v, l, d, pic, n]) => `<button type="button" class="qo" data-v="${v}"><span class="pic">${pic}</span><span class="t"><i class="num">${n}</i><b>${tight(l)}</b></span></button>`).join('') : '';
   $('ico').innerHTML = PIC.box(28) + `<span class="tip">${esc(nomicNow ? 'No interface' : devName())}</span>`; $('ico').classList.toggle('off', nomicNow);
 }
@@ -1685,12 +1695,19 @@ const FORK = '<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke
 const tuneBtn = l => { const t = STEP === 1 ? [...new Set(l.flatMap(q => q.tune || []))].sort() : []; return t.length ? `<button type="button" class="nxs tn" data-t="${t.join()}">${FORK}Open tuner</button>` : ''; };
 function offer(t) { const on = STEP === 1 && !!t && t.length > 0; $('tuneB').hidden = !on; if (on) $('tuneB').dataset.t = t.join(); return on; }
 const openNote = s => NQ.OPEN[s] + st.capo;
+/* CJ Dec 29: "on the pitch, in the pitch tab, put a tuner": a Tuner button beside Settings, on the score and on "Practice or Audition?", so it can be opened at any time but during an Audition.
+   Opened that way no string is marked: it goes from Low E to High E, or follows whichever string is picked. Nothing connected: it asks for the input first. */
+let want = false; // the tuner opens as soon as the guitar is connected
+function openTuner() { if (tuning) return; if (!stream) { want = true; which = false; return popUp(); } try { if (ac.state === 'suspended') ac.resume(); } catch (e) {} tuneOn([]); }
+if (STEP === 1) { $('low').insertAdjacentHTML('beforebegin', `<button type="button" id="tnr" aria-label="Tuner">${FORK}<span>Tuner</span></button>`); $('hear').insertAdjacentHTML('afterend', `<button type="button" id="tnp">${FORK}<span>Tuner</span></button>`); // on a phone it stands under the guitar icon
+  ['tnr', 'tnp'].forEach(i => $(i).onclick = () => { $(i).blur(); openTuner(); }); }
 function tuneOn(list) {
+  const pre = !$('qs').hidden, begin = !pre && !$('intro').hidden; if (begin) clearTimeout(introT); if (pre) st.capo = A.sec === 'triad' ? 0 : capoOf(A.key); // before the round: the capo of the key just chosen
   clearTimeout(timer); hush(); H.on = false; H.rec = null; H.live = false; loud = 0;
-  tuning = { at: performance.now(), todo: list, s: list[0], ok: new Set(), buf: [], n: 0, c: [], good: 0, heard: 0 };
+  tuning = { at: performance.now(), todo: list, line: list.length ? list : [0, 1, 2, 3, 4, 5], begin, s: list[0] || 0, ok: new Set(), buf: [], n: 0, c: [], good: 0, heard: 0 };
   $('tune').innerHTML = `<div class="tb"><h3>Tuner</h3><p id="tuT"></p><div class="mt" id="tuM"><i class="mid0"></i><b></b></div><div id="tuW" aria-live="polite"></div>
     <div class="sts">${[0, 1, 2, 3, 4, 5].map(s => `<button type="button" data-s="${s}" aria-label="${sLabelAny(s)} string"><u style="width:${(4.4 - s * .6).toFixed(1)}px"></u><span>${'EADGBE'[s]}</span><em></em></button>`).join('')}</div>
-    ${st.capo ? `<p class="cp">Keep your capo on fret ${st.capo}.</p>` : ''}<button type="button" class="go" id="tuD">Done</button></div>`;
+    ${st.capo ? `<p class="cp">${pre || begin ? 'Put' : 'Keep'} your capo on fret ${st.capo}${pre || begin ? ' first' : ''}.</p>` : ''}<button type="button" class="go" id="tuD">Done</button></div>`;
   $('tune').hidden = false; tunePick(tuning.s); $('tuD').focus({ preventScroll: true });
 }
 function tunePick(s) { const t = tuning; t.s = s; t.c = []; t.good = 0; $('tuT').textContent = 'Pick the bright string and let it ring.'; $('tuW').textContent = ''; $('tuM').className = 'mt'; tunePaint(); }
@@ -1700,7 +1717,7 @@ function tuneHear(d) {
   let e = 0; for (const v of d) e += v * v; if (Math.sqrt(e / d.length) < .0012 || len < N || ++t.n % 2) return;
   const x = joined(t.buf).slice(-N), f0 = coarse(x.slice(-Math.round(sr * .11)), sr); if (!f0) return;
   const semi = s => NQ.cents(f0, NQ.mf(openNote(s))) / 100, near = [0, 1, 2, 3, 4, 5].reduce((a, s) => Math.abs(semi(s)) < Math.abs(semi(a)) ? s : a, 0);
-  if (Math.abs(semi(t.s)) > 1.6) { if (Math.abs(semi(near)) > 1.6) return; t.miss = t.want === near ? (t.miss || 0) + 1 : 1; t.want = near; if (t.miss > 1) tunePick(near); return; } // another string was picked: follow it
+  if (Math.abs(semi(near)) > 2.5) return; if (near !== t.s && Math.abs(semi(t.s)) > 2.2) { t.miss = t.want === near ? (t.miss || 0) + 1 : 1; t.want = near; if (t.miss > 1) tunePick(near); return; } // another string was picked: follow it
   t.miss = 0; const pk = NQ.peaks(NQ.spectrum(x, 0, N), sr, N, 65, 2500, 60).list, at = f => pk.reduce((b, p) => Math.abs(NQ.cents(p.f, f)) < 40 && (!b || p.d > b.d) ? p : b, null), a = at(f0), b = at(2 * f0), T = NQ.mf(openNote(t.s));
   const ca = a ? NQ.cents(a.f, T) : null, cb = b ? NQ.cents(b.f, 2 * T) : null; if (ca == null && cb == null) return;
   t.c.push(ca == null ? cb : cb == null || Math.abs(ca - cb) > 12 || a.d > b.d + 6 ? ca : (ca + cb) / 2); t.c = t.c.slice(-3); tuneShow(mid(t.c));
@@ -1715,14 +1732,14 @@ function tuneShow(c) {
   const t = tuning, ok = Math.abs(c) <= 2.5, n = Math.round(Math.abs(c)), m = $('tuM'); m.className = 'mt ' + (ok ? 'ok' : Math.abs(c) < 10 ? 'near' : 'far'); m.querySelector('b').style.left = 50 + Math.max(-46, Math.min(46, c * 1.15)) + '%';
   $('tuW').innerHTML = ok ? '<b>In tune</b>' : `<b>${c < 0 ? 'Too low' : 'Too high'}</b> ${c < 0 ? 'Tighten' : 'Loosen'} the string${n < 10 ? ' a little' : ''}`;
   $('tuT').textContent = ''; if (!ok) { t.good = 0; if (t.ok.delete(t.s)) tunePaint(); return; }
-  if (++t.good === 5) { t.ok.add(t.s); tunePaint(); const next = t.todo.find(s => !t.ok.has(s)), me = t; if (next != null) setTimeout(() => { if (tuning === me && t.ok.has(t.s)) tunePick(next); }, 900); }
+  if (++t.good === 5) { t.ok.add(t.s); tunePaint(); const next = t.line.find(s => !t.ok.has(s)), me = t; if (next != null) setTimeout(() => { if (tuning === me && t.ok.has(t.s)) tunePick(next); }, 900); }
 }
 function tuneOff() { if (!tuning) return false; $('tune').hidden = true; tuning = null; H.prev = []; H.hi = []; H.past = []; H.pre = []; H.cal = 0; return true; }
-function tuneDone() { const gone = performance.now() - tuning.at; tuneOff(); if (!$('fin').hidden) return; if (round) { round.end += gone; round.hold = 0; } $('tuneB').hidden = true; jump(); } // the same chord again, with the string in tune
+function tuneDone() { const gone = performance.now() - tuning.at, b = tuning.begin; tuneOff(); if (!$('qs').hidden || !$('fin').hidden) return; if (b) return start(); if (round) { round.end += gone; round.hold = 0; } $('tuneB').hidden = true; jump(); } // the same chord again, with the string in tune
 $('tuneB').onclick = () => tuneOn($('tuneB').dataset.t.split(',').map(Number));
 $('tune').addEventListener('click', e => { if (e.target.closest('#tuD')) return tuneDone(); const b = e.target.closest('[data-s]'); if (b) { tuning.ok.delete(+b.dataset.s); tunePick(+b.dataset.s); } });
 function start() {
-  stop(); chrome(); $('fin').hidden = true; $('stage').hidden = false;
+  const w = want; want = false; stop(); chrome(); $('fin').hidden = true; $('stage').hidden = false;
   const rec = P.mode === 'record'; if (rec) { aud = []; why = []; deal(); P.i = order[0]; } else aud = null;
   chordUp();
   if (nomicNow) return say('Pick each string once, then strum once');
@@ -1731,6 +1748,7 @@ function start() {
   $('intro').className = rec ? 'rec' : ''; $('tool').classList.add('wait'); $('intro').hidden = false;
   introT = setTimeout(() => { $('intro').hidden = true; $('tool').classList.remove('wait'); if (rec) return audition(); chordUp(); listen();
     round = { end: performance.now() + mins * 60000, res: [], hold: 0 }; $('left').hidden = false; tick(); roundT = setInterval(tick, 200); }, 3000);
+  if (w && stream) tuneOn([]);
 }
 const over = () => round && performance.now() >= round.end;
 function tick() { // the time left; a chord already begun may be finished (for 15 seconds at most), and its score stays up long enough to read
@@ -1804,9 +1822,9 @@ $('tog').addEventListener('click', e => { const b = e.target.closest('[data-m]')
 $('name').onclick = () => ask(nomicNow || P.sec === 'triad' ? 'key' : 'i');
 $('row').addEventListener('click', e => { const b = e.target.closest('.qo'); if (!b) return; P.i = +b.dataset.v; remember(); chordUp(); });
 // interface icon: a small pop-up over the tool
-function popUp() { stop(); $('pop').innerHTML = `<h3>${which ? 'Which interface?' : 'Input'}</h3>` + micOpts(26).map(([v, l, d, pic]) => `<button type="button" data-v="${esc(v)}" class="${v === micWas() ? 'was' : ''}">${pic}<span>${esc(l)}</span></button>`).join('') + (micMsg ? `<p class="msg" style="margin-top:16px">${micMsg}</p>` : ''); $('pop').hidden = false; $('ico').classList.add('on'); }
+function popUp() { stop(); $('pop').innerHTML = `<h3>${which ? 'Which interface?' : want ? 'Where is your guitar plugged in?' : 'Input'}</h3>` + micOpts(26).filter(o => !want || o[0] !== 'none').map(([v, l, d, pic]) => `<button type="button" data-v="${esc(v)}" class="${v === micWas() ? 'was' : ''}">${pic}<span>${esc(l)}</span></button>`).join('') + (micMsg ? `<p class="msg" style="margin-top:16px">${micMsg}</p>` : ''); $('pop').hidden = false; $('ico').classList.add('on'); }
 function popDown() { if ($('pop').hidden) return; $('pop').hidden = true; $('ico').classList.remove('on'); which = false; if (!stream && !nomicNow) { ask('mic'); A.done = true; return; } if (!nomicNow && !fxOff) { ask('fx'); A.done = true; return; } if (P.mode === 'record') P.i = 0; start(); }
-$('ico').onclick = async e => { e.stopPropagation(); if (!$('pop').hidden) return popDown(); which = false; if (stream) await findDevs(); popUp(); };
+$('ico').onclick = async e => { e.stopPropagation(); if (!$('pop').hidden) return popDown(); which = want = false; if (stream) await findDevs(); popUp(); };
 $('pop').addEventListener('click', async e => { const b = e.target.closest('[data-v]'); if (!b || busy) return; busy = true; const was = nomicNow; await pickMic(b.dataset.v); busy = false; keepInput(); if (nomicNow && P.mode === 'record') { P.mode = 'practice'; P.i = home; }
   if (!stream && !nomicNow) { nomicNow = was; return popUp(); } try { sessionStorage.removeItem(LS); } catch (x) {} remember(); popDown(); });
 document.addEventListener('pointerdown', e => { if (!$('pop').hidden && !$('pop').contains(e.target) && !$('ico').contains(e.target)) popDown(); });
