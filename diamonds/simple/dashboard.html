@@ -126,6 +126,7 @@ table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}th
 .dtp{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin-top:28px}.dtp>div{padding:14px 4px 12px;border-radius:14px;border:1px dashed #3d3a36}.dtp .yes{background:#2a2a2a;border:1px solid transparent}.dtp i{display:grid;place-items:center;width:24px;height:24px;margin:0 auto 7px;border:2px solid #5a5550;border-radius:50%}.dtp .yes i{border-color:var(--brand);background:var(--brand)}.dck{width:15px;height:15px;fill:none;stroke:#001218;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.dtp span{display:block;font:600 18px/1.3 var(--body);white-space:nowrap}.dtp b,.dtp em{display:block;height:30px;font-size:22px;line-height:30px}.dtp em{font:16px/30px var(--body);color:#a59c90}.dtl .how{margin:30px auto 16px}
 .dtl .line .card{background:#2a2a2a}.dtl .dtk:first-of-type{margin-top:26px}.dte .no{color:#8a8176}
 .dtp em{white-space:nowrap}@media(max-width:900px){.dtp{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:620px){.dtl{order:0;padding:26px 14px 28px}.dtp{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.dtp>div{padding:12px 0 10px}.dtp em{font-size:15px;white-space:nowrap}.dte{gap:18px 24px}.dtl .line .card.card{background:none}.dte span{font-size:16px}.dte b{font-size:30px}.dtl .how{font-size:17px}}
+#demo:empty,#walk:empty{display:none}#walk+#place:not(:empty){margin-top:36px}
 </style></head><body>
 <main id="app"><div class="empty" style="margin-top:20vh;background:none">Loading your scores</div></main><footer id="test" hidden></footer><nav id="play" aria-label="Play"></nav>
 <script>/* DIAMONDS: saves a finished round to the signed-in student's account (localStorage 'dgu-student' = {id, name}).
@@ -890,6 +891,57 @@ html.touring{background:#0a0a0a}@media(min-width:1270px){.touring .dia{max-width
   window.dguTour = { start, on: () => !!box };
 })();
 </script>
+<script>/* DIAMONDS: walkthrough videos (CJ Dec 29 2026: "a row of walkthrough videos just like i have rows of videos on the DGU home page"; "Also add a small Demo button for the Dashboard, and Steps 1-4").
+   The SAME file goes into the dashboard and Steps 1-4. What there is to see comes from ONE list, so a new video needs no change to any page:
+   dojo-audio, branch claude/diamonds-videos, diamonds/videos/list.json: [{"page":"pitch","title":"...","src":"https://...","pic":"https://..."}], in the order of the row.
+   src = .mp4, YouTube or Vimeo. page = the page whose Demo button plays it (dashboard, pitch, speed, timing, memory); none = only in the row. No src = not shown anywhere.
+   No list, no connection or no video for a page = no row, no button.
+   dguWalk.row(el) puts the row in el (the same row each time, so a video in it survives a redraw); dguWalk.demo(page,el) puts the button in el; dguWalk.busy() = a video is playing. */
+(function(){
+  if(window.dguWalk)return;
+  // in two parts on purpose: launch/make-launch.py freezes whole addresses to one commit, and this list has to stay the newest
+  var LIST=window.DGU_WALK_LIST||'https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/'+'claude'+'/diamonds-videos/diamonds/videos/list.json';
+  var CSS='.wk{margin:44px 0 0}.wk h2{margin:0 0 22px;text-align:center;font-size:32px;line-height:1.25}.wk-r{display:flex;flex-wrap:wrap;justify-content:center;gap:24px}.wk-c{position:relative;flex:0 0 calc((100% - 48px)/3);box-sizing:border-box;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#0e1010}.wk-r .wk-c:after{content:"";position:absolute;inset:0;width:auto;height:auto;border:1px solid #333;border-radius:12px;pointer-events:none}'
+  +'.wk-c>*{position:absolute;inset:0;display:block;width:100%;height:100%;border:0;padding:0;margin:0;background:none;color:#fff;border-radius:0}.wk-c video,.wk-p video{background:#000}.wk-c button{cursor:pointer;overflow:hidden;border-radius:12px}.wk-c img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}.wk-c button:hover img{transform:scale(1.05)}.wk-c button:focus-visible{outline:3px solid #18CEFB;outline-offset:-3px}'
+  +'.wk-c i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(24,206,251,.95);box-shadow:0 6px 30px rgba(24,206,251,.45)}.wk-c i:before{content:"";position:absolute;left:21px;top:16px;border-left:15px solid #04222c;border-top:10px solid transparent;border-bottom:10px solid transparent}'
+  +'.wk-c b{position:absolute;left:0;right:0;bottom:14px;padding:0 16px;font-size:24px;line-height:1.2;text-align:center}'
+  +'@media(max-width:767px){.wk{margin-top:36px}.wk h2{font-size:27px;margin-bottom:16px}.wk-r{flex-wrap:nowrap;justify-content:flex-start;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:none}.wk-r::-webkit-scrollbar{display:none}.wk-c{flex-basis:84%;scroll-snap-align:start}.wk-c:only-child{flex-basis:100%}}'
+  +'.wk-d{flex:none;display:inline-flex;align-items:center;gap:8px;box-sizing:border-box;min-height:44px;padding:0 16px;border:0;border-radius:999px;background:#2c2c2c;color:#f1ebe2;font:600 16px/1 avenir-next-lt-pro,"Avenir Next",Avenir,"Nunito Sans",sans-serif!important;letter-spacing:0;cursor:pointer;white-space:nowrap}.wk-d:hover{background:#3a3a3a}.wk-d:focus-visible{outline:3px solid #18CEFB;outline-offset:2px}.wk-d svg{width:10px;height:12px;fill:#18CEFB}'
+  // on Steps 1-4: top right beside the step names; where there is no room for that, bottom right
+  +'.wk-fix{position:fixed;z-index:4;right:28px;top:12px}@media(max-width:1199px){.wk-fix{top:auto;right:16px;bottom:16px}}body:has(#tool:not([hidden])) .wk-fix{display:none}'
+  +'.wk-p{box-sizing:border-box;width:min(1120px,calc(100vw - 32px),calc((100dvh - 120px)*16/9));max-width:none;max-height:none;padding:0;border:0;background:none;color:#f1ebe2;overflow:visible}.wk-p::backdrop{background:rgba(8,8,8,.88)}.wk-p .wk-c{width:100%;box-shadow:0 20px 80px rgba(0,0,0,.8)}.wk-x{display:grid;place-items:center;width:44px;height:44px;margin:0 0 8px auto;padding:0;border:0;border-radius:50%;background:#2c2c2c;color:#f1ebe2;cursor:pointer}.wk-x:hover{background:#3a3a3a}.wk-x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}'
+  +'@media(prefers-reduced-motion:reduce){.wk-c img{transition:none}.wk-c button:hover img{transform:none}}';
+  var all=[],row=null,box=null,here=null;
+  function mk(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h)e.innerHTML=h;return e}
+  function safe(u){return typeof u==='string'&&(/^https:\/\//.test(u)||window.DGU_WALK_LIST&&/^[\w./-]+$/.test(u))?u:''}
+  function yt(u){var m=/^https:\/\/(?:www\.|m\.)?(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|live\/|shorts\/)|youtu\.be\/)([\w-]{11})/.exec(u);return m&&m[1]}
+  function player(v){var y=yt(v.src),m=/^https:\/\/(?:www\.|player\.)?vimeo\.com\/(?:video\/)?(\d+)(?:\/(\w+)|\?(?:.*&)?h=(\w+))?/.exec(v.src),e;
+    if(y||m){e=mk('iframe');e.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';e.allowFullscreen=true;e.referrerPolicy='strict-origin-when-cross-origin';e.src=y?'https://www.youtube-nocookie.com/embed/'+y+'?autoplay=1&rel=0&playsinline=1':'https://player.vimeo.com/video/'+m[1]+'?autoplay=1'+(m[2]||m[3]?'&h='+(m[2]||m[3]):'')}
+    else{e=mk('video');e.controls=e.autoplay=e.playsInline=true;e.preload='auto';if(v.pic)e.poster=v.pic;var alt=v.alt;e.onerror=function(){if(alt){e.src=alt;alt='';e.play().catch(function(){})}};e.src=v.src}
+    e.title=v.title;return e}
+  function stop(){if(!row)return;row.querySelectorAll('.wk-c').forEach(function(c){if(c._b){var m=c.querySelector('video');if(m)m.pause();c.replaceChildren(c._b);c._b=null}})} // one at a time
+  function card(v){var c=mk('div','wk-c'),b=mk('button'),y=yt(v.src),p=v.pic||(y?'https://i.ytimg.com/vi/'+y+'/maxresdefault.jpg':'');b.type='button';b.setAttribute('aria-label','Watch '+v.title);
+    if(p){var g=mk('img');g.alt='';g.loading='lazy';g.src=p;g.onerror=function(){g.remove();name()};b.append(g)}else name();
+    function name(){var t=mk('b');t.textContent=v.title;b.append(t)}
+    b.append(mk('i'));b.onclick=function(e){e.stopPropagation();stop();c._b=b;var m=player(v);c.replaceChildren(m);m.focus()};c.append(b);return c}
+  function open(v){stop();var d=mk('dialog','wk-p'),x=mk('button','wk-x','<svg viewBox="0 0 18 18" aria-hidden="true"><path d="m3 3 12 12M15 3 3 15"/></svg>'),c=mk('div','wk-c'),m=player(v),from=document.activeElement;d.setAttribute('aria-label',v.title);x.type='button';x.setAttribute('aria-label','Close');
+    c.append(m);d.append(x,c);document.body.append(d);box=d;x.onclick=function(e){e.stopPropagation();d.close()};d.onclick=function(e){if(e.target===d)d.close()};
+    // Space and the arrows belong to the video, not to the tool behind it
+    d.addEventListener('keydown',function(e){e.stopPropagation()});d.onclose=function(){box=null;if(m.pause)m.pause();d.remove();if(from&&from.isConnected)from.focus({preventScroll:true})};d.showModal();m.focus()}
+  function paintRow(el){if(!el||!all.length){if(el)el.replaceChildren();return}
+    if(!row){row=mk('section','wk');row.setAttribute('aria-label','Walkthrough videos');var h=mk('h2');h.textContent='Walkthroughs';var r=mk('div','wk-r');all.forEach(function(v){r.append(card(v))});row.append(h,r)}
+    if(row.parentElement===el)return;if(row.querySelector('iframe'))stop(); // a moved YouTube player would start over
+    var m=row.querySelector('video'),on=m&&!m.paused&&!m.ended;el.replaceChildren(row);if(on)m.play().catch(function(){})}
+  function paintDemo(page,el){if(!el)return;var v=all.find(function(x){return x.page===page});if(!v){el.replaceChildren();return}if(el.querySelector('.wk-d'))return;
+    var b=mk('button','wk-d','<svg viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1.2v11.6a.8.8 0 0 0 1.2.7l9.3-5.8a.8.8 0 0 0 0-1.4L2.2.5A.8.8 0 0 0 1 1.2z"/></svg>');b.type='button';b.append('Demo');b.setAttribute('aria-haspopup','dialog');b.onclick=function(e){e.stopPropagation();open(v)};el.replaceChildren(b)}
+  var todo={};
+  function draw(){if(todo.row)paintRow(todo.row);if(todo.demo)paintDemo(todo.demo[0],todo.demo[1])}
+  window.dguWalk={row:function(el){todo.row=el;paintRow(el)},demo:function(p,el){if(!el){el=here||(here=document.body.appendChild(mk('div','wk-fix')))}todo.demo=[p,el];paintDemo(p,el)},
+    busy:function(){if(box)return true;if(!row||!row.isConnected)return false;var m=row.querySelector('video');return m?!m.paused&&!m.ended:!!row.querySelector('iframe')},stop:stop};
+  var s=mk('style');s.textContent=CSS;document.head.append(s);
+  fetch(LIST).then(function(r){return r.ok?r.json():[]}).then(function(l){all=(Array.isArray(l)?l:[]).filter(function(v){return v&&v.title&&safe(v.src)}).map(function(v){return {page:v.page||'',title:String(v.title),src:safe(v.src),alt:safe(v.alt),pic:safe(v.pic)}});draw()}).catch(function(){});
+})();
+</script>
 <script>
 (function(){
 'use strict';
@@ -992,19 +1044,20 @@ const starLine=()=>profOn()&&!topK().length?`<div class="stl">${mostBtn()}</div>
 // CJ Dec 29: "Once there's a score, put that color outline around the chord background": the key's own total for the chosen kind, in the score colors
 const keyLine=k=>{const l=A.filter(x=>x.key===k&&(!V.mix||x.kind===V.mix));return l.length?` style="box-shadow:inset 0 0 0 2px ${col(lev(tag(l,1,true),1/0))}"`:''};
 function mostAsk(){const t=topK()[0];popup('mk',`<button class="mkx" data-yx aria-label="Close">\u00d7</button><h2 id="mk-h" tabindex="-1">${OWN.status==='fun'?'What Key Do You Play In Most?':'What Key Does Your Band Play In Most?'}</h2><p>We\u2019ll put it first on your dashboard.</p><div class="mks">${PF.keys.map(k=>`<button type="button" data-mk="${k}" aria-pressed="${k===t}" aria-label="${said(k)}">${acc(k)}${k===t?STAR:''}</button>`).join('')}</div>`)}
+const WALK='<div id="walk"></div>'; // CJ Dec 29: the row of walkthrough videos (walk.js)
 function growth(){
-  if(!A.length)return `${diamond()}<div class="empty" style="background:none;padding-top:28px"><p style="margin:0 0 24px">${AA.length?'No auditions in your keys yet. The next one starts filling your diamond.':'Your first audition starts filling your diamond.'}</p><a class="go" style="white-space:nowrap;padding-left:26px;padding-right:26px;letter-spacing:.01em" target="_top" href="${LINK[0]}">Start with Step 1: Pitch</a></div><section id="place"></section>${extras()}`;
+  if(!A.length)return `${diamond()}<div class="empty" style="background:none;padding-top:28px"><p style="margin:0 0 24px">${AA.length?'No auditions in your keys yet. The next one starts filling your diamond.':'Your first audition starts filling your diamond.'}</p><a class="go" style="white-space:nowrap;padding-left:26px;padding-right:26px;letter-spacing:.01em" target="_top" href="${LINK[0]}">Start with Step 1: Pitch</a></div>${WALK}<section id="place"></section>${extras()}`;
   // CJ Dec 26: the key tabs show all keys together or one key's own progress; since Dec 27 they stand beside the Total toggle at the top and steer the diamond, the cards and the graph
   const K=PF?ordK():[...new Set(A.map(x=>x.key))];if(!K.includes(V.gk))V.gk='';
   const l=of(0);
   const more=notFree(OWN?OWN.keys:[]),kt=K.length+more.length<2?'':`<div class="kt" role="group" aria-label="Keys">${['',...K].map(k=>`<button data-gk="${k}" aria-pressed="${k===V.gk}"${k&&k!==V.gk?keyLine(k):''}>${k?acc(k)+star(k):'All Keys'}</button>`).join('')}${locked(more,'lkd')}</div>`,mix=`<div class="pick"><div class="tog" role="group" aria-label="Chord kind">${[['','Total'],['open','Open Chords'],['triad','Triads']].map(([k,t])=>`<button data-mix="${k}" aria-pressed="${k===V.mix}">${t}</button>`).join('')}</div>${kt}${kt?starLine():''}</div>`,title=allNm()+(V.gk?' in '+acc(V.gk):'');
-  if(!l.length)return `${mix}<section class="hero">${diamond()}<div class="side"><div class="sel"><h2>${title}</h2><p>No score yet</p></div></div></section>${cards()}${nextUp()}<section id="place"></section>${moreKeys()}${extras()}`;
+  if(!l.length)return `${mix}<section class="hero">${diamond()}<div class="side"><div class="sel"><h2>${title}</h2><p>No score yet</p></div></div></section>${cards()}${nextUp()}${WALK}<section id="place"></section>${moreKeys()}${extras()}`;
   const hw=`<h2>${title}</h2>`,now=lev(l,Infinity),r=ref(l),was=r==null?null:lev(l,r),ch=was==null?null:now-was,P=points(l),n=P.p.length,vs=P.p.map(p=>p.v),sp=Math.max(30,Math.max(...vs)-Math.min(...vs)),y=v=>50-(v-(Math.max(...vs)+Math.min(...vs))/2)/sp*100,x=i=>n<2?50:i/(n-1)*100;
   return `${mix}<section class="hero">${diamond()}<div class="side"><div class="sel">${hw}<p>${ch==null?(l.length>1?'Your first scores':'Your first score'):(ch?Math.abs(ch)+(Math.abs(ch)===1?' point ':' points ')+(ch>0?'higher':'lower'):'Holding steady')+' since day one'}</p></div>
   <div class="plot"><div class="area"><svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="${P.p.map((p,i)=>(i?'L':'M')+x(i).toFixed(2)+' '+y(p.v).toFixed(2)).join(' ')}" fill="none" stroke="#18CEFB" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>${P.p.map((p,i)=>`<button class="pt${i===n-1?' now':i===P.i?' ref':''}" style="left:${x(i)}%;top:${y(p.v)}%" aria-label="${p.d}: ${p.v}%"><i></i><b>${p.v}</b></button>`).join('')}</div>
   <div class="xs">${P.p.map((p,i)=>{const k=i===n-1||i===P.i;return `<span class="${k?'k':(n-1-i)%2||(P.i>=0&&Math.abs(i-P.i)<2)?'h':''}" style="left:${x(i)}%">${p.d}</span>`}).join('')}</div></div>
   ${n>1?'<p class="wkn">Each point is your best score of the week.</p>':''}
-  </div></section>${cards()}${nextUp()}<section id="place"></section>${moreKeys()}${extras()}`}
+  </div></section>${cards()}${nextUp()}${WALK}<section id="place"></section>${moreKeys()}${extras()}`}
 // 'any Triads', or 'Triads in C and D' when some keys have them
 function missing(l){const L=lacks(l),n=new Set(l.map(x=>x.key)).size;return ['open','triad'].map(k=>{const m=L.filter(x=>x.kind===k).map(x=>acc(x.key)),nm=k==='open'?'Open Chords':'Triads';return !m.length?'':m.length===n?'any '+nm:nm+' in '+(m.length>4?m.length+' of your keys':m.length>1?m.slice(0,-1).join(', ')+' and '+m[m.length-1]:m[0])}).filter(Boolean).join(' or ')}
 // the most used key first, until it is at 80 or more in every step: what they haven't played yet, step by step, then their lowest score
@@ -1225,7 +1278,7 @@ function abClick(b){const k=b.dataset.ab,o=b.dataset.o,on=b.getAttribute('aria-p
   b.setAttribute('aria-pressed',on);keep(500)}
 // Support tab (CJ Dec 29: "I just want as much feedback and knowledge about problems as possible. We can always remove it in the future"). To remove it: supOn=()=>false.
 // Goes to dgu-mail /support, which knows name and email from the sign-in. The tab shows only when /me says support:true. On the test page nothing is sent.
-const UK='dgu-support',supOn=()=>!!PF&&(!LIVE||!!(ME&&ME.support===true)),VER='03001842';
+const UK='dgu-support',supOn=()=>!!PF&&(!LIVE||!!(ME&&ME.support===true)),VER='7e2f5435';
 let SU={},suS=''; // SU = what is being written {who,kind,text,id}, kept on this device until it is sent; suS = '', busy, sent or the words of an error
 const readSup=()=>{if(SU.who===S.id)return;const c=D.get(UK);SU=c&&c.who===S.id?c:{who:S.id,kind:'question',text:''};suS=''},keepSup=()=>D.put(UK,SU.text.trim()?SU:null);
 const supQ=()=>SU.kind==='problem'?'What Went Wrong?':'What\u2019s Your Question?';
@@ -1267,9 +1320,9 @@ function draw(){
   if(mkIO)setTimeout(()=>document.querySelectorAll('.mkb.nw').forEach(e=>{if(mkN<3){mkN++;mkIO.observe(e)}}));
   noWhy();
   closeCoach();if(V.view==='coach'&&!COACH||V.view==='chords'&&!CHORDS||V.view==='profile'&&!profOn()||V.view==='videos'&&!vidOn()||V.view==='support'&&!supOn())V.view='growth';
-  $('#app').innerHTML=S?`<header class="top"><h1>${LOGO}<span>Dashboard</span></h1><nav id="tabs" aria-label="Dashboard">${[['growth','Growth'],...(CHORDS?[['chords','Chords']]:[]),...(vidOn()?[['videos','Videos']]:[]),...(JOURNAL?[['notes','Notes']]:[]),...(COACH?[['coach','Coaching']]:[]),...(profOn()?[['profile','Profile']]:[]),...(supOn()?[['support','Support']]:[])].filter((x,i,a)=>a.length>1).map(([k,t])=>`<button data-view="${k}" aria-pressed="${k===V.view}">${t}</button>`).join('')}</nav><div class="hr">${BOARDS?`<a class="cup" href="${BOARDS}" target="_top" aria-label="Leaderboards" data-tip="Leaderboards">${CUP}</a>`:''}</div></header>${err?`<p id="err">${err}</p>`:''}<div>${({growth,notes,profile,support,videos:vids,chords:()=>'<div id="chords"></div>',coach:()=>'<div id="coach"></div>'})[V.view]()}</div>`
+  $('#app').innerHTML=S?`<header class="top"><h1>${LOGO}<span>Dashboard</span></h1><nav id="tabs" aria-label="Dashboard">${[['growth','Growth'],...(CHORDS?[['chords','Chords']]:[]),...(vidOn()?[['videos','Videos']]:[]),...(JOURNAL?[['notes','Notes']]:[]),...(COACH?[['coach','Coaching']]:[]),...(profOn()?[['profile','Profile']]:[]),...(supOn()?[['support','Support']]:[])].filter((x,i,a)=>a.length>1).map(([k,t])=>`<button data-view="${k}" aria-pressed="${k===V.view}">${t}</button>`).join('')}</nav><div class="hr"><span id="demo"></span>${BOARDS?`<a class="cup" href="${BOARDS}" target="_top" aria-label="Leaderboards" data-tip="Leaderboards">${CUP}</a>`:''}</div></header>${err?`<p id="err">${err}</p>`:''}<div>${({growth,notes,profile,support,videos:vids,chords:()=>'<div id="chords"></div>',coach:()=>'<div id="coach"></div>'})[V.view]()}</div>`
     :`<div id="in">${LOGO}<h1 style="margin:0">Diamonds Dashboard</h1><p>Use The Diamonds Test as a student. Your scores are saved as you play.</p><button class="go" data-in>Test Student</button></div>`;
-  foot();tidyX();showPlace();if(S&&V.view==='coach')openCoach();if(S&&V.view==='chords')dguChords.open($('#chords'),{key:V.gk||(PF?ordK()[0]:''),pdf:web(setting('DGU_PDF')||'')||(LIVE||FREE?'':'https://www.dontgiveup.pro/diamonds#example'),free:FREE})}
+  foot();tidyX();if(S&&!LIVE){dguWalk.demo('dashboard',$('#demo'));dguWalk.row($('#walk'))/* test page only until CJ says which page the row belongs on */}showPlace();if(S&&V.view==='coach')openCoach();if(S&&V.view==='chords')dguChords.open($('#chords'),{key:V.gk||(PF?ordK()[0]:''),pdf:web(setting('DGU_PDF')||'')||(LIVE||FREE?'':'https://www.dontgiveup.pro/diamonds#example'),free:FREE})}
 // the step they played last is blue; a new student starts with Step 1
 // CJ Dec 29, 6:33 PM: no button says PLAY ("It makes it sound like it's going to play back a recording"): the tools open from this bar and from the diamond
 const TRI='<svg class="tri" viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1.200v11.600a.8.8 0 0 0 1.200.7l9.300-5.800a.8.8 0 0 0 0-1.400L2.200.5A.8.8 0 0 0 1 1.200z"/></svg>';
@@ -1321,7 +1374,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
   const y=window.scrollY,y0=b.getBoundingClientRect().top,sel=Object.entries(d).map(([k,v])=>`[data-${k}="${v}"]`).join('');draw();const t2=d.step&&document.querySelector(sel);window.scrollTo(0,d.view?0:t2?window.scrollY+t2.getBoundingClientRect().top-y0:y);if(t2&&V.step)showIt(t2);const f=sel&&document.querySelector(sel);if(f)f.focus({preventScroll:true})});
 // a tap on any point of the graph shows its score (a phone has no hover)
 document.addEventListener('click',e=>{const b=e.target.closest('.pt');document.querySelectorAll('.pt.tap').forEach(x=>x!==b&&x.classList.remove('tap'));if(b)b.classList.toggle('tap')});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!busy&&!ask&&!form&&!(window.dguTour&&dguTour.on())&&V.view!=='notes'&&V.view!=='coach'&&V.view!=='chords'&&V.view!=='profile'&&V.view!=='videos'&&V.view!=='support')load()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!dguWalk.busy()&&!busy&&!ask&&!form&&!(window.dguTour&&dguTour.on())&&V.view!=='notes'&&V.view!=='coach'&&V.view!=='chords'&&V.view!=='profile'&&V.view!=='videos'&&V.view!=='support')load()});
 window.addEventListener('pageshow',e=>{if(e.persisted)UP=true;if(e.persisted&&!form&&!(window.dguTour&&dguTour.on()))load()});
 // CJ Dec 29: everything under 24px gets the body font; only bigger headings, scores and chord names keep the heading font. A small sign inside a bigger one (the % of a score, the m of a chord) keeps the font of the bigger one.
 // It is marked before it is drawn, with a mark of its own (data-sm): the website's own font code sets and takes away its mark (data-dgub) about 0.3 s later, by a lower size limit, so words changed width after every click (CJ Dec 27: "The row shouldn't move when something is clicked.").
