@@ -178,6 +178,8 @@ html body{font-family:var(--font)!important}html body *{font-family:inherit!impo
 @media (max-width:600px){#tnr{gap:7px;padding:11px 8px}#tool:has(#fin[hidden]) #tnr{display:none}#tnp:not(.au){grid-column:1;grid-row:1;position:absolute;right:15px;top:200px;display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:0;border-radius:12px;padding:8px 9px;font:600 14px/1 var(--body)!important;color:#b9afa3}#tnp svg{width:20px;height:20px}#tool:has(#row:not([hidden])) #tnp{top:292px}#tool:has(#three:not([hidden])) #tnp{top:302px}}
 @media (max-width:345px){#tnr span{display:none}#tnp:not(.au){right:3px;font-size:13px!important}}
 .back.tq{display:inline-flex;align-items:center;gap:8px}
+/* the Demo button (walk.js) sits bottom right on phones; in a low window it covered Tuner, All chords or a key there, so it shows on the first question only (the one without Back) */
+@media (max-width:1199px) and (max-height:700px){body:has(#qs .back) .wk-fix{display:none}}
 /* one line of chords */
 #fin .line{list-style:none;margin:0 0 12px;padding:0}#fin .no{font-style:normal;font-size:14px;font-weight:600;color:var(--brand);line-height:1.2}#fin .tw{display:inline-block;text-align:center;margin:0 .4em}#fin .tw .no{display:block}
 #fin .sc{font-size:22px;font-weight:700;line-height:1.2}#fin .tm{font-size:17px;font-weight:500;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}#fin .pp{font:13px/1.25 var(--body)!important;color:#b3a99c}#fin .pp b{font-size:18px;font-weight:600;line-height:1.2}
@@ -339,7 +341,57 @@ html body :is(#step a,.kc i,.ksh,.kk){font-family:var(--body)!important}
 })();
 
 </script>
-<script>
+<script>/* DIAMONDS: walkthrough videos (CJ Dec 29 2026: "a row of walkthrough videos just like i have rows of videos on the DGU home page"; "Also add a small Demo button for the Dashboard, and Steps 1-4").
+   The SAME file goes into the dashboard and Steps 1-4. What there is to see comes from ONE list, so a new video needs no change to any page:
+   dojo-audio, branch claude/diamonds-videos, diamonds/videos/list.json: [{"page":"pitch","title":"...","src":"https://...","pic":"https://..."}], in the order of the row.
+   src = .mp4, YouTube or Vimeo. page = the page whose Demo button plays it (dashboard, pitch, speed, timing, memory); none = only in the row. No src = not shown anywhere.
+   No list, no connection or no video for a page = no row, no button.
+   dguWalk.row(el) puts the row in el (the same row each time, so a video in it survives a redraw); dguWalk.demo(page,el) puts the button in el; dguWalk.busy() = a video is playing. */
+(function(){
+  if(window.dguWalk)return;
+  // in two parts on purpose: launch/make-launch.py freezes whole addresses to one commit, and this list has to stay the newest
+  var LIST=window.DGU_WALK_LIST||'https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/'+'claude'+'/diamonds-videos/diamonds/videos/list.json';
+  var CSS='.wk{margin:44px 0 0}.wk h2{margin:0 0 22px;text-align:center;font-size:32px;line-height:1.25}.wk-r{display:flex;flex-wrap:wrap;justify-content:center;gap:24px}.wk-c{position:relative;flex:0 0 calc((100% - 48px)/3);box-sizing:border-box;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#0e1010}.wk-r .wk-c:after{content:"";position:absolute;inset:0;width:auto;height:auto;border:1px solid #333;border-radius:12px;pointer-events:none}'
+  +'.wk-c>*{position:absolute;inset:0;display:block;width:100%;height:100%;border:0;padding:0;margin:0;background:none;color:#fff;border-radius:0}.wk-c video,.wk-p video{background:#000}.wk-c button{cursor:pointer;overflow:hidden;border-radius:12px}.wk-c img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}.wk-c button:hover img{transform:scale(1.05)}.wk-c button:focus-visible{outline:3px solid #18CEFB;outline-offset:-3px}'
+  +'.wk-c i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(24,206,251,.95);box-shadow:0 6px 30px rgba(24,206,251,.45)}.wk-c i:before{content:"";position:absolute;left:21px;top:16px;border-left:15px solid #04222c;border-top:10px solid transparent;border-bottom:10px solid transparent}'
+  +'.wk-c b{position:absolute;left:0;right:0;bottom:14px;padding:0 16px;font-size:24px;line-height:1.2;text-align:center}'
+  +'@media(max-width:767px){.wk{margin-top:36px}.wk h2{font-size:27px;margin-bottom:16px}.wk-r{flex-wrap:nowrap;justify-content:flex-start;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:none}.wk-r::-webkit-scrollbar{display:none}.wk-c{flex-basis:84%;scroll-snap-align:start}.wk-c:only-child{flex-basis:100%}}'
+  +'.wk-d{flex:none;display:inline-flex;align-items:center;gap:8px;box-sizing:border-box;min-height:44px;padding:0 16px;border:0;border-radius:999px;background:#2c2c2c;color:#f1ebe2;font:600 16px/1 avenir-next-lt-pro,"Avenir Next",Avenir,"Nunito Sans",sans-serif!important;letter-spacing:0;cursor:pointer;white-space:nowrap}.wk-d:hover{background:#3a3a3a}.wk-d:focus-visible{outline:3px solid #18CEFB;outline-offset:2px}.wk-d svg{width:10px;height:12px;fill:#18CEFB}'
+  // on Steps 1-4: top right beside the step names; where there is no room for that, bottom right
+  +'.wk-fix{position:fixed;z-index:4;right:28px;top:12px}@media(max-width:1199px){.wk-fix{top:auto;right:16px;bottom:16px}}body:has(#tool:not([hidden])) .wk-fix{display:none}'
+  +'.wk-p{box-sizing:border-box;width:min(1120px,calc(100vw - 32px),calc((100dvh - 120px)*16/9));max-width:none;max-height:none;padding:0;border:0;background:none;color:#f1ebe2;overflow:visible}.wk-p::backdrop{background:rgba(8,8,8,.88)}.wk-p .wk-c{width:100%;box-shadow:0 20px 80px rgba(0,0,0,.8)}.wk-x{display:grid;place-items:center;width:44px;height:44px;margin:0 0 8px auto;padding:0;border:0;border-radius:50%;background:#2c2c2c;color:#f1ebe2;cursor:pointer}.wk-x:hover{background:#3a3a3a}.wk-x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}'
+  +'@media(prefers-reduced-motion:reduce){.wk-c img{transition:none}.wk-c button:hover img{transform:none}}';
+  var all=[],row=null,box=null,here=null;
+  function mk(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h)e.innerHTML=h;return e}
+  function safe(u){return typeof u==='string'&&(/^https:\/\//.test(u)||window.DGU_WALK_LIST&&/^[\w./-]+$/.test(u))?u:''}
+  function yt(u){var m=/^https:\/\/(?:www\.|m\.)?(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|live\/|shorts\/)|youtu\.be\/)([\w-]{11})/.exec(u);return m&&m[1]}
+  function player(v){var y=yt(v.src),m=/^https:\/\/(?:www\.|player\.)?vimeo\.com\/(?:video\/)?(\d+)(?:\/(\w+)|\?(?:.*&)?h=(\w+))?/.exec(v.src),e;
+    if(y||m){e=mk('iframe');e.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';e.allowFullscreen=true;e.referrerPolicy='strict-origin-when-cross-origin';e.src=y?'https://www.youtube-nocookie.com/embed/'+y+'?autoplay=1&rel=0&playsinline=1':'https://player.vimeo.com/video/'+m[1]+'?autoplay=1'+(m[2]||m[3]?'&h='+(m[2]||m[3]):'')}
+    else{e=mk('video');e.controls=e.autoplay=e.playsInline=true;e.preload='auto';if(v.pic)e.poster=v.pic;var alt=v.alt;e.onerror=function(){if(alt){e.src=alt;alt='';e.play().catch(function(){})}};e.src=v.src}
+    e.title=v.title;return e}
+  function stop(){if(!row)return;row.querySelectorAll('.wk-c').forEach(function(c){if(c._b){var m=c.querySelector('video');if(m)m.pause();c.replaceChildren(c._b);c._b=null}})} // one at a time
+  function card(v){var c=mk('div','wk-c'),b=mk('button'),y=yt(v.src),p=v.pic||(y?'https://i.ytimg.com/vi/'+y+'/maxresdefault.jpg':'');b.type='button';b.setAttribute('aria-label','Watch '+v.title);
+    if(p){var g=mk('img');g.alt='';g.loading='lazy';g.src=p;g.onerror=function(){g.remove();name()};b.append(g)}else name();
+    function name(){var t=mk('b');t.textContent=v.title;b.append(t)}
+    b.append(mk('i'));b.onclick=function(e){e.stopPropagation();stop();c._b=b;var m=player(v);c.replaceChildren(m);m.focus()};c.append(b);return c}
+  function open(v){stop();var d=mk('dialog','wk-p'),x=mk('button','wk-x','<svg viewBox="0 0 18 18" aria-hidden="true"><path d="m3 3 12 12M15 3 3 15"/></svg>'),c=mk('div','wk-c'),m=player(v),from=document.activeElement;d.setAttribute('aria-label',v.title);x.type='button';x.setAttribute('aria-label','Close');
+    c.append(m);d.append(x,c);document.body.append(d);box=d;x.onclick=function(e){e.stopPropagation();d.close()};d.onclick=function(e){if(e.target===d)d.close()};
+    // Space and the arrows belong to the video, not to the tool behind it
+    d.addEventListener('keydown',function(e){e.stopPropagation()});d.onclose=function(){box=null;if(m.pause)m.pause();d.remove();if(from&&from.isConnected)from.focus({preventScroll:true})};d.showModal();m.focus()}
+  function paintRow(el){if(!el||!all.length){if(el)el.replaceChildren();return}
+    if(!row){row=mk('section','wk');row.setAttribute('aria-label','Walkthrough videos');var h=mk('h2');h.textContent='Walkthroughs';var r=mk('div','wk-r');all.forEach(function(v){r.append(card(v))});row.append(h,r)}
+    if(row.parentElement===el)return;if(row.querySelector('iframe'))stop(); // a moved YouTube player would start over
+    var m=row.querySelector('video'),on=m&&!m.paused&&!m.ended;el.replaceChildren(row);if(on)m.play().catch(function(){})}
+  function paintDemo(page,el){if(!el)return;var v=all.find(function(x){return x.page===page});if(!v){el.replaceChildren();return}if(el.querySelector('.wk-d'))return;
+    var b=mk('button','wk-d','<svg viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1.2v11.6a.8.8 0 0 0 1.2.7l9.3-5.8a.8.8 0 0 0 0-1.4L2.2.5A.8.8 0 0 0 1 1.2z"/></svg>');b.type='button';b.append('Demo');b.setAttribute('aria-haspopup','dialog');b.onclick=function(e){e.stopPropagation();open(v)};el.replaceChildren(b)}
+  var todo={};
+  function draw(){if(todo.row)paintRow(todo.row);if(todo.demo)paintDemo(todo.demo[0],todo.demo[1])}
+  window.dguWalk={row:function(el){todo.row=el;paintRow(el)},demo:function(p,el){if(!el){el=here||(here=document.body.appendChild(mk('div','wk-fix')))}todo.demo=[p,el];paintDemo(p,el)},
+    busy:function(){if(box)return true;if(!row||!row.isConnected)return false;var m=row.querySelector('video');return m?!m.paused&&!m.ended:!!row.querySelector('iframe')},stop:stop};
+  var s=mk('style');s.textContent=CSS;document.head.append(s);
+  fetch(LIST).then(function(r){return r.ok?r.json():[]}).then(function(l){all=(Array.isArray(l)?l:[]).filter(function(v){return v&&v.title&&safe(v.src)}).map(function(v){return {page:v.page||'',title:String(v.title),src:safe(v.src),alt:safe(v.alt),pic:safe(v.pic)}});draw()}).catch(function(){});
+})();
+</script><script>dguWalk.demo('speed')</script><script>
 (() => {
 const $ = id => document.getElementById(id);
 const placeStatus = () => {};
