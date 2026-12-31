@@ -10,7 +10,9 @@
   function cross(doc,host,color,shut){var b=doc.createElement('button');b.type='button';b.className='dgu-x';b.setAttribute('aria-label','Close');b.innerHTML=X;
     b.style.cssText='position:absolute;top:8px;right:8px;width:44px;height:44px;margin:0;padding:13px;border:0;border-radius:8px;background:none;cursor:pointer;line-height:0;color:'+color;
     b.addEventListener('click',shut);host.append(b)}
-  function shutFrame(){window.postMessage({namespace:'accountFrame',name:'closeFrame'},location.origin)}
+  /* the same way out as the Esc key: Squarespace's window hears it every time (a message from this page only worked once) */
+  function shutFrame(e){var b=e.currentTarget,w=b.ownerDocument.defaultView;b.dispatchEvent(new w.KeyboardEvent('keyup',{key:'Escape',code:'Escape',keyCode:27,which:27,bubbles:true}));
+    setTimeout(function(){if(b.isConnected&&document.getElementById('accountFrame'))window.postMessage({namespace:'accountFrame',name:'closeFrame'},location.origin)},500)}
   setInterval(function(){
     [].forEach.call(document.querySelectorAll('dialog.dgu-mc[open],dialog.dgu-wi[open]'),function(g){if(g.querySelector('.dgu-x'))return;
       cross(document,g,'#b9cbd2',function(){g.close()});g.addEventListener('click',function(e){if(e.target===g){var r=g.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)g.close()}})});
