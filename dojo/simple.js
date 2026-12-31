@@ -27,7 +27,7 @@
   /* ---------- look ---------- */
   const PAGE = `
 html[data-dojo] footer,html[data-dojo] #footer-sections,html[data-dojo] #dgu-vol{display:none!important}
-html[data-dojo-full] header,html[data-dojo-full] #header,html[data-dojo-full] .header-announcement-bar-wrapper{display:none!important}
+html[data-dojo] header,html[data-dojo] #header,html[data-dojo] .header-announcement-bar-wrapper{display:none!important}
 html[data-dojo],html[data-dojo] body,html[data-dojo] #siteWrapper,html[data-dojo] main,html[data-dojo] #page,html[data-dojo] #page section,html[data-dojo] #page .section-background{background:#111!important}
 html[data-dojo],html[data-dojo] body{overflow:hidden!important}
 .dojo-host{display:block!important;position:fixed!important;left:0!important;right:0!important;top:var(--dojo-top,0px)!important;bottom:0!important;width:auto!important;height:auto!important;max-width:none!important;margin:0!important;padding:0!important;z-index:9!important;background:#111!important;overflow:hidden!important;visibility:visible!important}`;
@@ -40,7 +40,7 @@ html[data-dojo],html[data-dojo] body{overflow:hidden!important}
 #sbg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 62% 62% at 50% 92%,rgba(0,0,0,.68) 0,rgba(0,0,0,.574) 25%,rgba(0,0,0,.34) 50%,rgba(0,0,0,.106) 75%,transparent),radial-gradient(ellipse 100% 115% at 50% 52%,rgba(0,0,0,.92) 0,rgba(0,0,0,.776) 25%,rgba(0,0,0,.46) 50%,rgba(0,0,0,.144) 75%,transparent)}
 :host([data-s=play]) #sbg i{filter:brightness(.65)}:host([data-s=done]) #sbg i{opacity:.05!important}
 #sname{position:absolute;z-index:3;top:18px;left:0;right:0;text-align:center;font-size:17px;font-weight:600;letter-spacing:.02em;line-height:1.2;color:var(--muted);pointer-events:none}
-:host(:not([data-s=ask])) #sname,:host(:not([data-s=ask])) #sdemo{display:none}
+:host(:not([data-s=ask])) #shome,:host(:not([data-s=ask])) #sname,:host(:not([data-s=ask])) #sdemo{display:none}
 #sdemo{position:absolute;z-index:4;top:12px;right:28px;display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:0 13px;border:0;border-radius:999px;background:#2b2b2b;font-size:14px;font-weight:600}#sdemo svg{color:var(--brand)}#sdemo:hover{background:#3a3a3a}#sdemo::after{content:"";position:absolute;inset:-6px}
 #sq{position:absolute;inset:0;z-index:2;overflow:auto;display:flex;flex-direction:column}:host(:not([data-s=ask])) #sq{display:none}
 #sqi{zoom:var(--zq,1);margin:auto;width:100%;display:flex;flex-direction:column;align-items:center;gap:26px;padding:60px 16px 32px;text-align:center}
@@ -61,7 +61,7 @@ html[data-dojo],html[data-dojo] body{overflow:hidden!important}
 #sq .just,#sq .msg{margin:0;max-width:480px;font-size:17px;line-height:1.5;color:#d8d0c4;text-wrap:balance}#sq .msg{color:var(--warn)}
 #sq :is(.back,.go,.nxs,.just,.msg,small),.dsc{font-family:var(--sb)!important}
 .dsc{position:absolute;z-index:5;display:flex;align-items:center;gap:9px;background:none;border:0;border-radius:12px;padding:11px 12px;font-size:14.5px;font-weight:600;line-height:1.2;color:#978e82;transition:background .15s,color .15s;white-space:nowrap}.dsc:hover{background:#1c1c1c;color:var(--fg)}.dsc:disabled{opacity:.35;cursor:default}
-#slow{position:absolute;z-index:5;left:18px;bottom:18px;display:flex;gap:2px;zoom:var(--zc,1)}#slow .dsc,#sright .dsc{position:static}#sover{right:18px;top:14px;zoom:var(--zc,1)}#sico{left:18px;top:14px;color:var(--brand);zoom:var(--zc,1)}
+#slow{position:absolute;z-index:5;left:18px;bottom:18px;display:flex;gap:2px;zoom:var(--zc,1)}#slow .dsc,#sright .dsc{position:static}#sover{right:18px;top:14px;zoom:var(--zc,1)}#sico{left:18px;top:14px;color:var(--brand);zoom:var(--zc,1)}#shome{left:18px;top:8px;text-decoration:none}
 #sright{position:absolute;z-index:5;right:22px;bottom:18px;display:flex;align-items:center;gap:14px;zoom:var(--zc,1)}#scount{font-size:17px;font-weight:600;color:#c9c0b4;font-variant-numeric:tabular-nums;white-space:nowrap}
 #spause{width:44px;height:44px;border-radius:50%;border:0;background:#2b2b2b;color:var(--fg);display:flex;align-items:center;justify-content:center;padding:0}#spause:hover{background:#3a3a3a}#spause:disabled{opacity:.35;cursor:default}
 :host([data-s=ask]) :is(#slow,#sright,#sover,#sico){display:none}:host([data-s=done]) :is(#sright,#sover,#sico,.sx){display:none}
@@ -69,7 +69,7 @@ html[data-dojo],html[data-dojo] body{overflow:hidden!important}
 .wrap{position:absolute!important;inset:0;z-index:2;margin:0!important;max-width:none!important;width:auto!important;padding:0;background:none!important;border:0;overflow:auto;zoom:var(--zt,1);color:var(--fg)}:host([data-s=ask]) .wrap{display:none!important}
 @media (max-width:640px){#sdemo{top:auto;bottom:16px;right:16px}#sqi{gap:20px;padding:56px 12px 70px}#sq .lead{font-size:27px;margin-bottom:8px}#sq .first{gap:20px}
 .opts{gap:10px}.opts.big{gap:8px;width:100%;max-width:420px}.big .qo{padding:16px 8px 13px;min-width:0}.opts.keys{grid-template-columns:repeat(4,78px)}.opts.row{grid-auto-columns:minmax(0,1fr);gap:6px;max-width:420px}.opts.two{display:grid;grid-template-columns:repeat(2,minmax(0,150px))}.two .qo{min-width:0;padding:16px 10px 13px}
-#slow{left:4px;bottom:10px;gap:0}#slow .dsc{padding:12px 9px;font-size:13.5px}#sright{right:12px;bottom:10px;position:static}#spause{position:absolute;z-index:5;right:12px;bottom:10px}#scount{position:absolute;z-index:5;left:0;right:0;top:20px;text-align:center;font-size:15px;pointer-events:none}#sover{right:4px;top:8px}#sico{left:4px;top:8px}}
+#slow{left:4px;bottom:10px;gap:0}#slow .dsc{padding:12px 9px;font-size:13.5px}#sright{right:12px;bottom:10px;position:static}#spause{position:absolute;z-index:5;right:12px;bottom:10px}#scount{position:absolute;z-index:5;left:0;right:0;top:20px;text-align:center;font-size:15px;pointer-events:none}#sover{right:4px;top:8px}#sico{left:4px;top:8px}#shome{left:4px;top:8px}}
 @media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}#sq .lead i{opacity:1}}`;
 
   /* ---------- a soft tap on every click in the questions (as in Diamonds) ---------- */
@@ -98,7 +98,7 @@ html[data-dojo],html[data-dojo] body{overflow:hidden!important}
     let n = Math.floor(Math.random() * PHOTOS.length); try { const l = localStorage.getItem('dojo-photo'); if (l !== null) n = (+l + 1) % PHOTOS.length || 0; localStorage.setItem('dojo-photo', n); } catch (e) {}
     const P = PHOTOS[n], video = T.video === undefined ? (($('.dgu-demo-panel iframe') || {}).dataset || {}).src : T.video;
     wrap.insertAdjacentHTML('beforebegin', `<div id="sbg" aria-hidden="true"><i style="background-image:url(${RAW + P[0]});opacity:${Math.min(.62, P[1] * 1.9)};${P[2] ? 'background-position:' + P[2] : ''}"></i></div>
-      <div id="sname">${esc(T.name)}</div>${video ? '<button type="button" id="sdemo"><svg viewBox="0 0 10 12" width="9" height="10.5" fill="currentColor" aria-hidden="true"><path d="M0 0v12l10-6z"/></svg>Demo</button>' : ''}<div id="sq"><div id="sqi"></div></div>`);
+      <a class="dsc" id="shome" href="${/^\/dojo-preview/.test(location.pathname) ? '/dojo-preview' : '/members'}">${ARROW}Dojo</a><div id="sname">${esc(T.name)}</div>${video ? '<button type="button" id="sdemo"><svg viewBox="0 0 10 12" width="9" height="10.5" fill="currentColor" aria-hidden="true"><path d="M0 0v12l10-6z"/></svg>Demo</button>' : ''}<div id="sq"><div id="sqi"></div></div>`);
     wrap.insertAdjacentHTML('afterend', `<button type="button" class="dsc" id="sico" aria-label="Change the input" hidden>${PIC.box(28)}</button><button type="button" class="dsc" id="sover">${AGAIN}Start Over</button>
       <div id="slow"><button type="button" class="dsc" id="sset">${ARROW}Settings</button></div><div id="sright"><span id="scount"></span><button type="button" id="spause" aria-label="Pause">${PAUSE}</button></div>`);
     host.classList.add('dojo-host'); document.body.appendChild(host); de.setAttribute('data-dojo', '');
@@ -250,6 +250,7 @@ html[data-dojo],html[data-dojo] body{overflow:hidden!important}
 
   /* ---------- Steps Drill, Find the Number, Numbers Drill, The Triad Trainer: built alike ---------- */
   const NAMES = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'], ORDER = [9, 10, 11, 0, 1, 2, 3, 4, 5, 6, 7, 8];
+  const KEYV = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'], setKey = (r, k) => { const s = r.querySelector('#key'); s.value = KEYV[k]; if (s.value !== KEYV[k]) throw new Error('key ' + KEYV[k]); s.dispatchEvent(new Event('change')); };
   const KEY = all => ({ id: 'key', q: 'Which key?', cls: 'keys', all: all && 'All keys', opts: ORDER.map(k => [k, NAMES[k][0] + (NAMES[k][1] ? `<span class="acc">${NAMES[k][1]}</span>` : '')]) });
   const TIME = (q, l) => ({ id: 'pace', q, cls: 'two', opts: l.map(([v, t, d]) => [v, t || v + ' seconds', d || '', PIC.watch(v > 60 || t === 'No timer' ? 0 : Math.min(1, v / l[t0(l)][0]))]) }), t0 = l => l[0][1] === 'No timer' ? 1 : 0;
   // press the tool's own choice buttons until exactly the wanted ones are on
@@ -298,6 +299,31 @@ html[data-dojo],html[data-dojo] body{overflow:hidden!important}
 @media (max-width:640px){#ask{font-size:30px!important}}`
   };
 
+  /* Numbers Play Along: the questions of Diamonds Step 3 */
+  const setBox = (r, sel, on) => { const c = r.querySelector(sel); if (c && !c.disabled && c.checked !== on) { c.checked = on; c.dispatchEvent(new Event('change', { bubbles: true })); } };
+  const CAPO = { Db: 1, Eb: 1, F: 1, Gb: 2, Ab: 1, A: 2, Bb: 3, B: 4 }, SHAPE = { Db: 'C', Eb: 'D', F: 'E', Gb: 'E', Ab: 'G', A: 'G', Bb: 'G', B: 'G' }, npaKey = r => (r.querySelector('#key') || {}).value, npaDg = r => { const t = r.querySelector('#rsShape [data-v=triad][aria-pressed=true]'); return !t || /^(G|Ab|A|Bb|B)$/.test(npaKey(r)); }; // the tool has triad shapes for these keys only
+  if (!/numbers-drill/.test(location.pathname)) window.DOJO_TOOLS['dgu-numbers-play-along'] = {
+    name: 'Numbers Play Along', line: 'Land every chord change with the band.', keep: 1, size: [900, 650], state: ssState,
+    steps: [
+      { id: 'shape', q: 'Which chords?', cls: 'big', opts: [['anchor', 'Open Chords'], ['triad', 'Triads', 'Three strings']] },
+      { id: 'set', q: 'Which strings?', cls: 'two', when: A => A.shape === 'triad', opts: [['0', 'G B E'], ['1', 'D G B'], ['2', 'A D G'], ['3', 'E A D']] },
+      { ...KEY(), opts: A => KEY().opts.map(o => { const v = KEYV[o[0]]; return [...o, A.shape === 'triad' ? '' : CAPO[v] ? SHAPE[v] + ' capo ' + CAPO[v] : '&nbsp;']; }) },
+      { id: 'part', q: 'Which play-along?', cls: 'three', opts: (A, r) => [...r.querySelectorAll('#parts [data-part]')].map(b => [b.dataset.part, b.innerHTML]) },
+      { id: 'names', q: 'What do you want to see?', cls: 'two', opts: (A, r) => [['names', 'Chord names', 'G  C  D'], ['nums', 'Numbers', '1  4  5']] }],
+    apply(A, r) {
+      click(r, `#rsShape [data-v="${A.shape}"]`); if (A.shape === 'triad') { const s = r.querySelector('#rsSet'); s.value = A.set; s.dispatchEvent(new Event('change', { bubbles: true })); }
+      setKey(r, A.key);
+      click(r, `#parts [data-part="${A.part}"]`); setBox(r, '#names', A.names === 'nums'); setBox(r, '#rsDemo', false); setBox(r, '#rsDg', A.shape === 'triad');
+    },
+    start: r => click(r, '#nextBtn'),
+    buttons: { settings: '.ss-back', over: '#redoBtn', pause: '#pauseBtn', count: r => { const c = r.querySelector('#rsDg'), n = CAPO[npaKey(r)]; return c && c.checked && innerWidth >= 640 && n && npaDg(r) ? 'Capo ' + n : ''; },
+      extra: [['#rsDg', b => !npaDg(b.getRootNode()) ? '' : innerWidth < 640 ? '' : b.checked ? 'Hide Diagrams' : 'Chord Diagrams'], ['#rsDemo', b => b.disabled ? '' : b.checked ? 'Demo Guitar On' : 'Demo Guitar Off'], SOUND, ['#nextBtn', b => b.dataset.st === 'next' && b.style.visibility !== 'hidden' && innerWidth > 640 ? 'Next Play-Along' : '']] },
+    css: SS + `
+.card{display:flex;flex-direction:column;align-items:center;gap:20px!important}.wrap .mainarea{width:100%;margin:0!important;flex:none!important}#lv{display:none!important}@media (min-width:641px){.wrap.ss-play .controls>.toolbar>#nextBtn.btn[data-st=next]{display:none!important}}
+.card{position:relative;height:410px}.countin{position:absolute!important;left:0;right:0;bottom:0}.msg-sub{font-size:19px!important;color:var(--fg)!important}.wrap .controls{min-height:0}
+@media (max-width:640px){.card{height:min(430px,calc(100dvh - 230px))}}`
+  };
+
   window.DOJO_TOOLS['dgu-triad-trainer'] = {
     name: 'The Triad Trainer', line: 'Play any chord, anywhere on the neck.', keep: 1, size: [820, 620], state: ssState,
     steps: [
@@ -321,7 +347,7 @@ html[data-dojo],html[data-dojo] body{overflow:hidden!important}
     name: 'Numbers Drill', line: 'See a number. Play the chord.', keep: 1, size: [860, 620], state: ssState,
     steps: [KEY(),
       { id: 'part', q: 'Which numbers?', cls: 'three', opts: (A, r) => [...r.querySelectorAll('#parts [data-part]')].map(b => [b.dataset.part, b.innerHTML]) }],
-    apply(A, r) { const s = r.querySelector('#key'); const o = [...s.options].find(o => o.textContent === NAMES[A.key]); if (o) { s.value = o.value; s.dispatchEvent(new Event('change')); } click(r, `#parts [data-part="${A.part}"]`); },
+    apply(A, r) { setKey(r, A.key); click(r, `#parts [data-part="${A.part}"]`); },
     start: r => click(r, '#nextBtn'),
     buttons: { settings: '.ss-back', over: ssOver, pause: '#pauseBtn', extra: [['#backBtn', b => b.disabled ? '' : 'Previous'], SOUND] },
     css: SS + `

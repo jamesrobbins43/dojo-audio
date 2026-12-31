@@ -14,6 +14,7 @@
     'steps-drill': [["cols=['#18CEFB','#e09a3e'", "cols=['#18CEFB','#e8c548'"], ["  if(!over) drawExample(); else", "  if(!over){ if(!window.dojoSimple) drawExample(); } else"], ['#e09a3e', '#18CEFB', 0], ['#f2b25c', '#18CEFB', 0]],
     'find-the-number': [["cols=['#18CEFB','#e09a3e'", "cols=['#18CEFB','#e8c548'"], ["  if(!over) drawExample(); else", "  if(!over){ if(!window.dojoSimple) drawExample(); } else"], ['#e09a3e', '#18CEFB', 0], ['#f2b25c', '#18CEFB', 0]],
     'numbers-drill': [["cols=['#18CEFB','#e09a3e'", "cols=['#18CEFB','#e8c548'"], ["if(state) demoStop(); else drawExample();", "if(state||window.dojoSimple) demoStop(); else drawExample();"], ['#e09a3e', '#18CEFB', 0], ['#f2b25c', '#18CEFB', 0]],
+    'numbers-play-along': [["cols=['#18CEFB','#e09a3e'", "cols=['#18CEFB','#e8c548'"], ["if(state) demoStop(); else drawExample();", "if(state||window.dojoSimple) demoStop(); else drawExample();"], ['#e09a3e', '#18CEFB', 0], ['#f2b25c', '#18CEFB', 0]],
     'triad-trainer': [["if(!host.offsetParent) return;", "if(!host.getClientRects().length) return;"], ["if(!wrap.classList.contains('ss-play')){ start(); return; }", "if(!wrap.classList.contains('ss-play')){ if(!window.dojoSimple) start(); return; }"], ['#e09a3e', '#18CEFB', 0], ['#f2b25c', '#18CEFB', 0]]
   };
   const loader = h => `
@@ -33,8 +34,31 @@
 })();
 </script>
 `;
+  // Chord Clean-up: the whole block is new; what a preview copy has above the tool (guest note + limit) stays
+  const CQ = `<!-- CHORD CLEAN-UP (since Dec 31 2026: the new Diamonds Step 1 tool, renamed, without the course's step names and saving). The tool is GitHub dojo-audio, branch dojo-simple, dojo/chord-clean-up.html, made from the Diamonds file by dojo/build-chord-clean-up.py. Paste this whole block into a Squarespace Code Block (Display Source off). -->
+<div id="dgu-dia-pitch" style="background:#111;min-height:60vh"></div>
+<style>html[data-dojo] footer,html[data-dojo] #footer-sections,html[data-dojo] #dgu-vol,html[data-dojo] header,html[data-dojo] #header,html[data-dojo] .header-announcement-bar-wrapper{display:none!important}html[data-dojo],html[data-dojo] body{overflow:hidden!important;background:#111!important}html[data-dojo] #page,html[data-dojo] main,html[data-dojo] section,html[data-dojo] .section-background{background:#111!important}</style>
+<script>
+(function(){
+  var edit=function(){ return document.body.classList.contains('sqs-edit-mode-active'); }, de=document.documentElement, f=null;
+  if(edit()||document.getElementById('dojo-cq')) return;
+  de.setAttribute('data-dojo','');
+  function off(){ if(f) f.remove(); f=null; }
+  f=document.createElement('iframe'); f.id='dojo-cq'; f.title='Chord Clean-up'; f.setAttribute('allow','microphone; autoplay');
+  f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;background:#111;z-index:900'; document.body.appendChild(f);
+  var U=['https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/dojo-simple/dojo/chord-clean-up.html','https://cdn.jsdelivr.net/gh/jamesrobbins43/dojo-audio@dojo-simple/dojo/chord-clean-up.html'];
+  (function get(i){ fetch(U[i]).then(function(r){ if(!r.ok) throw r.status; return r.text(); }).then(function(t){ if(f){ f.srcdoc=t; f.onload=function(){ try{ f.contentWindow.focus(); }catch(e){} }; } })
+    .catch(function(){ if(i+1<U.length) get(i+1); else if(f) f.srcdoc='<body style="background:#111;color:#f1ebe2;font:18px system-ui;text-align:center;padding:30vh 24px 0">The tool could not load. Check your connection and reload the page.</body>'; }); })(0);
+  // steps out of the way while the page is edited, and when a guest's free time is over
+  new MutationObserver(function(x,o){ if(edit()){ o.disconnect(); off(); de.removeAttribute('data-dojo'); } else if(document.getElementById('dgu-gfa')) off(); }).observe(document.body,{attributes:true,attributeFilter:['class'],childList:true});
+  // Space never scrolls the page; the tool gets it
+  window.addEventListener('keydown',function(e){ if(f&&e.code==='Space'&&e.target===document.body){ e.preventDefault(); try{ f.contentWindow.focus(); }catch(x){} } });
+})();
+</script>
+`;
   g.dojoPatch = function (tool, s) {
     if (s.includes('dojo-simple')) throw new Error('already done');
+    if (tool === 'chord-clean-up') { const p = s.split('<!-- CHORD CLEAN-UP'); if (p.length !== 2) throw new Error('not as expected'); return p[0] + CQ; }
     (SUBS[tool] || []).forEach(([a, b, n = 1]) => { const c = s.split(a).length - 1; if (n && c !== n) throw new Error(c + ' x ' + a.slice(0, 60)); s = s.split(a).join(b); });
     return s.trimEnd() + loader(HOST[tool]);
   };
