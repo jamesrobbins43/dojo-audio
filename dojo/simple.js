@@ -30,7 +30,8 @@ html[data-dojo] footer,html[data-dojo] #footer-sections,html[data-dojo] #dgu-vol
 html[data-dojo] header,html[data-dojo] #header,html[data-dojo] .header-announcement-bar-wrapper{display:none!important}
 html[data-dojo],html[data-dojo] body,html[data-dojo] #siteWrapper,html[data-dojo] main,html[data-dojo] #page,html[data-dojo] #page section,html[data-dojo] #page .section-background{background:#111!important}
 html[data-dojo],html[data-dojo] body{overflow:hidden!important}
-.dojo-host{display:block!important;position:fixed!important;left:0!important;right:0!important;top:var(--dojo-top,0px)!important;bottom:0!important;width:auto!important;height:auto!important;max-width:none!important;margin:0!important;padding:0!important;z-index:9!important;background:#111!important;overflow:hidden!important;visibility:visible!important}`;
+.dojo-host{display:block!important;position:fixed!important;left:0!important;right:0!important;top:var(--dojo-top,0px)!important;bottom:0!important;width:auto!important;height:auto!important;max-width:none!important;margin:0!important;padding:0!important;z-index:9!important;background:#111!important;overflow:hidden!important;visibility:visible!important}
+@media (orientation:portrait){.dojo-host[data-ph]{box-sizing:border-box!important;right:auto!important;bottom:auto!important;top:0!important;width:100vh!important;width:100dvh!important;height:100vw!important;transform-origin:0 0!important;transform:translateX(100vw) rotate(90deg)!important}}`;
   const CSS = `
 :host{color-scheme:dark;--bg:#111;--card:#1f1f1f;--fg:#f1ebe2;--muted:#b3a99c;--line:#3a3a3a;--brand:#18CEFB;--accent:#18CEFB;--accent-ink:#001218;--warn:#e8c548;--bad:#ff5c5c;
 --sf:"DGU Digits","brandon-grotesque","Outfit",system-ui,sans-serif;--sb:"DGU Acc","avenir-next-lt-pro","Avenir Next","Avenir","Segoe UI",system-ui,sans-serif;color:var(--fg);font:16px/1.45 var(--sf)}
@@ -109,7 +110,7 @@ html[data-dojo],html[data-dojo] body{overflow:hidden!important}
     const PZ = T.size || [900, 500];
     function grow() {
       const h = document.querySelector('header,#header'), b = h && getComputedStyle(h).display !== 'none' ? Math.max(0, Math.round(h.getBoundingClientRect().bottom)) : 0; host.style.setProperty('--dojo-top', b + 'px');
-      const w = innerWidth, H = innerHeight - b, z = (a, c, m) => Math.min(m, Math.max(1, Math.min(w / a, H / c))).toFixed(3);
+      const up = host.hasAttribute('data-ph') && innerHeight > innerWidth, w = up ? innerHeight : innerWidth, H = (up ? innerWidth : innerHeight) - b, z = (a, c, m) => Math.min(m, Math.max(1, Math.min(w / a, H / c))).toFixed(3);
       host.style.setProperty('--zq', Math.max(z(760, T.qh || 440, 2.2) - (H < 420 ? 1 : 0), Math.max(.72, Math.min(1, H / 420))).toFixed(3)); host.style.setProperty('--zt', w < 700 ? 1 : Math.max(.6, Math.min(2.2, w / PZ[0], H / PZ[1])).toFixed(3)); host.style.setProperty('--zc', z(1200, 680, 1.5));
     }
     addEventListener('resize', grow); addEventListener('load', grow);
@@ -181,7 +182,7 @@ html[data-dojo],html[data-dojo] body{overflow:hidden!important}
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#svid')) $('#svid').remove(); });
     new MutationObserver(sync).observe(wrap, { attributes: true, attributeFilter: ['class'] });
     new MutationObserver(mirror).observe(wrap, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['disabled', 'aria-pressed', 'hidden', 'aria-label'] });
-    if (T.init) T.init(root, host); if (T.poll) setInterval(mirror, T.poll);
+    if (T.init) T.init(root, host, { A, begin }); if (T.poll) setInterval(mirror, T.poll);
     sync(); mirror(); grow(); scrollTo(0, 0); setTimeout(grow, 300); setTimeout(grow, 1500);
   };
   window.dojoPic = PIC; window.DOJO_TOOLS = window.DOJO_TOOLS || {};
@@ -195,10 +196,59 @@ html[data-dojo],html[data-dojo] body{overflow:hidden!important}
     failed: r => { const t = (r.querySelector('#rinfo') || {}).textContent || ''; return /couldn|can.t listen|address bar/i.test(t) ? t.replace(/press Connect again/i, 'try again') : ''; }
   });
 
+  /* Find the Note on a phone (CJ, Dec 31 2026): "There's not enough room to tap ... they select whether they're on mobile or desktop
+     ... turn their screen sideways and tap on it that way", "the screen to stay fixed, just guitar neck, just the note", "a small tab ...
+     the options slide up", "automatically horizontal ... unless they turn it to the left".
+     Phone picked = host has data-ph: from then on the screen is always sideways (while the browser is upright it is drawn turned, see PAGE,
+     so it also works with rotation lock on). The neck is redrawn from the tool's own (hidden) neck, and a tap presses the tool's own fret.
+     The string is given, so the whole height of a fret is one tap area. */
+  const asPhone = (r, on) => { if (r.host.hasAttribute('data-ph') !== on) { r.host.toggleAttribute('data-ph', on); dispatchEvent(new Event('resize')); } };
+  function phoneNeck(r, host, api) {
+    const src = r.querySelector('#board'), wrap = r.querySelector('.wrap'), svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.id = 'pneck'; src.parentNode.appendChild(svg);
+    const draw = () => {
+      const W = svg.clientWidth, H = svg.clientHeight; if (!host.hasAttribute('data-ph') || !W || !H) return;
+      const T = [...src.querySelectorAll('text')], nums = T.filter(t => /^\d+$/.test(t.textContent)), L = [...src.querySelectorAll('line')].map(l => ({ y: +l.getAttribute('y1'), w: +l.getAttribute('stroke-width'), on: +l.getAttribute('opacity') === 1 })); if (!L.length || nums.length !== 12) return;
+      L.forEach(l => { l.t = T.find(t => !nums.includes(t) && !t.closest('.dot,.wu') && Math.abs(t.getAttribute('y') - l.y) < 14); });
+      const ys = L.map(l => l.y), lo = Math.min(...ys), hi = Math.max(...ys), OPEN = 46, fw = (W - OPEN - 6) / 12, y0 = 26, y1 = H - 40, Y = y => y0 + (y - lo) / (hi - lo) * (y1 - y0), X = f => f ? OPEN + fw * (f - .5) : OPEN / 2 - 3, n = v => (+v).toFixed(1);
+      const fretAt = x => { let b = 0, d = 1e9; nums.forEach(t => { const k = Math.abs(t.getAttribute('x') - x); if (k < d) { d = k; b = +t.textContent; } }); return b === 1 && d > 25 ? 0 : b; }, gap = (y1 - y0) / (L.length - 1), mid = (y0 + y1) / 2, R = Math.min(24, fw * .44), Rw = Math.min(16, fw * .36, gap * .46);
+      let h = ''; for (const f of [3, 5, 7, 9]) h += `<circle cx="${n(X(f))}" cy="${n(mid)}" r="7" fill="var(--inlay)"/>`; for (const k of [-1, 1]) h += `<circle cx="${n(X(12))}" cy="${n(mid + k * gap)}" r="7" fill="var(--inlay)"/>`;
+      for (let f = 1; f <= 12; f++) h += `<rect x="${n(OPEN + fw * f - 1.5)}" y="${y0}" width="3" height="${n(y1 - y0)}" fill="var(--fret)"/><text x="${n(X(f))}" y="${H - 6}" text-anchor="middle" font-weight="600" font-size="15" fill="#a8998a">${f}</text>`;
+      h += `<rect x="${OPEN - 6}" y="${y0 - 2}" width="7" height="${n(y1 - y0 + 4)}" rx="2" fill="#efe8da"/>`;
+      L.forEach(l => { h += `<line x1="${OPEN}" x2="${W}" y1="${n(Y(l.y))}" y2="${n(Y(l.y))}" stroke="var(--string)" stroke-width="${l.on ? Math.max(3, l.w) : l.w}" opacity="${l.on ? 1 : .28}"/><text x="${n(X(0))}" y="${n(Y(l.y) + (l.on ? 9 : 6.5))}" text-anchor="middle" font-weight="700" font-size="${l.on ? 27 : 19}" fill="${l.on ? 'var(--brand)' : '#6d655c'}">${esc(l.t ? l.t.textContent : '')}</text>`; });
+      src.querySelectorAll('.wu,.dot').forEach(g => { const dot = g.matches('.dot'), c = g.querySelector('circle'), t = [...g.querySelectorAll('text')], x = X(fretAt(+c.getAttribute('cx'))), y = Y(+c.getAttribute('cy')), rr = dot ? R : Rw, k = rr / 19, a = t[1] && t[1].textContent, fl = a === '♭', ink = t[0].getAttribute('fill');
+        h += `<g class="${dot ? 'dot' : 'wu'}"><circle cx="${n(x)}" cy="${n(y)}" r="${n(rr)}" fill="${c.getAttribute('fill')}" stroke="${c.getAttribute('stroke')}" stroke-width="${dot ? 2.5 : 1.5}"/><text x="${n(x - (a ? 2 * k : 0))}" y="${n(y + 7 * k)}" text-anchor="middle" font-weight="${dot ? 700 : 500}" font-size="${n(20 * k)}" fill="${ink}">${t[0].textContent}</text>${a ? `<text x="${n(x + (fl ? 3.5 : 5) * k)}" y="${n(y + (fl ? 1 : -1) * k)}" font-weight="500" font-size="${n(13 * k)}" fill="${ink}" stroke="${ink}" stroke-width=".35">${a}</text>` : ''}</g>`; });
+      src.querySelectorAll('.tap').forEach(t => { const f = +t.dataset.f; h += `<rect class="ptap" data-f="${f}" x="${n(f ? OPEN + fw * (f - 1) : 0)}" y="0" width="${n(f ? fw : OPEN)}" height="${H}" fill="#fff" fill-opacity="0"/>`; });
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = h;
+    };
+    svg.addEventListener('click', e => { const t = e.target.closest('.ptap'), o = t && src.querySelector(`.tap[data-f="${t.dataset.f}"]`); if (o) o.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
+    new MutationObserver(draw).observe(src, { childList: true }); new ResizeObserver(draw).observe(svg);
+
+    // nothing moves under a finger, unless a list is really longer than the screen
+    host.addEventListener('touchmove', e => { if (!host.hasAttribute('data-ph')) return; const l = e.composedPath().find(x => x.nodeType === 1 && x.matches('#sq,.pm-in') || x === wrap && host.getAttribute('data-s') === 'done'); if (e.cancelable && (!l || l.scrollHeight <= l.clientHeight + 1)) e.preventDefault(); }, { passive: false });
+
+    // the Menu tab: opening it pauses; closing goes on, or starts a new round if the strings, notes or time changed
+    wrap.insertAdjacentHTML('afterend', '<div id="pshade"></div><div id="pmenu"><button type="button" class="pm-tab" aria-expanded="false">Menu</button><div class="pm-in" inert></div></div>');
+    const m = r.querySelector('#pmenu'), tab = m.querySelector('.pm-tab'), body = m.querySelector('.pm-in'), pb = r.querySelector('#pauseBtn'), { A, begin } = api; let paused = false, poll = 0, D = null;
+    const step = id => window.DOJO_TOOLS['dgu-find-the-note'].steps.find(s => s.id === id).opts, on = b => r.querySelector(b).getAttribute('aria-pressed') === 'true';
+    const pill = (k, v, t, p) => `<button type="button" data-k="${k}" data-v="${esc(v)}" aria-pressed="${!!p}">${t}</button>`, row = (t, l) => `<div class="pm-r"><span>${t}</span><div>${l.join('')}</div></div>`;
+    const fill = () => { body.innerHTML = row('Strings', D.all.map(([v, t]) => pill('str', v, esc(t), D.str.includes(v)))) + row('Notes', step('notes').map(([v, t]) => pill('notes', v, t.replace(' notes', ''), D.notes === v))) + row('Time', step('base').map(([v, t]) => pill('base', v, t, String(D.base) === String(v))))
+      + row('Options', [pill('press', '#notesBtn', 'Note names', on('#notesBtn')), pill('press', '#muteBtn', 'Sound', !on('#muteBtn'))]) + `<div class="pm-r pm-b"><button type="button" data-k="over">${AGAIN}Start Over</button><button type="button" data-k="set">All Settings</button><a href="${r.querySelector('#shome').getAttribute('href')}">${ARROW}Dojo</a></div>`; };
+    const hold = () => { if (!paused && !pb.disabled && pb.textContent === 'Pause') { pb.click(); paused = true; } };
+    const slide = v => { m.classList.toggle('on', v); body.inert = !v; tab.textContent = v ? 'Close' : 'Menu'; tab.setAttribute('aria-expanded', v); clearInterval(poll); };
+    const open = () => { D = { all: step('str')(A, r), str: A.str.slice(), notes: A.notes, base: A.base }; paused = false; fill(); slide(true); body.scrollTop = 0; hold(); poll = setInterval(hold, 100); };
+    const close = again => { const news = again || String(D.str.slice().sort()) !== String(A.str.slice().sort()) || D.notes !== A.notes || String(D.base) !== String(A.base); slide(false); if (news) { A.str = D.str; A.notes = D.notes; A.base = D.base; begin(); } else if (paused && pb.textContent === 'Resume') pb.click(); };
+    tab.onclick = () => m.classList.contains('on') ? close() : open(); r.querySelector('#pshade').onclick = () => close();
+    body.onclick = e => { const b = e.target.closest('button'); if (!b) return; const { k, v } = b.dataset;
+      if (k === 'over') return close(true); if (k === 'set') { slide(false); return r.querySelector('#endBtn').click(); }
+      if (k === 'press') r.querySelector(v).click(); else if (k === 'str') { if (D.str.includes(v)) { if (D.str.length > 1) D.str = D.str.filter(x => x !== v); } else D.str.push(v); } else D[k] = v; fill(); };
+  }
+  const PHONE = line('<rect x="4" y="9" width="40" height="22" rx="4.5"/><path d="M39.5 17v6"/>', 66), LAPTOP = line('<rect x="9" y="6" width="30" height="21" rx="2.5"/><path d="M3 33h42"/>', 66);
+
   window.DOJO_TOOLS['dgu-find-the-note'] = {
-    name: 'Find the Note', line: 'Know every note on the neck.', size: [900, 550],
+    name: 'Find the Note', line: 'Know every note on the neck.', size: [900, 550], init: phoneNeck,
     steps: [
-      { id: 'inst', q: 'What are you playing?', cls: 'big', opts: [['guitar', 'Guitar', '', PIC.neck(6)], ['bass4', '4-String Bass', '', PIC.neck(4)], ['bass5', '5-String Bass', '', PIC.neck(5)]] },
+      { id: 'dev', q: (A, r) => { asPhone(r, false); return 'Are you on a phone or a computer?'; }, cls: 'big', opts: [['phone', 'Phone', 'Turn it to the left', PHONE], ['comp', 'Computer', 'Or a tablet', LAPTOP]] },
+      { id: 'inst', q: (A, r) => { asPhone(r, A.dev === 'phone'); return 'What are you playing?'; }, cls: 'big', opts: [['guitar', 'Guitar', '', PIC.neck(6)], ['bass4', '4-String Bass', '', PIC.neck(4)], ['bass5', '5-String Bass', '', PIC.neck(5)]] },
       { id: 'str', q: 'Which strings?', cls: 'row', multi: 1, all: 'All strings', opts: (A, r) => { const i = r.querySelector(`#instPick [data-inst=${A.inst}]`); if (i && i.getAttribute('aria-checked') !== 'true') i.click(); if (A.sfor !== A.inst) { A.sfor = A.inst; A.str = []; } return [...r.querySelectorAll('#strPick [data-str]')].reverse().map(b => { return [b.dataset.str, b.title.replace(' string', '')]; }); } },
       { id: 'notes', q: 'Which notes?', cls: 'two', opts: [['nat', 'Natural', 'A B C D E F G'], ['sharp', 'Sharps', 'A♯ C♯ D♯ F♯ G♯'], ['flat', 'Flats', 'B♭ D♭ E♭ G♭ A♭'], ['all', 'All 12 notes', 'The whole neck']] },
       { id: 'base', q: 'How long to find each note?', cls: 'two', opts: [[21, 'No timer', 'Take your time', PIC.watch(0)], [10, '10 seconds', '', PIC.watch(1)], [6, '6 seconds', '', PIC.watch(.6)], [3, '3 seconds', '', PIC.watch(.3)]] },
@@ -245,7 +295,30 @@ html[data-dojo],html[data-dojo] body{overflow:hidden!important}
 .res-top{display:flex;align-items:center;gap:36px}.ov{font-size:64px;font-weight:700;line-height:1;text-align:center}.ov small{display:block;font-size:14px;color:var(--muted);font-weight:500;margin-bottom:4px}.bars{display:grid;gap:9px}.bar{display:grid;grid-template-columns:52px 170px 34px;gap:12px;align-items:center;font-size:15px}.bar .tr{height:7px;border-radius:7px;background:#2b2b2b;overflow:hidden}.bar .tr i{display:block;height:100%;border-radius:7px}
 .res .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:4px 18px;background:#1f1f1f;border-radius:12px;padding:14px 20px;width:100%}.cd{padding:6px 0}.cd .t{display:flex;justify-content:space-between;font-size:19px;font-weight:700}.cd .nm>span:last-child{display:inline-block;font-size:13px;font-weight:500;color:var(--muted);margin-left:12px}.cd .mini{display:none}.cd .why{font-size:13px;line-height:1.3;color:var(--muted)}
 @media (max-width:640px){#session{gap:12px;padding:52px 8px 74px}.q{flex-direction:column;align-items:center;gap:0}.q .note{font-size:56px}.q .on{font-size:22px}.q .on b{font-size:27px}.stage{gap:12px}.timer{width:86.3%!important;margin-left:12%!important}.fb{font-size:18px;min-height:50px;padding:0 10px}.chroma{gap:0;font-size:14px}.chroma span{min-width:0;width:29px}.chroma small{font-size:10px}#board{max-height:none}
-#dgReady{top:52px!important}.rmon{top:52px;left:50%;transform:translateX(-50%)}.w-rec .stage-top{margin-top:30px}.dg-cin .rmon{display:none}#qNote .hi{right:calc(100% + 10px);font-size:15px}.res-top{gap:20px}.ov{font-size:52px}.bar{grid-template-columns:48px 110px 30px}.res .cards{grid-template-columns:1fr 1fr;padding:12px 14px}.dn-stat{padding:0 16px}}`
+#dgReady{top:52px!important}.rmon{top:52px;left:50%;transform:translateX(-50%)}.w-rec .stage-top{margin-top:30px}.dg-cin .rmon{display:none}#qNote .hi{right:calc(100% + 10px);font-size:15px}.res-top{gap:20px}.ov{font-size:52px}.bar{grid-template-columns:48px 110px 30px}.res .cards{grid-template-columns:1fr 1fr;padding:12px 14px}.dn-stat{padding:0 16px}}
+#pneck,#pmenu,#pshade{display:none}
+:host([data-ph]){touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+:host([data-ph]) #sdemo{top:12px;bottom:auto;right:16px}:host([data-ph]) #sqi{padding:44px 16px 14px;gap:18px}:host([data-ph]) .opts{max-width:none}:host([data-ph]) .opts.two{display:flex}:host([data-ph]) .two .qo{min-width:132px}:host([data-ph]) .opts.row{max-width:640px}
+:host([data-ph]) .wrap{zoom:1}:host([data-ph]) :is(#sover,.sx,#sico,#spause){display:none!important}
+:host([data-ph][data-s=play]) .wrap{overflow:hidden}
+:host([data-ph][data-s=play]) :is(#session,.stage,.stage-top,.ftn-row,.controls,.board-wrap){display:contents!important}
+:host([data-ph]) :is(#board,.chroma,.rmon){display:none!important}
+:host([data-ph][data-s=play]) .q{position:absolute;left:150px;right:150px;top:4px;height:48px;flex-direction:row;align-items:center;justify-content:center;gap:12px}
+:host([data-ph]) .q .note{font-size:44px}:host([data-ph]) .q .on{font-size:17px}:host([data-ph]) .q .on b{font-size:22px}:host([data-ph]) .qmark{position:static;transform:none;margin:0;font-size:32px}
+:host([data-ph]) #qNote .hi{position:static;transform:none;display:inline-block;font-size:14px!important;margin:0 0 0 8px!important;vertical-align:middle}
+:host([data-ph][data-s=play]) .timer{position:absolute;left:46px;right:6px;top:54px;width:auto!important;margin:0!important}
+:host([data-ph][data-s=play]) #pneck{display:block;position:absolute;left:0;top:60px;width:100%;height:calc(100% - 96px);touch-action:none}.ptap{cursor:pointer}.ptap:active{fill-opacity:.14}
+:host([data-ph][data-s=play]) .fb{position:absolute;left:14px;right:120px;bottom:6px;min-height:24px;padding:0;font-size:16px;line-height:24px;white-space:nowrap;text-align:left}:host([data-ph]) .dg-cin .fb{visibility:hidden}
+:host([data-ph][data-s=play]) #nextBtn{position:absolute;z-index:3;right:10px;top:8px;min-width:0;height:40px;padding:0 16px;font-size:15px;white-space:nowrap}
+:host([data-ph]) #dgReady{top:auto!important;bottom:4px!important;height:28px!important;font-size:19px!important}
+:host([data-ph]) #sright{position:static;zoom:1}:host([data-ph]) #scount{position:absolute;z-index:5;left:14px;right:auto;top:18px;font-size:15px;zoom:1}
+:host([data-ph][data-s=play]) #slow{display:none}
+:host([data-ph][data-s=play]) #pmenu{display:block;position:absolute;z-index:8;left:0;right:0;bottom:0;transform:translateY(calc(100% - 34px));transition:transform .28s cubic-bezier(.2,.7,.2,1);pointer-events:none}#pmenu.on{transform:none!important}#pmenu>*{pointer-events:auto}
+.pm-tab{display:block;position:relative;margin:0 12px 0 auto;width:96px;height:34px;border:0;border-radius:12px 12px 0 0;background:#2b2b2b;color:var(--fg);font-size:15px;font-weight:600;padding:0}.pm-tab::after{content:"";position:absolute;inset:-6px -12px 0}
+.pm-in{background:#1f1f1f;padding:12px 16px;max-height:calc(100vmin - 40px);overflow:auto;overscroll-behavior:contain;display:grid;gap:9px}.pm-r{display:flex;align-items:center;gap:10px}.pm-r>span{flex:0 0 62px;font-size:14px;color:var(--muted)}.pm-r>div{display:flex;gap:7px;flex:1}
+.pm-r button,.pm-r a{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;min-width:44px;padding:0 13px;border:0;border-radius:10px;background:#2e2e2e;color:var(--fg);font-size:15px;font-weight:600;text-decoration:none;white-space:nowrap}.pm-r button[aria-pressed=true]{background:rgba(24,206,251,.24)}.pm-b{gap:7px;margin-top:3px}
+:host([data-ph][data-s=play]) #pmenu.on~*{pointer-events:none}:host([data-ph][data-s=play]) #pshade:has(+#pmenu.on){display:block;position:absolute;inset:0;z-index:7;background:rgba(0,0,0,.55)}
+:host([data-ph][data-s=done]) #session{padding:16px 24px;gap:14px}:host([data-ph]) #done{gap:12px}:host([data-ph]) .dn-stars svg{width:34px;height:34px}:host([data-ph]) .dn-t{font-size:25px}:host([data-ph]) .dn-s{margin-top:2px;font-size:16px}:host([data-ph]) .dn-stats{padding:10px 8px}:host([data-ph]) .dn-stat b{font-size:23px}:host([data-ph]) .dn-work{display:flex;align-items:center;justify-content:center;gap:12px}:host([data-ph]) .dn-work .lb{margin:0}:host([data-ph]) .dn-chips>span{padding:3px 11px;font-size:16px}@media (prefers-reduced-motion:reduce){#pmenu{transition:none!important}}`
   };
 
   /* ---------- Steps Drill, Find the Number, Numbers Drill, The Triad Trainer: built alike ---------- */
