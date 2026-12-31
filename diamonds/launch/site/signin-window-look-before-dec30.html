@@ -1,0 +1,20 @@
+<!-- DGU sign-in window look (CJ Dec 29 2026): the title says "Let's get started" instead of "Welcome to Don't Give Up" (CJ Dec 30); the Sign in and Create account buttons are blue with dark, bold words instead of gray. Look only. To undo: delete from here to "end DGU sign-in window look". -->
+<script>
+(function(){
+  var css='#user-account-login-root h1{text-wrap:balance}'+
+    '#user-account-login-root button[type=submit]{background:#18CEFB!important;border-color:#18CEFB!important;color:#04141b!important;font-weight:700!important;opacity:1!important}'+
+    '#user-account-login-root button[type=submit] *{color:inherit!important;font-weight:inherit!important}'+
+    '#user-account-login-root button[type=submit]:hover{background:#4fdafc!important}'+
+    '#user-account-login-root button[type=submit]:disabled,#user-account-login-root button[type=submit][aria-disabled=true]{opacity:.5!important}';
+  setInterval(function(){
+    var f=document.querySelectorAll('iframe#accountFrame,iframe[src*="/account/"]'),i,d,s,h;
+    for(i=0;i<f.length;i++)try{
+      d=f[i].contentDocument;if(!d||!d.head||!d.getElementById('user-account-login-root'))continue;
+      if(!d.getElementById('dgu-signin-look')){s=d.createElement('style');s.id='dgu-signin-look';s.textContent=css;d.head.appendChild(s)}
+      h=d.querySelector('#user-account-login-root h1');h=h&&h.firstChild;
+      if(h&&h.nodeType===3&&/^\s*Welcome to Don.t Give Up\s*$/.test(h.data))h.data="Let\u2019s get started";
+    }catch(e){}
+  },200);
+})();
+</script>
+<!-- end DGU sign-in window look -->

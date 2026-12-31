@@ -23,11 +23,14 @@
   function included(){box('Nothing to buy','The Diamonds Test is included in your DOJO membership, but it isn\u2019t open on your account yet. Write to cj@dontgiveup.pro and we\u2019ll open it for you.',[['Write an email',function(){location.href='mailto:cj@dontgiveup.pro?subject=Open%20The%20Diamonds%20Test'}],['Close']])}
   function first(){return [].slice.call(document.querySelectorAll('.join-button')).filter(function(x){return x.offsetParent})[0]}
   function price(){var p=document.querySelector('.system-page .pricing-plan-price-amount');return p?p.textContent.trim().replace(/\.00$/,''):''}
-  var watch=0;
+  var watch=0,direct=/[?&]dgu-buy=1\b/.test(location.search);
   function join(){ /* the account form; afterwards the purchase carries on by itself, with or without a reload */
     try{sessionStorage.setItem(KEY,'1')}catch(e){}screen(true);clearInterval(watch);var seen=0;
+    var opened=false,gone=0;
     watch=setInterval(function(){if(!wanted())return clearInterval(watch);
-      if(signedIn()&&++seen>3){clearInterval(watch);forget();var b=first();if(b)buy(b)}},900);
+      if(signedIn()){if(++seen>8){clearInterval(watch);forget();var b=first();if(b)buy(b)}return}
+      /* closed the form without buying: nothing goes on by itself, and someone from the "Get the Course" button is back at the plans */
+      if(document.getElementById('accountFrame')){opened=true;gone=0}else if(opened&&++gone>1){clearInterval(watch);forget();if(direct)location.replace('/diamonds#pricing')}},350);
   }
   function wait(btn,on){var l=btn.querySelector('.sqs-add-to-cart-button-inner')||btn;btn.disabled=on;l.textContent=on?'One moment\u2026':'Get the Course'}
   function buy(btn){
@@ -45,7 +48,7 @@
     e.preventDefault();e.stopImmediatePropagation();buy(b);
   },true);
   /* /diamonds-dashboard?dgu-buy=1 (the "Diamonds Only" button): the account form opens right away (CJ Dec 27: no other screen first). It has "Already have an account? Sign in"; a DOJO member who signs in there is stopped below by inDojo */
-  if(/[?&]dgu-buy=1\b/.test(location.search)){var n=0,t=setInterval(function(){
+  if(direct){var n=0,t=setInterval(function(){
     if(++n>60)return clearInterval(t);if(!api()||!api().openAccountScreen)return;
     var b=first();if(!b)return;clearInterval(t);buy(b)},250)}
   /* back from making an account: carry on where the person left off */
