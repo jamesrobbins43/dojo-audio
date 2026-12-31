@@ -99,7 +99,7 @@ html[data-dojo],html[data-dojo] body{overflow:hidden!important}
     let n = Math.floor(Math.random() * PHOTOS.length); try { const l = localStorage.getItem('dojo-photo'); if (l !== null) n = (+l + 1) % PHOTOS.length || 0; localStorage.setItem('dojo-photo', n); } catch (e) {}
     const P = PHOTOS[n], video = T.video === undefined ? (($('.dgu-demo-panel iframe') || {}).dataset || {}).src : T.video;
     wrap.insertAdjacentHTML('beforebegin', `<div id="sbg" aria-hidden="true"><i style="background-image:url(${RAW + P[0]});opacity:${Math.min(.62, P[1] * 1.9)};${P[2] ? 'background-position:' + P[2] : ''}"></i></div>
-      <a class="dsc" id="shome" href="${/^\/dojo-preview/.test(location.pathname) ? '/dojo-preview' : '/members'}">${ARROW}Dojo</a><div id="sname">${esc(T.name)}</div>${video ? '<button type="button" id="sdemo"><svg viewBox="0 0 10 12" width="9" height="10.5" fill="currentColor" aria-hidden="true"><path d="M0 0v12l10-6z"/></svg>Demo</button>' : ''}<div id="sq"><div id="sqi"></div></div>`);
+      <a class="dsc" id="shome" href="${window.DOJO_HOME ? esc(window.DOJO_HOME[0]) : /^\/dojo-preview/.test(location.pathname) ? '/dojo-preview' : '/members'}">${ARROW}${window.DOJO_HOME ? esc(window.DOJO_HOME[1]) : 'Dojo'}</a><div id="sname">${esc(T.name)}</div>${video ? '<button type="button" id="sdemo"><svg viewBox="0 0 10 12" width="9" height="10.5" fill="currentColor" aria-hidden="true"><path d="M0 0v12l10-6z"/></svg>Demo</button>' : ''}<div id="sq"><div id="sqi"></div></div>`);
     wrap.insertAdjacentHTML('afterend', `<button type="button" class="dsc" id="sico" aria-label="Change the input" hidden>${PIC.box(28)}</button><button type="button" class="dsc" id="sover">${AGAIN}Start Over</button>
       <div id="slow"><button type="button" class="dsc" id="sset">${ARROW}Settings</button></div><div id="sright"><span id="scount"></span><button type="button" id="spause" aria-label="Pause">${PAUSE}</button></div>`);
     host.classList.add('dojo-host'); document.body.appendChild(host); de.setAttribute('data-dojo', '');
@@ -404,6 +404,8 @@ html[data-dojo],html[data-dojo] body{overflow:hidden!important}
     kwBtn = (r, id) => { const p = KWP(r); return p && p.querySelector('#' + id); }, seen = e => !!e && !e.hidden && e.getClientRects().length > 0;
   let kwPending = 0; const KWM = setMic('');
   let kwLink = false; try { kwLink = /\/(members|dojo-preview)\/?$/.test(new URL(document.referrer).pathname) && ['10', '20', '30'].includes(localStorage.getItem('dgwo:len')); } catch (e) {}
+  // /diamonds-key-workout?key=D (diamonds-gate.js, for the links on the theory sheets): the key isn't asked the first time; Settings asks it again
+  let kwKey = window.DOJO_KEY ? window.DOJO_KEY[0] : null;
   const KWCSS = `:root{color-scheme:dark}html,body{background:transparent!important}body{padding:0!important;margin:0!important;overflow-x:hidden}
 .wrap{max-width:880px!important;width:100%!important;margin:0 auto!important;min-height:100vh!important;display:flex!important;flex-direction:column!important;justify-content:flex-start!important;gap:12px!important;padding:max(44px,calc(50vh - var(--h,235px))) 20px 70px!important;box-sizing:border-box!important}
 .wrap>*{width:100%}.stage,.card,.session,.session-col,#session{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0 auto!important}.wrap:has(#scale){--h:265px}.wrap:has(#row){--h:310px}.wrap:has(#card){--h:290px}.card{width:100%!important;max-width:820px}#card{min-height:330px!important}
@@ -423,9 +425,9 @@ html[data-dojo],html[data-dojo] body{overflow:hidden!important}
 html:not(.kwt-run) .wrap{min-height:100vh;box-sizing:border-box;justify-content:safe center;align-items:center;padding:40px 20px 76px}.final{width:100%;max-width:640px;zoom:var(--z,1)}.acts{justify-content:center}.ov{justify-content:center;text-align:center}.ov .kwlv{text-align:center}.rows{border:0!important;background:#1f1f1f}.row{border-top:0!important}#otherBtn{border:0!important;background:#1c1c1c!important;border-radius:999px!important;padding:11px 24px!important}
 html:not(.kwt-run) :is(#plan,#lenpick){visibility:hidden}@media (max-width:640px){#after:not([hidden]){bottom:66px}}`;
   window.DOJO_TOOLS['dgu-key-workout-page'] = {
-    name: 'Key Workout', line: 'Feel at home in any key.', keep: 1,
+    name: 'Key Workout', line: window.DOJO_KEY ? 'Feel at home in the key of ' + window.DOJO_KEY[1] + '.' : 'Feel at home in any key.', keep: 1,
     state: r => { if (!r.querySelector('#offer') || r.querySelector('#offer').hidden) { const d = KW(r); if (d && !r.querySelector('#work').hidden) { if (!d.getElementById('run').hidden) { kwPending = 0; return 'play'; } if (!d.getElementById('final').hidden) return 'done'; } return kwPending && Date.now() - kwPending < 15000 ? 'play' : 'ask'; } kwPending = 0; return 'done'; },
-    steps: [KEY(),
+    steps: [{ ...KEY(), when: () => kwKey == null },
       // Members Home has 10, 20 and 30 minute links: coming from there with a length picked, it isn't asked again (Settings asks)
       { id: 'len', q: 'How long do you want to practice?', cls: 'big', when: () => !kwLink, opts: [[10, '10 minutes', '', PIC.watch(1 / 3)], [20, '20 minutes', '', PIC.watch(2 / 3)], [30, '30 minutes', '', PIC.watch(1)]] },
       { id: 'lvl', q: 'Which level?', cls: 'big', opts: [['b', 'Beginner', 'Slower, a few notes'], ['i', 'Intermediate', 'A little faster'], ['p', 'Pro', 'Fast, the whole neck']] },
@@ -433,7 +435,7 @@ html:not(.kwt-run) :is(#plan,#lenpick){visibility:hidden}@media (max-width:640px
       { id: 'mode', q: 'How will you find the notes?', cls: 'big', opts: [['prac', 'On the screen', 'Tap each note', PIC.practice()], ['rec', 'On my guitar', 'It listens as you play', PIC.audition()]], just: 'Five short parts, then one score.' }],
     apply() {}, mic: { set() {}, failed: () => '' },
     start(r, A) {
-      if (kwLink) delete A.len; kwLink = false; kwPending = Date.now(); click(r, `#keys [data-key="${A.key}"]`); if (!r.querySelector('#offer') || r.querySelector('#offer').hidden) { const old = KW(r), t0 = Date.now(); (function go() {
+      if (kwLink) delete A.len; kwLink = false; if (kwKey != null) A.key = kwKey; kwKey = null; kwPending = Date.now(); click(r, `#keys [data-key="${A.key}"]`); if (!r.querySelector('#offer') || r.querySelector('#offer').hidden) { const old = KW(r), t0 = Date.now(); (function go() {
         const d = KW(r); if (!kwPending) return; if (!d || (d === old && Date.now() - t0 < 1500) || d.readyState !== 'complete') { if (Date.now() - t0 < 14000) setTimeout(go, 80); return; }
         for (const s of [`#lenSeg [data-len="${A.len}"]`, `#lvSeg [data-lv="${A.lvl}"]`, `#parts [data-str="${A.str}"]`, `#inSeg [data-in="${A.mode === 'rec' ? 'mic' : 'tap'}"]`, '#goBtn']) { const b = d.querySelector(s); if (b) b.click(); }
       })(); }
