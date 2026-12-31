@@ -7,6 +7,10 @@ html body section.page-section:has(.pricing-plan-block) .pricing-plan-block{back
 html body #dgu-gfa .p{background:radial-gradient(120% 90% at 50% 0%,#123544 0%,#131e24 60%)!important}
 html body #dgu-gfa .pr::first-letter{font-size:.42em;line-height:1;vertical-align:.85em;margin-left:-.74em;margin-right:.14em}
 html body #dgu-gfa .c{gap:0!important}html body #dgu-gfa .n{margin-bottom:6px!important}
+/* narrow cards: "Every new course, for life" stays inside its card */
+@container (max-width:300px){html body .pricing-plan-block .pricing-plan-benefits .pricing-plan-benefit-description.pricing-plan-benefit-description{white-space:normal!important;zoom:1!important}}
+/* phones: the big title on locked pages never breaks inside a word */
+@media(max-width:600px){html body .system-page #headline{font-size:min(36px,9.3vw)!important}}
 </style>
 <script>
 (function(){
