@@ -1,0 +1,48 @@
+<!-- DGU Diamonds member check: stops DOJO members from buying Diamonds (CJ Dec 27 2026). Goes in Settings > Code Injection > FOOTER. Runs only on the locked Diamonds pages. -->
+<script>
+(function(){
+  if(!/^\/diamonds-(dashboard|pitch|speed|timing|memory|leaderboard)\/?$/.test(location.pathname))return;
+  var MEMBER='/find-the-note',KEY='dgu-buy'; /* MEMBER: a page only DOJO members can open */
+  var api=function(){return window.UserAccountApi},pass=false;
+  function signedIn(){try{return !!api().isUserAuthenticated()}catch(e){return false}}
+  function inDojo(){return fetch(MEMBER,{credentials:'same-origin',cache:'no-store'}).then(function(r){return r.status===200})}
+  function screen(create){api().openAccountScreen((create?'/login/create':'/login')+'?accountLoginOrigin=PAYWALL_PAGE&originUrlPath='+location.pathname)}
+  function box(title,text,buttons){
+    var old=document.querySelector('.dgu-mc');if(old)old.remove();
+    var d=document.createElement('dialog');d.className='dgu-mc';d.setAttribute('aria-label',title);
+    d.style.cssText='box-sizing:border-box;width:min(92vw,460px);padding:34px 30px;border:0;border-radius:14px;background:#0b1216;color:#fff;text-align:center;box-shadow:0 24px 70px #000c';
+    var h=document.createElement('p');h.textContent=title;h.style.cssText='margin:0;color:#fff;font:800 25px/1.25 brandon-grotesque,sans-serif';
+    var p=document.createElement('p');p.textContent=text;p.style.cssText='margin:14px 0 24px;color:#d6e3e8;font-size:18px;line-height:1.6';d.append(h,p);
+    buttons.forEach(function(b,i){var x=document.createElement('button');x.type='button';x.textContent=b[0];
+      x.style.cssText='display:block;width:100%;margin-top:12px;padding:15px 18px;border-radius:8px;cursor:pointer;font:700 17px/1.2 brandon-grotesque,sans-serif;'+(i?'background:none;color:#fff;border:1px solid #ffffff55':'background:#18cefb;color:#06141a;border:1px solid #18cefb');
+      x.addEventListener('click',function(){d.close();b[1]&&b[1]()});d.append(x)});
+    d.addEventListener('close',function(){d.remove()});document.body.append(d);d.showModal();
+  }
+  /* in the DOJO, but is Diamonds open on this account? If not, never send them round in circles (CJ Dec 27: nobody locked out) */
+  function opens(){return fetch('/diamonds-dashboard',{method:'HEAD',credentials:'same-origin',cache:'no-store'}).then(function(r){return r.status===200},function(){return false})}
+  function included(){opens().then(function(yes){yes?ready():box('Nothing to buy','The Diamonds Test is included in your DOJO membership, but it isn\u2019t open on your account yet. Write to cj@dontgiveup.pro and we\u2019ll open it for you.',[['Write an email',function(){location.href='mailto:cj@dontgiveup.pro?subject=Open%20The%20Diamonds%20Test'}],['Close']])})}
+  function ready(){box('You already have The Diamonds Test','It\u2019s included in your DOJO membership, so there\u2019s nothing to buy.',[['Open my dashboard',function(){location.href='/diamonds-dashboard'}],['Close']])}
+  function buy(btn){
+    if(!signedIn()){
+      return box('Do you already have it?','If you bought The Diamonds Test or you\u2019re a DOJO member, log in and it opens, with nothing to buy.',[
+        ['Yes, log me in',function(){forget();screen(false)}],
+        ['No, I want to buy it',function(){try{sessionStorage.setItem(KEY,'1')}catch(e){}screen(true)}]]);
+    }
+    inDojo().then(function(yes){if(yes)return included();pass=true;btn.click();pass=false},function(){box('We couldn\u2019t check your account','Please check your connection and try again.',[['Close']])});
+  }
+  function forget(){try{sessionStorage.removeItem(KEY)}catch(e){}}
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('.join-button');if(!b||pass)return;
+    e.preventDefault();e.stopImmediatePropagation();buy(b);
+  },true);
+  /* /diamonds-dashboard?dgu-buy=1 (the "Diamonds Only" button): the account form opens right away (CJ Dec 27: no other screen first). It has "Already have an account? Sign in"; a DOJO member who signs in there is stopped below by inDojo */
+  if(/[?&]dgu-buy=1\b/.test(location.search)){var n=0,t=setInterval(function(){
+    if(++n>60)return clearInterval(t);if(!api()||!api().openAccountScreen)return;
+    var b=[].slice.call(document.querySelectorAll('.join-button')).filter(function(x){return x.offsetParent})[0];if(!b)return;clearInterval(t);
+    if(signedIn())return buy(b);try{sessionStorage.setItem(KEY,'1')}catch(e){}screen(true)},250)}
+  /* back from making an account: carry on where the person left off */
+  addEventListener('load',function(){var go=false;try{go=sessionStorage.getItem(KEY)==='1'}catch(e){}
+    if(!go||!signedIn())return;forget();var b=[].slice.call(document.querySelectorAll('.join-button')).filter(function(x){return x.offsetParent})[0];if(b)buy(b)});
+})();
+</script>
+<!-- end Diamonds member check -->
