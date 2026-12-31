@@ -181,7 +181,7 @@ html[data-dojo],html[data-dojo] body{overflow:hidden!important}
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#svid')) $('#svid').remove(); });
     new MutationObserver(sync).observe(wrap, { attributes: true, attributeFilter: ['class'] });
     new MutationObserver(mirror).observe(wrap, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['disabled', 'aria-pressed', 'hidden', 'aria-label'] });
-    if (T.init) T.init(root, host);
+    if (T.init) T.init(root, host); if (T.poll) setInterval(mirror, T.poll);
     sync(); mirror(); grow(); scrollTo(0, 0); setTimeout(grow, 300); setTimeout(grow, 1500);
   };
   window.dojoPic = PIC; window.DOJO_TOOLS = window.DOJO_TOOLS || {};
@@ -322,6 +322,75 @@ html[data-dojo],html[data-dojo] body{overflow:hidden!important}
 .card{display:flex;flex-direction:column;align-items:center;gap:20px!important}.wrap .mainarea{width:100%;margin:0!important;flex:none!important}#lv{display:none!important}@media (min-width:641px){.wrap.ss-play .controls>.toolbar>#nextBtn.btn[data-st=next]{display:none!important}}
 .card{position:relative;height:410px}.countin{position:absolute!important;left:0;right:0;bottom:0}.msg-sub{font-size:19px!important;color:var(--fg)!important}.wrap .controls{min-height:0}
 @media (max-width:640px){.card{height:min(430px,calc(100dvh - 230px))}}`
+  };
+
+  /* Key Workout: the page holds the workout (a frame), and the workout holds each part (a frame in it). The questions press their
+     own buttons; the look of both frames is added here, and the buttons around the screen press theirs. */
+  const KW = r => { try { const f = r.querySelector('#frame'), d = f && f.contentDocument; return d && d.getElementById('goBtn') ? d : null; } catch (e) { return null; } },
+    KWP = r => { try { const d = KW(r).getElementById('frame').contentDocument, h = d.getElementById('dgu-find-the-note'); return h && h.shadowRoot || d; } catch (e) { return null; } },
+    kwBtn = (r, id) => { const p = KWP(r); return p && p.querySelector('#' + id); }, seen = e => !!e && !e.hidden && e.getClientRects().length > 0;
+  let kwPending = 0; const KWM = setMic('');
+  let kwLink = false; try { kwLink = /\/(members|dojo-preview)\/?$/.test(new URL(document.referrer).pathname) && ['10', '20', '30'].includes(localStorage.getItem('dgwo:len')); } catch (e) {}
+  const KWCSS = `:root{color-scheme:dark}html,body{background:transparent!important}body{padding:0!important;margin:0!important;overflow-x:hidden}
+.wrap{max-width:880px!important;width:100%!important;margin:0 auto!important;min-height:100vh!important;display:flex!important;flex-direction:column!important;justify-content:flex-start!important;gap:12px!important;padding:max(44px,calc(50vh - var(--h,235px))) 20px 70px!important;box-sizing:border-box!important}
+.wrap>*{width:100%}.stage,.card,.session,.session-col,#session{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0 auto!important}.wrap:has(#scale){--h:265px}.wrap:has(#row){--h:310px}.wrap:has(#card){--h:290px}.card{width:100%!important;max-width:820px}#card{min-height:330px!important}
+#session,.session,.session-col{display:flex!important;flex-direction:column;gap:14px!important;max-width:840px!important;width:100%!important;align-items:stretch!important}.stage{width:100%!important}
+#progress,.credit,.controls .btn:not(#nextBtn){display:none!important}
+.timer{height:4px!important;border-radius:4px!important;background:#2a2723!important;overflow:hidden;width:100%;max-width:600px;margin:8px auto 0!important;border:0!important}.timer i{background:#18CEFB!important;height:100%!important;border-radius:4px!important}
+.controls{display:flex!important;justify-content:center!important;min-height:46px;margin:0!important;padding:0!important}.controls .toolbar{display:contents!important}
+#nextBtn{display:inline-block!important;flex:none!important;width:auto!important;min-width:160px!important;background:#18CEFB!important;color:#001218!important;border:0!important;border-radius:999px!important;padding:11px 28px!important;font-size:17px!important;font-weight:700!important}#nextBtn:disabled{visibility:hidden}
+.wo-ch button{border:0!important;background:#1c1c1c!important;border-radius:12px!important}.wo-ch button:not(.ok):not(.bad):not(.no):hover{background:#2e2e2e!important}#boardWrap{width:100%;max-width:430px!important;margin:0 auto}.wo-ch{justify-content:center}.wo-note{background:none!important;border:0!important;text-align:center;color:#d8d0c4!important;font-size:17px!important;max-width:640px;margin:0 auto!important;padding:0!important}.wrap:has(#pauseBtn:not(:disabled):not([hidden])) .wo-note{visibility:hidden}
+.rp{background:none!important;border:0!important}.rp #go{background:#18CEFB!important;color:#001218!important;border-radius:999px!important;border:0!important}.w-play .rp,.wrap:has(#pauseBtn:not(:disabled)) .rp{display:none!important}
+@media (max-width:640px){.wrap{padding:max(52px,calc(50vh - var(--h,235px) - 20px)) 10px 76px!important}}
+:host{background:transparent!important}.rp:not(.dojo-bad){display:none!important}.w-rec .rmon{margin:0 auto}#session .board-wrap{width:100%!important;max-width:720px;margin:0 auto}#board{width:100%!important;min-width:0!important}.stage-top{width:100%!important;justify-content:center!important}.q{flex-wrap:wrap;justify-content:center!important;row-gap:0!important}`;
+  const KWT = `:root{--accent:#18CEFB!important;--gold:#18CEFB!important}html,body{background:transparent!important;height:100%}body{padding:0!important}
+.kwt-run,.kwt-run body{overflow:hidden!important}.kwt-run .wrap{max-width:none!important;gap:0!important;display:block!important}.kwt-run #run{display:block!important}.kwt-run .bar{display:none!important}.panel{border:0!important;padding:0!important}
+#frame{color-scheme:dark;background:transparent!important;display:block;transform-origin:0 0;transform:scale(var(--z,1));width:calc(100vw/var(--z,1))!important;height:calc(100vh/var(--z,1))!important}
+#after:not([hidden]){position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:12px;border:0!important;padding:0!important;background:none!important}#after .go,#againBtn{background:#18CEFB!important;color:#001218!important;border-radius:999px!important;padding:12px 28px!important;font-size:17px!important}
+html:not(.kwt-run) .wrap{min-height:100vh;box-sizing:border-box;justify-content:safe center;align-items:center;padding:40px 20px 76px}.final{width:100%;max-width:640px;zoom:var(--z,1)}.acts{justify-content:center}.ov{justify-content:center;text-align:center}.ov .kwlv{text-align:center}.rows{border:0!important;background:#1f1f1f}.row{border-top:0!important}#otherBtn{border:0!important;background:#1c1c1c!important;border-radius:999px!important;padding:11px 24px!important}
+html:not(.kwt-run) :is(#plan,#lenpick){visibility:hidden}@media (max-width:640px){#after:not([hidden]){bottom:66px}}`;
+  window.DOJO_TOOLS['dgu-key-workout-page'] = {
+    name: 'Key Workout', line: 'Feel at home in any key.', keep: 1,
+    state: r => { if (!r.querySelector('#offer') || r.querySelector('#offer').hidden) { const d = KW(r); if (d && !r.querySelector('#work').hidden) { if (!d.getElementById('run').hidden) { kwPending = 0; return 'play'; } if (!d.getElementById('final').hidden) return 'done'; } return kwPending && Date.now() - kwPending < 15000 ? 'play' : 'ask'; } kwPending = 0; return 'done'; },
+    steps: [KEY(),
+      // Members Home has 10, 20 and 30 minute links: coming from there with a length picked, it isn't asked again (Settings asks)
+      { id: 'len', q: 'How long do you want to practice?', cls: 'big', when: () => !kwLink, opts: [[10, '10 minutes', '', PIC.watch(1 / 3)], [20, '20 minutes', '', PIC.watch(2 / 3)], [30, '30 minutes', '', PIC.watch(1)]] },
+      { id: 'lvl', q: 'Which level?', cls: 'big', opts: [['b', 'Beginner', 'Slower, a few notes'], ['i', 'Intermediate', 'A little faster'], ['p', 'Pro', 'Fast, the whole neck']] },
+      { id: 'str', q: 'Which string for the Steps Drill?', cls: 'row', when: A => A.lvl === 'b', opts: ['Low E', 'A', 'D', 'G', 'B', 'High E'].map((t, i) => [i, t]) },
+      { id: 'mode', q: 'How will you find the notes?', cls: 'big', opts: [['prac', 'On the screen', 'Tap each note', PIC.practice()], ['rec', 'On my guitar', 'It listens as you play', PIC.audition()]], just: 'Five short parts, then one score.' }],
+    apply() {}, mic: { set() {}, failed: () => '' },
+    start(r, A) {
+      if (kwLink) delete A.len; kwLink = false; kwPending = Date.now(); click(r, `#keys [data-key="${A.key}"]`); if (!r.querySelector('#offer') || r.querySelector('#offer').hidden) { const old = KW(r), t0 = Date.now(); (function go() {
+        const d = KW(r); if (!kwPending) return; if (!d || (d === old && Date.now() - t0 < 1500) || d.readyState !== 'complete') { if (Date.now() - t0 < 14000) setTimeout(go, 80); return; }
+        for (const s of [`#lenSeg [data-len="${A.len}"]`, `#lvSeg [data-lv="${A.lvl}"]`, `#parts [data-str="${A.str}"]`, `#inSeg [data-in="${A.mode === 'rec' ? 'mic' : 'tap'}"]`, '#goBtn']) { const b = d.querySelector(s); if (b) b.click(); }
+      })(); }
+    },
+    init(r) {
+      const f = r.querySelector('#frame'), z = () => { const d = KW(r), p = KWP(r), has = s => p && p.querySelector(s); if (d) d.documentElement.style.setProperty('--z', innerWidth < 700 ? 1 : Math.max(.5, Math.min(2, innerWidth / 900, innerHeight / ((innerHeight < 480 ? 90 : 0) + (has('#row') ? 720 : has('#card') ? 690 : has('#scale') ? 640 : 600)))).toFixed(3)); };
+      const dress = () => { const d = KW(r); if (!d || d.getElementById('dojo-kw')) return; const s = d.createElement('style'); s.id = 'dojo-kw'; s.textContent = KWT; d.head.appendChild(s); z(); };
+      f.addEventListener('load', dress); addEventListener('resize', z); dress();
+      const fix = window.DGUWOFIX; window.DGUWOFIX = t => (fix ? fix(t) : t)
+        .split('function coach(host,el,text,below){').join('function coach(host,el,text,below){clearTimeout(coach.t);if(text&&!coach.k)coach.t=setTimeout(function(){coach.k=1;try{coach(host,el,text,below)}finally{coach.k=0}},350);')
+        .split("recOn()?'Play it on").join(/tap/.test(localStorage.getItem('dgwo:input') || '') ? "false?'Play it on" : "recOn()?'Play it on")
+        .split('#e09a3e').join('#18CEFB').split('#f2b25c').join('#18CEFB').replace(/<\/head>|^/, m => `<script>(function(){var c=${JSON.stringify(KWCSS).replace(/</g, '\\x3c')},n=0;function add(r){var s=document.createElement('style');s.textContent=c;r.appendChild(s)}add(document.head);document.addEventListener('DOMContentLoaded',function(){add(document.head)});(function g(){var h=document.getElementById('dgu-find-the-note');if(h&&h.shadowRoot&&h.shadowRoot.querySelector('.wrap'))add(h.shadowRoot);else if(++n<200)setTimeout(g,20)})()})()<\/script>${m}`);
+      setInterval(() => { z(); // Find the Note listens to the input picked in the questions, without its own Connect step
+        const p = KWP(r), g = p && p.querySelector('#go'), rp = p && p.querySelector('#rp'); if (!g || !rp || !p.querySelector('.w-rec')) return;
+        if (!g.dojo) { g.dojo = 1; const i = saved(), d = p.querySelector('#dev'); if (i && d) { if (![...d.options].some(o => o.value === i.id)) d.add(new Option(i.label || 'Input', i.id)); d.value = i.id; d.dispatchEvent(new Event('change')); } g.click(); return; }
+        rp.classList.toggle('dojo-bad', !!KWM.failed(p));
+      }, 300);
+      click(r, '#changeBtn'); // nothing runs behind the questions
+    },
+    buttons: {
+      settings: r => { kwPending = 0; const b = r.querySelector('#changeBtn'); return { click() { b.click(); } }; },
+      pause: r => kwBtn(r, 'pauseBtn') || { disabled: true, textContent: '', getAttribute: () => '', click() {} },
+      count: r => { const d = KW(r); if (!d || d.getElementById('run').hidden) return ''; const m = /part (\d+) of (\d+)/.exec(d.getElementById('now').textContent); return (m ? `Part ${m[1]} of ${m[2]}` : '') + (innerWidth < 640 ? '' : ' · ' + d.getElementById('clock').textContent); },
+      extra: [[r => { const d = KW(r); return d && d.getElementById('skipBtn'); }, b => b.hidden ? '' : innerWidth < 640 ? 'Skip Part' : 'Skip This Part'], [r => kwBtn(r, 'muteBtn'), b => !seen(b) && b.disabled ? '' : /sound off/i.test(b.textContent) ? 'Sound Off' : 'Sound On']]
+    },
+    poll: 300,
+    css: `
+.head,.credit,#kLen,#tabs{display:none!important}.wrap{zoom:1!important;max-width:none!important}:host([data-s=play]) .wrap,:host([data-s=done]) .wrap:has(#work:not([hidden])){padding:0!important;margin:0!important;width:100%!important;height:100%!important;overflow:hidden!important}
+#work{margin:0!important}#work:not([hidden]),.panel{height:100%;padding:0!important;border:0!important}#frame{color-scheme:dark;background:transparent!important;width:100%!important;height:100%!important}
+#pick:not([hidden]){max-width:680px;margin:0 auto;padding:40px 20px 90px}`
   };
 
   window.DOJO_TOOLS['dgu-triad-trainer'] = {
