@@ -1,0 +1,4 @@
+const {chromium}=require('/opt/node22/lib/node_modules/playwright');const fs=require('fs');
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1600,height:900}});
+for(const f of fs.readdirSync('html')){await p.goto('file://'+process.cwd()+'/html/'+f);await p.waitForTimeout(500);const ok=await p.evaluate(()=>document.fonts.ready.then(()=>document.fonts.check('900 20px brandon-grotesque')));await p.screenshot({path:'png/'+f.replace('html','png')});if(/numbers/.test(f))console.log(f,ok)}
+await p.setContent('<body style="margin:0;background:#333;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">'+fs.readdirSync('png').sort((a,b)=>a.split('-').pop()<b.split('-').pop()?-1:1).map(f=>'<img style="width:100%" src="data:image/png;base64,'+fs.readFileSync('png/'+f).toString('base64')+'">').join(''));await p.waitForTimeout(500);await p.screenshot({path:'sheet.png',fullPage:true});await b.close()})()

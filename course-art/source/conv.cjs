@@ -1,0 +1,3 @@
+const {chromium}=require('/opt/node22/lib/node_modules/playwright');const fs=require('fs');
+(async()=>{const b=await chromium.launch();const p=await b.newPage();fs.mkdirSync('out',{recursive:true});
+for(const f of fs.readdirSync('png')){const d=await p.evaluate(async s=>{const i=new Image();i.src=s;await i.decode();const c=document.createElement('canvas');c.width=1600;c.height=900;c.getContext('2d').drawImage(i,0,0);return c.toDataURL('image/webp',.92)},'data:image/png;base64,'+fs.readFileSync('png/'+f).toString('base64'));fs.writeFileSync('out/'+f.replace('png','webp'),Buffer.from(d.split(',')[1],'base64'))}await b.close()})()
