@@ -48,16 +48,19 @@
     e.preventDefault();e.stopImmediatePropagation();buy(b);
   },true);
   /* /diamonds-dashboard?dgu-buy=1 (the "Diamonds Only" button): the account form opens right away (CJ Dec 27: no other screen first). It has "Already have an account? Sign in"; a DOJO member who signs in there is stopped below by inDojo */
+  var root=document.getElementById('sqs-paywall-page-root'),shop=!!document.querySelector('.join-button'); /* shop: a plan is for sale. None since Dec 31 (CJ: "take away the payment options for now"): an old buy link goes to the course page, the locked page is only the login */
+  if(direct&&root&&!shop){location.replace('/diamonds#pricing');return}
   if(direct){var n=0,t=setInterval(function(){
     if(++n>60)return clearInterval(t);if(!api()||!api().openAccountScreen)return;
     var b=first();if(!b)return;clearInterval(t);buy(b)},250)}
   /* back from making an account: carry on where the person left off */
   addEventListener('load',function(){if(!wanted()||!signedIn())return;forget();var b=first();if(b)buy(b)});
   /* the look of the locked page: dark like the site, the plan, one clear way to log in */
-  var root=document.getElementById('sqs-paywall-page-root');if(!root||!document.querySelector('.join-button'))return;
+  if(!root)return;
   document.documentElement.classList.add('dgu-lk');
   var T=function(q,t){var e=root.querySelector(q);if(e)e.textContent=t};
-  T('#headline','The Diamonds Test');T('#description','Already bought it, or in the DOJO?');
+  T('#headline','The Diamonds Test');T('#description',shop?'Already bought it, or in the DOJO?':'For members with the full course.');
+  if(!shop){document.documentElement.classList.add('dgu-lk0');var a=document.createElement('a');a.href='/diamonds#pricing';a.className='dgu-new';a.textContent='New here? Start free';root.append(a)}
   [].forEach.call(root.querySelectorAll('.join-button'),function(b){wait(b,false)});
   /* the account form says what is being bought and what comes next */
   setInterval(function(){if(!wanted())return;var f=document.getElementById('accountFrame'),h;
@@ -88,5 +91,10 @@ html.dgu-lk .product-block .join-button:disabled{opacity:.7}
 html.dgu-lk #description{order:2;color:#d6e3e8!important;margin:40px 0 0!important}
 html.dgu-lk .sign-in-button{order:3;margin:16px 0 0!important;background:none!important;color:#fff!important;border:2px solid #5d7c88!important;border-radius:9px!important;padding:16px 44px!important}
 html.dgu-lk .sign-in-button:hover{border-color:#fff!important}
+html.dgu-lk0 .system-page{min-height:46vh}
+html.dgu-lk0 #headline{margin-bottom:0!important}
+html.dgu-lk0 #description{margin-top:18px!important}
+html.dgu-lk0 .sign-in-button{margin-top:34px!important}
+html.dgu-lk0 .dgu-new{order:4;margin-top:26px;padding:8px;color:#d6e3e8!important;font-size:18px;text-decoration:underline;text-underline-offset:5px}
 </style>
 <!-- end Diamonds member check -->
