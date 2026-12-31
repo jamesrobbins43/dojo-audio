@@ -1,6 +1,6 @@
 <!DOCTYPE html><script>// TEST PAGE ONLY. Everything a test student does stays in this browser, under its own names: no server, no real scores, and the real sign-in on the same website is never touched.
 (() => {
-  const PRE = 'lk:', KEEP = /^dgu-(input|sync|mic|level|fingers2)$/, P = Storage.prototype, g = P.getItem, s = P.setItem, r = P.removeItem, n = k => /^dgu?-/.test(k) && !KEEP.test(k) ? PRE + k : k;
+  const PRE = 'lk:', KEEP = /^dgu-(input|sync|mic|level|fingers2|rhythm)$/, P = Storage.prototype, g = P.getItem, s = P.setItem, r = P.removeItem, n = k => /^dgu?-/.test(k) && !KEEP.test(k) ? PRE + k : k;
   P.getItem = function (k) { return g.call(this, n(String(k))); }; P.setItem = function (k, v) { return s.call(this, n(String(k)), v); }; P.removeItem = function (k) { return r.call(this, n(String(k))); };
   const DB = 'lk-db', db = () => JSON.parse(g.call(localStorage, DB) || '{}'), put = d => s.call(localStorage, DB, JSON.stringify(d)), F = window.fetch, J = (o, c) => Promise.resolve(new Response(JSON.stringify(o), { status: c || 200, headers: { 'Content-Type': 'application/json' } }));
   window.fetch = (u, o) => { const a = new URL(typeof u === 'string' ? u : u.url, 'https://www.dontgiveup.pro'); if (!/workers\.dev$/.test(a.host)) return F(u, o);
