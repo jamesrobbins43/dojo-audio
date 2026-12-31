@@ -49,7 +49,7 @@
   },true);
   /* /diamonds-dashboard?dgu-buy=1 (the "Diamonds Only" button): the account form opens right away (CJ Dec 27: no other screen first). It has "Already have an account? Sign in"; a DOJO member who signs in there is stopped below by inDojo */
   var root=document.getElementById('sqs-paywall-page-root'),shop=!!document.querySelector('.join-button'); /* shop: a plan is for sale. None since Dec 31 (CJ: "take away the payment options for now"): an old buy link goes to the course page, the locked page is only the login */
-  if(direct&&root&&!shop){location.replace('/diamonds#pricing');return}
+  if(direct&&root&&!shop){location.replace('/diamonds');return}
   if(direct){var n=0,t=setInterval(function(){
     if(++n>60)return clearInterval(t);if(!api()||!api().openAccountScreen)return;
     var b=first();if(!b)return;clearInterval(t);buy(b)},250)}
@@ -60,7 +60,7 @@
   document.documentElement.classList.add('dgu-lk');
   var T=function(q,t){var e=root.querySelector(q);if(e)e.textContent=t};
   T('#headline','The Diamonds Test');T('#description',shop?'Already bought it, or in the DOJO?':'For members with the full course.');
-  if(!shop){document.documentElement.classList.add('dgu-lk0');var a=document.createElement('a');a.href='/diamonds#pricing';a.className='dgu-new';a.textContent='New here? Start free';root.append(a)}
+  if(!shop){document.documentElement.classList.add('dgu-lk0');var a=document.createElement('a');a.href='/diamonds';a.className='dgu-new';a.textContent='New here? See how it works';root.append(a)}
   [].forEach.call(root.querySelectorAll('.join-button'),function(b){wait(b,false)});
   /* the account form says what is being bought and what comes next */
   setInterval(function(){if(!wanted())return;var f=document.getElementById('accountFrame'),h;
