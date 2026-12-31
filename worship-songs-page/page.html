@@ -40,7 +40,7 @@ body:has(#dgu-231) #footer-sections{display:none!important}
 #dgu-231 .bars b{font-weight:700;font-size:16px;line-height:1.2;white-space:nowrap}
 #dgu-231 .ol,#dgu-231 .ot{display:flex;gap:4px}#dgu-231 .ol{height:84px;margin-top:44px}#dgu-231 .ol>*,#dgu-231 .ot>*{flex:var(--p) 1 0}
 #dgu-231 .ol b{display:grid;place-items:center;background:var(--ink);color:#fff;font:700 26px/1 var(--h)}#dgu-231 .ol b:first-child{border-radius:6px 0 0 6px}#dgu-231 .ol b:last-child{border-radius:0 6px 6px 0}#dgu-231 .ol b.on{background:var(--blue);color:var(--ink)}#dgu-231 .ol b.gr{background:#d3d8da;color:var(--ink)}
-#dgu-231 .ot{margin-top:14px}#dgu-231 .ot span{text-align:center;font-size:16px;line-height:1.3}
+#dgu-231 .ot{margin-top:14px}#dgu-231 .ot span::before{content:attr(data-l)}/* text sits in ::before so the site script does not enlarge it into a collision on phones */#dgu-231 .ot span{text-align:center;font-size:18.5px;line-height:1.3;white-space:nowrap;min-width:0}
 #dgu-231 .bars.who div{grid-template-columns:10.5em 1fr 5em}
 #dgu-231 .two{display:grid;grid-template-columns:1fr 1fr;gap:64px;margin-top:68px}
 #dgu-231 .two p{font-size:16px;color:var(--mut);margin-top:8px}
@@ -71,7 +71,7 @@ body:has(#dgu-231) #footer-sections{display:none!important}
 #dgu-231 .acts{display:flex;flex-wrap:wrap;gap:14px}#dgu-231 .btn.ln{background:none;color:#fff;box-shadow:inset 0 0 0 2px #5f7f8b}#dgu-231 .btn.ln:hover{background:none;box-shadow:inset 0 0 0 2px #fff}
 @media(max-width:760px){#dgu-231 .cta{grid-template-columns:1fr;gap:26px}#dgu-231 .cta svg,#dgu-231 .ar{display:none}#dgu-231 .cta .btn,#dgu-231 .end .btn{width:100%;text-align:center;padding:18px 8px;letter-spacing:.02em}#dgu-231 .w{padding-inline:22px}#dgu-231 .two{grid-template-columns:1fr;gap:52px}#dgu-231 .cols{height:260px;gap:4px}#dgu-231 .cols.t{height:180px}#dgu-231 .cols.o{height:220px}#dgu-231 .c b{font-size:13px}#dgu-231 .c span{font-size:12px}
 #dgu-231 .cols.o .c span{white-space:normal;text-align:center;height:2.1em;line-height:1.05}
-#dgu-231 .ol{height:68px}#dgu-231 .ol b{font-size:20px}#dgu-231 .ot span{font-size:14px}#dgu-231 .bars.who div{grid-template-columns:8.8em 1fr 4.6em;gap:10px}
+#dgu-231 .ol{height:68px}#dgu-231 .ol b{font-size:20px}#dgu-231 .ot span{font-size:min(16px,3.3vw);display:flex;justify-content:center}#dgu-231 .ot span:first-child{justify-content:flex-start}#dgu-231 .bars.who div{grid-template-columns:8.8em 1fr 4.6em;gap:10px}
 #dgu-231 .om{grid-template-columns:1fr;gap:18px}#dgu-231 .grp ul{columns:1}#dgu-231 .tb td,#dgu-231 .tb th{padding-right:8px}#dgu-231 .tb td:last-child{padding-right:0;font-size:14px}}
 @media(min-width:761px) and (max-width:1000px){#dgu-231 .grp ul{columns:2}}
 </style>
@@ -92,7 +92,7 @@ body:has(#dgu-231) #footer-sections{display:none!important}
 <section class="sec" id="chords"><div class="w">
 <h2>The Big 5</h2>
 <p class="ld">Learn the 1, 2m, 4, 5 and 6m and you can play 70% of these songs. In the key of G, that&rsquo;s G, Am, C, D and Em.</p>
-<div class="ol"><b class="" style="--p:23">23%</b><b class="on" style="--p:47">47%</b><b class="gr" style="--p:30">30%</b></div><div class="ot"><span style="--p:23">Only<br>1, 4, 5, 6m</span><span style="--p:47">Also need<br>the 2m</span><span style="--p:30">Need more<br>chords</span></div>
+<div class="ol"><b class="" style="--p:23">23%</b><b class="on" style="--p:47">47%</b><b class="gr" style="--p:30">30%</b></div><div class="ot"><span style="--p:23" data-l="Only 1, 4, 5, 6m"></span><span style="--p:47" data-l="Also need the 2m"></span><span style="--p:30" data-l="Need more chords"></span></div>
 <p class="nt">Share of songs, inversions included.</p>
 <div class="two">
 <div><h3>Each chord in the key</h3><p>How many songs use it at least once.</p><div class="bars "><div><span>1</span><i><s class="" style="width:100%"></s></i><b>100%</b></div><div><span>4</span><i><s class="" style="width:99%"></s></i><b>99%</b></div><div><span>5</span><i><s class="" style="width:97%"></s></i><b>97%</b></div><div><span>6m</span><i><s class="" style="width:95%"></s></i><b>95%</b></div><div><span>2m</span><i><s class="on" style="width:65%"></s></i><b>65%</b></div><div><span>3m</span><i><s class="gr" style="width:16%"></s></i><b>16%</b></div><div><span>7&deg;</span><i><s class="gr" style="width:0.5%"></s></i><b>&lt;1%</b></div></div></div>
