@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Show CJ the Problem</title>
+<!-- DIAMONDS: "Show CJ the Problem" (CJ Dec 31 2026): members play into one of the four real tools, everything is recorded, and they send it to CJ with a note. README.md in project folder tool-help/. -->
+<script>(function(){try{var s=parent.document.getElementById('dgu-bt');if(s)document.head.insertAdjacentHTML('beforeend',s.outerHTML)}catch(e){}})()</script>
+<style>
+:root{color-scheme:dark;--bg:#111;--card:#1f1f1f;--fg:#f1ebe2;--soft:#d8d0c4;--muted:#b3a99c;--line:#444;--brand:#18CEFB;--red:#ff5c5c}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%}body{margin:0;background:var(--bg);color:var(--fg);font:19px/1.5 "Brandon Text","avenir-next-lt-pro","Avenir Next",Avenir,"Nunito Sans",sans-serif}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}button:disabled{cursor:default;opacity:.5}
+:focus-visible{outline:3px solid var(--brand);outline-offset:3px}h1,h2,p{margin:0}
+.page{max-width:680px;margin:0 auto;padding:clamp(30px,7vh,70px) 22px 60px;text-align:center}
+h1{font-size:clamp(32px,6vw,44px);line-height:1.15;font-weight:700;text-wrap:balance}h2{font-size:24px;line-height:1.25;font-weight:700;margin:0 0 16px}
+.lead{margin:14px auto 0;max-width:30em;color:var(--soft);text-wrap:balance}
+.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:36px 0}
+.tools button{background:var(--card);border:2px solid transparent;border-radius:16px;padding:20px 6px 15px;font-weight:700}.tools button:hover{background:#292929}.tools [aria-pressed=true]{border-color:var(--brand)}
+.tools svg{display:block;width:44px;height:44px;margin:0 auto 9px}
+.tog{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px}.tog button{border-radius:999px;padding:9px 22px;font-weight:700;color:var(--muted)}.tog [aria-pressed=true]{background:var(--brand);color:#001218}
+.keys{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:24px auto 34px;max-width:460px}.keys button{height:54px;border-radius:12px;background:var(--card);border:2px solid transparent;font-size:22px;font-weight:700}.keys button:hover{background:#292929}.keys [aria-pressed=true]{border-color:var(--brand)}
+.acc{font-size:.72em;vertical-align:.3em;margin-left:-.09em;line-height:0}
+.go{background:var(--brand);color:#001218;border-radius:999px;padding:15px 46px;font-size:21px;font-weight:700;letter-spacing:.03em}.go:hover:enabled{filter:brightness(1.1)}
+.tip{margin-top:22px;color:var(--muted)}
+.q{min-height:46px;padding:9px 20px;border-radius:999px;font-weight:700;color:var(--soft)}.q:hover{background:#2a2a2a}
+#play{position:fixed;inset:0;display:flex;flex-direction:column;visibility:hidden}#play.on{visibility:visible}
+#bar{flex:none;height:60px;display:flex;align-items:center;gap:14px;padding:0 18px;background:#1a1a1a;border-bottom:1px solid #333}
+#bar .dot{width:14px;height:14px;border-radius:50%;background:var(--red);animation:bl 1.4s infinite}@keyframes bl{50%{opacity:.35}}@media(prefers-reduced-motion:reduce){#bar .dot{animation:none}}
+#bar b{white-space:nowrap}#bar time{font-variant-numeric:tabular-nums;min-width:2.6em}
+#bar .lv{flex:0 1 150px;height:8px;border-radius:4px;background:#3b3b3b;overflow:hidden}#bar .lv i{display:block;height:100%;width:0;background:var(--brand)}
+#bar button{margin-left:auto;background:var(--brand);color:#001218;border-radius:999px;padding:9px 28px;font-weight:700}
+#hold{flex:1;position:relative;min-height:0}#hold iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg)}
+#veil{position:absolute;inset:0;z-index:2;background:var(--bg);display:grid;place-items:center;text-align:center;padding:20px;color:var(--soft)}
+form{text-align:left}form label,.lb{display:block;font-weight:700;font-size:21px;margin:30px 0 10px}
+textarea,input[type=text],input[type=email]{display:block;width:100%;background:#1c1c1c;border:1px solid #555;border-radius:14px;padding:14px 17px;line-height:1.5}textarea{min-height:150px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.pl{display:flex;align-items:center;gap:16px;background:var(--card);border-radius:16px;padding:14px 18px;margin-top:32px}.pl button{flex:none;width:50px;height:50px;border-radius:50%;background:#383838;display:grid;place-items:center}.pl button:hover{background:#4a4a4a}.pl svg{width:26px;height:26px;fill:var(--fg)}.pl input{flex:1;min-width:0;accent-color:var(--brand)}.pl span{font-variant-numeric:tabular-nums}
+.warn{background:var(--card);border-radius:16px;padding:18px 20px;margin-top:32px;text-align:center}
+.end{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px 18px;margin-top:30px}.err{color:#ff8a8a;text-align:center;margin-top:18px;min-height:1.5em}.small{color:var(--muted);text-align:center;margin-top:16px;font-size:17px}
+@media(max-width:560px){.tools{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}.keys{grid-template-columns:repeat(4,1fr)}#bar{gap:10px;padding:0 12px}#bar .nm{display:none}}
+</style></head><body>
+<div id="tool" hidden></div>
+<main id="app"></main>
+<div id="play"><div id="bar"><i class="dot"></i><b>Recording</b><time>0:00</time><span class="lv" aria-hidden="true"><i></i></span><button type="button" id="done">Done</button></div><div id="hold"><div id="veil"></div></div></div>
+<script>
+(() => {
+'use strict';
+const $ = q => document.querySelector(q), app = $('#app');
+const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const RAW = 'https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/claude/diamonds-launch/diamonds/launch/', API = window.DGU_HELP_API || 'https://dgu-coach.corban-robbe.workers.dev', MAIL = 'https://dgu-mail.corban-robbe.workers.dev';
+const TOOLS = ['pitch', 'speed', 'timing', 'memory'], NAMES = ['Pitch', 'Speed', 'Timing', 'Memory'], ICONS = ["<svg aria-hidden=\"true\" viewBox=\"0 0 64 64\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M22 7v19a10 10 0 0 0 20 0V7M32 36v21\"/><path stroke=\"#18CEFB\" d=\"M12 10c-3.500 5.500-3.500 13 0 18.500M52 10c3.500 5.500 3.500 13 0 18.500\"/></svg>", "<svg aria-hidden=\"true\" viewBox=\"0 0 64 64\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"32\" cy=\"37\" r=\"20\"/><path d=\"M26 6h12M32 6v11M48 17l3.500 3.500\"/><path stroke=\"#18CEFB\" d=\"M32 37l8-10\"/></svg>", "<svg aria-hidden=\"true\" viewBox=\"0 0 64 64\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M25 7h14l10 50H15ZM19 44h26\"/><path stroke=\"#18CEFB\" d=\"M32 44L46 14\"/></svg>", "<svg aria-hidden=\"true\" viewBox=\"0 0 64 64\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"12\" y=\"7\" width=\"40\" height=\"50\" rx=\"6\"/><path stroke=\"#18CEFB\" d=\"M25 26a7 7 0 1 1 10.500 6c-2.400 1.400-3.500 2.700-3.500 5.200M32 44.500v.1\"/></svg>"];
+const KEYS = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'], ORDER = [9, 10, 11, 0, 1, 2, 3, 4, 5, 6, 7, 8];
+const keyHTML = k => k[0] + (k[1] ? '<span class="acc">\u266d</span>' : ''), clock = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+const get = (k, s = localStorage) => { try { return s.getItem(k); } catch (e) { return null; } }, json = k => { try { return JSON.parse(get(k)); } catch (e) { return null; } }, put = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+const LIMIT = 240; // seconds
+const hash = () => { let h = ''; try { h = top.location.hash; } catch (e) { h = location.hash; } return TOOLS.indexOf(h.replace('#', '').toLowerCase()); };
+let step = hash(), was = json('dgu-course') || {}, key = KEYS[was.key] ? was.key : 7, kind = was.sec === 'triad' ? 'triad' : 'anchor';
+let me = null, frame = null, going = false, T = null, R = null, versions = null;
+fetch(RAW + 'versions.json').then(r => r.json()).then(v => versions = v).catch(() => {});
+const token = get('dgu-token');
+if (token) fetch(MAIL + '/me', { headers: { Authorization: 'Bearer ' + token } }).then(r => r.json()).then(j => { if (j.ok) { me = j.me; const f = $('#who'); if (f && !f.dataset.typed) f.innerHTML = whoHTML(); } }).catch(() => {});
+
+/* ---------- 1. which tool ---------- */
+function first() {
+  app.innerHTML = `<div class="page"><h1>Show CJ the Problem</h1><p class="lead">Play your guitar into the tool, then send CJ the recording.</p>
+  <div class="tools" role="group" aria-label="Which tool?">${NAMES.map((n, i) => `<button type="button" data-t="${i}" aria-pressed="${i === step}">${ICONS[i] || ''}${n}</button>`).join('')}</div>
+  <div id="more" ${step < 0 ? 'hidden' : ''}><div class="tog" role="group" aria-label="Which chords?"><button type="button" data-k="anchor" aria-pressed="${kind === 'anchor'}">Open Chords</button><button type="button" data-k="triad" aria-pressed="${kind === 'triad'}">Triads</button></div>
+  <div class="keys" role="group" aria-label="Which key?">${ORDER.map(k => `<button type="button" data-key="${k}" aria-pressed="${k === key}" aria-label="${KEYS[k].replace('b', ' flat')}">${keyHTML(KEYS[k])}</button>`).join('')}</div>
+  <button type="button" class="go" id="start">START</button><p class="tip">Turn off reverb, delay, and modulation first.</p></div></div>`;
+  if (step >= 0) load();
+}
+app.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  const press = () => b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  if (d.t) { step = +d.t; press(); $('#more').hidden = false; load(); }
+  else if (d.k) { kind = d.k; press(); }
+  else if (d.key) { key = +d.key; press(); }
+  else if (b.id === 'start') start();
+  else if (b.id === 'pp') toggle();
+  else if (b.id === 'again') { drop(); first(); scrollTo(0, 0); }
+});
+
+/* ---------- 2. the real tool, in a frame, with a recorder on its input ---------- */
+// the frame loads before START is pressed, so that press also lets it make and hear sound
+const HOOK = `<script>(function(){var H=parent.DGU_TAP;try{Object.defineProperty(window,'dguSave',{value:function(){return false}})}catch(e){}
+window.addEventListener('error',function(e){H.err(e.message+' @'+e.lineno)});window.addEventListener('unhandledrejection',function(e){H.err('promise: '+((e.reason&&e.reason.message)||e.reason))});
+var M=navigator.mediaDevices;if(!M){H.err('no mediaDevices');return}var g=M.getUserMedia.bind(M);M.getUserMedia=function(c){return g(c).then(function(s){H.stream(s);return s},function(e){H.err('microphone: '+e.name+' '+e.message);throw e})};
+var A=window.AudioContext||window.webkitAudioContext,P=A&&A.prototype;if(!P)return;var o=P.createMediaStreamSource;P.createMediaStreamSource=function(s){var n=o.call(this,s);try{H.tap(this,n,s)}catch(e){H.err('tap: '+e.message)}return n};
+document.head.insertAdjacentHTML('beforeend','<style>#step,.dash,.ck,#demo,[data-v="none"],.wk-demo,#sets,#over,#nums{display:none!important}#tog{visibility:hidden!important}</style>')})()<\/script>`;
+const strip = t => t.replace(/<script>try\{if\(parent===top&&!localStorage\.getItem\('dgu-token'\)\)[^<]*<\/script>/, '');
+let loads = 0;
+async function load() {
+  if (frame && frame.step === step) return; drop(); const n = ++loads, f = frame = document.createElement('iframe'); f.step = step; f.title = NAMES[step]; f.allow = 'microphone; autoplay';
+  R = { on: false, L: [], Rr: [], n: 0, rate: 0, t0: 0, ctx: null, peak: 0, lvl: 0, errs: [], log: [], marks: new Map(), track: null, ctxs: new Set(), streams: new Set(), fin: '', full: false };
+  try { put('dgu-s1-simple-min', get('dgu-s1-simple-min') || '2'); if (sessionStorage.getItem('dgu-input') === 'none') sessionStorage.removeItem('dgu-input'); sessionStorage.setItem('dgu-fx', 'off'); } catch (e) {}
+  try {
+    const r = await fetch(RAW + 'open/step' + (step + 1) + '.html'); if (!r.ok) throw r.status; let t = strip(await r.text()); if (n !== loads) return;
+    const i = (/<head[^>]*>|<!doctype html>/i.exec(t) || { index: 0, 0: '' }); f.srcdoc = t.slice(0, i.index + i[0].length) + HOOK + t.slice(i.index + i[0].length); $('#hold').append(f); f.ready = true;
+  } catch (e) { if (n !== loads) return; f.bad = true; R.errs.push('load: ' + e); if (going) veil('The tool could not load. Check your connection, then press Done.'); }
+}
+function drop() { loads++; clearInterval(T); T = null; if (R) R.streams.forEach(s => s.getTracks().forEach(t => t.stop())); if (frame) frame.remove(); frame = null; }
+window.DGU_TAP = {
+  err(m) { if (R && R.errs.length < 40) R.errs.push([+at().toFixed(1), String(m).slice(0, 300)]); },
+  stream(s) { R.streams.add(s); const t = s.getAudioTracks()[0]; if (t) R.track = { label: t.label, ...(t.getSettings ? t.getSettings() : {}) }; if (t) t.addEventListener('ended', () => this.err('the input was unplugged')); },
+  tap(ctx, node) {
+    const r = R; r.ctxs.add(ctx); if (r.tap) { r.tap.onaudioprocess = null; try { r.tap.disconnect(); } catch (e) {} }
+    const p = r.tap = ctx.createScriptProcessor(4096, 2, 1), g = ctx.createGain(); g.gain.value = 0; node.connect(p); p.connect(g); g.connect(ctx.destination); r.ctx = null;
+    p.onaudioprocess = e => {
+      const L = e.inputBuffer.getChannelData(0), Q = e.inputBuffer.numberOfChannels > 1 ? e.inputBuffer.getChannelData(1) : L; let m = 0; for (let i = 0; i < L.length; i += 2) m = Math.max(m, Math.abs(L[i]), Math.abs(Q[i])); r.lvl = Math.max(m, r.lvl * .7);
+      if (!r.on || r.full) return; if (!r.rate) r.rate = ctx.sampleRate; r.peak = Math.max(r.peak, m); const k = ctx.sampleRate / r.rate, N = Math.floor(L.length / k), end = ctx.currentTime;
+      if (r.ctx !== ctx) { r.ctx = ctx; r.t0 = end - N / r.rate - r.n / r.rate; } // where the recording's zero is on this clock
+      const late = Math.round((end - r.t0) * r.rate) - r.n - N; if (late > 3 * 4096) { r.L.push(new Int16Array(late)); r.Rr.push(new Int16Array(late)); r.n += late; } // the computer skipped a moment: keep the time right
+      const a = new Int16Array(N), b = new Int16Array(N); for (let i = 0; i < N; i++) { const j = k === 1 ? i : Math.floor(i * k); a[i] = Math.max(-1, Math.min(1, L[j])) * 32767; b[i] = Math.max(-1, Math.min(1, Q[j])) * 32767; } r.L.push(a); r.Rr.push(b); r.n += N;
+      if (r.n / r.rate > LIMIT) r.full = true;
+    };
+  }
+};
+const at = () => R && R.rate ? R.n / R.rate : 0;
+const veil = t => { $('#veil').hidden = !t; $('#veil').innerHTML = t || ''; };
+function start() {
+  going = true; $('#play').classList.add('on'); app.hidden = true; document.body.style.overflow = 'hidden'; $('#tool').hidden = false; veil('<p>Opening the tool</p>'); R.on = true; R.began = Date.now(); let said = {}, seen = 0, clicked = '', wait = 0;
+  $('#bar time').textContent = '0:00'; wake(); if (frame.bad) { frame = null; load(); R.on = true; }
+  const say = (k, v) => { v = String(v || '').replace(/\s+/g, ' ').trim().slice(0, 240); if (said[k] === v) return; said[k] = v; if (v && R.log.length < 3000) R.log.push([+at().toFixed(2), k, v]); };
+  T = setInterval(() => {
+    $('#bar time').textContent = clock(at()); $('#bar .lv i').style.width = Math.min(100, Math.round(Math.sqrt(R.lvl) * 110)) + '%';
+    const d = frame && frame.contentDocument, w = frame && frame.contentWindow; if (!d || !d.getElementById('qs')) return; const q = d.getElementById('qs'), tool = d.getElementById('tool'), el = i => { const e = d.getElementById(i); return e && !e.hidden ? e.textContent : ''; };
+    if (tool.hidden) { const h = q.querySelector('h2'), t = h ? h.textContent : ''; say('question', t); let b = null;
+      if (/^Which chords\?/.test(t)) b = q.querySelector(`[data-v="${kind}"]`); else if (/^Which key/.test(t)) b = q.querySelector(`[data-v="${key}"]`) || q.querySelector('.allk'); else if (/^Practice or/.test(t)) b = q.querySelector('[data-v="record"]'); else if (/^Which play-along/.test(t)) b = q.querySelector('[data-v="0"]'); else if (/reverb/.test(t)) b = q.querySelector('[data-v="off"]'); else if (/are your fingers/.test(t)) b = q.querySelector('.okh');
+      if (b && !seen) { if (clicked !== t || ++wait > 12) { clicked = t; wait = 0; b.click(); } } else if (t) veil(''); return; } // the input and anything unknown: the player answers it
+    veil(''); if (!seen) { seen = 1; R.log.push([+at().toFixed(2), 'tool', 'started']); setTimeout(() => { if (going && [...R.ctxs].some(c => c.state === 'suspended')) { wake(); setTimeout(() => { if (going && [...R.ctxs].every(c => c.state !== 'running') && R.ctxs.size) veil('<button type="button" class="go" id="tap">TAP TO BEGIN</button>'); }, 500); } }, 900); }
+    { const c = el('name'); if (c !== said.raw) { said.raw = c; const e = d.getElementById('name'); if (c.trim()) said.chord = ''; say('chord', c && e.innerText); } } say('says', el('say')); say('left', el('left')); say('score so far', el('run'));
+    const f = d.getElementById('fin'); if (f && !f.hidden && f.textContent.trim()) R.fin = f.innerText.replace(/\s*\n+\s*/g, ' | ').slice(0, 4000);
+    const D = w.DGU3, S = D && D.S; if (S && !S.loading && D.R && D.R.S === S && R.ctx) { const now = R.ctx.currentTime; D.R.exp.forEach((e, i) => { const id = (S.hid = S.hid || Math.random()) + '.' + i, c = S.c0 + e.t - S.pos0, m = R.marks.get(id); if (!m || (c > now && !S.paused)) R.marks.set(id, { t: +(c - R.t0).toFixed(3), n: e.n, c: D.LETTER && nameOf(D, e.n) }); const k = R.marks.get(id); if (e.r) { k.r = e.r; if (e.d != null) k.d = +e.d.toFixed(3); if (e.sc != null) k.s = Math.round(e.sc); } if (e.r && D.R.ps) { const g = D.R.ps.find(g => g.ii === e.ii && Math.abs(g.a - e.t) < .06); if (g && g.r) { k.why = g.r.why; k.pitch = g.r.pc == null ? null : Math.round(g.r.pc); } } }); }
+    if (R.full) finish();
+  }, 100);
+}
+const nameOf = (D, n) => { try { const l = D.LETTER(); return typeof l === 'object' && l ? String(l[n] || '').replace(/<[^>]*>/g, '') : ''; } catch (e) { return ''; } };
+function wake() { if (R) R.ctxs.forEach(c => { if (c.state === 'suspended') c.resume().catch(() => {}); }); }
+$('#veil').addEventListener('click', e => { if (e.target.id === 'tap') { wake(); veil(''); } });
+$('#done').addEventListener('click', () => finish());
+
+/* ---------- 3. listen and send ---------- */
+let blob = null, url = '', dur = 0, au = null, sent = null;
+function wav(r) { // one channel when the other is empty or the same
+  const sum = a => a.reduce((s, c) => { for (let i = 0; i < c.length; i += 7) s += c[i] * c[i]; return s; }, 0), a = sum(r.L), b = sum(r.Rr); let diff = 0; r.L.forEach((c, k) => { const q = r.Rr[k]; for (let i = 0; i < c.length; i += 7) diff += (c[i] - q[i]) ** 2; });
+  const two = diff > (a + b) * 1e-4 && Math.min(a, b) > Math.max(a, b) * 1e-3, ch = two ? 2 : 1, use = b > a * 1.001 && !two ? r.Rr : r.L, buf = new ArrayBuffer(44 + r.n * 2 * ch), v = new DataView(buf), x = new Int16Array(buf, 44), w = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  w(0, 'RIFF'); v.setUint32(4, 36 + r.n * 2 * ch, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, ch, true); v.setUint32(24, r.rate, true); v.setUint32(28, r.rate * 2 * ch, true); v.setUint16(32, 2 * ch, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, r.n * 2 * ch, true);
+  let o = 0; (two ? r.L : use).forEach((c, k) => { if (!two) { x.set(c, o); o += c.length; } else { const q = r.Rr[k]; for (let i = 0; i < c.length; i++) { x[o++] = c[i]; x[o++] = q[i]; } } }); r.ch = ch; return new Blob([buf], { type: 'audio/wav' });
+}
+const chans = r => r.ch || 1;
+function device() { const u = navigator.userAgent, t = navigator.maxTouchPoints > 1; return { device: /iPhone/.test(u) ? 'iPhone' : /iPad/.test(u) || /Macintosh/.test(u) && t ? 'iPad' : /Android/.test(u) ? 'Android' : /Mac/.test(u) ? 'Mac' : /Windows/.test(u) ? 'Windows' : /CrOS/.test(u) ? 'Chromebook' : 'Other', browser: (/(Edg\w*|OPR|Firefox|FxiOS|CriOS|Chrome)\/\d+/.exec(u) || [])[0] || ((/Version\/([\d.]+).*Safari/.exec(u) || []).slice(1).map(v => 'Safari/' + v)[0]) || 'Other', screen: innerWidth + ' x ' + innerHeight, ua: u.slice(0, 300) }; }
+const DRAFT = 'dgu-help-draft';
+const whoHTML = () => me && me.email && me.confirmed ? `<p class="small">CJ will see your name and email (${esc(me.email)}).</p>` : `<div class="two"><div><label for="nm">Your Name</label><input id="nm" type="text" maxlength="60" autocomplete="name" value="${esc((me && (me.name || me.nick)) || '')}"></div><div><label for="em">Your Email</label><input id="em" type="email" maxlength="120" autocomplete="email" value="${esc((me && me.email) || '')}"></div></div>`;
+function finish() {
+  if (!going) return; going = false; const r = R; r.on = false; const w = frame && frame.contentWindow;
+  if (!r.fin && w && w.DGU3) try { const x = w.DGU3.result(); if (x) r.part = x; } catch (e) {}
+  r.sync = json('dgu-sync'); r.input = json('dgu-input'); r.states = [...r.ctxs].map(c => c.state + ' ' + c.sampleRate); drop(); R = r;
+  $('#play').classList.remove('on'); $('#tool').hidden = true; app.hidden = false; document.body.style.overflow = '';
+  dur = r.rate ? r.n / r.rate : 0; blob = dur > .5 ? wav(r) : null; if (url) URL.revokeObjectURL(url); url = blob ? URL.createObjectURL(blob) : ''; au = null; sent = null; const quiet = !blob || r.peak < .003;
+  app.innerHTML = `<div class="page"><h1>Send It to CJ</h1>${blob ? `<div class="pl"><button type="button" id="pp" aria-label="Play your recording"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button><input type="range" id="sk" min="0" max="${dur}" step="0.01" value="0" aria-label="Place in the recording"><span id="tm">${clock(dur)}</span></div>` : ''}${quiet ? `<p class="warn">${blob ? 'The recording is almost silent.' : 'No guitar was recorded.'} You can still send it. That helps CJ find the problem.</p>` : ''}
+  <form id="fm" novalidate><label for="nt">What went wrong?</label><textarea id="nt" maxlength="4000">${esc(get(DRAFT) || '')}</textarea><div id="who">${whoHTML()}</div><p class="err" role="alert"></p><div class="end" style="margin-top:6px"><button class="go" id="send">SEND TO CJ</button><button type="button" class="q" id="again">Record Again</button></div></form></div>`;
+  scrollTo(0, 0);
+}
+function toggle() { const paint = () => { $('#pp').innerHTML = `<svg viewBox="0 0 24 24"><path d="${au.paused ? 'M8 5v14l11-7z' : 'M7 5h4v14H7zM13 5h4v14h-4z'}"/></svg>`; $('#pp').setAttribute('aria-label', au.paused ? 'Play your recording' : 'Pause'); };
+  if (!au) { au = new Audio(url); au.currentTime = +$('#sk').value; au.onplay = au.onpause = au.onended = () => $('#pp') && paint(); au.ontimeupdate = () => { if (!$('#sk')) return au.pause(); $('#sk').value = au.currentTime; $('#tm').textContent = clock(au.currentTime); }; } au.paused ? au.play() : au.pause(); }
+app.addEventListener('input', e => { if (e.target.id === 'sk' && au) au.currentTime = +e.target.value; if (e.target.id === 'nt') put(DRAFT, e.target.value); if (e.target.closest('#who')) $('#who').dataset.typed = 1; });
+app.addEventListener('submit', e => { e.preventDefault(); send(); });
+function report(note) { const r = R, d = device(); return { tool: TOOLS[r.step ?? step], key: KEYS[key], kind: kind === 'triad' ? 'Triads' : 'Open Chords', note, dur: +dur.toFixed(2), rate: r.rate, ch: chans(r), peak: +r.peak.toFixed(4), result: r.fin, part: r.part || null, marks: [...r.marks.values()].filter(m => m.t < dur + 1), log: r.log, errs: r.errs, input: { track: r.track, saved: r.input, sync: r.sync, audio: r.states }, versions, signedIn: !!token, page: (() => { try { return top.location.pathname; } catch (e) { return ''; } })(), tz: Intl.DateTimeFormat().resolvedOptions().timeZone, ...d }; }
+async function send() {
+  const b = $('#send'), err = t => { $('.err').textContent = t; b.disabled = false; b.textContent = sent ? 'TRY AGAIN' : 'SEND TO CJ'; }, note = $('#nt').value.trim(), nm = $('#nm'), em = $('#em'); if (b.disabled) return;
+  if (!note) { err('Please write what went wrong.'); return $('#nt').focus(); } if (nm && !nm.value.trim()) { err('Please write your name.'); return nm.focus(); } if (em && !/^\S+@\S+\.\S+$/.test(em.value.trim())) { err('Please check your email address.'); return em.focus(); }
+  b.disabled = true; b.textContent = 'SENDING'; $('.err').textContent = '';
+  try {
+    if (!sent) { const body = { ...report(note), name: nm ? nm.value.trim() : '', email: em ? em.value.trim() : '', bytes: blob ? blob.size : 0 }; let s = JSON.stringify(body); if (s.length > 380000) s = JSON.stringify({ ...body, log: body.log.slice(-400), marks: body.marks.slice(-300) });
+      const r = await fetch(API + '/help', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token && !nm ? { Authorization: 'Bearer ' + token } : {}) }, body: s }), j = await r.json().catch(() => ({})); if (r.status === 429) return err('That is a lot of messages for one day. Please try again tomorrow.'); if (r.status === 401) { me = null; $('#who').innerHTML = whoHTML(); return err('Please add your name and email, then press Send again.'); } if (!r.ok) throw r.status; sent = j; }
+    if (blob) await new Promise((ok, no) => { const x = new XMLHttpRequest(); x.open('PUT', API + '/help/' + sent.id + '/audio'); x.setRequestHeader('X-Ticket', sent.ticket); x.setRequestHeader('Content-Type', 'audio/wav'); x.upload.onprogress = e => { if (e.lengthComputable) b.textContent = 'SENDING ' + Math.round(e.loaded / e.total * 100) + '%'; }; x.onload = () => x.status < 300 ? ok() : no(x.status); x.onerror = () => no('net'); x.send(blob); });
+  } catch (e) { return err(sent ? 'Your note was sent, but the recording was not. Check your connection and try again.' : 'That did not send. Check your connection and try again.'); }
+  try { localStorage.removeItem(DRAFT); } catch (e) {} let back = '/diamonds-dashboard'; try { if (/diamonds-free/.test(top.document.referrer)) back = '/diamonds-free'; } catch (e) {}
+  if (au) au.pause(); app.innerHTML = `<div class="page" role="status"><h1 tabindex="-1">Sent to CJ. Thank you!</h1><p class="lead">CJ may answer you by email.</p><div class="end">${token ? `<a class="go" style="text-decoration:none" target="_top" href="${back}">DASHBOARD</a>` : ''}<button type="button" class="q" id="again">Send Another</button></div></div>`; $('h1').focus({ preventScroll: true }); scrollTo(0, 0);
+}
+try { top.addEventListener('hashchange', () => { if (!going && !blob && hash() >= 0) { step = hash(); first(); } }); } catch (e) {}
+first();
+})();
+</script></body></html>
