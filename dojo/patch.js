@@ -35,3 +35,15 @@
     return s.trimEnd() + loader(HOST[tool]);
   };
 })(typeof window === 'undefined' ? globalThis : window);
+// In the Squarespace editor, with a page's code block open: await dojoEdit('find-the-note', 'sha256 start of the code expected there')
+if (typeof window !== 'undefined') {
+  window.dojoGo = path => { const s = [...document.querySelectorAll('iframe')].find(f => { try { return f.contentWindow.location.host === location.host && f.offsetWidth > 300; } catch (e) {} }); if (!s) return 'no frame'; s.contentWindow.location.href = path; return 'ok'; };
+  window.dojoEdit = async (tool, want, change) => {
+    const H = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 16);
+    let el; const docs = [document]; document.querySelectorAll('iframe').forEach(f => { try { docs.push(f.contentDocument); } catch (e) {} }); for (const d of docs) if (d && (el = d.querySelector('.cm-content'))) break; if (!el) return 'no editor';
+    const t = el.cmTile || el.cmView; let v = t.view; for (let x = t; x && !(v && v.dispatch); x = x.parent) v = x.view;
+    const s = v.state.doc.toString(), h = await H(s.trim()); if (h !== want) return 'not expected: ' + h + ', ' + s.length;
+    const n = change ? await change(s) : window.dojoPatch(tool, s); v.dispatch({ changes: { from: 0, to: v.state.doc.length, insert: n } });
+    return h + ' -> ' + await H(v.state.doc.toString().trim());
+  };
+}

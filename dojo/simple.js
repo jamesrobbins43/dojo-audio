@@ -195,7 +195,7 @@ html[data-dojo],html[data-dojo] body{overflow:hidden!important}
   });
 
   window.DOJO_TOOLS['dgu-find-the-note'] = {
-    name: 'Find the Note', line: 'Know every note on the neck.', size: [900, 520],
+    name: 'Find the Note', line: 'Know every note on the neck.', size: [900, 550],
     steps: [
       { id: 'inst', q: 'What are you playing?', cls: 'big', opts: [['guitar', 'Guitar', '', PIC.neck(6)], ['bass4', '4-String Bass', '', PIC.neck(4)], ['bass5', '5-String Bass', '', PIC.neck(5)]] },
       { id: 'str', q: 'Which strings?', cls: 'row', multi: 1, all: 'All strings', opts: (A, r) => { const i = r.querySelector(`#instPick [data-inst=${A.inst}]`); if (i && i.getAttribute('aria-checked') !== 'true') i.click(); if (A.sfor !== A.inst) { A.sfor = A.inst; A.str = []; } return [...r.querySelectorAll('#strPick [data-str]')].reverse().map(b => { return [b.dataset.str, b.title.replace(' string', '')]; }); } },
