@@ -9,7 +9,7 @@
   var X='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';
   function cross(doc,host,color,shut){var b=doc.createElement('button');b.type='button';b.className='dgu-x';b.setAttribute('aria-label','Close');b.innerHTML=X;
     b.style.cssText='position:absolute;top:8px;right:8px;width:44px;height:44px;margin:0;padding:13px;border:0;border-radius:8px;background:none;cursor:pointer;line-height:0;color:'+color;
-    b.addEventListener('click',shut);host.append(b)}
+    b.dguOn=1;b.addEventListener('click',shut);host.append(b)}
   /* the same way out as the Esc key: Squarespace's window hears it every time (a message from this page only worked once) */
   function shutFrame(e){var b=e.currentTarget,w=b.ownerDocument.defaultView;b.dispatchEvent(new w.KeyboardEvent('keyup',{key:'Escape',code:'Escape',keyCode:27,which:27,bubbles:true}));
     setTimeout(function(){if(b.isConnected&&document.getElementById('accountFrame'))window.postMessage({namespace:'accountFrame',name:'closeFrame'},location.origin)},500)}
@@ -21,7 +21,8 @@
       d=f[i].contentDocument;if(!d||!d.head||!d.getElementById('user-account-login-root'))continue;
       if(!d.getElementById('dgu-signin-look')){s=d.createElement('style');s.id='dgu-signin-look';s.textContent=css;d.head.appendChild(s)}
       h=d.querySelector('#user-account-login-root h1');
-      if(h&&!d.querySelector('.dgu-x')){if(d.defaultView.getComputedStyle(h.parentElement).position==='static')h.parentElement.style.position='relative';/* never touch a card that is already placed: that threw it off the top of the screen Dec 30 */cross(d,h.parentElement,'#555',shutFrame)}
+      s=d.querySelector('.dgu-x');if(s&&!s.dguOn){s.remove();s=null}/* the second time Squarespace brings back a dead copy of the X */
+      if(h&&!s){if(d.defaultView.getComputedStyle(h.parentElement).position==='static')h.parentElement.style.position='relative';/* never touch a card that is already placed: that threw it off the top of the screen Dec 30 */cross(d,h.parentElement,'#555',shutFrame)}
       h=h&&h.firstChild;
       if(h&&h.nodeType===3&&/^\s*Welcome to Don.t Give Up\s*$/.test(h.data))h.data="Let\u2019s get started";
     }catch(e){}
