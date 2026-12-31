@@ -10,7 +10,11 @@
       ["if(DEMO) h=h.replaceAll('#e09a3e'", "h=h.replaceAll('#e09a3e'"],
       ["Get ready. The timer starts after the 4th dot.", "Get ready."],
       ["if(!over) drawExample();", "if(!over&&!window.dojoSimple) drawExample();"],
-      ["cols=['#18CEFB','#e09a3e'", "cols=['#18CEFB','#e8c548'"]]
+      ["cols=['#18CEFB','#e09a3e'", "cols=['#18CEFB','#e8c548'"]],
+    'steps-drill': [["cols=['#18CEFB','#e09a3e'", "cols=['#18CEFB','#e8c548'"], ["  if(!over) drawExample(); else", "  if(!over){ if(!window.dojoSimple) drawExample(); } else"], ['#e09a3e', '#18CEFB', 0], ['#f2b25c', '#18CEFB', 0]],
+    'find-the-number': [["cols=['#18CEFB','#e09a3e'", "cols=['#18CEFB','#e8c548'"], ["  if(!over) drawExample(); else", "  if(!over){ if(!window.dojoSimple) drawExample(); } else"], ['#e09a3e', '#18CEFB', 0], ['#f2b25c', '#18CEFB', 0]],
+    'numbers-drill': [["cols=['#18CEFB','#e09a3e'", "cols=['#18CEFB','#e8c548'"], ["if(state) demoStop(); else drawExample();", "if(state||window.dojoSimple) demoStop(); else drawExample();"], ['#e09a3e', '#18CEFB', 0], ['#f2b25c', '#18CEFB', 0]],
+    'triad-trainer': [["if(!host.offsetParent) return;", "if(!host.getClientRects().length) return;"], ["if(!wrap.classList.contains('ss-play')){ start(); return; }", "if(!wrap.classList.contains('ss-play')){ if(!window.dojoSimple) start(); return; }"], ['#e09a3e', '#18CEFB', 0], ['#f2b25c', '#18CEFB', 0]]
   };
   const loader = h => `
 
@@ -31,7 +35,7 @@
 `;
   g.dojoPatch = function (tool, s) {
     if (s.includes('dojo-simple')) throw new Error('already done');
-    (SUBS[tool] || []).forEach(([a, b, n = 1]) => { const c = s.split(a).length - 1; if (c !== n) throw new Error(c + ' x ' + a.slice(0, 60)); s = s.split(a).join(b); });
+    (SUBS[tool] || []).forEach(([a, b, n = 1]) => { const c = s.split(a).length - 1; if (n && c !== n) throw new Error(c + ' x ' + a.slice(0, 60)); s = s.split(a).join(b); });
     return s.trimEnd() + loader(HOST[tool]);
   };
 })(typeof window === 'undefined' ? globalThis : window);

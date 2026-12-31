@@ -49,19 +49,19 @@ html[data-dojo],html[data-dojo] body{overflow:hidden!important}
 #sq .first{animation:slead .7s ease-out both;animation-delay:var(--d,.9s);display:flex;flex-direction:column;align-items:center;gap:26px;width:100%}
 @keyframes sword{from{opacity:0;transform:translateY(.45em)}to{opacity:1;transform:none}}@keyframes slead{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .opts{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;max-width:720px}
-.qo{background:#1c1c1c;border:0;border-radius:12px;padding:18px 22px 15px;min-width:104px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:10px;transition:background .15s;color:var(--fg)}.qo:hover{background:#2e2e2e}.qo .pic{flex:1;display:flex;align-items:center;justify-content:center}.qo svg{display:block;max-width:100%}.qo .t{display:block}
+.qo{background:#1c1c1c;border:0;border-radius:12px;padding:18px 22px 15px;min-width:104px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:10px;transition:background .15s;color:var(--fg)}.qo:hover{background:#2e2e2e}.qo .pic{flex:1;display:flex;align-items:center;justify-content:center}.qo svg{display:block;max-width:100%}.qo .t{display:block}.qo:not(:has(.pic)){justify-content:center}
 .qo b{display:block;font-size:16px;font-weight:600;line-height:1.2}.qo small{display:block;font-size:13px;line-height:1.35;color:var(--muted);margin-top:3px;text-wrap:balance}
 .opts.big{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}
-.opts.keys{display:grid;grid-template-columns:repeat(6,86px);gap:6px}.keys .qo{background:none;min-width:0;padding:12px 6px;justify-content:center}.keys .qo b{font-size:22px}
+.opts.keys{display:grid;grid-template-columns:repeat(6,86px);gap:6px}.keys .qo{background:none;min-width:0;padding:12px 6px;justify-content:center}.keys .qo b{font-size:22px}.qo .acc{font-size:.7em;position:relative;top:-.34em;margin-left:.06em;display:inline-block;width:0;line-height:1}.opts.three{display:grid;grid-template-columns:repeat(3,minmax(0,150px))}.three .qo b,.two .qo b{white-space:nowrap}.qo .m{font-size:.85em}
 .opts.row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,96px);gap:8px;width:100%}.row .qo{min-width:0;padding:16px 6px 13px;justify-content:center}.row .qo b{font-size:18px}
 .keys .qo:hover{background:rgba(255,255,255,.13)}.opts .qo[aria-pressed=true]{background:rgba(24,206,251,.2)!important;color:var(--fg)!important}
 .ends{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;align-items:center}
 .back{background:none;border:0;color:var(--muted);font-size:15px;padding:10px 18px;min-height:44px}.back:hover{color:var(--fg)}
 .go{background:var(--brand);color:#001218;border:0;border-radius:999px;padding:10px 26px;font-size:15px;font-weight:600}.go:disabled{opacity:.35;cursor:default}.nxs{background:#1c1c1c;border:0;border-radius:999px;padding:10px 22px;font-size:15px;font-weight:600;color:var(--fg)}.nxs:hover{background:#2e2e2e}
 #sq .just,#sq .msg{margin:0;max-width:480px;font-size:17px;line-height:1.5;color:#d8d0c4;text-wrap:balance}#sq .msg{color:var(--warn)}
-#sq :is(.back,.go,.nxs,.just,.msg,small),.sc{font-family:var(--sb)!important}
-.sc{position:absolute;z-index:5;display:flex;align-items:center;gap:9px;background:none;border:0;border-radius:12px;padding:11px 12px;font-size:14.5px;font-weight:600;line-height:1.2;color:#978e82;transition:background .15s,color .15s;white-space:nowrap}.sc:hover{background:#1c1c1c;color:var(--fg)}.sc:disabled{opacity:.35;cursor:default}
-#slow{position:absolute;z-index:5;left:18px;bottom:18px;display:flex;gap:2px;zoom:var(--zc,1)}#slow .sc,#sright .sc{position:static}#sover{right:18px;top:14px;zoom:var(--zc,1)}#sico{left:18px;top:14px;color:var(--brand);zoom:var(--zc,1)}
+#sq :is(.back,.go,.nxs,.just,.msg,small),.dsc{font-family:var(--sb)!important}
+.dsc{position:absolute;z-index:5;display:flex;align-items:center;gap:9px;background:none;border:0;border-radius:12px;padding:11px 12px;font-size:14.5px;font-weight:600;line-height:1.2;color:#978e82;transition:background .15s,color .15s;white-space:nowrap}.dsc:hover{background:#1c1c1c;color:var(--fg)}.dsc:disabled{opacity:.35;cursor:default}
+#slow{position:absolute;z-index:5;left:18px;bottom:18px;display:flex;gap:2px;zoom:var(--zc,1)}#slow .dsc,#sright .dsc{position:static}#sover{right:18px;top:14px;zoom:var(--zc,1)}#sico{left:18px;top:14px;color:var(--brand);zoom:var(--zc,1)}
 #sright{position:absolute;z-index:5;right:22px;bottom:18px;display:flex;align-items:center;gap:14px;zoom:var(--zc,1)}#scount{font-size:17px;font-weight:600;color:#c9c0b4;font-variant-numeric:tabular-nums;white-space:nowrap}
 #spause{width:44px;height:44px;border-radius:50%;border:0;background:#2b2b2b;color:var(--fg);display:flex;align-items:center;justify-content:center;padding:0}#spause:hover{background:#3a3a3a}#spause:disabled{opacity:.35;cursor:default}
 :host([data-s=ask]) :is(#slow,#sright,#sover,#sico){display:none}:host([data-s=done]) :is(#sright,#sover,#sico,.sx){display:none}
@@ -69,7 +69,7 @@ html[data-dojo],html[data-dojo] body{overflow:hidden!important}
 .wrap{position:absolute!important;inset:0;z-index:2;margin:0!important;max-width:none!important;width:auto!important;padding:0;background:none!important;border:0;overflow:auto;zoom:var(--zt,1);color:var(--fg)}:host([data-s=ask]) .wrap{display:none!important}
 @media (max-width:640px){#sdemo{top:auto;bottom:16px;right:16px}#sqi{gap:20px;padding:56px 12px 70px}#sq .lead{font-size:27px;margin-bottom:8px}#sq .first{gap:20px}
 .opts{gap:10px}.opts.big{gap:8px;width:100%;max-width:420px}.big .qo{padding:16px 8px 13px;min-width:0}.opts.keys{grid-template-columns:repeat(4,78px)}.opts.row{grid-auto-columns:minmax(0,1fr);gap:6px;max-width:420px}.opts.two{display:grid;grid-template-columns:repeat(2,minmax(0,150px))}.two .qo{min-width:0;padding:16px 10px 13px}
-#slow{left:4px;bottom:10px;gap:0}#slow .sc{padding:12px 9px;font-size:13.5px}#sright{right:12px;bottom:10px;position:static}#spause{position:absolute;z-index:5;right:12px;bottom:10px}#scount{position:absolute;z-index:5;left:0;right:0;top:20px;text-align:center;font-size:15px;pointer-events:none}#sover{right:4px;top:8px}#sico{left:4px;top:8px}}
+#slow{left:4px;bottom:10px;gap:0}#slow .dsc{padding:12px 9px;font-size:13.5px}#sright{right:12px;bottom:10px;position:static}#spause{position:absolute;z-index:5;right:12px;bottom:10px}#scount{position:absolute;z-index:5;left:0;right:0;top:20px;text-align:center;font-size:15px;pointer-events:none}#sover{right:4px;top:8px}#sico{left:4px;top:8px}}
 @media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}#sq .lead i{opacity:1}}`;
 
   /* ---------- a soft tap on every click in the questions (as in Diamonds) ---------- */
@@ -99,8 +99,8 @@ html[data-dojo],html[data-dojo] body{overflow:hidden!important}
     const P = PHOTOS[n], video = T.video === undefined ? (($('.dgu-demo-panel iframe') || {}).dataset || {}).src : T.video;
     wrap.insertAdjacentHTML('beforebegin', `<div id="sbg" aria-hidden="true"><i style="background-image:url(${RAW + P[0]});opacity:${Math.min(.62, P[1] * 1.9)};${P[2] ? 'background-position:' + P[2] : ''}"></i></div>
       <div id="sname">${esc(T.name)}</div>${video ? '<button type="button" id="sdemo"><svg viewBox="0 0 10 12" width="9" height="10.5" fill="currentColor" aria-hidden="true"><path d="M0 0v12l10-6z"/></svg>Demo</button>' : ''}<div id="sq"><div id="sqi"></div></div>`);
-    wrap.insertAdjacentHTML('afterend', `<button type="button" class="sc" id="sico" aria-label="Change the input" hidden>${PIC.box(28)}</button><button type="button" class="sc" id="sover">${AGAIN}Start Over</button>
-      <div id="slow"><button type="button" class="sc" id="sset">${ARROW}Settings</button></div><div id="sright"><span id="scount"></span><button type="button" id="spause" aria-label="Pause">${PAUSE}</button></div>`);
+    wrap.insertAdjacentHTML('afterend', `<button type="button" class="dsc" id="sico" aria-label="Change the input" hidden>${PIC.box(28)}</button><button type="button" class="dsc" id="sover">${AGAIN}Start Over</button>
+      <div id="slow"><button type="button" class="dsc" id="sset">${ARROW}Settings</button></div><div id="sright"><span id="scount"></span><button type="button" id="spause" aria-label="Pause">${PAUSE}</button></div>`);
     host.classList.add('dojo-host'); document.body.appendChild(host); de.setAttribute('data-dojo', '');
     const q = $('#sqi'), A = {}; let at = 0, sub = null, msg = '', busy = false, intro = true, wantMic = false, micKnown = null, waiting = 0;
     if (T.mic) known().then(d => { micKnown = d; });
@@ -110,7 +110,7 @@ html[data-dojo],html[data-dojo] body{overflow:hidden!important}
     function grow() {
       const h = document.querySelector('header,#header'), b = h && getComputedStyle(h).display !== 'none' ? Math.max(0, Math.round(h.getBoundingClientRect().bottom)) : 0; host.style.setProperty('--dojo-top', b + 'px');
       const w = innerWidth, H = innerHeight - b, z = (a, c, m) => Math.min(m, Math.max(1, Math.min(w / a, H / c))).toFixed(3);
-      host.style.setProperty('--zq', z(760, T.qh || 440, 2.2)); host.style.setProperty('--zt', w < 700 ? 1 : Math.max(.6, Math.min(2.2, w / PZ[0], H / PZ[1])).toFixed(3)); host.style.setProperty('--zc', z(1200, 680, 1.5));
+      host.style.setProperty('--zq', Math.max(z(760, T.qh || 440, 2.2) - (H < 420 ? 1 : 0), Math.max(.72, Math.min(1, H / 420))).toFixed(3)); host.style.setProperty('--zt', w < 700 ? 1 : Math.max(.6, Math.min(2.2, w / PZ[0], H / PZ[1])).toFixed(3)); host.style.setProperty('--zc', z(1200, 680, 1.5));
     }
     addEventListener('resize', grow); addEventListener('load', grow);
 
@@ -132,7 +132,7 @@ html[data-dojo],html[data-dojo] body{overflow:hidden!important}
       const s = steps()[at], first = at === 0 && intro, words = T.line.split(' ');
       const body = `<h2>${s.id === 'mic' && sub ? 'Which interface?' : val(s.q)}</h2><div class="opts ${val(s.cls) || ''}">${val(s.opts).map(([v, l, d, pic]) => `<button type="button" class="qo" data-v="${esc(v)}"${s.multi ? ` aria-pressed="${(A[s.id] || []).includes(String(v))}"` : ''}>${pic ? `<span class="pic">${pic}</span>` : ''}<span class="t"><b>${T.tight ? T.tight(l) : l}</b>${d ? `<small>${d}</small>` : ''}</span></button>`).join('')}</div>`
         + (s.id === 'mic' && msg ? `<p class="msg" role="alert">${esc(msg)}</p>` : s.id === 'mic' && !sub ? '<p class="just" id="sallow">Your browser may ask to use your microphone. Click Allow.</p>' : s.just ? `<p class="just">${val(s.just)}</p>` : '')
-        + (at || s.multi ? `<div class="ends">${at ? '<button type="button" class="back">‹ Back</button>' : ''}${s.multi ? `<button type="button" class="go"${(A[s.id] || []).length ? '' : ' disabled'}>Next</button><button type="button" class="nxs all">${s.all}</button>` : ''}</div>` : '');
+        + (at || s.multi || s.all ? `<div class="ends">${at ? '<button type="button" class="back">‹ Back</button>' : ''}${s.multi ? `<button type="button" class="go"${(A[s.id] || []).length ? '' : ' disabled'}>Next</button>` : ''}${s.all ? `<button type="button" class="nxs all">${s.all}</button>` : ''}</div>` : '');
       q.innerHTML = first ? `<p class="lead">${words.map((w, i) => `<i style="--i:${i}">${esc(w)}</i>`).join(' ')}</p><div class="first" style="--d:${(.5 + words.length * .09).toFixed(2)}s">${body}</div>` : body;
       if (at === 0) intro = false; $('#sq').scrollTop = 0;
     }
@@ -140,7 +140,7 @@ html[data-dojo],html[data-dojo] body{overflow:hidden!important}
     function begin() {
       T.apply(A, root); wantMic = false; waiting = 1;
       // the tool starts by itself; if it can't open the input, say so on the input question
-      const t0 = Date.now(), check = () => { if (!waiting) return; const e = T.mic && A.mode === 'rec' && T.mic.failed(root); if (e || Date.now() - t0 > 9000) { waiting = 0; micKnown = null; wantMic = !!T.mic && A.mode === 'rec'; msg = ''; ask('mic'); if (wantMic) { msg = e || 'The input did not open. Try again.'; draw(); } return; } setTimeout(check, 300); };
+      let again = T.mic && T.mic.ready; const t0 = Date.now(), check = () => { if (!waiting) return; if (again && T.mic.ready(root)) { again = null; T.start(root, A); sync(); } const e = T.mic && A.mode === 'rec' && T.mic.failed(root); if (e || Date.now() - t0 > 9000) { waiting = 0; micKnown = null; wantMic = !!T.mic && A.mode === 'rec'; msg = ''; ask('mic'); if (wantMic) { msg = e || 'The input did not open. Try again.'; draw(); } return; } setTimeout(check, 300); };
       T.start(root, A); sync(); setTimeout(check, 700);
     }
     async function pickMic(v) {
@@ -156,7 +156,7 @@ html[data-dojo],html[data-dojo] body{overflow:hidden!important}
     q.addEventListener('click', async e => {
       const b = e.target.closest('button'); if (!b || busy || waiting) return; tap(); const s = steps()[at];
       if (b.classList.contains('back')) { if (sub) sub = null; else at--; msg = ''; return draw(); }
-      if (b.classList.contains('all')) { A[s.id] = val(s.opts).map(o => String(o[0])); return nextQ(); }
+      if (b.classList.contains('all')) { A[s.id] = s.multi ? val(s.opts).map(o => String(o[0])) : 'all'; return nextQ(); }
       if (b.classList.contains('go')) return nextQ();
       const v = b.dataset.v;
       if (s.id === 'mic') { busy = true; try { await pickMic(v); } finally { busy = false; } return; }
@@ -165,13 +165,14 @@ html[data-dojo],html[data-dojo] body{overflow:hidden!important}
     });
 
     /* ---------- the few buttons around the playing screen: each presses the tool's own (hidden) button ---------- */
-    const B = T.buttons || {}, get = v => typeof v === 'function' ? v(root) : $(v), press = v => { const b = get(v); if (b) b.click(); };
+    const B = T.buttons || {}, get = v => typeof v === 'function' ? v(root) : $(v), press = v => { const b = get(v); if (b && b.click) b.click(); };
     $('#sset').onclick = () => { press(B.settings); };
     if (B.over) $('#sover').onclick = () => press(B.over); else $('#sover').remove();
     $('#sico').onclick = () => { wantMic = true; press(B.settings); };
     if (B.pause) $('#spause').onclick = () => press(B.pause); else $('#spause').remove();
-    const extra = (B.extra || []).map(([sel, label]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'sc sx'; b.onclick = () => press(sel); $('#slow').append(b); return [b, sel, label]; });
+    const extra = (B.extra || []).map(([sel, label]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'dsc sx'; b.onclick = () => press(sel); $('#slow').append(b); return [b, sel, label]; });
     function mirror() {
+      sync();
       const p = B.pause && get(B.pause), m = $('#spause'); if (p && m) { const r = /resume/i.test(p.textContent + (p.getAttribute('aria-label') || '')), h = r ? PLAY : PAUSE; if (m.dataset.r !== String(r)) { m.dataset.r = r; m.innerHTML = h; m.setAttribute('aria-label', r ? 'Resume' : 'Pause'); } if (m.disabled !== p.disabled) m.disabled = p.disabled; }
       const c = B.count ? String(typeof B.count === 'function' ? B.count(root) : ($(B.count) || {}).textContent || '') : ''; if ($('#scount').textContent !== c) $('#scount').textContent = c;
       extra.forEach(([b, sel, label]) => { const o = get(sel), t = o ? label(o, root) : ''; if (b.innerHTML !== t && b.dataset.t !== t) { b.innerHTML = t; b.dataset.t = t; } b.hidden = !t; });
@@ -245,6 +246,87 @@ html[data-dojo],html[data-dojo] body{overflow:hidden!important}
 .res .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:4px 18px;background:#1f1f1f;border-radius:12px;padding:14px 20px;width:100%}.cd{padding:6px 0}.cd .t{display:flex;justify-content:space-between;font-size:19px;font-weight:700}.cd .nm>span:last-child{display:inline-block;font-size:13px;font-weight:500;color:var(--muted);margin-left:12px}.cd .mini{display:none}.cd .why{font-size:13px;line-height:1.3;color:var(--muted)}
 @media (max-width:640px){#session{gap:12px;padding:52px 8px 74px}.q{flex-direction:column;align-items:center;gap:0}.q .note{font-size:56px}.q .on{font-size:22px}.q .on b{font-size:27px}.stage{gap:12px}.timer{width:86.3%!important;margin-left:12%!important}.fb{font-size:18px;min-height:50px;padding:0 10px}.chroma{gap:0;font-size:14px}.chroma span{min-width:0;width:29px}.chroma small{font-size:10px}#board{max-height:none}
 #dgReady{top:52px!important}.rmon{top:52px;left:50%;transform:translateX(-50%)}.w-rec .stage-top{margin-top:30px}.dg-cin .rmon{display:none}#qNote .hi{right:calc(100% + 10px);font-size:15px}.res-top{gap:20px}.ov{font-size:52px}.bar{grid-template-columns:48px 110px 30px}.res .cards{grid-template-columns:1fr 1fr;padding:12px 14px}.dn-stat{padding:0 16px}}`
+  };
+
+  /* ---------- Steps Drill, Find the Number, Numbers Drill, The Triad Trainer: built alike ---------- */
+  const NAMES = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'], ORDER = [9, 10, 11, 0, 1, 2, 3, 4, 5, 6, 7, 8];
+  const KEY = all => ({ id: 'key', q: 'Which key?', cls: 'keys', all: all && 'All keys', opts: ORDER.map(k => [k, NAMES[k][0] + (NAMES[k][1] ? `<span class="acc">${NAMES[k][1]}</span>` : '')]) });
+  const TIME = (q, l) => ({ id: 'pace', q, cls: 'two', opts: l.map(([v, t, d]) => [v, t || v + ' seconds', d || '', PIC.watch(v > 60 || t === 'No timer' ? 0 : Math.min(1, v / l[t0(l)][0]))]) }), t0 = l => l[0][1] === 'No timer' ? 1 : 0;
+  // press the tool's own choice buttons until exactly the wanted ones are on
+  const only = (r, attr, want) => { want = want.map(String); const on = k => { const b = r.querySelector(`#sets [data-${attr}="${k}"]`); return b && b.getAttribute('aria-pressed') === 'true'; }, all = [...r.querySelectorAll(`#sets [data-${attr}]`)].map(b => b.getAttribute('data-' + attr)); want.forEach(k => { if (!on(k)) click(r, `#sets [data-${attr}="${k}"]`); }); all.forEach(k => { if (!want.includes(k) && on(k)) click(r, `#sets [data-${attr}="${k}"]`); }); };
+  const keyMode = (A, r) => { if (A.key === 'all') return click(r, '#sets [data-kmode=all]'); click(r, '#sets [data-kmode=pick]'); only(r, 'key', [A.key]); };
+  const ssState = (r, w) => !w.classList.contains('ss-play') ? 'ask' : w.classList.contains('dg-done') || (r.querySelector('#res') && !r.querySelector('#res').hidden) ? 'done' : 'play';
+  const ssOver = r => { click(r, '.ss-back'); click(r, '#nextBtn'); };
+  const count = r => { const m = /(\d+)\s*of\s*(\d+)/.exec((r.querySelector('#progress') || {}).textContent || ''); return m ? m[1] + ' of ' + m[2] : ''; };
+  const SOUND = ['#muteBtn', b => /sound off/i.test(b.textContent) ? 'Sound Off' : 'Sound On'];
+  const SS = `
+.wrap>header,.wrap>.goal,.wrap>.dgu-demo-panel,#setup,#mrow,.ss-top,.ss-go,.credit,.coach,.tip,#progress,.controls .btn:not(#nextBtn){display:none!important}
+.wrap.ss-play{display:flex!important;flex-direction:column;align-items:center;justify-content:safe center;gap:0!important;padding:46px 24px 62px!important;min-height:0!important}
+.wrap.ss-play>*{flex:none}.session-col,.session,#session{width:100%;max-width:820px!important;margin:0 auto!important;padding:0!important;gap:14px!important;background:none!important;border:0!important;display:flex;flex-direction:column;align-items:center}
+.stage,.card{width:100%;background:none!important;border:0!important;box-shadow:none!important;min-height:0!important;padding:0!important}
+.timer{height:4px!important;border-radius:4px!important;background:#2a2723!important;overflow:hidden;width:100%;max-width:600px;margin:6px auto 0!important;border:0!important}.timer i{background:var(--brand)!important;border-radius:4px!important;height:100%!important}
+.controls{display:flex!important;justify-content:center!important;width:100%;min-height:46px;margin:0!important;padding:0!important}.controls .toolbar{display:contents!important}
+.wrap.ss-play .controls>.toolbar>#nextBtn.btn:not([hidden]),.wrap #nextBtn{display:inline-block!important;background:var(--brand)!important;color:#001218!important;border:0!important;border-radius:999px!important;padding:11px 28px!important;min-width:160px!important;width:auto!important;flex:none!important;font-size:17px!important;font-weight:700!important;min-height:0!important}.wrap #nextBtn:disabled{visibility:hidden}
+.howto,.fb{font-family:var(--sb)!important;font-size:21px!important;font-weight:500!important;line-height:1.35!important;color:var(--fg)!important;margin:0!important;text-align:center;min-height:29px!important}.fb *{font-family:inherit!important}.fb.ok{color:var(--brand)!important}
+#dgReady{position:absolute!important;left:50%!important;top:12px!important;transform:translateX(-50%)!important;height:auto!important;font-size:22px!important;font-weight:600!important;background:none!important}#dgReady .cin i{background:#4a443d!important}#dgReady .cin i.on{background:var(--brand)!important;box-shadow:none!important}
+.dg-done .controls,.dg-done .timer{display:none!important}#dgDone{padding:0!important;gap:24px!important}#dgDone .dn-t{font-size:34px!important}#dgDone .dn-s{font-size:18px!important;color:#d8d0c4!important}#dgDone .dn-btns{width:auto!important}#dgDone #dgAgain{width:auto!important;background:var(--brand)!important;color:#001218!important;border:0!important;border-radius:999px!important;padding:11px 28px!important;font-size:16px!important;font-weight:700!important}#dgSet,#toPrac{display:none!important}
+@media (max-width:640px){.wrap.ss-play{padding:56px 10px 74px!important}.session-col,.session,#session{gap:16px!important}.howto,.fb{font-size:18px!important;min-height:49px!important}#dgReady{top:52px!important}}`;
+
+  window.DOJO_TOOLS['dgu-steps-drill'] = {
+    name: 'Steps Drill', line: 'Always know where the next note is.', keep: 1, size: [820, 620], state: ssState,
+    steps: [KEY(1), TIME('How long for each note?', [[11, 'No timer', 'Take your time'], [10], [6], [3]])],
+    apply(A, r) { keyMode(A, r); setRange(r, '#pace', A.pace); setRange(r, '#perRound', 20, 'change'); },
+    start: r => click(r, '#nextBtn'),
+    buttons: { settings: '.ss-back', over: ssOver, pause: '#pauseBtn', count, extra: [['#chromaBtn', b => innerWidth < 640 ? 'Scale' : /hide/i.test(b.textContent) ? 'Hide Chromatic Scale' : 'Chromatic Scale'], SOUND] },
+    css: SS + `
+.stage{gap:10px!important}#ask{font-size:42px!important;margin:0!important}.wrap .keytag{font-size:18px!important;margin:0!important;color:#b3a99c!important}.wrap #boardWrap{max-width:500px}.wrap #boardWrap svg{max-height:none!important;width:100%!important}
+.tap{margin:0!important;gap:8px!important}.tap button{border:0!important;background:#1f1f1f!important;border-radius:12px!important;padding:11px 14px!important}.tap button:hover:not(:disabled){background:#2e2e2e!important}.tap button.ok{background:var(--brand)!important;color:#001218!important}.tap button.no{background:#ff5c5c!important}.tap button.ans{background:rgba(24,206,251,.2)!important;opacity:1!important}
+.chroma{margin:0 auto!important;max-width:600px!important}.chroma span{background:none!important;font-size:16px!important;padding:0!important;color:#c9c0b4!important}.chroma span small{font-size:12px!important}
+@media (max-width:640px){#ask{font-size:34px!important}.tap{flex-wrap:nowrap!important;width:100%}.tap button{min-width:0!important;flex:1 1 0!important;padding:13px 0!important;font-size:22px!important}.chroma span{font-size:13px!important}.chroma span small{font-size:10px!important}}`
+  };
+
+  window.DOJO_TOOLS['dgu-number-the-chords'] = {
+    name: 'Find the Number', line: 'Hear a song as numbers. Play it in any key.', keep: 1, size: [860, 500], state: ssState,
+    steps: [KEY(1),
+      { id: 'deg', q: 'Which chords?', cls: 'two', opts: [['5', '1 4 5 6m', 'The big four'], ['1,5', '+ 2m', 'Five chords'], ['1,2,5', '+ 3m', 'Six chords'], ['1,2,5,6,7,8', 'All of them', '7°, 1/3, and 5/7 too']] },
+      TIME('How long for each set?', [[20], [12], [8], [5]])],
+    apply(A, r) { keyMode(A, r); only(r, 'deg', A.deg.split(',')); setRange(r, '#pace', A.pace); setRange(r, '#perRound', 20, 'change'); },
+    start: r => click(r, '#nextBtn'),
+    buttons: { settings: '.ss-back', over: ssOver, pause: '#pauseBtn', count },
+    css: SS + `
+.stage{gap:18px!important;display:flex;flex-direction:column;align-items:center}#ask{font-size:36px!important;margin:0!important}.wrap .howto{margin:0!important}.wrap .chart{margin:0 auto!important}.wrap .row{margin:14px auto!important}
+@media (max-width:640px){#ask{font-size:30px!important}}`
+  };
+
+  window.DOJO_TOOLS['dgu-triad-trainer'] = {
+    name: 'The Triad Trainer', line: 'Play any chord, anywhere on the neck.', keep: 1, size: [820, 620], state: ssState,
+    steps: [
+      { id: 'set', q: 'Which strings?', cls: 'two', multi: 1, all: 'All strings', opts: (A, r) => [...r.querySelectorAll('#sets [data-set]')].reverse().map(b => [b.dataset.set, b.textContent.trim().split(/\s*-\s*/).join(' ')]) },
+      { id: 'q', q: 'Which chords?', cls: 'big', opts: [['maj', 'Major'], ['min', 'Minor'], ['maj,min', 'Both'], ['maj,min,dim', 'All']] },
+      { id: 'inv', q: 'Which shapes?', cls: 'two', opts: [['0', 'Root position'], ['1', '1st inversion'], ['2', '2nd inversion'], ['0,1,2', 'All three']] },
+      { ...KEY(1) },
+      TIME('How long for each chord?', [[30], [20], [10], [5]]),
+      MODE('Find each shape', 'Play each shape, scored')],
+    apply(A, r) { only(r, 'set', A.set); only(r, 'q', A.q.split(',')); only(r, 'inv', A.inv.split(',')); only(r, 'key', A.key === 'all' ? ORDER : [A.key]); setRange(r, '#pace', A.pace); setRange(r, '#perRound', 20, 'change'); const w = r.querySelector('#mode'); click(r, `#mode [data-m=${A.mode}]`); },
+    start: r => click(r, '#nextBtn'),
+    mic: { ...setMic('dgtt:dev'), ready: r => r.querySelector('#rp').classList.contains('on') },
+    buttons: { settings: '#ssBack', over: '#undoBtn', pause: '#pauseBtn', count, extra: [['#showShape', b => b.checked ? 'Hide Shape' : 'Show Shape'], SOUND] },
+    css: SS + `
+.stage{gap:6px!important;display:flex;flex-direction:column;align-items:center}.shape-toggle{display:none!important}
+.res{background:none!important;border:0!important;width:100%;max-width:820px;display:flex;flex-direction:column;align-items:center;gap:18px}.res #again{background:var(--brand)!important;color:#001218!important;border:0!important;border-radius:999px!important;padding:11px 28px!important}.res .mini{display:none!important}.res .cards{background:#1f1f1f;border-radius:12px;padding:12px 20px}.res .cd{background:none!important;border:0!important;padding:6px 0!important}`
+  };
+
+  // Numbers Drill and Numbers Play Along share a host id; the Drill's page says so in its title
+  if (/numbers-drill/.test(location.pathname)) window.DOJO_TOOLS['dgu-numbers-play-along'] = {
+    name: 'Numbers Drill', line: 'See a number. Play the chord.', keep: 1, size: [860, 620], state: ssState,
+    steps: [KEY(),
+      { id: 'part', q: 'Which numbers?', cls: 'three', opts: (A, r) => [...r.querySelectorAll('#parts [data-part]')].map(b => [b.dataset.part, b.innerHTML]) }],
+    apply(A, r) { const s = r.querySelector('#key'); const o = [...s.options].find(o => o.textContent === NAMES[A.key]); if (o) { s.value = o.value; s.dispatchEvent(new Event('change')); } click(r, `#parts [data-part="${A.part}"]`); },
+    start: r => click(r, '#nextBtn'),
+    buttons: { settings: '.ss-back', over: ssOver, pause: '#pauseBtn', extra: [['#backBtn', b => b.disabled ? '' : 'Previous'], SOUND] },
+    css: SS + `
+.card{display:flex;flex-direction:column;align-items:center;gap:20px!important}.wrap .mainarea{margin:0!important}.wrap .howto{margin:0!important}
+.prep{background:none!important;font-size:30px!important;position:absolute!important;inset:80px 0 auto!important;height:120px!important;width:auto!important;display:flex!important;align-items:center;justify-content:center;transform:none!important}.prep:not(.on){display:none!important}.card{position:relative}.card:has(.prep.on) #main{visibility:hidden}`
   };
 
   for (const id in window.DOJO_TOOLS) { const h = document.getElementById(id); if (h && h.shadowRoot && !h.dojo) { h.dojo = 1; window.dojoSimple(h, window.DOJO_TOOLS[id]); } }
