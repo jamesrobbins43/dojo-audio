@@ -1,0 +1,21 @@
+// CJ's recorded chords, choked like muted strings (or ringing), in every rhythm and tempo of the course with known timing. node tests/score.mjs <folder with 1.m4a 4.m4a 5.m4a 6m.m4a 2m.m4a>
+import fs from 'fs'; import { execFileSync } from 'child_process';
+const RH = new Function(fs.readFileSync(new URL('../core.js', import.meta.url), 'utf8') + ';return RH')(), DIR = process.argv[2] || '/tmp/clips', SR = 48000;
+const load = f => { const b = execFileSync('ffmpeg', ['-v', 'error', '-i', f, '-ac', '1', '-ar', SR, '-f', 'f32le', '-'], { maxBuffer: 1e9 }); return new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, gs = () => Math.sqrt(-2 * Math.log(rnd())) * Math.cos(6.283 * rnd());
+const raw = ['1', '4', '5', '6m', '2m'].map(n => { const c = load(`${DIR}/${n}.m4a`), E = RH.ear(SR); E.push(c.subarray(0, SR)); const f = RH.strums(E, 0, 0, [.38], .2)[0]; return { c, on: f.t }; });
+// the recorded chords are slow rakes (about a fifth of a second), a rhythm strum is quick: the first pick is laid down six times, 'rake' seconds in all, over the ringing chord. The last string is the moment that counts (LEAD).
+// choked = it dies in about a fiftieth of a second, like fully muted strings. level = how loud against a ringing strum
+const cut = (r, choke, level, rake = .025) => { const y = new Float32Array(SR * 1.2 | 0), a = Math.round((r.on - .004) * SR), w = .014 * SR | 0, b = Math.round(.6 * SR), pk = (q, n) => { let m = 0; for (let i = 0; i < n; i++) m = Math.max(m, Math.abs(r.c[q + i])); return m; }, k = pk(b, 4800) / (pk(a, w) || 1) * .6;
+  for (let q = 0; q < 6; q++) { const t = Math.round(q * rake / 5 * SR); for (let i = 0; i < w; i++) y[t + i] += k * r.c[a + i] * Math.min(1, i / 24) * (1 - i / w); }
+  const t = rake * SR | 0; for (let i = 0; i + t < y.length; i++) y[i + t] += r.c[b + i] * Math.min(1, i / 96) * (choke ? Math.exp(-i / (.02 * SR)) : 1);
+  if (choke) for (let i = 0; i < y.length; i++) y[i] *= level; return y; };
+function run(pat, bpm, o) { const cl = raw.map(r => cut(r, o.muted, o.level ?? .3, o.rake)), LEAD = o.rake ?? .025, n = pat.length, sl = 240 / bpm / n, T0 = .8, bars = 8, x = new Float32Array(Math.ceil((T0 + bars * n * sl + 1.5) * SR)), ev = [];
+  for (let b = 0; b < bars; b++) for (let i = 0; i < n; i++) { if (pat[i] === '.' && !(o.fill)) continue; if (o.miss && rnd() < o.miss) continue; ev.push(T0 + (b * n + i) * sl + (o.lean || 0) + (o.random ? (rnd() - .5) * sl : (o.jit || 0) * gs())); }
+  ev.sort((a, b) => a - b); ev.forEach((t, k) => { const c = cl[o.muted ? k % 5 : Math.floor(t / 3) % 5], s0 = Math.round((t - LEAD) * SR), nx = ev[k + 1] ? Math.round((ev[k + 1] - LEAD) * SR) : 1e12, g = .7 + .5 * rnd(); for (let i = 0; i < c.length; i++) { const p = s0 + i; if (p < 0 || p >= x.length) continue; const f = p < nx ? 1 : Math.max(0, 1 - (p - nx) / (SR * .01)); if (!f) break; x[p] += c[i] * g * f; } });
+  for (let i = 0; i < x.length; i++) x[i] += (o.noise ?? .0003) * gs(); const E = RH.ear(SR); E.push(x);
+  const h = RH.strums(E, 0, 0, RH.spots(pat, bpm, bars).map(t => t + T0), RH.reachOf(pat, bpm)).map(q => q.t - T0); return { played: ev.length, ...RH.score(pat, bpm, bars, h) }; }
+const T = [['q', 72], ['a13', 72], ['e', 72], ['e', 100], ['e', 120], ['e', 140], ['s', 120, 6], ['s', 140, 6]];
+const C = { 'muted, tight (8 ms)': { muted: 1, jit: .008 }, 'muted, quiet': { muted: 1, level: .06, jit: .008 }, 'muted, good (20 ms)': { muted: 1, jit: .02 }, 'muted, loose (40 ms)': { muted: 1, jit: .04 }, 'muted, random': { muted: 1, random: 1 }, 'muted, 1 in 4 missing': { muted: 1, jit: .008, miss: .25 }, 'muted, slow rake': { muted: 1, jit: .008, rake: .06 }, 'muted, every 8th filled': { muted: 1, jit: .008, fill: 1 }, 'ringing, tight': { jit: .008 }, 'ringing, good': { jit: .02 } };
+console.log(''.padEnd(26), T.map(t => (t[0] + ' ' + t[1]).padStart(12)).join(''), '  = total (missed/extra)');
+for (const [k, o] of Object.entries(C).filter(([k]) => !process.argv[3] || k.startsWith(process.argv[3]))) console.log(k.padEnd(26), T.map(([id, bpm, m]) => { const p = RH.PATTERNS.find(p => p.id === id), r = run(p.s, m ? bpm * 2 / 3 : bpm, o); return `${r.total} (${r.missed}/${r.extra.length})`.padStart(12); }).join(''));
