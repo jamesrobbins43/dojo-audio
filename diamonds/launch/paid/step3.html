@@ -437,6 +437,73 @@ html body :is(#step a,.kc i,.ksh,.kk){font-family:var(--body)!important}
   window.dguStudent = { who, get, put, load, store, addr, head, append, flush, lock, NOTES, named, PLAYS, counts, total, partOf, week, bestOf, rounds, plays };
   flush().catch(() => {});
 })();
+/* DIAMONDS: each step opens once the one before it is passed (CJ Dec 31 2026: "they can only get to the next stage once they hit a certain level on the previous stage ... it's like multiple tests in one"; "Let's make 70 passing, 70%").
+   ONE rule for the dashboard, Steps 1-4 and the rhythm tool (stage 5). Needs save.js (window.dguStudent) before it.
+     await dguStages.load()              reads the signed-in student's scores
+     dguStages.open(5, 'C', 'open')      is this stage open in this key, with Open Chords ('open') or Triads ('triad')? Leave out the last or both = in any of them. Rhythm (5) needs all four steps passed on that same path
+     dguStages.unlocked(5)               everything that is open there: [{key: 'C', kind: 'open'}], empty = nothing (then there is no Rhythm tab)
+     dguStages.ask(2, {key, kind, link}) the window that says what opens it; link(step, key, kind) gives the address of a step
+   LIVE since Dec 31 2026 (CJ, 4:34 PM ET: "We'll lock everything"). TO CHANGE THE PASSING SCORE: change PASS below and build the launch copies again; every text reads it from here. */
+(function () {
+  if (window.dguStages) return;
+  const PASS = 70;                                     // CJ: the passing score, the ONLY place it is written
+  const NAMES = ['Pitch', 'Speed', 'Timing', 'Memory', 'Rhythm']; // CJ
+  const RULE = Object.assign({
+    // CJ Dec 31, 3:24 PM ET: "it's all key based. It's not overall totals ... they're in the key of C for open chords ... pass all 4 points ... their rhythm tab should show up ... only going to have open chords in the key of C ... if they went next to triads in the key of C and passed that, then the triad side of the key of C gets unlocked"
+    perKey: true,       // (CJ) each key has its own path; false = passing in one key opens the next step in all keys
+    perKind: true,      // (CJ) Open Chords and Triads each have their own path; false = either one opens both
+    selfMark: true,     // (Claude) people who can't record can mark a step done themselves
+    rhythm: false       // true = the score screen after Memory talks about the rhythm tools; only the test page (members see nothing about Rhythm yet)
+  }, window.DGU_STAGES || {});
+  // no student here (the page where members record a tool problem, /diamonds-help, switches save.js off): nothing is locked
+  if (!window.dguStudent) { const no = () => false, yes = () => true, later = async () => {}; window.dguStages = { PASS, NAMES, RULE, load: later, open: yes, passed: no, unlocked: () => [], ask: no, scored: later, LOCK: () => '', css: no, ready: no }; return; }
+  const D = window.dguStudent, KINDS = ['open', 'triad'], kn = k => k === 'triad' ? 'triad' : k ? 'open' : null;
+  let R = null, H = null, id = null; // R = the auditions, null = not known (then nothing is locked: a bad connection never locks anybody out)
+  const use = (rounds, head) => { const w = D.who(); id = w && w.id; H = head || {};
+    R = (rounds || []).filter(x => x && x.mode === 'audition' && x.step >= 1 && x.step <= 4 && isFinite(x.total)).map(x => ({ step: x.step, key: x.key, kind: x.kind === 'triad' ? 'triad' : 'open', part: D.partOf(x), t: x.t || Date.parse(x.at), v: Math.max(0, Math.min(100, Math.round(+x.total))) })); return api; };
+  async function load() { const w = D.who(); if (!w) { R = H = null; return api; }
+    try { await Promise.race([D.flush().catch(() => {}), new Promise(r => setTimeout(r, 4000))]); const h = await D.head(w), l = await D.rounds(w, h); use(l, h); } catch (e) { if (id !== w.id) R = null; } return api; }
+  // the scores of one step on one path; without a key or a kind that means all of them together
+  const of = (n, key, kind) => R.filter(x => x.step === n && (!RULE.perKey || x.key === key) && (!RULE.perKind || x.kind === kind));
+  // The best this student ever had there, so what opened once stays open. Pitch and Speed: the best Audition (Triads: any one shape). Timing and Memory: the number on the dashboard, all play-alongs together, with the best score of each and 0 for the ones not done.
+  function best(n, key, kind) {
+    const l = of(n, key, kn(kind)); if (!l.length) return null; if (n < 3) return Math.max(...l.map(x => x.v));
+    const by = {}; l.forEach(x => { const k = x.key + '|' + x.kind; (by[k] = by[k] || {})[x.part] = Math.max((by[k] || {})[x.part] || 0, x.v); });
+    return Math.max(...Object.entries(by).map(([k, b]) => D.total(k.split('|')[1], b)));
+  }
+  const left = (n, key, kind) => { if (n < 3) return 0; const l = R ? of(n, key, kn(kind)) : []; return D.PLAYS.filter(p => D.counts(kn(kind), p, null) && !l.some(x => x.part === p)).length; };
+  const tag = (n, key, kind) => [n, RULE.perKind ? kind : '*', RULE.perKey ? key : '*'].join('|');
+  const marked = (n, key, kind) => !!(H && H.done && H.done[tag(n, key, kn(kind))]);
+  const ok1 = (n, key, kind) => { const b = best(n, key, kind); return b != null && b >= PASS || marked(n, key, kind); };
+  const open1 = (n, key, kind) => n === 5 ? [1, 2, 3, 4].every(i => ok1(i, key, kind)) : n <= 1 || (ok1(n - 1, key, kind) && open1(n - 1, key, kind));
+  const any = (f, n, key, kind) => { if (!R) return true; const ks = key ? [key] : Object.keys(D.NOTES), ds = kind ? [kn(kind)] : KINDS; return ks.some(k => ds.some(d => f(n, k, d))); };
+  const open = (n, key, kind) => any(open1, n, key, kind), passed = (n, key, kind) => !!R && any(ok1, n, key, kind);
+  // which step they have to pass now to get closer to stage n
+  const unlocked = n => R ? Object.keys(D.NOTES).flatMap(key => KINDS.filter(k => open1(n, key, k)).map(kind => ({ key, kind }))) : [];
+  const need = (n, key, kind) => { if (n === 5) return [1, 2, 3, 4].find(i => !ok1(i, key, kind)) || 4; for (let i = 1; i < n; i++) if (!(ok1(i, key, kind) && open1(i, key, kind)) && !open1(i + 1, key, kind)) return i; return n - 1; };
+  // without a kind (the dashboard's Total): the path they are furthest on
+  const path = (n, key, kind) => kn(kind) || (key && R && need(n, key, 'triad') > need(n, key, 'open') ? 'triad' : 'open');
+  async function mark(n, key, kind) { const w = D.who(); if (!w) return false; let h; await D.lock(async () => { h = await D.head(w); h.done = { ...h.done, [tag(n, key, kn(kind))]: new Date().toISOString() }; await D.store(D.addr(w.id), h); }); H = h; return true; }
+
+  const keyH = k => k ? k[0] + (k[1] === 'b' ? '<span class="acc">\u266d</span>' : '') : '', kindN = k => k === 'triad' ? 'Triads' : 'Open Chords', where = (key, kind) => key ? ` in ${keyH(key)} with ${kindN(kind)}` : '';
+  const said = (n, key, kind) => { if (!key || !R) return ''; const b = best(n, key, kind), l = left(n, key, kind);
+    return (b == null ? `You haven\u2019t done a ${NAMES[n - 1]} Audition${where(key, kind)} yet.` : n < 3 ? `Your best so far${where(key, kind)} is ${b}%.` : `You\u2019re at ${b}%${where(key, kind)}.`) + (b != null && l ? ` ${l === 1 ? 'One play-along is' : l + ' play-alongs are'} still to do, and each counts as 0 until you play it.` : ''); };
+  const css = () => { if (document.getElementById('dgsl-css')) return; const s = document.createElement('style'); s.id = 'dgsl-css';
+    s.textContent = `.dgsl{width:min(500px,calc(100vw - 32px));max-height:calc(100dvh - 32px);box-sizing:border-box;margin:auto;padding:38px 28px 22px;border:0;border-radius:24px;background:#1f1f1f;color:#f1ebe2;text-align:center;overflow:auto;box-shadow:0 20px 80px rgba(0,0,0,.7)}.dgsl::backdrop{background:rgba(8,8,8,.82)}.dgsl>svg{display:block;width:44px;height:50px;margin:0 auto 18px;color:#18CEFB}.dgsl h2{margin:0;font-size:30px;line-height:1.2;font-weight:700;text-wrap:balance;outline:none}.dgsl p{margin:14px 0 0;font:20px/1.5 var(--body);color:#d8d0c4;text-wrap:balance}.dgsl .r{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:26px}.dgsl .g{display:inline-block;box-sizing:border-box;min-width:210px;padding:14px 30px;border:0;border-radius:999px;background:#18CEFB;color:#001218;font:700 19px/1.2 var(--body);text-decoration:none;cursor:pointer}.dgsl .l{background:none;border:0;padding:10px 16px;min-height:44px;color:#b3a99c;font:17px/1.3 var(--body);cursor:pointer}.dgsl .l:hover{color:#f1ebe2}.dgsl :focus-visible{outline:3px solid #18CEFB;outline-offset:3px}.dgsl h2:focus-visible{outline:none}
+.dgop{margin:14px auto 0;font:19px/1.45 var(--body)!important;color:#d8d0c4;text-align:center;text-wrap:balance}.dgop b{color:#18CEFB;font:inherit;font-weight:700}.dgop a{color:#18CEFB;font-weight:700;white-space:nowrap}.dgop a:hover{color:#f1ebe2}#step .dgsv{display:inline-block;width:10px;height:12px;margin-left:5px;vertical-align:-1px;opacity:.85}@media(max-width:600px){#step .dgsv{width:9px;height:10px;margin-left:3px}}`; document.head.append(s); };
+  const LOCK = c => `<svg${c ? ` class="${c}"` : ''} viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="8" width="12" height="8.5" rx="2"/><path d="M4.8 8V5.2a3.2 3.2 0 0 1 6.4 0V8"/></svg>`;
+  function ask(n, o) { o = o || {}; css(); const key = o.key || null, kind = path(n, key, o.kind), i = key && R ? need(n, key, kind) : (() => { const z = n - 1; for (let j = 1; j < z; j++) if (!open(j + 1, null, o.kind)) return j; return z; })(), N = NAMES[i - 1], old = document.querySelector('.dgsl'); if (old) old.close();
+    const e = document.createElement('dialog'); e.className = 'dgsl'; e.setAttribute('aria-labelledby', 'dgsl-h'); const href = o.link ? o.link(i, key, kind) : '', site = /^https?:/.test(href);
+    const first = () => { e.innerHTML = `${LOCK()}<h2 id="dgsl-h" tabindex="-1">${NAMES[n - 1]} Isn\u2019t Open Yet</h2><p>Get ${PASS}% in ${N}${key ? '' : ' in any key'} to open ${NAMES[i]}${i + 1 < n ? `. The steps open one at a time` : ''}.</p>${key ? `<p>${said(i, key, kind)}</p>` : ''}<div class="r">${href ? `<a class="g" href="${href}" target="${site ? '_blank' : '_top'}">Go to ${N}</a>` : ''}${RULE.selfMark && key ? '<button type="button" class="l" data-c>I can\u2019t record</button>' : ''}<button type="button" class="l" data-x>Close</button></div>`; };
+    const second = () => { e.innerHTML = `<h2 id="dgsl-h" tabindex="-1">Can\u2019t Record?</h2><p>You can still move on. Practice ${N}${where(key, kind)} until it feels solid, then mark it done.</p><p>You won\u2019t get a score for it.</p><div class="r"><button type="button" class="g" data-m>Mark ${N} Done</button><button type="button" class="l" data-b>Back</button></div>`; };
+    const focus = () => e.querySelector('h2').focus({ preventScroll: true });
+    e.addEventListener('close', () => e.remove()); e.addEventListener('click', async v => { v.stopPropagation(); const b = v.target.closest('button'); if (v.target === e || b && 'x' in b.dataset) return e.close(); if (!b) return; if ('c' in b.dataset) { second(); focus(); } else if ('b' in b.dataset) { first(); focus(); } else if ('m' in b.dataset) { b.disabled = true; let good = false; try { good = await mark(i, key, kind); } catch (x) {} if (!good) { b.disabled = false; b.textContent = 'That did not save. Try again'; return; } e.close(); if (o.done) o.done(i, key, kind); } });
+    first(); document.body.append(e); e.showModal(); focus(); }
+  // Steps 1-4: one line on the score screen, right after an Audition was saved: what just opened, or what is still missing
+  async function scored(n, key, kind, link, put) { if (n > 3 && !RULE.rhythm) return void await load(); const was = R ? open(n + 1, key, kind) : true; await load(); if (!R || n > 4) return; const now = open(n + 1, key, kind), p = document.createElement('p'); css(); p.className = 'dgop'; if (was && now) return; const b = best(n, key, kind), l = left(n, key, kind);
+    p.setAttribute('role', 'status'); p.innerHTML = now ? `<b>You passed ${NAMES[n - 1]}!</b> <a href="${link(n + 1, key, kind)}" target="_top">${n > 3 ? 'Open your rhythm tools' : 'Go to ' + NAMES[n]}</a>` : `${PASS}% opens ${NAMES[n]}.` + (n < 3 ? '' : ` ${NAMES[n - 1]} is at ${b}%${l ? `, with ${l === 1 ? 'one play-along' : l + ' play-alongs'} to go` : ''}.`); put(p); return now; }
+  const api = window.dguStages = { PASS, NAMES, RULE, use, load, open, unlocked, passed, best, left, need, path, mark, ask, scored, LOCK, css, ready: () => !!R };
+})();
 
 </script>
 <script>
@@ -3776,6 +3843,17 @@ try { const s = JSON.parse(localStorage.getItem(LS) || 'null') || (course && {})
 const FREE = (() => { let l = null; try { l = window.DGU_FREE || window.parent.DGU_FREE; } catch (e) {} l = Array.isArray(l) ? l.map(n => KEYS.indexOf(n)).filter(k => k >= 0) : []; return l.length ? l : null; })(), locked = k => !!FREE && !FREE.includes(+k);
 if (locked(P.key)) { P.key = FREE[0]; P.i = 0; P.picks = []; P.part = 0; seen = false; } // another key remembered on this device
 const LOCK = '<svg class="lock" viewBox="0 0 16 18" width="13" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="8" width="12" height="8.5" rx="2"/><path d="M4.8 8V5.2a3.2 3.2 0 0 1 6.4 0V8"/></svg>';
+// the steps open one after the other: stages.js holds the rule (CJ Dec 31 2026)
+const STG = window.dguStages, kd = sec => sec === 'triad' ? 'triad' : 'open', shut = k => !locked(k) && !STG.open(STEP, KEYS[k], kd(A.sec));
+const stepLink = (i, k, d) => { let u = null; try { u = window.parent.DGU_STEPS; } catch (e) {} return (SITE ? '' : 'https://www.dontgiveup.pro') + (i > 4 ? '/diamonds-dashboard' : (u && u[i]) || PAGES[i - 1][1]) + (k && i < 5 ? '?dgu-key=' + k + '&dgu-kind=' + d : ''); };
+const tabKey = () => $('tool').hidden ? null : KEYS[P.key];
+function tabLocks() { STG.css(); $('step').querySelectorAll('a:not(.dash)').forEach((a, i) => { const x = i + 1 !== STEP && !STG.open(i + 1, tabKey(), tabKey() && kd(P.sec)), o = a.querySelector('.dgsv'); a.toggleAttribute('data-sl', x); if (x && !o) (a.querySelector('small') || a).insertAdjacentHTML('beforeend', STG.LOCK('dgsv')); if (!x && o) o.remove(); }); }
+function shutAsk(k) { STG.ask(STEP, { key: k == null ? null : KEYS[k], kind: k == null ? null : kd(A.sec), link: stepLink, done: () => { tabLocks(); if (!$('qs').hidden) draw(); } }); }
+// true = the key they came with isn't open here: back to the key question, with the window that says what opens it
+function gate() { const q = live().findIndex(s => s.id === 'key'); if (!STG.open(STEP)) { at = 0; A.done = false; $('tool').hidden = true; $('qs').hidden = false; draw(); shutAsk(null); return true; }
+  if (at <= q || A.key == null || !shut(A.key)) return false; const k = A.key; at = q; A.done = false; draw(); shutAsk(k); return true; }
+$('step').addEventListener('click', e => { const a = e.target.closest('[data-sl]'); if (!a) return; e.preventDefault(); e.stopImmediatePropagation(); const n = [...$('step').querySelectorAll('a:not(.dash)')].indexOf(a) + 1; STG.ask(n, { key: tabKey(), kind: tabKey() && kd(P.sec), link: stepLink, done: tabLocks }); });
+new MutationObserver(tabLocks).observe($('tool'), { attributes: true, attributeFilter: ['hidden'] });
 // the four steps, across the top
 const STEP = 3, PAGES = [['PITCH', '/diamonds-pitch'], ['SPEED', '/diamonds-speed'], ['TIMING', '/diamonds-timing'], ['MEMORY', '/diamonds-memory']];
 { let u = null; try { u = window.parent.DGU_STEPS; } catch (e) {} // the page may name other addresses
@@ -3865,6 +3943,7 @@ const plainName = i => { const c = listFor(P.sec)[i]; return (c.pair || [c.name]
 const FREELY = 'No scores are sent.'; // last line of the Practice intro; the same words in all four steps
 function keep(o) {
   if (P.mode !== 'record') return;
+  if (!nomicNow && window.dguStudent && window.dguStudent.who()) setTimeout(() => STG.scored(STEP, plain(KEYS[P.key]), kd(P.sec), stepLink, p => { const d = $('fin').querySelector('.dash'); d ? d.before(p) : $('fin').append(p); }).then(tabLocks), 0);
   try { if (!nomicNow && window.dguSave && window.dguSave({ step: STEP, mode: 'audition', kind: P.sec === 'triad' ? 'triad' : 'open', key: plain(KEYS[P.key]), shape: P.sec === 'triad' ? INVS_W[P.inv][0] : null, sec: null, ...o }))
     $('fin').insertAdjacentHTML('beforeend', '<a class="dash" href="/diamonds-dashboard" target="_top"><svg viewBox="0 0 20 14" width="16" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7H2M7.5 1.5 2 7l5.5 5.5"/></svg>Dashboard</a>'); } catch (e) {} // CJ Dec 30: "Remove the diamond icon on the little dashboard button on the bottom"
 }
@@ -3974,7 +4053,7 @@ function draw() {
   const s = live()[at]; if (s.id === 'min') return drawMin(s);
   const was = s.id === 'mic' ? micWas() : String(A[s.id]), mine = s.id === 'key' && at > 0 && myKeys().length % 12 > 0;
   $('qs').innerHTML = `<h2>${s.id === 'mic' && which ? 'Which interface?' : val(s.q)}</h2>
-    <div class="opts ${val(s.cls) || ''}">${s.opts().map(([v, l, d, pic, n]) => `<button type="button" class="qo${seen && String(v) === was ? ' was' : ''}${s.id === 'key' && locked(v) ? ' lk' : ''}" data-v="${esc(v)}"${s.id === 'key' && locked(v) ? ` aria-label="${esc(KEYS[v].replace('b', ' flat'))}, locked. See the full course"` : ''}>${s.id === 'key' && locked(v) ? LOCK : ''}${pic ? `<span class="pic">${pic}</span>` : ''}<span class="t">${n ? `<i class="num">${n}</i>` : ''}<b>${s.id === 'key' || s.id === 'i' ? tight(l) : esc(l)}</b>${d ? `<small>${esc(d).replace(/^adds /, '<span class="ad">adds</span> ').replace(/^1 4: /, '<span class="wu">1 4: </span>')}</small>` : ''}</span></button>`).join('')}</div>
+    <div class="opts ${val(s.cls) || ''}">${s.opts().map(([v, l, d, pic, n]) => `<button type="button" class="qo${seen && String(v) === was ? ' was' : ''}${s.id === 'key' && (locked(v) || shut(v)) ? ' lk' : ''}" data-v="${esc(v)}"${s.id === 'key' && locked(v) ? ` aria-label="${esc(KEYS[v].replace('b', ' flat'))}, locked. See the full course"` : s.id === 'key' && shut(v) ? ` aria-label="${esc(KEYS[v].replace('b', ' flat'))}, not open yet"` : ''}>${s.id === 'key' && (locked(v) || shut(v)) ? LOCK : ''}${pic ? `<span class="pic">${pic}</span>` : ''}<span class="t">${n ? `<i class="num">${n}</i>` : ''}<b>${s.id === 'key' || s.id === 'i' ? tight(l) : esc(l)}</b>${d ? `<small>${esc(d).replace(/^adds /, '<span class="ad">adds</span> ').replace(/^1 4: /, '<span class="wu">1 4: </span>')}</small>` : ''}</span></button>`).join('')}</div>
     ${SAME && at === 0 && seen ? `<button type="button" class="same">${P.sec === 'triad' ? as({ key: 2, sec: 'triad' }, () => icon(listFor('triad')[0], 44, true)) : icon(COURSE[7].anchor[0], 44)}<span><b>Same as last time</b><small>${lastLine()}</small></span></button>` : ''}
     ${s.id === 'i' ? `<div class="ends"><button type="button" class="back">‹ Back</button><button type="button" class="go">Next</button><button type="button" class="nxs all">All chords</button></div>` : ''}
     ${mine ? `<div class="ends"><button type="button" class="back">‹ Back</button><button type="button" class="nxs allk">${allKeys ? 'My keys' : 'All keys'}</button></div>` : ''}
@@ -4014,6 +4093,7 @@ $('qs').addEventListener('click', async e => {
   if (e.target.closest('.go')) { if (live()[at].id !== 'min') A.i = A.picks[0]; at++; return at < live().length ? draw() : finish(); }
   const b = e.target.closest('.qo'); if (!b) return; const s = live()[at], v = b.dataset.v;
   if (s.id === 'key' && locked(v)) { window.open((SITE ? '' : 'https://www.dontgiveup.pro') + '/diamonds', SITE ? '_top' : '_blank'); return; }
+  if (s.id === 'key' && shut(v)) return shutAsk(+v);
   if (s.id === 'mic') { busy = true; await pickMic(v); busy = false; keepInput(); return (stream || nomicNow) && (A.done || at >= live().length) ? finish() : draw(); }
   if (s.id === 'fx') { fxOff = true; try { sessionStorage.setItem('dgu-fx', 'off'); } catch (e) {} return finish(); }
   if (s.id === 'i') { A.picks = [0, 1, 2, 3, 4, 5, 6, 7].filter(i => A.picks.includes(i) !== (i === +v)); return picked(); } // several chords, kept in key order
@@ -4032,7 +4112,7 @@ async function pickMic(v) {
   kind = v; micMsg = '';
 }
 let didPlay = false; // something was played since the page was opened
-function finish() { didPlay = true;
+function finish() { if (gate()) return; didPlay = true;
   if (A.picks.length || A.key !== P.key || A.sec !== P.sec) P.picks = A.picks.slice();
   P.key = A.key; P.sec = A.sec; P.i = 0; P.part = A.part || 0; mins = A.min || mins; try { localStorage.setItem(LS + '-min' + STEP, mins); } catch (e) {} window.DGU3.audio();
   const m = live().findIndex(s => s.id === 'mic'); if (m >= 0) { at = m; return draw(); } // still no input
@@ -4598,6 +4678,7 @@ function asked() {
   }
   opening = reconnect();
 })();
+STG.load().then(() => { tabLocks(); if (STG.ready() && !$('qs').hidden && !gate() && live()[at].id === 'key') draw(); });
 
 })();
 </script>
