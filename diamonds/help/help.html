@@ -83,7 +83,7 @@ const HOOK = `<script>(function(){var H=parent.DGU_TAP;try{Object.defineProperty
 window.addEventListener('error',function(e){H.err(e.message+' @'+e.lineno)});window.addEventListener('unhandledrejection',function(e){H.err('promise: '+((e.reason&&e.reason.message)||e.reason))});
 var M=navigator.mediaDevices;if(!M){H.err('no mediaDevices');return}var g=M.getUserMedia.bind(M);M.getUserMedia=function(c){return g(c).then(function(s){H.stream(s);return s},function(e){H.err('microphone: '+e.name+' '+e.message);throw e})};
 var A=window.AudioContext||window.webkitAudioContext,P=A&&A.prototype;if(!P)return;var o=P.createMediaStreamSource;P.createMediaStreamSource=function(s){var n=o.call(this,s);try{H.tap(this,n,s)}catch(e){H.err('tap: '+e.message)}return n};
-document.head.insertAdjacentHTML('beforeend','<style>#step,.dash,.ck,#demo,[data-v="none"],.wk-demo,#sets,#over,#nums{display:none!important}#tog{visibility:hidden!important}</style>')})()<\/script>`;
+document.head.insertAdjacentHTML('beforeend','<style>#step,.dash,.ck,#demo,[data-v="none"],.wk-demo,.wk-d,#sets,#over,#nums{display:none!important}#tog{visibility:hidden!important}</style>')})()<\/script>`;
 const strip = t => t.replace(/<script>try\{if\(parent===top&&!localStorage\.getItem\('dgu-token'\)\)[^<]*<\/script>/, '');
 let loads = 0;
 async function load() {
