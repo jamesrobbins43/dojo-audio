@@ -19,7 +19,7 @@
       d=f[i].contentDocument;if(!d||!d.head||!d.getElementById('user-account-login-root'))continue;
       if(!d.getElementById('dgu-signin-look')){s=d.createElement('style');s.id='dgu-signin-look';s.textContent=css;d.head.appendChild(s)}
       h=d.querySelector('#user-account-login-root h1');
-      if(h&&!d.querySelector('.dgu-x')){h.parentElement.style.position='relative';cross(d,h.parentElement,'#555',shutFrame)}
+      if(h&&!d.querySelector('.dgu-x')){if(d.defaultView.getComputedStyle(h.parentElement).position==='static')h.parentElement.style.position='relative';/* never touch a card that is already placed: that threw it off the top of the screen Dec 30 */cross(d,h.parentElement,'#555',shutFrame)}
       h=h&&h.firstChild;
       if(h&&h.nodeType===3&&/^\s*Welcome to Don.t Give Up\s*$/.test(h.data))h.data="Let\u2019s get started";
     }catch(e){}
