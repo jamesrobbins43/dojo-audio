@@ -63,6 +63,7 @@ table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}th
 .notes textarea{display:block;width:100%;min-height:130px;resize:vertical;border:1px solid #3a3a3a;border-radius:14px;background:var(--card);color:var(--fg);font:18px/1.6 var(--body);padding:16px 20px;field-sizing:content}.notes textarea::placeholder{color:#a0978b}.notes textarea:focus{outline:none;border-color:var(--brand)}
 .nb{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px 10px;margin-top:12px;font:16px var(--body);color:var(--muted)}.nb>span:first-child{margin-right:auto}.nb .q{min-height:40px;padding:8px 14px;border-radius:999px;font-weight:600;color:var(--muted)}.nb .q:hover{color:var(--fg);background:#2e2e2e}.nb .yes{color:#ff8a8a}.nb .ask{color:var(--fg)}
 #test{max-width:1160px;margin:0 auto;padding:22px clamp(20px,4vw,40px) 44px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 14px;font:15px var(--body);color:var(--muted)}#test button{background:#1c1c1c;border-radius:999px;padding:9px 18px;min-height:40px;font-weight:600;color:var(--soft)}#test button:hover{background:#2e2e2e}#test button.yes{background:#e8c548;color:#1a1400}
+#login{margin:0 0 26px}#login #sign{min-height:0;display:block}.guest #test>*{display:none}.guest .top~*:not(#login){opacity:.8}.guest .stl{display:none!important}
 #in{min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}#in p{margin:0 0 12px;font:20px/1.5 var(--body);color:var(--soft)}
 #sign{min-height:calc(100dvh - 74px);display:grid}.empty .lost{margin:0 0 6px;font:15px/1.5 var(--body);color:var(--muted);overflow-wrap:anywhere}.lost button{min-height:36px;padding:2px 12px;font:600 17px var(--body);color:var(--brand)}.lost button:hover{text-decoration:underline}.obk{position:fixed;left:14px;top:10px;margin:0;z-index:3}.obk .q{min-height:44px;padding:8px 16px;font:17px var(--body);color:var(--soft)}
  /* CJ Dec 27: the label of an icon shows at once on hover; the browser's own (title) waits about a second. Same look as the labels in the steps */
@@ -201,7 +202,10 @@ table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}th
    dguSignin.token()              -> the text to send to our own servers as "Authorization: Bearer <token>" (dgu-coach checks it with dgu-mail). Never show or log it.
    dguSignin.link({el, onDone, have?})   -> for "I joined with another email": the same two questions, then both emails open the same dashboard. onDone(me).
    me.confirmed = false: a free student (key of G) whose email nobody checked yet. Fine for the free pages. Paid pages, coaching: call open({el, onDone, email: me.email}) first; the student and all scores stay the same.
-   dguSignin.open({el, onDone, free: true}) -> the free sign-up: one question (email), no code, then onDone(me). An email that is already in use gets the code step.
+   ONE LOGIN FOR EVERYBODY (CJ Dec 30 2026): email, then their own password. No password yet, or forgotten: an emailed code, then they choose one ("Not now" = a code next time too). free: true only tells the server the student is on the free pages.
+   dguSignin.open({..., band: true})     -> the same as a card for on top of the example dashboard, instead of a full screen.
+   me.full = true: has the whole course (proven once with the text DGU_PASS from the locked page). Kept on the device as 'dgu-full' = '1', which only picks which copy of a page loads; me.extras holds what may never be written in a public file (the chord PDF).
+   dguSignin.member()             -> on the locked page only: opens the dashboard of the person who is logged in on the website, without a question. See the note at the function.
    dguSignin.arrived()            -> true when they came from the button in the "Set up your dashboard" email (#start=... in the address). Then, unless me() is already confirmed, call open(...): it shows one
                                      START button instead of the questions, and the email counts as confirmed. A used or old button falls back to the usual questions.
    dguSignin.open({el, onDone, email?})   -> draws the two questions (email, code) into el, then onDone(me). A small link "Been here with another email?" asks for that one after the code (CJ Dec 29: no extra screen). Signing in also sets 'dgu-student', so dguSave saves to that student. */
@@ -214,17 +218,30 @@ table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}th
     const t = get(TK), r = await fetch(API + path, { method: body ? 'POST' : 'GET', cache: 'no-store', headers: { ...(body ? { 'Content-Type': 'application/json' } : {}), ...(t ? { Authorization: 'Bearer ' + t } : {}) }, body: body && JSON.stringify(body) });
     const j = await r.json(); if (!j.ok) throw j.error || 'bad'; return j;
   }
-  const keep = me => { put('dgu-student', JSON.stringify({ id: me.id, name: me.nick || me.name || 'Student' })); return me; };
+  const keep = me => { put('dgu-full', me.full ? '1' : null); put('dgu-student', JSON.stringify({ id: me.id, name: me.nick || me.name || 'Student' })); return me; };
   // the launch copies of the locked pages tell the server this student has the full course, so the free members' G and C emails stop
   const FREE = (() => { try { return !!(window.DGU_FREE || parent.DGU_FREE); } catch (e) { return !!window.DGU_FREE; } })(), PAID = !FREE && (() => { try { return !!(window.DGU_LAUNCH || parent.DGU_LAUNCH); } catch (e) { return !!window.DGU_LAUNCH; } })();
-  const full = async m => { if (PAID && m && m.free) try { return (await call('/me', { paid: true })).me; } catch (e) {} return m; };
-  async function me() { if (!get(TK)) return null; try { return keep(await full((await call('/me')).me)); } catch (e) { if (e !== 'signin') throw e; put(TK, null); put('dgu-student', null); return null; } }
+  const own = k => { try { return window[k] || parent[k]; } catch (e) { return window[k]; } }, PASS = PAID && own('DGU_PASS') || '';
+  const full = async m => { if (m && (PASS ? !m.full || m.free : PAID && !own('DGU_OPEN') && m.free)) try { return (await call('/me', { paid: true, ...(PASS ? { pass: PASS } : {}) })).me; } catch (e) {} return m; };
+  // CJ Dec 30 2026, 8:37 PM: "if they just log into the dojo, they can have immediate access without having a password to get into their dashboard". On the locked page (PASS) the website knows who is logged in.
+  // The same two addresses as the site's "fill in email" code: Squarespace answers the first one only for a while after the login, its account window always names the email.
+  const mail = e => typeof e === 'string' && /^[^\s@]+@[^\s@]+$/.test(e) ? e.trim().toLowerCase() : '', cookie = n => { try { const m = parent.document.cookie.match(new RegExp('(?:^|; )' + n + '=([^;]*)')); return m ? decodeURIComponent(m[1]) : ''; } catch (e) { return ''; } };
+  const site = async (u, o, f) => { const c = new AbortController(), t = setTimeout(() => c.abort(), 6000); try { const r = await fetch(new URL(u, parent.location.href), { credentials: 'same-origin', cache: 'no-store', signal: c.signal, ...o }); return r.ok ? mail(await f(r)) : ''; } catch (e) { return ''; } finally { clearTimeout(t); } };
+  const websiteEmail = async () => await site('/api/site-users/account/profile', { headers: { 'x-csrf-token': cookie('crumb'), 'x-siteuser-xsrf-token': cookie('siteUserCrumb') } }, async r => (await r.json()).email)
+    || await site('/account/frame', {}, async r => JSON.parse(new DOMParser().parseFromString(await r.text(), 'text/html').getElementById('bootstrap-data').textContent).accountEmailAddress);
+  // -> me, or null when the website doesn't say who it is (then the usual login shows). On every device, also when there is a dashboard already (CJ, 8:41 PM)
+  async function member() { if (!PASS || get(TK)) return null; const email = await websiteEmail(); if (!email) return null;
+    try { const j = await call('/start', { email, pass: PASS }); put(TK, j.token); return keep(j.me); } catch (e) { return null; } }
+  // the password itself never leaves this device: only this slow fingerprint of it does. The server keeps a fingerprint of that. Changing a number here locks everybody's password out
+  const stretch = async (email, pw) => { const T = new TextEncoder(), k = await crypto.subtle.importKey('raw', T.encode(pw.normalize('NFKC')), 'PBKDF2', false, ['deriveBits']);
+    return Array.from(new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: T.encode('dgu:' + email.trim().toLowerCase()), iterations: 310000 }, k, 256)), b => b.toString(16).padStart(2, '0')).join(''); };
+  async function me() { if (!get(TK)) return null; try { return keep(await full((await call('/me')).me)); } catch (e) { if (e !== 'signin') throw e; put(TK, null); put('dgu-student', null); put('dgu-full', null); return null; } }
   const save = async x => keep((await call('/me', { ...x, dev: get('dgu-board-dev') })).me); // dev: this device's Daily Audition scores count as this student's
-  async function out() { try { await call('/signout', {}); } catch (e) {} put(TK, null); put('dgu-student', null); }
+  async function out() { try { await call('/signout', {}); } catch (e) {} put(TK, null); put('dgu-student', null); put('dgu-full', null); }
   // the button in the email: the key sits after the #, so it is never sent to the site or anybody else
   const TOP = (() => { try { return parent !== window && parent.location.href ? parent : window; } catch (e) { return window; } })();
   const key = () => { try { return (TOP.location.hash.match(/[#&]start=([0-9a-f]{48})/) || [])[1] || ''; } catch (e) { return ''; } }, unkey = () => { try { TOP.history.replaceState(TOP.history.state, '', TOP.location.pathname + TOP.location.search); } catch (e) {} };
-  const SAY = { used: 'That button was already used, or it is too old. Type your email to go on.', both: 'Both emails already have their own scores, so they can\u2019t be joined here.', email: 'Please check your email address.', closed: 'Sign-in isn\u2019t open yet.', wait: 'We just sent you a code. Give it a minute, then try again.', many: 'That\u2019s a lot of codes for one day. Please try again tomorrow.', full: 'We\u2019ve reached today\u2019s limit for sign-in emails. Please try again tomorrow.', busy: 'Too many people signed up from this internet connection today. Please try again tomorrow.', gone: 'That one can\u2019t be brought along anymore.', send: 'The email didn\u2019t go out. Please try again in a minute.', code: 'That code didn\u2019t work. Check the newest email, or get a new code.' };
+  const SAY = { password: 'That password didn\u2019t work. Try again, or press \u201cEmail me a code\u201d.', tries: 'Too many tries. Press \u201cEmail me a code\u201d to get in.', short: 'Use 8 characters or more.', used: 'That button was already used, or it is too old. Type your email to go on.', both: 'Both emails already have their own scores, so they can\u2019t be joined here.', email: 'Please check your email address.', closed: 'Sign-in isn\u2019t open yet.', wait: 'We just sent you a code. Give it a minute, then try again.', many: 'That\u2019s a lot of codes for one day. Please try again tomorrow.', full: 'We\u2019ve reached today\u2019s limit for sign-in emails. Please try again tomorrow.', busy: 'Too many people signed up from this internet connection today. Please try again tomorrow.', gone: 'That one can\u2019t be brought along anymore.', send: 'The email didn\u2019t go out. Please try again in a minute.', code: 'That code didn\u2019t work. Check the newest email, or get a new code.' };
   // CJ Dec 29 2026: "When someone has to sign in with the code, call it a one-time sign-in." A sign-in has no end date. It is only asked again after Sign out, on another device or browser, or when the browser clears its storage (Safari does that by itself after 7 days without a visit), so never write "only once".
   // CJ Dec 29 2026: "make the words a little bigger. And make the black background in these sections just a little less black": softer screen, softer white. The same in intake.js.
   const CSS = `
@@ -237,40 +254,68 @@ html:has(.dgs),body:has(.dgs){background:#212121!important}
 .dgs .s-e{color:#18CEFB;overflow-wrap:anywhere}.dgs p.s-o{margin:0 0 12px;font-weight:600;color:#18CEFB}.dgs p.s-n{font-size:15px;color:#bfb6a9;max-width:400px}.dgs p.s-m{min-height:26px;margin-top:14px;color:#e8c548}
 .dgs .s-go{margin-top:12px;background:#18CEFB;color:#001218;border:0;border-radius:999px;padding:13px 38px;font:700 17px Outfit,sans-serif;cursor:pointer}.dgs .s-go:hover{background:#6fe0fd}.dgs .s-go:disabled{opacity:.35;cursor:default}
 .dgs .s-l{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin-top:20px}.dgs .s-l button{background:none;border:0;color:#bfb6a9;font:16px var(--b);padding:10px 12px;min-height:44px;cursor:pointer}.dgs .s-l button:hover{color:#f1ebe2}
+.dgs .s-h{position:absolute!important;width:1px!important;height:1px!important;min-height:0;margin:0!important;padding:0!important;border:0;overflow:hidden;clip-path:inset(50%);opacity:0}
+html:has(.dgs.band),body:has(.dgs.band){background:#111!important}
+.dgs.band{min-height:0;position:relative;padding:30px 24px 24px;border-radius:18px;background:#1f1f1f;box-shadow:inset 0 0 0 2px #18CEFB}.dgs.band form{zoom:1;max-width:620px}
+.dgs.band .s-r{display:flex;justify-content:center;gap:12px;width:100%;margin-top:22px}.dgs.band .s-r .s-i{flex:1 1 auto;min-width:0;max-width:360px;width:auto;margin:0}.dgs.band .s-r .s-go{margin:0;flex:none;min-height:56px}
+.dgs.band p.s-m{min-height:0;margin-top:12px}.dgs.band p.s-m:empty{display:none}.dgs.band .s-l{margin-top:12px}
+@media(max-width:560px){.dgs.band{padding:26px 18px 18px}.dgs.band h2{font-size:25px}.dgs.band .s-r{flex-direction:column}.dgs.band .s-r .s-i{max-width:none;width:100%;flex:none}}
 .dgs button:focus-visible{outline:3px solid #18CEFB;outline-offset:3px}`;
   const open = o => run(o, false), link = o => run(o, true);
-  function run({ el, onDone, free, email: given, have = '' }, join) { // have: the email this student is already signed in with, shown above the question for the second one (CJ Dec 30)
+  function run({ el, onDone, free, band, email: given, have = '' }, join) { // have: the email this student is already signed in with, shown above the question for the second one (CJ Dec 30)
     if (!document.getElementById('dgs-css')) { const s = document.createElement('style'); s.id = 'dgs-css'; s.textContent = CSS; document.head.appendChild(s); }
-    el.innerHTML = '<div class="dgs"></div>'; const box = el.firstChild, size = () => { if (!box.isConnected) return removeEventListener('resize', size); box.style.setProperty('--z', Math.max(1, Math.min(1.4, innerWidth / 900, innerHeight / 560)).toFixed(3)); }; addEventListener('resize', size); size(); let email = given || '', step = !join && key() ? 'start' : 'email', busy = false, mine = null, other = false; const ONCE = '<p class="s-o">One-Time Sign-In</p>', NOTED = '<p class="s-n" role="status">Sign in with this email first. Then we\u2019ll add your second one.</p>';
-    const say = (t, bad) => { box.querySelector('.s-m').textContent = t; const i = box.querySelector('input'); if (!i) return; i.toggleAttribute('aria-invalid', false); if (bad) { i.setAttribute('aria-invalid', 'true'); i.focus(); } };
-    const draw = () => {
-      if (step === 'start') { box.innerHTML = '<form novalidate><h2>Your dashboard is ready</h2><p>Press START to open it.</p><p class="s-n">On days when the audition is in G or C, we\u2019ll email you, so you can get on the leaderboard. You can stop those emails anytime.</p><p class="s-m" role="alert"></p><button class="s-go">START</button></form>'; return; }
-      box.innerHTML = step === 'email'
-        ? `<form novalidate>${free || join ? '' : ONCE}<h2>${join ? (have ? `We have your <span class="s-e">${esc(have)}</span> email.<br>` : '') + 'What is your second email?' : 'What is your email?'}</h2><p>${join ? 'No password needed. We\u2019ll email you a code. Then both emails open the same dashboard.' : free ? 'No password needed. On days when the audition is in G or C, we\u2019ll email you, so you can get on the leaderboard. You can stop those emails anytime.' : 'No password needed. We\u2019ll email you a code. Use the same email every time, so your scores stay together.'}</p><input type="email" aria-label="Your email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="120" value="${esc(email)}"><p class="s-m" role="alert"></p><button class="s-go">${free && !join ? 'Continue' : 'Send my code'}</button>${free && !join ? '' : join ? mine ? '<div class="s-l"><button type="button" data-a="skip">Skip this</button></div>' : '' : other ? NOTED : '<div class="s-l"><button type="button" data-a="old">Been here with another email?</button></div>'}</form>`
-        : `<form novalidate>${join ? '' : ONCE}<h2>${known ? 'You\u2019ve been here before' : 'Type your code'}</h2><p>We sent 6 numbers to ${esc(email)}.${join ? '' : '<br>After this, you stay signed in here.'}</p><input class="s-c" type="text" inputmode="numeric" autocomplete="one-time-code" aria-label="Your code" maxlength="7"><p class="s-m" role="alert"></p><button class="s-go">Sign in</button><div class="s-l"><button type="button" data-a="new">Get a new code</button><button type="button" data-a="back">Use another email</button></div></form>`;
-      box.querySelector('input').focus({ preventScroll: true });
+    el.innerHTML = `<div class="dgs${band ? ' band' : ''}"></div>`; const box = el.firstChild, size = () => { if (!box.isConnected) return removeEventListener('resize', size); box.style.setProperty('--z', Math.max(1, Math.min(1.4, innerWidth / 900, innerHeight / 560)).toFixed(3)); }; addEventListener('resize', size); size();
+    let email = given || '', step = !join && key() ? 'start' : 'email', busy = false, mine = null, other = false, hasPw = true, forgot = false, got = null, from = '';
+    const NOTED = '<p class="s-n" role="status">Sign in with this email first. Then we\u2019ll add your second one.</p>', MAILS = 'On days when the audition is in G or C, we\u2019ll email you, so you can get on the leaderboard. You can stop those emails anytime.';
+    const inp = () => box.querySelector('.s-i'), say = (t, bad) => { box.querySelector('.s-m').textContent = t; const i = inp(); if (!i) return; i.toggleAttribute('aria-invalid', false); if (bad) { i.setAttribute('aria-invalid', 'true'); i.focus(); } };
+    const links = (...l) => `<div class="s-l">${l.filter(Boolean).map(([a, t]) => `<button type="button" data-a="${a}">${t}</button>`).join('')}</div>`;
+    const form = (title, text, field, go, low = '') => `<form novalidate>${title}${text ? `<p>${text}</p>` : ''}<div class="s-r" style="${band ? '' : 'display:contents'}">${field}${band ? `<button class="s-go">${go}</button>` : ''}</div><p class="s-m" role="alert"></p>${band ? '' : `<button class="s-go">${go}</button>`}${low}</form>`;
+    const user = () => `<input class="s-h" type="email" autocomplete="username" value="${esc(email)}" tabindex="-1" aria-hidden="true" readonly>`; // tells the browser which email the password belongs to, so it can remember both
+    const draw = first => {
+      const em = `<span class="s-e">${esc(email)}</span>`;
+      if (step === 'start') { box.innerHTML = `<form novalidate><h2>Your dashboard is ready</h2><p>Press START to open it.</p><p class="s-n">${MAILS}</p><p class="s-m" role="alert"></p><button class="s-go">START</button></form>`; return; }
+      // "What is your email?" stays an h2 with exactly these words: the site's "fill in email" code looks for it
+      if (step === 'email') box.innerHTML = form(join ? `<h2>${have ? `We have your <span class="s-e">${esc(have)}</span> email.<br>` : ''}What is your second email?</h2>` : band ? '<h2 class="s-h">What is your email?</h2><h2>Log in to see your own scores</h2>' : '<h2>What is your email?</h2>',
+        join ? 'We\u2019ll email you a code. Then both emails open the same dashboard.' : band ? 'This is an example dashboard. New here? Type your email and we\u2019ll set up yours for free.' : given ? 'We\u2019ll email you a code, to make sure this email is yours.' : 'Use the same email every time, so your scores stay together.',
+        `<input class="s-i" type="email" aria-label="Your email" ${band ? 'placeholder="Your email" ' : ''}autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="120" value="${esc(email)}">`, join || given ? 'Send my code' : band ? 'Log In' : 'Continue',
+        join ? mine ? links(['skip', 'Skip this']) : '' : band ? '' : other ? NOTED : links(['old', 'Been here with another email?']));
+      if (step === 'pass') box.innerHTML = form('<h2>Welcome back</h2>', `Type your password for ${em}.`, user() + '<input class="s-i" type="password" aria-label="Your password" placeholder="Your password" autocomplete="current-password" maxlength="200">', 'Log In', links(['forgot', 'Email me a code'], ['back', 'Use another email']));
+      if (step === 'code') box.innerHTML = form('<h2>Check your email</h2>', `We sent 6 numbers to ${em}.`, '<input class="s-i s-c" type="text" inputmode="numeric" autocomplete="one-time-code" aria-label="Your code" maxlength="7">', join ? 'Continue' : 'Log In', links(['new', 'Get a new code'], ['back', 'Use another email']));
+      if (step === 'set') box.innerHTML = form(`<h2>Choose ${hasPw ? 'a new' : 'your'} password</h2>`, 'Next time, log in with your email and this password. Use 8 characters or more.', user() + '<input class="s-i" type="password" aria-label="Your new password" placeholder="Your password" autocomplete="new-password" maxlength="200">', 'Save', links(['show', 'Show password'], ['later', hasPw ? 'Keep my old one' : 'Not now']) + (free && !hasPw ? `<p class="s-n">${MAILS}</p>` : ''));
+      if (!(band && first)) inp().focus({ preventScroll: true }); // the card on the example doesn't open a phone's keyboard by itself
     };
-    const work = async f => { if (busy) return; busy = true; const b = box.querySelector('.s-go'); b.disabled = true; try { await f(); } catch (e) { say(SAY[e] || 'No connection. Please try again.', e === 'email' || e === 'code'); } busy = false; b.disabled = false; };
+    const work = async f => { if (busy) return; busy = true; const b = box.querySelector('.s-go'); b.disabled = true; try { await f(); } catch (e) { say(SAY[e] || 'No connection. Please try again.', ['email', 'code', 'password', 'short'].includes(e)); } busy = false; b.disabled = false; };
     // the same person under another email (bought Diamonds with one, joined the Dojo with another): they press the small link, sign in with this email first, then type the other one
-    const finish = async m => { if (other && !join) { mine = m; join = true; known = false; have = email; email = ''; step = 'email'; return draw(); } if (onDone) await onDone(m); };
+    const finish = async m => {
+      if (!join && m.confirmed && (!hasPw || forgot)) { mine = m; step = 'set'; return draw(); }
+      if (other && !join) { mine = m; join = true; have = email; email = ''; step = 'email'; return draw(); } if (onDone) await onDone(m); };
+    const done = () => { hasPw = true; forgot = false; return finish(mine); };
     // free scores that may be theirs. Asked, because someone else may have typed this email.
     const offer = r => { step = 'found'; got = r; mine = r.me; const f = r.found; box.innerHTML = `<form novalidate><h2>${f.nick ? `Are you ${esc(f.nick)}?` : 'Is this yours?'}</h2><p>${f.here ? 'Someone used the free program on this device' : 'Someone started the free program with this email'} on ${new Date(f.at).toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}. If that was you, we\u2019ll bring your scores along.</p><p class="s-m" role="alert"></p><button class="s-go">Yes, that\u2019s me</button><div class="s-l"><button type="button" data-a="not">No, that\u2019s not me</button></div></form>`; };
-    const after = async (r, was) => { if (r.found) { from = r.found.here ? was : ''; return offer(r); } await finish(r.me); };
-    let got = null, from = '', known = false; const send = () => call('/signin', { email });
-    box.addEventListener('submit', e => { e.preventDefault(); const v = ['found', 'start'].includes(step) ? '' : box.querySelector('input').value.trim(); work(async () => {
-      if (step === 'start') { const was = get(TK); try { const r = await call('/verify', { key: key() }); unkey(); put(TK, r.token); keep(r.me); return await after(r, was); } catch (e) { if (e !== 'used') throw e; unkey(); step = 'email'; draw(); say(SAY.used); return; } }
-      if (step === 'found') { const j = await call('/claim', { u: got.found.u, yes: true, ...(from ? { from } : {}) }); keep(j.me); return await finish(j.me); }
-      if (step === 'email') { email = v; if (!/^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$/.test(v)) throw 'email';
-        if (free && !join) { try { const j = await call('/start', { email }); put(TK, j.token); keep(j.me); if (onDone) await onDone(j.me); return; } catch (e) { if (e !== 'code') throw e; known = true; } }
-        await send(); step = 'code'; return draw(); }
+    const after = async (r, was) => { if ('pw' in r) hasPw = r.pw; if (r.found) { from = r.found.here ? was : ''; return offer(r); } await finish(r.me); };
+    const send = async pw => { const r = await call('/signin', { email, ...(pw ? { pw: true } : {}) }); return !!r.pw; };
+    box.addEventListener('submit', e => { e.preventDefault(); const f = inp(), v = f ? step === 'pass' || step === 'set' ? f.value : f.value.trim() : ''; work(async () => {
+      if (step === 'start') { const was = get(TK); try { const r = await call('/verify', { key: key() }); unkey(); put(TK, r.token); r.me = keep(await full(r.me)); email = r.me.email; return await after(r, was); } catch (e) { if (e !== 'used') throw e; unkey(); step = 'email'; draw(); say(SAY.used); return; } }
+      if (step === 'found') { const j = await call('/claim', { u: got.found.u, yes: true, ...(from ? { from } : {}) }); return await finish(keep(await full(j.me))); }
+      if (step === 'email') { if (!/^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$/.test(v)) { email = v; throw 'email'; } email = v; step = await send(!join && !given) ? 'pass' : 'code'; return draw(); }
+      if (step === 'pass') { if (!v) throw 'password'; const r = await call('/login', { email, key: await stretch(email, v) }); put(TK, r.token); return await finish(keep(await full(r.me))); }
+      if (step === 'set') { if (v.length < 8) throw 'short'; await call('/password', { email, key: await stretch(email, v) }); return await done(); }
       if (v.replace(/\D/g, '').length !== 6) throw 'code';
-      const was = get(TK), r = await call('/verify', { email, code: v, ...(free ? { free: true } : {}), ...(join ? { link: true } : {}) }); if (r.token) put(TK, r.token); r.me = keep(await full(r.me)); await after(r, was);
+      const was = get(TK), r = await call('/verify', { email, code: v.replace(/\D/g, ''), ...(free ? { free: true } : {}), ...(join ? { link: true } : {}) }); if (r.token) put(TK, r.token); r.me = keep(await full(r.me)); await after(r, was);
     }); });
     box.addEventListener('input', () => { say(''); const i = box.querySelector('.s-c'); if (i && i.value.replace(/\D/g, '').length === 6) box.querySelector('form').requestSubmit(); });
-    box.addEventListener('click', e => { const a = e.target.dataset && e.target.dataset.a; if (!a || busy) return; if (a === 'old') { other = true; e.target.parentNode.outerHTML = NOTED; return box.querySelector('input').focus({ preventScroll: true }); } if (a === 'skip') return work(async () => { if (onDone) await onDone(mine); }); if (a === 'back') { step = 'email'; known = false; return draw(); } if (a === 'not') return work(async () => { await call('/claim', { u: got.found.u, yes: false }); await after({ ...got, found: null }); }); work(async () => { await send(); say('A new code is on its way.'); }); });
-    draw();
+    box.addEventListener('click', e => { const b = e.target.closest('[data-a]'), a = b && b.dataset.a; if (!a || busy) return;
+      if (a === 'old') { other = true; b.parentNode.outerHTML = NOTED; return inp().focus({ preventScroll: true }); }
+      if (a === 'show') { const i = inp(), on = i.type === 'password'; i.type = on ? 'text' : 'password'; b.textContent = on ? 'Hide password' : 'Show password'; return i.focus(); }
+      if (a === 'later') return work(done);
+      if (a === 'skip') return work(async () => { if (onDone) await onDone(mine); });
+      if (a === 'back') { step = 'email'; forgot = false; return draw(); }
+      if (a === 'forgot') return work(async () => { try { await send(); } catch (e) { if (e !== 'wait') throw e; } forgot = true; step = 'code'; draw(); });
+      if (a === 'not') return work(async () => { await call('/claim', { u: got.found.u, yes: false }); await after({ ...got, found: null }); });
+      work(async () => { await send(); say('A new code is on its way.'); }); });
+    draw(true);
   }
-  window.dguSignin = { me, save, out, open, link, arrived: () => !!key(), token: () => get(TK) };
+  window.dguSignin = { member, me, save, out, open, link, arrived: () => !!key(), token: () => get(TK) };
 })();
 </script>
 <script>/* DIAMONDS: the intake form (CJ Dec 26 2026). Owned by the "Build Diamonds intake form" thread. Needs save.js (dguStudent).
@@ -1012,7 +1057,7 @@ const LIVE=window.DGU_LAUNCH===true,G=window.dguSignin;
 const FREE=LIVE&&Array.isArray(window.DGU_FREE)&&window.DGU_FREE.length?window.DGU_FREE.filter(k=>window.dguStudent.NOTES[k]):null,PROMO='/diamonds';
 // For buyers and Dojo members only, never on the free pages. Set by the locked page itself (or the page around this frame), never written in this file: it is public.
 //   DGU_PDF = 'https://...'   DGU_ROUNDTABLE = {date:'2027-01-26', times:['12:00 PM','7:00 PM'], link:'https://...'}   Times are Eastern, with AM or PM; students see their own time zone. Empty = nothing shows.
-const setting=k=>{if(!LIVE||window.DGU_FREE)return null;let v=window[k];try{if(!v&&parent!==window)v=parent[k]}catch(e){}return v||null};
+const setting=k=>{if(!LIVE||window.DGU_FREE)return null;let v=window[k];try{if(!v&&parent!==window)v=parent[k]}catch(e){}return v||ME&&ME.extras&&ME.extras[k]||null}; // ME.extras: the same things from the sign-in server, for the full course at the public address
 const web=u=>{if(!u)return '';try{const x=new URL(u,parent.location.href);return x.protocol==='https:'?x.href:''}catch(e){return ''}};
 let ME=null; // ME = the signed-in account {id, email, name, nick, notify}
 const D=window.dguStudent,$=s=>document.querySelector(s),DAY=864e5;
@@ -1146,7 +1191,7 @@ function detKind(key,s,kind){const nm=kind==='open'?'Open Chords':'Triads',l=A.f
   return `<section class="dtk">${head(per?`${n} of 7 play-alongs done.${n<7?' These scores are only from the ones you\u2019ve done.':''}`:'Done')}${E.length?`<div class="dte">${E.map(([t,v])=>`<div><b style="color:${col(v)}">${v}<small>%</small></b><span>${t}</span></div>`).join('')}${sec.length?`<div><b>${mean(sec).toFixed(1)}</b><span>Seconds per Chord</span></div>`:''}</div>`:'<p class="note">The details of this round weren\u2019t saved.</p>'}${plays}${C.length?`<p class="note how">Your best score for each chord ${C.some(c=>c.old)?'in your latest week':'this week'}.</p><div class="line" style="--c:${names.length}">${names.map((n,i)=>{const c=C.find(c=>c.n===n);return `<div class="card"><div class="d">${(kind==='open'?NUM:TNUM)[i]}</div><div class="nm">${chord(kind==='open'&&(SHOWN[key]||{})[n]||n)}</div>${c?`${pct(c.v)}<span class="c">${c.many?sign(c.v-c.f):''}</span>`:ZERO+'<span class="c"></span>'}</div>`}).join('')}</div>`:''}</section>`}
 // the details that just opened come into view, but the card that was tapped never leaves the screen
 function showIt(c){const e=$('.dtl').getBoundingClientRect(),H=$('#play').getBoundingClientRect().top||innerHeight,by=Math.min(e.bottom-H+16,c.getBoundingClientRect().top-16);if(by>0)window.scrollBy({top:by,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
-const moreKeys=()=>FREE?`<section class="more"><h2>Open the other ${12-FREE.length} keys</h2><div class="kt">${locked(notFree(['A','Bb','B','C','Db','D','Eb','E','F','Gb','G','Ab']),'lkd')}</div><a class="go" href="${PROMO}" target="_top">Get The Diamonds Test</a></section>`:'';
+const moreKeys=()=>FREE&&!guest?`<section class="more"><h2>Open the other ${12-FREE.length} keys</h2><div class="kt">${locked(notFree(['A','Bb','B','C','Db','D','Eb','E','F','Gb','G','Ab']),'lkd')}</div><a class="go" href="${PROMO}" target="_top">Get The Diamonds Test</a></section>`:'';
 // CJ Dec 27: no Notes tab for now. The code and everybody's saved notes stay; window.DGU_NOTES=true (or true here) brings it back.
 const JOURNAL=window.DGU_NOTES===true;
 // the journal (CJ Dec 26). Kept on this device only, like name and email: the place scores are saved is not private.
@@ -1345,7 +1390,7 @@ function abClick(b){const k=b.dataset.ab,o=b.dataset.o,on=b.getAttribute('aria-p
   b.setAttribute('aria-pressed',on);keep(500)}
 // Support tab (CJ Dec 29: "I just want as much feedback and knowledge about problems as possible. We can always remove it in the future"). To remove it: supOn=()=>false.
 // Goes to dgu-mail /support, which knows name and email from the sign-in. The tab shows only when /me says support:true. On the test page nothing is sent.
-const UK='dgu-support',supOn=()=>!!PF&&(!LIVE||!!(ME&&ME.support===true)),VER='620161fb';
+const UK='dgu-support',supOn=()=>!!PF&&(!LIVE||!!(ME&&ME.support===true)),VER='e529250b';
 let SU={},suS=''; // SU = what is being written {who,kind,text,id}, kept on this device until it is sent; suS = '', busy, sent or the words of an error
 const readSup=()=>{if(SU.who===S.id)return;const c=D.get(UK);SU=c&&c.who===S.id?c:{who:S.id,kind:'question',text:''};suS=''},keepSup=()=>D.put(UK,SU.text.trim()?SU:null);
 const supQ=()=>SU.kind==='problem'?'What Went Wrong?':'What\u2019s Your Question?';
@@ -1405,11 +1450,22 @@ const sift=()=>{AA=ALL.map(clean).filter(x=>x&&x.mode==='audition').sort((a,b)=>
 // the emailed sign-in. false = nothing to show yet: the sign-in, or a retry when there is no connection and nobody is known here
 async function signedIn(){if(!LIVE){S=D.who();return true}
   try{ME=await G.me();S=ME&&D.who()}catch(e){S=D.who();if(ME&&(!S||S.id!==ME.id))ME=null;if(!S){PF=null;ALL=[];sift();$('#test').hidden=true;$('#app').innerHTML='<div id="in"><p>No connection. Check your internet and try again.</p><button class="go" data-again>Try again</button></div>';return false}}
+  // CJ Dec 30, 8:27 PM: one address for everybody. The copy that loads there (full or free) is picked before the sign-in is known, so once it doesn't fit, load again. At most once in 20 seconds
+  if(ME&&(FREE?ME.full:window.DGU_OPEN&&!ME.full)){let was=0;try{was=+sessionStorage['dgu-again']||0;sessionStorage['dgu-again']=Date.now()}catch(e){was=Date.now()}if(Date.now()-was>2e4){try{(parent!==window?parent:window).location.reload();return false}catch(e){}}}
+  // a DOJO member or buyer who is logged in on the website: straight in on every device, no second login (CJ Dec 30, 8:37 and 8:41 PM). Not after "Sign out" or "Use another email" on this page: then the login shows
+  if(!S&&!asked){const m=await G.member().catch(()=>null);if(m){ME=m;S=D.who()}}
+  if(!S&&!G.arrived()){example();return false}
   const start=ME&&!ME.confirmed&&G.arrived(); // the button in the "Set up your dashboard" email: one START button, which also confirms the email
-  const check=!FREE&&S&&ME&&ME.confirmed===false; // signed up free without a code: the paid pages confirm that email once, same student and scores
+  const check=!FREE&&S&&ME&&ME.confirmed===false&&!ME.full; // signed up free without a code: the paid pages confirm that email once, same student and scores
   if(S&&!check&&!start)return true;PF=null;PL=[];ALL=[];sift();form=true;$('#test').hidden=true;closeCoach();$('#app').innerHTML='<div id="sign"></div>';
   G.open({el:$('#sign'),...(FREE?{free:true}:check?{email:ME.email}:{}),onDone:async()=>{form=false;V.view='growth';window.scrollTo(0,0);await load()}});return false}
-async function load(){if(!await signedIn())return;if(!S){PF=null;draw();return}
+// CJ Dec 30, 8:27 PM: "it sends them immediately to a generic dashboard, and then they log in from there": made-up scores, nothing is saved, nothing but the login can be pressed
+let guest=false,asked=false; // asked = they pressed "Sign out" or "Use another email"
+function example(){noWhy();closeCoach();guest=true;ME=null;PL=[];V.view='growth';V.mix=V.gk='';V.step=0;S={id:'example',name:''};PF=OWN={keys:FREE||['G','C','D','E']};ALL=demo();sift();readAbout();draw();form=true;document.body.classList.add('guest');
+  const h=$('#app>.top'),b=document.createElement('div');b.id='login';b.innerHTML='<div id="sign"></div>';h.after(b);[...$('#app').children].forEach(x=>{if(x!==b)x.inert=true});$('#play').inert=true;
+  G.open({el:$('#sign'),band:true,...(FREE?{free:true}:{}),onDone:async()=>{asked=form=false;window.scrollTo(0,0);await load()}})}
+document.addEventListener('click',e=>{if(!guest||e.target.closest('#login,a,button'))return;const i=$('#login .s-i');if(i){i.focus({preventScroll:true});$('#login').scrollIntoView({block:'center',behavior:'smooth'})}});
+async function load(){if(guest){guest=false;S=null;PF=OWN=null;ALL=[];sift();$('#play').inert=false;document.body.classList.remove('guest')}if(!await signedIn())return;if(!S){PF=null;draw();return}
   const q=()=>(D.get('dgu-save-queue')||[]).filter(x=>x.who===S.id).map(x=>x.x);
   try{await D.flush().catch(()=>{});H=await D.head(S);PF=okPF(H.profile);OWN=PF;ALL=await D.rounds(S,H);err='';D.put('dgu-dash-copy',{id:S.id,g:H.g,r:ALL,pf:PF})}
   catch(e){const c=D.get('dgu-dash-copy');ALL=c&&c.id===S.id?c.r:q();PF=OWN=c&&c.id===S.id?okPF(c.pf):null;err='Your newest scores could not load. Showing the ones saved on this device.'}
@@ -1424,7 +1480,7 @@ const okPF=p=>p&&p.skip===true?{...p,keys:[]}:p&&Array.isArray(p.keys)&&p.keys.f
 // CJ Dec 30: signed in on a second computer with another email (Dojo login = Gmail) and looked like a new student. This joins the two emails; the one with the scores stays
 const lost=()=>LIVE&&!!ME&&!ALL.length; // signed in, but no scores at all: maybe the other email has them
 async function otherMail(){noWhy();closeCoach();form=true;$('#test').hidden=true;const back=()=>{form=false;window.scrollTo(0,0);return load()};
-  if(ME.confirmed===false){await G.out();return back()} // free, email never checked: just start again with the right one
+  if(ME.confirmed===false&&!ME.full){asked=true;await G.out();return back()} // free, email never checked: just start again with the right one
   $('#app').innerHTML='<div id="sign"></div><p class="obk"><button type="button" class="q">\u2039 Back</button></p>';$('.obk button').onclick=back;G.link({el:$('#sign'),have:ME.email,onDone:back})}
 function info(){noWhy();closeCoach();form=true;let mine=false;$('#test').hidden=true;const back=()=>{form=false;window.scrollTo(0,0);return load()};
   window.dguIntake.open({el:$('#app'),profile:OWN||undefined,...(LIVE&&ME?{account:ME}:{}),...(FREE?{free:FREE}:{}),onCancel:back,...(LIVE&&ME?{onOther:otherMail}:{}),
@@ -1449,7 +1505,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
   if('mk' in d){if(!d.mk)return mostAsk();const w=$('#mk'),y=scrollY;if(w)w.close();AB.top=[d.mk];keep(0);if(V.view==='profile')favPut('[data-mk]');else{draw();window.scrollTo(0,y);const f=$('.stl [data-mk]');if(f)f.focus({preventScroll:true})}return}if('gadd' in d||'gx' in d)return gtrClick(d);if(d.view){if(suS!=='busy')suS='';V.view=d.view;V.edit=V.del='';window.scrollTo(0,0)}else if(d.mix!=null)V.mix=d.mix;else if(d.gk!=null)V.gk=d.gk;else if(d.step!=null)V.step=+d.step===V.step?0:+d.step; // pressing the open one again closes it
   else if('in' in d){D.put('dgu-student',{id:'test-student',name:'Test Student'});return load()}
   else if('again' in d)return load();
-  else if('out' in d){if(abOpen){b.disabled=true;return storeAbout().then(()=>{abOpen=0;b.disabled=false;b.click()})}PL=[];AB={};CH=SG=GT=null;AUO=false;abOpen=0;abBad=false;abKeys=null;if(!LIVE){D.put('dgu-student',null);return load()}b.disabled=true;return D.flush().catch(()=>{}).then(()=>G.out()).then(()=>{ME=null;D.put('dgu-dash-copy',null);return load()})}
+  else if('out' in d){if(abOpen){b.disabled=true;return storeAbout().then(()=>{abOpen=0;b.disabled=false;b.click()})}PL=[];AB={};CH=SG=GT=null;AUO=false;abOpen=0;abBad=false;abKeys=null;if(!LIVE){D.put('dgu-student',null);return load()}b.disabled=true;return D.flush().catch(()=>{}).then(()=>G.out()).then(()=>{ME=null;asked=true;D.put('dgu-dash-copy',null);return load()})}
   else if(d.ask){ask=d.ask;return foot()}else if('no' in d){ask='';return foot()}else if('yes' in d)return fresh(ask==='demo'?demo():[]);else return;
   const y=window.scrollY,y0=b.getBoundingClientRect().top,sel=Object.entries(d).map(([k,v])=>`[data-${k}="${v}"]`).join('');draw();const t2=d.step&&document.querySelector(sel);window.scrollTo(0,d.view?0:t2?window.scrollY+t2.getBoundingClientRect().top-y0:y);if(t2&&V.step)showIt(t2);const f=sel&&document.querySelector(sel);if(f)f.focus({preventScroll:true})});
 // a tap on any point of the graph shows its score (a phone has no hover)
