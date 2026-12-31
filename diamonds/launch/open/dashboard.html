@@ -1437,7 +1437,7 @@ function tidyX(){const L=[...document.querySelectorAll('.xs span')].reverse();L.
 window.addEventListener('resize',()=>tidyX());if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>tidyX());
 // RHYTHM TAB, a first look for CJ only (CJ Dec 31, 3:24 PM: "in my dashboard, add a rhythm tab so I can see what that will look like"). Made-up scores, nothing is saved to the four steps.
 // Shows for a confirmed @dontgiveup.pro account, or in a browser where the page was opened once with ?rhythm=preview (?rhythm=off takes it away). Nobody else gets the tab, and its file is only fetched when the tab is opened.
-const RHF='https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/cfa773909cd1fe879c2620b895416318c6f63623/diamonds/simple/rhythm-tab.js',RHK='dgu-rhythm-preview';
+const RHF='https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/3e7189013e86b5c10d094e362f4441544c04b1df/diamonds/simple/rhythm-tab.js',RHK='dgu-rhythm-preview';
 try{const q=new URLSearchParams((parent!==window?parent:window).location.search).get('rhythm');if(q==='preview')localStorage.setItem(RHK,'1');if(q==='off')localStorage.removeItem(RHK)}catch(e){}
 const rhyOn=()=>{if(!S||guest)return false;try{if(localStorage.getItem(RHK)==='1')return true}catch(e){}return !!(LIVE&&ME&&ME.confirmed&&/@dontgiveup\.pro$/i.test(ME.email||''))};
 let rhyGet=null;

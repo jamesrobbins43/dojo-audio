@@ -3920,7 +3920,7 @@ function draw() {
   const s = live()[at]; if (s.id === 'min') return drawMin(s);
   const was = s.id === 'mic' ? micWas() : String(A[s.id]), mine = s.id === 'key' && at > 0 && myKeys().length % 12 > 0;
   $('qs').innerHTML = `<h2>${s.id === 'mic' && which ? 'Which interface?' : val(s.q)}</h2>
-    <div class="opts ${val(s.cls) || ''}">${s.opts().map(([v, l, d, pic, n]) => `<button type="button" class="qo${seen && String(v) === was ? ' was' : ''}${s.id === 'key' && locked(v) ? ' lk' : ''}" data-v="${esc(v)}"${s.id === 'key' && locked(v) ? ` aria-label="${esc(KEYS[v].replace('b', ' flat'))}, locked. See the full course"` : ''}>${s.id === 'key' && locked(v) ? LOCK : ''}${pic ? `<span class="pic">${pic}</span>` : ''}<span class="t">${n ? `<i class="num">${n}</i>` : ''}<b>${s.id === 'key' || s.id === 'i' ? tight(l) : esc(l)}</b>${d ? `<small>${esc(d).replace(/^adds /, '<span class="ad">adds</span> ').replace(/^1 4: /, '<span class="wu">1 4: </span>')}</small>` : ''}</span></button>`).join('')}</div>
+    <div class="opts ${val(s.cls) || ''}">${s.opts().map(([v, l, d, pic, n]) => `<button type="button" class="qo${seen && String(v) === was ? ' was' : ''}${s.id === 'key' && locked(v) ? ' lk' : ''}" data-v="${esc(v)}"${s.id === 'key' && locked(v) ? ` aria-label="${esc(KEYS[v].replace('b', ' flat'))}, locked" aria-disabled="true" style="cursor:default"` : ''}>${s.id === 'key' && locked(v) ? LOCK : ''}${pic ? `<span class="pic">${pic}</span>` : ''}<span class="t">${n ? `<i class="num">${n}</i>` : ''}<b>${s.id === 'key' || s.id === 'i' ? tight(l) : esc(l)}</b>${d ? `<small>${esc(d).replace(/^adds /, '<span class="ad">adds</span> ').replace(/^1 4: /, '<span class="wu">1 4: </span>')}</small>` : ''}</span></button>`).join('')}</div>
     ${SAME && at === 0 && seen ? `<button type="button" class="same">${P.sec === 'triad' ? as({ key: 2, sec: 'triad' }, () => icon(listFor('triad')[0], 44, true)) : icon(COURSE[7].anchor[0], 44)}<span><b>Same as last time</b><small>${lastLine()}</small></span></button>` : ''}
     ${s.id === 'i' ? `<div class="ends"><button type="button" class="back">‹ Back</button><button type="button" class="go">Next</button><button type="button" class="nxs all">All chords</button></div>` : ''}
     ${mine ? `<div class="ends"><button type="button" class="back">‹ Back</button><button type="button" class="nxs allk">${allKeys ? 'My keys' : 'All keys'}</button></div>` : ''}
@@ -3960,7 +3960,7 @@ $('qs').addEventListener('click', async e => {
   if (e.target.closest('.all')) { A.picks = [0, 1, 2, 3, 4, 5, 6, 7]; A.i = 0; at++; return at < live().length ? draw() : finish(); } // CJ Dec 26: one click, straight on
   if (e.target.closest('.go')) { if (live()[at].id !== 'min') A.i = A.picks[0]; at++; return at < live().length ? draw() : finish(); }
   const b = e.target.closest('.qo'); if (!b) return; const s = live()[at], v = b.dataset.v;
-  if (s.id === 'key' && locked(v)) { window.open((SITE ? '' : 'https://www.dontgiveup.pro') + '/diamonds', SITE ? '_top' : '_blank'); return; }
+  if (s.id === 'key' && locked(v)) { return; }
   if (s.id === 'mic') { busy = true; await pickMic(v); busy = false; keepInput(); return (stream || nomicNow) && (A.done || at >= live().length) ? finish() : draw(); }
   if (s.id === 'fx') { fxOff = true; try { sessionStorage.setItem('dgu-fx', 'off'); } catch (e) {} return finish(); }
   if (s.id === 'i') { A.picks = [0, 1, 2, 3, 4, 5, 6, 7].filter(i => A.picks.includes(i) !== (i === +v)); return picked(); } // several chords, kept in key order
