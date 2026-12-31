@@ -5,7 +5,7 @@
   var A = 'https://dgu-mail.corban-robbe.workers.dev/bought', D = 'https://www.dontgiveup.pro/diamonds-free';
   var d = document.getElementById('dgu-paid'), n = 0, box, h, p, a, order, email;
   if (!d) return;
-  order = d.getAttribute('data-o').replace(/\D/g, ''); email = d.getAttribute('data-e').trim();
+  order = d.getAttribute('data-o').replace(/[^\w-]/g, ''); email = d.getAttribute('data-e').trim();
   function ours() { return /The Diamonds Test/i.test(document.body.innerText); }
   function draw() {
     var s = document.createElement('style');
