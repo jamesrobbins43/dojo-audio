@@ -799,6 +799,47 @@ html:has(.dgi:not(.in-all)),body:has(.dgi:not(.in-all)){background:#212121!impor
   window.dguChords = { open, close, data: DATA };
 })();
 </script>
+<script>/* Tips for better chords (CJ Dec 30 2026, from CJ's PDF): the word "Tips" beside the Tuner on the score screen opens all of that step's tips, the one that fits the score first; the dashboard links to the same lists. Source: project file chord-tips/code/tips.js, pasted into Steps 1-4 and joined into the dashboard. */
+window.dguTips = (() => {
+  const LIVE = true; // CJ Dec 30, 6:58 PM: "Yes, put Tips live". false = hidden on the paid and free course pages (window.DGU_LAUNCH), shown on the test pages only
+  if (window.DGU_LAUNCH && !LIVE) return { L: {}, open() {}, link: () => '', line() {}, pitch: () => '', speed: () => '', timing: () => '', memory: () => '' };
+  const L = {
+    1: { t: 'How to get better pitch', a: 'Tips for better pitch', i: '<path d="M22 7v19a10 10 0 0 0 20 0V7M32 36v21"/><path stroke="#18CEFB" d="M12 10c-3.500 5.500-3.500 13 0 18.500M52 10c3.500 5.500 3.500 13 0 18.500"/>', l: {
+      tune: ['Tune your guitar', 'as much as possible. Electric guitars love to go out of tune, even the expensive ones.'], strings: ['Fresh strings,', 'at least every 3 months.'], press: ['Don’t press too hard.', 'Too much pressure can take your chord out of tune.'], mirror: ['Use a mirror', 'and make sure you’re not bending strings when you’re pressing.'], setup: ['Guitar intonation setup.', 'Have a professional adjust your guitar neck, adjust string height and set intonation. The difference is amazing.'] } },
+    2: { t: 'How to change faster', a: 'Tips for changing faster', i: '<circle cx="32" cy="37" r="20"/><path d="M26 6h12M32 6v11M48 17l3.500 3.500"/><path stroke="#18CEFB" d="M32 37l8-10"/>', l: {
+      anchor: ['Use anchor positions', 'that share common notes between chords, so less movement is required.'], slow: ['Isolate the slowest chords', 'and spend more time repeating those.'], eyes: ['Close your eyes.', 'Your fingers need to learn without the help of your eyes.'], again: ['Do it over and over and over again.', 'Then do it again.'], one: ['Start with the 1, 4 and 5.', 'These major chords are the most used chords in worship songs.'] } },
+    3: { t: 'How to have tighter rhythm', a: 'Tips for tighter rhythm', i: '<path d="M25 7h14l10 50H15ZM19 44h26"/><path stroke="#18CEFB" d="M32 44L46 14"/>', l: {
+      count: ['Practice counting along', 'with songs before you play them. This is something you can do on your car ride.'], simple: ['Simplify.', 'Don’t start with a busy pattern. Start with just down strums on the count of the song.'], mute: ['Mute the strings.', 'At first, focus only on your rhythm hand and your pick against the strings. Remove anything that could distract you from concentrating on rhythm.'], twice: ['Do it twice as long as you think you need to.', 'Some worship songs could be over 5 minutes. Practice simple, unbroken patterns over longer periods of time.'], record: ['Record yourself.', 'The recording don’t lie.'] } },
+    4: { t: 'How to memorize your chords', a: 'Tips for memorizing chords', i: '<rect x="12" y="7" width="40" height="50" rx="6"/><path stroke="#18CEFB" d="M25 26a7 7 0 1 1 10.500 6c-2.400 1.400-3.500 2.700-3.500 5.200M32 44.500v.1"/>', l: {
+      anchor: ['Use anchor positions', 'that share common notes between chords, so there’s less to remember.'], numbers: ['Convert triads to numbers.', 'It’s so much easier to use triads when you see them as numbers in a key.'], eyes: ['Close your eyes.', 'The chord diagrams and even chord charts become a crutch that gets in the way of memory.'], small: ['Start small.', 'If it feels overwhelming, reduce the number of chords you’re trying to memorize at one time. You’ll get it. <b style="white-space:nowrap"><i>Don’t Give Up.</i></b>'] } }
+  };
+  const svg = (s, w) => `<svg viewBox="0 0 64 64" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${L[s].i}</svg>`, say = ([a, b]) => `<b>${a}</b> ${b}`;
+  const st = document.createElement('style'); st.textContent = `.tpop li b{color:#f1ebe2;font-weight:700;font-size:inherit!important}
+.tipk{flex:none;background:none;border:0;padding:8px 4px;color:#18CEFB;font:600 17px/1.2 var(--body)!important;white-space:nowrap;cursor:pointer}.tipk:hover{text-decoration:underline;text-underline-offset:4px}#fin .tipb{position:absolute;z-index:2;right:18px;bottom:22px;background:none;border:0;border-radius:12px;padding:11px 12px;font:600 14.5px var(--body)!important;color:#978e82;cursor:pointer;transition:background .15s,color .15s}#fin .tipb:hover{background:#1c1c1c;color:#f1ebe2}#tool:has(#tnr):not(:has(#fin .tn)) #fin .tipb{right:102px}@media(max-width:720px){#fin .tipb{right:4px;bottom:12px}#tool:has(#tnr):not(:has(#fin .tn)) #fin .tipb{right:86px}}@media(max-width:600px){#fin .tipb{padding:11px 8px}#tool:has(#tnr):not(:has(#fin .tn)) #fin .tipb{right:82px}}@media(max-width:376px){#tool:has(#fin:not([hidden]) .tipb) #tnr span{display:none}#tool:has(#tnr):not(:has(#fin .tn)) #fin .tipb{right:36px}}
+.dtl .tipk{display:block;margin:10px auto 0;font-size:18px!important}
+.tpop{zoom:var(--zt,1);box-sizing:border-box;width:min(600px,calc(100vw/var(--zt,1) - 32px));max-width:none;max-height:calc(100dvh/var(--zt,1) - 32px);overflow:auto;border:0;border-radius:20px;background:#1f1f1f;color:#f1ebe2;padding:28px 44px 34px;box-shadow:0 24px 80px rgba(0,0,0,.75)}.tpop::backdrop{background:rgba(0,0,0,.66)}.tpop header{text-align:center;margin:0 0 22px}.tpop header svg{display:block;margin:0 auto}.tpop h2{font:700 28px/1.2 var(--body)!important;margin:10px 0 0;color:#f1ebe2}.tpop ul{list-style:none;margin:0;padding:0;display:grid;gap:15px}.tpop li{margin:0;font:18px/1.42 var(--body)!important;color:#d8d0c4}.tpop .tpx{position:absolute;right:12px;top:10px;width:44px;height:44px;border:0;border-radius:50%;background:none;color:#b3a99c;font:28px/1 var(--body)!important;cursor:pointer}.tpop .tpx:hover{color:#f1ebe2}
+@media(min-width:601px) and (max-height:1000px){.tpop{padding:20px 44px 26px}.tpop header{margin-bottom:16px}.tpop ul{gap:12px}}
+@media(max-width:600px){.tpop{padding:26px 22px 28px}.tpop h2{font-size:26px!important}}`; document.head.append(st);
+  const open = (s, k) => { if (!L[s] || document.querySelector('.tpop')) return; const d = document.createElement('dialog'), back = document.activeElement; d.className = 'tpop'; d.setAttribute('aria-label', L[s].t);
+    d.innerHTML = `<button type="button" class="tpx" aria-label="Close">×</button><header>${svg(s, 44)}<h2>${L[s].t}</h2></header><ul>${[...(L[s].l[k] ? [L[s].l[k]] : []), ...Object.keys(L[s].l).filter(q => q !== k).map(q => L[s].l[q])].map(x => `<li>${say(x)}</li>`).join('')}</ul>`;
+    d.addEventListener('click', e => { if (e.target === d || e.target.closest('.tpx')) d.close(); }); d.addEventListener('close', () => { d.remove(); if (back && back.isConnected) back.focus({ preventScroll: true }); });
+    d.addEventListener('keydown', e => { e.stopPropagation(); if (e.code === 'Space' && !e.target.closest('button')) e.preventDefault(); }); // Space starts nothing behind the pop-up
+    document.body.append(d); d.showModal(); };
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-tips]'); if (b) { e.stopPropagation(); open(+b.dataset.tips, b.dataset.tip); } }, true);
+  const link = (s, t) => L[s] ? `<button type="button" class="tipk" data-tips="${s}">${t || L[s].a}</button>` : '';
+  // on the score screen only the word "Tips", bottom right beside the Tuner, in its size and color (CJ Dec 30, 6:40 PM: "Don't give the tip right away. Just put something up. Down by the tuner with the same size and color that just says tips"). k = the tip that fits the score: it comes first in the pop-up
+  const line = (fin, s, k) => { if (!L[s] || !fin.querySelector('.ends') || window.DGU_DAILY) return; fin.insertAdjacentHTML('beforeend', `<button type="button" class="tipb" data-tips="${s}" data-tip="${k || ''}">Tips</button>`); };
+  // Step 1: C = [[score, why, strings to tune], ...]: what cost the most points. Wrong or missed notes and buzz have no tip of their own in the PDF
+  const pitch = C => { const n = { tune: 0, press: 0 }; C.forEach(([v, w, t]) => { w = String(w || ''); const k = /flat|Guitar was|^Tune /.test(w) || /sharp/.test(w) && t && t.length ? 'tune' : /sharp|lighter/.test(w) ? 'press' : ''; if (k) n[k] += Math.max(1, 100 - v); }); return n.tune || n.press ? (n.press > n.tune ? 'press' : 'tune') : ''; };
+  // Step 2: T = seconds per chord, v = the Speed score. A few chords much slower than the rest, or slow all over
+  const speed = (T, v, triads) => { if (v >= 90 || !T.length) return ''; const a = [...T].sort((x, y) => x - y), m = a[a.length >> 1]; return a.length > 2 && a[a.length - 1] > 1.3 * m ? 'slow' : triads ? 'again' : 'anchor'; };
+  // Step 3: v = the Timing score, missed = chord changes without a strum (lost the place), null = played without a score
+  const timing = (v, missed) => v == null ? 'record' : v >= 90 && !missed ? '' : !missed && v < 70 ? 'mute' : 'count';
+  // Step 4: v = the Memory score, n = how many chords, null = played without a score
+  const memory = (v, triads, n) => v == null ? 'eyes' : v >= 90 ? '' : v < 60 && n > 3 ? 'small' : triads ? 'numbers' : 'anchor';
+  return { L, open, link, line, pitch, speed, timing, memory };
+})();
+</script>
 <script>/* DIAMONDS: the walkthrough of the dashboard (CJ Dec 27 2026): opens right after a new student's intake form. One element at a time, everything else grayed out, an arrow from the words to the element, Next to go on.
    dguTour.start(onEnd) runs it over the page as it stands; dguTour.on() tells whether it is open. */
 (function () {
@@ -1094,7 +1135,7 @@ function chordsFor(k,kind,step){const m={};A.filter(x=>x.key===k&&x.kind===kind&
 // ELS = what each step really saves with a round (Step 4 calls the right notes "memory", because there they come from memory)
 const ELS={1:['pitch','notes','clean'],2:['speed','pitch','notes','clean'],3:['timing','notes','pitch','sustain','clean'],4:['memory','timing','pitch','sustain','clean']},CHK='<svg class="dck" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.500 4 4 8-9"/></svg>';
 function details(s){const key=oneKey();if(!key)return `<div class="dtl" data-of="${s}"><p>Pick a key at the top to see its details.</p></div>`;
-  return `<div class="dtl" data-of="${s}" role="region" aria-label="${STEPS[s-1]} details"><h2>${STEPS[s-1]} in ${acc(key)} Major</h2>${(V.mix?[V.mix]:['open','triad']).map(k=>detKind(key,s,k)).join('')}</div>`}
+  return `<div class="dtl" data-of="${s}" role="region" aria-label="${STEPS[s-1]} details"><h2>${STEPS[s-1]} in ${acc(key)} Major</h2>${window.dguTips?dguTips.link(s):''}${(V.mix?[V.mix]:['open','triad']).map(k=>detKind(key,s,k)).join('')}</div>`}
 function detKind(key,s,kind){const nm=kind==='open'?'Open Chords':'Triads',l=A.filter(x=>x.key===key&&x.step===s&&x.kind===kind),order=NOTES[key].split(' '),names=kind==='open'?order:[[0,5],[3,1],[4,2]].map(p=>p.map(i=>order[i]).join(' '));
   const per=s>2?PLAYS.map(p=>{const q=l.filter(x=>x.part===p);return q.length?D.bestOf(q):null}):null,n=per?per.filter(Boolean).length:0; // the same best rounds the score is made of
   const head=t=>`<div class="dth"><h3>${nm}</h3><span>${t}</span></div>`;
@@ -1304,7 +1345,7 @@ function abClick(b){const k=b.dataset.ab,o=b.dataset.o,on=b.getAttribute('aria-p
   b.setAttribute('aria-pressed',on);keep(500)}
 // Support tab (CJ Dec 29: "I just want as much feedback and knowledge about problems as possible. We can always remove it in the future"). To remove it: supOn=()=>false.
 // Goes to dgu-mail /support, which knows name and email from the sign-in. The tab shows only when /me says support:true. On the test page nothing is sent.
-const UK='dgu-support',supOn=()=>!!PF&&(!LIVE||!!(ME&&ME.support===true)),VER='6b0d98f9';
+const UK='dgu-support',supOn=()=>!!PF&&(!LIVE||!!(ME&&ME.support===true)),VER='620161fb';
 let SU={},suS=''; // SU = what is being written {who,kind,text,id}, kept on this device until it is sent; suS = '', busy, sent or the words of an error
 const readSup=()=>{if(SU.who===S.id)return;const c=D.get(UK);SU=c&&c.who===S.id?c:{who:S.id,kind:'question',text:''};suS=''},keepSup=()=>D.put(UK,SU.text.trim()?SU:null);
 const supQ=()=>SU.kind==='problem'?'What Went Wrong?':'What\u2019s Your Question?';
