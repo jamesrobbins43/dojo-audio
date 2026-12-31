@@ -5,8 +5,8 @@
   const DB = 'lk-db', db = () => JSON.parse(g.call(localStorage, DB) || '{}'), put = d => s.call(localStorage, DB, JSON.stringify(d)), F = window.fetch, J = (o, c) => Promise.resolve(new Response(JSON.stringify(o), { status: c || 200, headers: { 'Content-Type': 'application/json' } }));
   window.fetch = (u, o) => { const a = new URL(typeof u === 'string' ? u : u.url, 'https://www.dontgiveup.pro'); if (!/workers\.dev$/.test(a.host)) return F(u, o);
     if (a.pathname !== '/profile' || !/^dgu-board/.test(a.host)) return J({ ok: false }, 404); if (o && o.method === 'POST') { const b = JSON.parse(o.body), d = db(); d[b.email] = b.data; put(d); return J({ ok: true }); } const v = db()[a.searchParams.get('email')]; return v ? J({ ok: true, data: v }) : J({}, 404); };
-  window.DGU_STAGES = { since: '2026-12-31T00:00:00Z' };
-  const WHO = { new: 'New student', low: 'Got 62% in Pitch', pass: 'Passed Pitch in G', all: 'Passed all four in C', old: 'Member from before' }, HOST = '@students.dontgiveup.pro', PLAYS = ['1 4', '1 4 5', '+ 6m', '+ 2m', '+ 3m', '+ 1/3', '+ 5/7'];
+  window.DGU_STAGES = { rhythm: true };
+  const WHO = { new: 'New student', low: 'Got 62% in Pitch', pass: 'Passed Pitch in G', all: 'Passed all four in C', old: 'Old 58% in Pitch' }, HOST = '@students.dontgiveup.pro', PLAYS = ['1 4', '1 4 5', '+ 6m', '+ 2m', '+ 3m', '+ 1/3', '+ 5/7'];
   const round = (id, step, total, at, part) => ({ id, at, step, mode: 'audition', kind: 'open', key: 'G', shape: null, sec: null, total, parts: { pitch: total, notes: total, clean: total }, chords: [], ...(part ? { part } : {}) });
   function be(w) { const d = db(), id = 'claude-lk-' + w, now = new Date(Date.now() - 6e4).toISOString(), was = '2026-12-28T18:00:00Z';
     d[id + HOST] = { name: 'Test', g: 1, n: 0, profile: { nick: 'Test', status: 'band', keys: ['G', 'C', 'D'], at: now } }; d[id + '.1.0' + HOST] = { r: w === 'low' ? [round('a', 1, 62, now)] : w === 'pass' ? [round('a', 1, 78, now)] : w === 'all' ? [round('a', 1, 88, now), round('b', 2, 81, now), ...[3, 4].flatMap(s => PLAYS.map((p, i) => round('c' + s + i, s, 76 + i, now, p)))].map(x => ({ ...x, key: 'C' })) : w === 'old' ? [round('a', 1, 58, was), round('b', 3, 64, was, '1 4 5')] : [] };
@@ -369,18 +369,20 @@ html body :is(#step a,.kc i,.ksh,.kk){font-family:var(--body)!important}
      dguStages.open(5, 'C', 'open')      is this stage open in this key, with Open Chords ('open') or Triads ('triad')? Leave out the last or both = in any of them. Rhythm (5) needs all four steps passed on that same path
      dguStages.unlocked(5)               everything that is open there: [{key: 'C', kind: 'open'}], empty = nothing (then there is no Rhythm tab)
      dguStages.ask(2, {key, kind, link}) the window that says what opens it; link(step, key, kind) gives the address of a step
-   CJ's words: only the order and the 70. Everything marked (Claude) is a proposal and is one line to change. */
+   LIVE since Dec 31 2026 (CJ, 4:34 PM ET: "We'll lock everything"). TO CHANGE THE PASSING SCORE: change PASS below and build the launch copies again; every text reads it from here. */
 (function () {
   if (window.dguStages) return;
-  const PASS = 70;                                     // CJ
+  const PASS = 70;                                     // CJ: the passing score, the ONLY place it is written
   const NAMES = ['Pitch', 'Speed', 'Timing', 'Memory', 'Rhythm']; // CJ
   const RULE = Object.assign({
     // CJ Dec 31, 3:24 PM ET: "it's all key based. It's not overall totals ... they're in the key of C for open chords ... pass all 4 points ... their rhythm tab should show up ... only going to have open chords in the key of C ... if they went next to triads in the key of C and passed that, then the triad side of the key of C gets unlocked"
     perKey: true,       // (CJ) each key has its own path; false = passing in one key opens the next step in all keys
     perKind: true,      // (CJ) Open Chords and Triads each have their own path; false = either one opens both
     selfMark: true,     // (Claude) people who can't record can mark a step done themselves
-    since: null         // (Claude) '2027-01-05T17:00:00Z' = the day the locks go live: whoever has a score from before keeps Steps 1-4 open. null = nobody
+    rhythm: false       // true = the score screen after Memory talks about the rhythm tools; only the test page (members see nothing about Rhythm yet)
   }, window.DGU_STAGES || {});
+  // no student here (the page where members record a tool problem, /diamonds-help, switches save.js off): nothing is locked
+  if (!window.dguStudent) { const no = () => false, yes = () => true, later = async () => {}; window.dguStages = { PASS, NAMES, RULE, load: later, open: yes, passed: no, unlocked: () => [], ask: no, scored: later, LOCK: () => '', css: no, ready: no }; return; }
   const D = window.dguStudent, KINDS = ['open', 'triad'], kn = k => k === 'triad' ? 'triad' : k ? 'open' : null;
   let R = null, H = null, id = null; // R = the auditions, null = not known (then nothing is locked: a bad connection never locks anybody out)
   const use = (rounds, head) => { const w = D.who(); id = w && w.id; H = head || {};
@@ -398,9 +400,8 @@ html body :is(#step a,.kc i,.ksh,.kk){font-family:var(--body)!important}
   const left = (n, key, kind) => { if (n < 3) return 0; const l = R ? of(n, key, kn(kind)) : []; return D.PLAYS.filter(p => D.counts(kn(kind), p, null) && !l.some(x => x.part === p)).length; };
   const tag = (n, key, kind) => [n, RULE.perKind ? kind : '*', RULE.perKey ? key : '*'].join('|');
   const marked = (n, key, kind) => !!(H && H.done && H.done[tag(n, key, kn(kind))]);
-  const veteran = () => !!RULE.since && R.some(x => x.t < Date.parse(RULE.since));
   const ok1 = (n, key, kind) => { const b = best(n, key, kind); return b != null && b >= PASS || marked(n, key, kind); };
-  const open1 = (n, key, kind) => n === 5 ? [1, 2, 3, 4].every(i => ok1(i, key, kind)) : n <= 1 || (n <= 4 && veteran()) || (ok1(n - 1, key, kind) && open1(n - 1, key, kind));
+  const open1 = (n, key, kind) => n === 5 ? [1, 2, 3, 4].every(i => ok1(i, key, kind)) : n <= 1 || (ok1(n - 1, key, kind) && open1(n - 1, key, kind));
   const any = (f, n, key, kind) => { if (!R) return true; const ks = key ? [key] : Object.keys(D.NOTES), ds = kind ? [kn(kind)] : KINDS; return ks.some(k => ds.some(d => f(n, k, d))); };
   const open = (n, key, kind) => any(open1, n, key, kind), passed = (n, key, kind) => !!R && any(ok1, n, key, kind);
   // which step they have to pass now to get closer to stage n
@@ -425,7 +426,7 @@ html body :is(#step a,.kc i,.ksh,.kk){font-family:var(--body)!important}
     e.addEventListener('close', () => e.remove()); e.addEventListener('click', async v => { v.stopPropagation(); const b = v.target.closest('button'); if (v.target === e || b && 'x' in b.dataset) return e.close(); if (!b) return; if ('c' in b.dataset) { second(); focus(); } else if ('b' in b.dataset) { first(); focus(); } else if ('m' in b.dataset) { b.disabled = true; let good = false; try { good = await mark(i, key, kind); } catch (x) {} if (!good) { b.disabled = false; b.textContent = 'That did not save. Try again'; return; } e.close(); if (o.done) o.done(i, key, kind); } });
     first(); document.body.append(e); e.showModal(); focus(); }
   // Steps 1-4: one line on the score screen, right after an Audition was saved: what just opened, or what is still missing
-  async function scored(n, key, kind, link, put) { const was = R ? open(n + 1, key, kind) : true; await load(); if (!R || n > 4) return; const now = open(n + 1, key, kind), p = document.createElement('p'); css(); p.className = 'dgop'; if (was && now) return; const b = best(n, key, kind), l = left(n, key, kind);
+  async function scored(n, key, kind, link, put) { if (n > 3 && !RULE.rhythm) return void await load(); const was = R ? open(n + 1, key, kind) : true; await load(); if (!R || n > 4) return; const now = open(n + 1, key, kind), p = document.createElement('p'); css(); p.className = 'dgop'; if (was && now) return; const b = best(n, key, kind), l = left(n, key, kind);
     p.setAttribute('role', 'status'); p.innerHTML = now ? `<b>You passed ${NAMES[n - 1]}!</b> <a href="${link(n + 1, key, kind)}" target="_top">${n > 3 ? 'Open your rhythm tools' : 'Go to ' + NAMES[n]}</a>` : `${PASS}% opens ${NAMES[n]}.` + (n < 3 ? '' : ` ${NAMES[n - 1]} is at ${b}%${l ? `, with ${l === 1 ? 'one play-along' : l + ' play-alongs'} to go` : ''}.`); put(p); return now; }
   const api = window.dguStages = { PASS, NAMES, RULE, use, load, open, unlocked, passed, best, left, need, path, mark, ask, scored, LOCK, css, ready: () => !!R };
 })();
@@ -1371,7 +1372,7 @@ const plainName = i => { const c = listFor(P.sec)[i]; return (c.pair || [c.name]
 const FREELY = 'No scores are sent.'; // last line of the Practice intro; the same words in all four steps
 function keep(o) {
   if (P.mode !== 'record') return;
-  if (!nomicNow && window.dguStudent.who()) setTimeout(() => STG.scored(STEP, plain(KEYS[P.key]), kd(P.sec), stepLink, p => { const d = $('fin').querySelector('.dash'); d ? d.before(p) : $('fin').append(p); }).then(tabLocks), 0);
+  if (!nomicNow && window.dguStudent && window.dguStudent.who()) setTimeout(() => STG.scored(STEP, plain(KEYS[P.key]), kd(P.sec), stepLink, p => { const d = $('fin').querySelector('.dash'); d ? d.before(p) : $('fin').append(p); }).then(tabLocks), 0);
   try { if (!nomicNow && window.dguSave && window.dguSave({ step: STEP, mode: 'audition', kind: P.sec === 'triad' ? 'triad' : 'open', key: plain(KEYS[P.key]), shape: P.sec === 'triad' ? INVS_W[P.inv][0] : null, sec: null, ...o }))
     $('fin').insertAdjacentHTML('beforeend', '<a class="dash" href="/diamonds-locks-test" target="_top"><svg viewBox="0 0 20 14" width="16" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7H2M7.5 1.5 2 7l5.5 5.5"/></svg>Dashboard</a>'); } catch (e) {} // CJ Dec 30: "Remove the diamond icon on the little dashboard button on the bottom"
 }
