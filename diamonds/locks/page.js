@@ -1,5 +1,5 @@
 // the hidden page /diamonds-locks-test, made from site-codeblock.html
-function dguGo(){var c=document.createElement('style');c.textContent="html[data-dgu-tool] footer,html[data-dgu-tool] #footer-sections,html[data-dgu-tool] header,html[data-dgu-tool] #header,html[data-dgu-tool] .header-announcement-bar-wrapper{display:none!important}\nhtml[data-dgu-tool],html[data-dgu-tool] body{overflow:hidden!important;background:#111!important}\n";document.head.appendChild(c);
+function dguGo(){var c=document.createElement('style');c.textContent="html[data-dgu-tool] footer,html[data-dgu-tool] #footer-sections,html[data-dgu-tool] #dgu-vol,html[data-dgu-tool] header,html[data-dgu-tool] #header,html[data-dgu-tool] .header-announcement-bar-wrapper{display:none!important}\nhtml[data-dgu-tool],html[data-dgu-tool] body{overflow:hidden!important;background:#111!important}\n";document.head.appendChild(c);
 (function(){
   if(window.__dguSimple) return; window.__dguSimple=1;
   var root=document.documentElement, f, B='https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/claude/step-locks/diamonds/locks/';
