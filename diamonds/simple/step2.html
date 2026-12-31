@@ -410,7 +410,9 @@ html body :is(#step a,.kc i,.ksh,.kk){font-family:var(--body)!important}
 @media (max-width:600px){#fin .line,#fin .line.tri{gap:0;padding:8px 0;box-sizing:border-box}#fin .line .tag{background:none;box-shadow:none;padding:0}}
 @media (min-width:341px) and (max-width:600px){#fin .line .mk:not(:has(.pp)) .tag{position:absolute;flex:none;left:auto;right:10px;top:50%;transform:translateY(-50%);background:#333;padding:3px 10px 4px;font-size:14px!important}#fin .line .mk:not(:has(.pp)){padding-right:88px}#fin .tm3 .mk.mk.mk{padding-right:14px}#fin .tm3 .mk .why{padding-right:78px}#fin .tm3 .mk.mk .tag.tag{top:auto;bottom:4px;transform:none}}
 /* no photo behind a score (CJ Dec 30, 7:01 PM: "either make the background very dark so it's not distracting, or just remove it entirely"); it comes back when playing */
-#bg{transition:opacity .4s}body:has(#tool:not([hidden]) #fin:not([hidden])) #bg{opacity:0}
+#bg{transition:opacity .4s}body:has(#tool:not([hidden]) :is(#fin,.yay):not([hidden])) #bg{opacity:0}
+/* and no color either (CJ Dec 30, 7:07 PM: "Remove all coloring and images from the score in the background when the score comes up"): the glow of the last chord goes with it, from the praise on */
+#tool:has(:is(#fin,.yay):not([hidden])) #glow{display:none}
 </style>
 <script>
 /* Tips for better chords (CJ Dec 30 2026, from CJ's PDF): the word "Tips" beside the Tuner on the score screen opens all of that step's tips, the one that fits the score first; the dashboard links to the same lists. Source: project file chord-tips/code/tips.js, pasted into Steps 1-4 and joined into the dashboard. */
