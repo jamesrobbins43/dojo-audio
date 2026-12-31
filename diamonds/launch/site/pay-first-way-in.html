@@ -1,0 +1,46 @@
+<!-- DGU Diamonds way in (CJ Dec 27 2026): nobody who has The Diamonds Test gets stuck on the free pages. Goes in Settings > Code Injection > FOOTER, after the member check. Runs only on /diamonds-free pages. To look at the free pages while logged in: add ?free=1. Delete from here to "end Diamonds way in" to undo. -->
+<script>
+(function(){
+  var NEW=/[#&]start=/.test(location.hash); /* came from their own button: nothing to log in to */
+  var m=location.pathname.match(/^\/diamonds-free(?:-(dashboard|pitch|speed|timing|memory|leaderboard))?\/?$/);
+  if(!m||window.top!==window||/[?&]free=1\b/.test(location.search))return;
+  var HOME='/diamonds-dashboard',MAIL='cj@dontgiveup.pro';
+  /* 1. Has this visitor bought it, or is it in their DOJO plan? Then the same page of the full version opens. The rest of the address goes along (the button in the set-up email needs it). */
+  function has(){return fetch(HOME,{method:'HEAD',credentials:'same-origin',cache:'no-store'}).then(function(r){return r.status===200})}
+  function hop(){has().then(function(yes){if(yes)location.replace('/diamonds-'+(m[1]||'dashboard')+location.search+location.hash)},function(){})}
+  hop();addEventListener('pageshow',function(e){if(e.persisted)hop()});
+  /* 2. Not logged in on this device: we can't know, so the free dashboard gets a small "Log in" line, on the first screen, under the locked keys, or at the bottom while there are no scores. */
+  function api(){return window.UserAccountApi}
+  function signedIn(){try{return !!api().isUserAuthenticated()}catch(e){return false}}
+  function screen(p){if(api()&&api().openAccountScreen)api().openAccountScreen(p);else location.href=HOME}
+  function box(){
+    var d=document.createElement('dialog');d.className='dgu-wi';d.setAttribute('aria-label','This account doesn\u2019t have The Diamonds Test');
+    d.style.cssText='box-sizing:border-box;width:min(92vw,460px);padding:34px 30px;border:0;border-radius:14px;background:#0b1216;color:#fff;text-align:center;box-shadow:0 24px 70px #000c';
+    d.innerHTML='<p style="margin:0;color:#fff;font:800 25px/1.25 brandon-grotesque,sans-serif">This account doesn\u2019t have The Diamonds Test</p><p style="margin:14px 0 24px;color:#d6e3e8;font-size:18px;line-height:1.6">Did you buy it, or join the DOJO, with another email? Log out of this account, then log in with that one. Still stuck? Write to <a style="color:#18cefb" href="mailto:'+MAIL+'">'+MAIL+'</a>.</p>';
+    [['Open my account',function(){screen('/')}],['Close']].forEach(function(b,i){var x=document.createElement('button');x.type='button';x.textContent=b[0];
+      x.style.cssText='display:block;width:100%;margin-top:12px;padding:15px 18px;border-radius:8px;cursor:pointer;font:700 17px/1.2 brandon-grotesque,sans-serif;'+(i?'background:none;color:#fff;border:1px solid #ffffff55':'background:#18cefb;color:#06141a;border:1px solid #18cefb');
+      x.autofocus=!i;x.addEventListener('click',function(){d.close();b[1]&&b[1]()});d.append(x)});
+    d.addEventListener('close',function(){d.remove()});document.body.append(d);d.showModal();
+  }
+  function login(){
+    if(!signedIn())return screen('/login?accountLoginOrigin=PAYWALL_PAGE&originUrlPath='+HOME);
+    has().then(function(yes){yes?location.href=HOME:box()},box);
+  }
+  if(m[1]&&m[1]!=='dashboard')return;
+  function line(doc,host){
+    if(!host||host.querySelector('.dgu-in'))return;
+    var p=doc.createElement('p'),b=doc.createElement('button');p.className='dgu-in';b.type='button';b.textContent='Log in';
+    p.style.cssText='margin:26px 0 0;font:17px/1.5 "avenir-next-lt-pro","Avenir Next",Avenir,sans-serif;color:#d8d0c4;text-align:center';
+    b.style.cssText='padding:8px 4px;min-height:44px;border:0;background:none;color:#18CEFB;font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:4px;cursor:pointer';
+    b.addEventListener('click',function(e){e.stopPropagation();login()});
+    p.append('In the DOJO? ',b);host.append(p);
+  }
+  function watch(f){
+    var doc;try{doc=f.contentDocument}catch(e){}if(!doc||!doc.body||doc.__dguIn)return;doc.__dguIn=1;
+    var put=function(){if(NEW||doc.querySelector('.dgu-in'))return;try{if(localStorage.getItem('dgu-full'))return}catch(e){}line(doc,doc.querySelector('#sign .dgs')||doc.querySelector('section.more')||(doc.querySelector('#app .dia')?doc.querySelector('#app'):null))};
+    put();new MutationObserver(put).observe(doc.body,{childList:true,subtree:true});
+  }
+  var n=0,t=setInterval(function(){var f=document.querySelector('iframe[title="Diamonds"]');if(f&&!f.__dguIn){f.__dguIn=1;f.addEventListener('load',function(){watch(f)})}if(f)watch(f);if(++n>120)clearInterval(t)},250);
+})();
+</script>
+<!-- end Diamonds way in -->

@@ -1,0 +1,80 @@
+<!-- DGU Diamonds member check + the $49 course bought in one step (CJ Dec 30 2026, 8:57 PM: "someone should be able to buy immediately and then deal with opening an account after that"). Goes in Settings > Code Injection > FOOTER, on every page. "Get the Course" puts the hidden store product "The Diamonds Test" in the cart and opens the checkout: email, card, done. No account first. The page after paying is diamonds-after-paying.html. Someone who is logged in and already has the course lands in the dashboard, a logged-in DOJO member never pays (CJ Dec 27). The locked Diamonds pages are dark like the site. -->
+<script>
+(function(){
+  var ITEM='6b35b6eb3a07493291c51227',SKU='DIAMONDS-TEST',MEMBER='/find-the-note'; /* MEMBER: a page only DOJO members can open */
+  var LINK='a[href*="/diamonds-dashboard?dgu-buy=1"]',busy=false;
+  function signedIn(){try{return !!window.UserAccountApi.isUserAuthenticated()}catch(e){return false}}
+  function inDojo(){return fetch(MEMBER,{credentials:'same-origin',cache:'no-store'}).then(function(r){return r.status===200})}
+  function box(title,text,buttons){
+    var old=document.querySelector('.dgu-mc');if(old)old.remove();
+    var d=document.createElement('dialog');d.className='dgu-mc';d.setAttribute('aria-label',title);
+    d.style.cssText='box-sizing:border-box;width:min(92vw,460px);padding:34px 30px;border:0;border-radius:14px;background:#0b1216;color:#fff;text-align:center;box-shadow:0 24px 70px #000c';
+    var h=document.createElement('p');h.textContent=title;h.style.cssText='margin:0;color:#fff;font:800 25px/1.25 brandon-grotesque,sans-serif';
+    var p=document.createElement('p');p.textContent=text;p.style.cssText='margin:14px 0 24px;color:#d6e3e8;font-size:18px;line-height:1.6';d.append(h,p);
+    buttons.forEach(function(b,i){var x=document.createElement('button');x.type='button';x.textContent=b[0];
+      x.style.cssText='display:block;width:100%;margin-top:12px;padding:15px 18px;border-radius:8px;cursor:pointer;font:700 17px/1.2 brandon-grotesque,sans-serif;'+(i?'background:none;color:#fff;border:1px solid #ffffff55':'background:#18cefb;color:#06141a;border:1px solid #18cefb');
+      x.addEventListener('click',function(){d.close();b[1]&&b[1]()});d.append(x)});
+    d.addEventListener('close',function(){d.remove()});document.body.append(d);d.showModal();
+  }
+  /* in the DOJO, but is Diamonds open on this account? If not, never send them round in circles (CJ Dec 27: nobody locked out) */
+  function opens(){return fetch('/diamonds-dashboard',{method:'HEAD',credentials:'same-origin',cache:'no-store'}).then(function(r){return r.status===200},function(){return false})}
+  function included(){box('Nothing to buy','The Diamonds Test is included in your DOJO membership, but it isn\u2019t open on your account yet. Write to cj@dontgiveup.pro and we\u2019ll open it for you.',[['Write an email',function(){location.href='mailto:cj@dontgiveup.pro?subject=Open%20The%20Diamonds%20Test'}],['Close']])}
+  function mine(){try{return localStorage.getItem('dgu-token')&&localStorage.getItem('dgu-full')?'/diamonds-free':''}catch(e){return ''}} /* bought before, on this device */
+  function label(b){return b.querySelector('.sqs-add-to-cart-button-inner')||b}
+  function wait(btn,on){if(!btn)return;var l=label(btn);if(on){if(!btn.dguHtml)btn.dguHtml=l.innerHTML;l.textContent='One moment\u2026'}else if(btn.dguHtml){l.innerHTML=btn.dguHtml;btn.dguHtml=''}btn.style.pointerEvents=on?'none':'';btn.setAttribute('aria-busy',on)}
+  function crumb(){return (document.cookie.match(/(?:^|; )crumb=([^;]*)/)||[])[1]||''}
+  function pay(){ /* one of it in the cart, then the checkout */
+    var C='/api/commerce/shopping-cart',o={credentials:'same-origin',cache:'no-store'};
+    return fetch(C,o).then(function(r){return r.ok?r.json():{}}).then(function(c){
+      if((c.entries||[]).some(function(e){return e.itemId===ITEM}))return;
+      return fetch(C+'/entries?crumb='+crumb(),{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({itemId:ITEM,sku:SKU,quantity:1,additionalFields:'null'})}).then(function(r){if(!r.ok)throw new Error('cart '+r.status)})
+    }).then(function(){location.href='/commerce/goto-checkout'});
+  }
+  function buy(btn){
+    if(busy)return;var m=mine();if(m){location.href=m;return}busy=true;wait(btn,true);
+    var stop=function(){busy=false;wait(btn,false)};
+    (signedIn()?opens().then(function(yes){if(yes){location.href='/diamonds-dashboard';return true}return inDojo().then(function(d){if(d){stop();included()}return d})}):Promise.resolve(false))
+      .then(function(done){if(!done)return pay()})
+      .catch(function(){stop();box('That didn\u2019t go through','Nothing was charged. Please check your connection and try again.',[['Close']])});
+  }
+  addEventListener('pageshow',function(e){if(!e.persisted)return;busy=false;[].forEach.call(document.querySelectorAll('[aria-busy=true]'),function(b){wait(b,false)})}); /* back from the checkout */
+  var LOCKED=/^\/diamonds-(dashboard|pitch|speed|timing|memory|leaderboard)\/?$/.test(location.pathname);
+  document.addEventListener('click',function(e){
+    if(e.button||e.metaKey||e.ctrlKey||e.shiftKey)return;
+    var b=e.target.closest&&e.target.closest(LINK+(LOCKED?',.join-button':''));if(!b)return;
+    e.preventDefault();e.stopImmediatePropagation();buy(b);
+  },true);
+  if(!LOCKED)return;
+  /* the direct link, opened by itself (an email, a new tab) */
+  if(/[?&]dgu-buy=1\b/.test(location.search)){var n=0,t=setInterval(function(){var b=document.querySelector('.join-button');if(!b&&++n<20)return;clearInterval(t);try{history.replaceState(null,'',location.pathname)}catch(e){}buy(b)},250)}
+  /* the look of the locked page: dark like the site, the plan, one clear way to log in */
+  var root=document.getElementById('sqs-paywall-page-root');if(!root||!document.querySelector('.join-button'))return;
+  document.documentElement.classList.add('dgu-lk');
+  var T=function(q,t){var e=root.querySelector(q);if(e)e.textContent=t};
+  T('#headline','The Diamonds Test');T('#description','In the DOJO?');
+  [].forEach.call(root.querySelectorAll('.join-button'),function(b){label(b).textContent='Get the Course'});
+})();
+</script>
+<style>
+html.dgu-lk,html.dgu-lk body,html.dgu-lk #siteWrapper,html.dgu-lk #page{background:#000!important}
+html.dgu-lk .system-page{background:none;color:#fff;padding-top:clamp(36px,5vw,64px);padding-bottom:72px}
+html.dgu-lk #sqs-paywall-page-root{display:flex;flex-direction:column;align-items:center;text-align:center;color:#fff}
+html.dgu-lk #sqs-paywall-page-root>br{display:none}
+html.dgu-lk #headline{color:#fff!important;font-size:min(44px,9.3vw)!important;line-height:1.15;margin:0 0 34px!important}
+html.dgu-lk .product-blocks-container{order:1;margin:0!important;width:100%;display:flex;justify-content:center}
+html.dgu-lk .product-block{box-sizing:border-box;width:min(420px,100%)!important;max-width:none!important;margin:0!important;padding:36px 30px 32px!important;border:0!important;border-radius:16px!important;background:radial-gradient(90% 120% at 25% 20%,#123544 0%,#131e24 65%)!important}
+html.dgu-lk .product-block *{color:#fff}
+html.dgu-lk .product-block .pricing-plan-title,html.dgu-lk .no-pricing-options-aligner{display:none!important}
+html.dgu-lk .product-block .pricing-plan-price-billing-period,html.dgu-lk .product-block .pricing-plan-description{color:#b9cbd2!important}
+html.dgu-lk .product-block .pricing-plan-description{text-align:center!important;margin:26px 0 0!important}
+html.dgu-lk .product-block .pricing-plan-benefits-divider{border-color:#24363e!important;background:#24363e!important}
+html.dgu-lk .product-block .pricing-plan-benefit-description{text-align:left}
+html.dgu-lk .product-block .join-button{width:100%!important;background:#18CEFB!important;border:0!important;border-radius:999px!important;padding:17px 22px!important}
+html.dgu-lk .product-block .join-button *{color:#04141b!important;font-weight:700!important}
+html.dgu-lk .product-block .join-button:hover{background:#fff!important}
+html.dgu-lk .product-block .join-button:disabled{opacity:.7}
+html.dgu-lk #description{order:2;color:#d6e3e8!important;margin:40px 0 0!important}
+html.dgu-lk .sign-in-button{order:3;margin:16px 0 0!important;background:none!important;color:#fff!important;border:2px solid #5d7c88!important;border-radius:9px!important;padding:16px 44px!important}
+html.dgu-lk .sign-in-button:hover{border-color:#fff!important}
+</style>
+<!-- end Diamonds member check -->

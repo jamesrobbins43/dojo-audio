@@ -1,0 +1,36 @@
+<!-- DGU after paying (CJ Dec 30 2026: "after payment immediately be given"). Goes in Settings > Code Injection > ORDER CONFIRMATION / ORDER STATUS PAGE. Only when The Diamonds Test was bought: a box with the button that opens the dashboard. The button comes from the email server, once it has seen the paid order in Squarespace. -->
+<div id="dgu-paid" data-o="{orderId}" data-e="{customerEmailAddress}" hidden></div>
+<script>
+(function () {
+  var A = 'https://dgu-mail.corban-robbe.workers.dev/bought', D = 'https://www.dontgiveup.pro/diamonds-free';
+  var d = document.getElementById('dgu-paid'), n = 0, box, h, p, a, order, email;
+  if (!d) return;
+  order = d.getAttribute('data-o').replace(/\D/g, ''); email = d.getAttribute('data-e').trim();
+  function ours() { return /The Diamonds Test/i.test(document.body.innerText); }
+  function draw() {
+    var s = document.createElement('style');
+    s.textContent = '#dgu-pb { box-sizing: border-box; width: calc(100% - 32px); max-width: 560px; margin: 28px auto; padding: 38px 28px; border-radius: 14px; background: radial-gradient(90% 120% at 25% 20%, #123544 0%, #0b1216 65%); color: #fff; text-align: center; font-family: "Brandon Text", brandon-grotesque, "Avenir Next", Arial, sans-serif }' +
+      '#dgu-pb h2 { margin: 0; color: #fff; font-size: 30px; line-height: 1.2; font-weight: 700; letter-spacing: 0; text-transform: none; font-family: inherit }' +
+      '#dgu-pb p { margin: 14px 0 0; color: #d6e3e8; font-size: 18px; line-height: 1.6; font-family: inherit }' +
+      '#dgu-pb a { display: inline-block; margin-top: 26px; padding: 16px 38px; border-radius: 999px; background: #18cefb; color: #06141a; font-size: 18px; line-height: 1.2; font-weight: 700; text-decoration: none; font-family: inherit }';
+    box = document.createElement('div'); box.id = 'dgu-pb'; box.setAttribute('role', 'status');
+    h = document.createElement('h2'); p = document.createElement('p'); a = document.createElement('a'); a.hidden = true; a.style.display = 'none'; a.textContent = 'Open my dashboard';
+    box.append(h, p, a); document.head.append(s); document.body.prepend(box);
+    say('You\u2019re in', 'Getting your dashboard ready\u2026');
+  }
+  function say(t, x, link) { h.textContent = t; p.textContent = x; if (link) { a.href = link; a.style.display = ''; a.hidden = false; } }
+  function inbox() { say('You\u2019re in', 'Look in your inbox. In the next 15 minutes you get an email with the button to open your dashboard.'); }
+  function ask() {
+    n++;
+    fetch(A, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ order: order, email: email }) }).then(function (r) { return r.json(); }).then(function (j) {
+      if (j.ok && j.key) return say('You\u2019re in', 'Set up your dashboard, then play your first chord. We also sent this button to ' + email + '.', D + '#start=' + j.key + '&paid=now');
+      if (j.ok) return say('You\u2019re in', 'The full course is open in your dashboard. We also sent you an email with a button that opens it.', D);
+      if (j.error === 'wait' && n < 15) return setTimeout(ask, 4000);
+      inbox();
+    }).catch(function () { if (n < 15) setTimeout(ask, 4000); else inbox(); });
+  }
+  var looks = 0;
+  (function look() { if (ours()) { draw(); ask(); } else if (++looks < 24) setTimeout(look, 500); })();
+})();
+</script>
+<!-- end DGU after paying -->
