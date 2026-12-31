@@ -395,7 +395,17 @@ html body :is(#step a,.kc i,.ksh,.kk){font-family:var(--body)!important}
   var s=mk('style');s.textContent=CSS;document.head.append(s);
   fetch(LIST).then(function(r){return r.ok?r.json():[]}).then(function(l){all=(Array.isArray(l)?l:[]).filter(function(v){return v&&v.title&&safe(v.src)}).map(function(v){return {page:v.page||'',title:String(v.title),src:safe(v.src),alt:safe(v.alt),pic:safe(v.pic)}});draw();window.dispatchEvent(new Event('dguwalk'))}).catch(function(){});
 })();
-</script><script>dguWalk.demo('pitch')</script><script>
+</script><script>dguWalk.demo('pitch')</script><style id="onebg">
+/* the chords of a score on ONE background (CJ Dec 30, 6:41 + 6:59 PM): numbers a quiet gray, background only as tall as the chords, Lowest + Highest as small cards over its bottom edge. Take this block out to get the separate boxes back */
+#fin .line{background:#1f1f1f;border-radius:22px}#fin .line li{background:none;border-radius:16px;position:relative}#fin .line li.now{background:#333}#fin .line .mk{box-shadow:none}#fin .line .no{color:#8d857a}
+#fin .line .tag{background:#333;border-radius:10px;padding:5px 14px 6px;line-height:1.15!important;box-shadow:0 6px 18px rgba(0,0,0,.55);white-space:nowrap}
+@media (min-width:601px){#fin .line,#fin .line.tri{gap:0;width:min(100%,calc(var(--n)*(var(--w) + 22px) + 16px));box-sizing:border-box;margin-left:auto;margin-right:auto;padding:8px 8px 14px;grid-template-columns:repeat(var(--n),minmax(0,1fr))}#fin .line .tag{top:calc(100% - 1px);left:50%;right:auto;transform:translateX(-50%)}#fin .line:has(.tag){margin-bottom:30px!important}}
+@media (max-width:600px){#fin .line,#fin .line.tri{gap:0;padding:8px 0;box-sizing:border-box}#fin .line .tag{background:none;box-shadow:none;padding:0}}
+@media (min-width:341px) and (max-width:600px){#fin .line .mk:not(:has(.pp)) .tag{position:absolute;flex:none;left:auto;right:10px;top:50%;transform:translateY(-50%);background:#333;padding:3px 10px 4px;font-size:14px!important}#fin .line .mk:not(:has(.pp)){padding-right:88px}#fin .tm3 .mk.mk.mk{padding-right:14px}#fin .tm3 .mk .why{padding-right:78px}#fin .tm3 .mk.mk .tag.tag{top:auto;bottom:4px;transform:none}}
+/* no photo behind a score (CJ Dec 30, 7:01 PM: "either make the background very dark so it's not distracting, or just remove it entirely"); it comes back when playing */
+#bg{transition:opacity .4s}body:has(#tool:not([hidden]) #fin:not([hidden])) #bg{opacity:0}
+</style>
+<script>
 /* Tips for better chords (CJ Dec 30 2026, from CJ's PDF): the word "Tips" beside the Tuner on the score screen opens all of that step's tips, the one that fits the score first; the dashboard links to the same lists. Source: project file chord-tips/code/tips.js, pasted into Steps 1-4 and joined into the dashboard. */
 window.dguTips = (() => {
   const LIVE = true; // CJ Dec 30, 6:58 PM: "Yes, put Tips live". false = hidden on the paid and free course pages (window.DGU_LAUNCH), shown on the test pages only
