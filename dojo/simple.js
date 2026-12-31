@@ -389,6 +389,7 @@ html:not(.kwt-run) :is(#plan,#lenpick){visibility:hidden}@media (max-width:640px
     poll: 300,
     css: `
 .head,.credit,#kLen,#tabs{display:none!important}.wrap{zoom:1!important;max-width:none!important}:host([data-s=play]) .wrap,:host([data-s=done]) .wrap:has(#work:not([hidden])){padding:0!important;margin:0!important;width:100%!important;height:100%!important;overflow:hidden!important}
+.opts.keys{background:none!important;border:0!important;overflow:visible!important;gap:6px!important;grid-template-columns:repeat(6,86px)!important}@media (max-width:640px){.opts.keys{grid-template-columns:repeat(4,78px)!important}}.opts.keys .qo{padding:12px 6px!important}
 #work{margin:0!important}#work:not([hidden]),.panel{height:100%;padding:0!important;border:0!important}#frame{color-scheme:dark;background:transparent!important;width:100%!important;height:100%!important}
 #pick:not([hidden]){max-width:680px;margin:0 auto;padding:40px 20px 90px}`
   };
