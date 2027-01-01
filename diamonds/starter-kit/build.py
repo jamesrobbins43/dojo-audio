@@ -1,9 +1,9 @@
 """The Starter Kit's test copy (CJ Dec 31 2026): one key, no question about keys. Never touches the live pages.
   python3 -I build.py <folder with dashboard.html, step1..4.html> <out folder> [--test]
-The five pages are the finished ones (dashboard/dashboard.html as built, steps from dojo-audio) or the ones dashboard/locks/build.py makes, so the step locks fit in too.
+The five pages are the finished ones (dashboard/dashboard.html as built, steps from dojo-audio) the step locks go in first, with dashboard/locks/apply.py, the same way the live course gets them.
 What is IN the kit stands in kit.js. Every anchor below must be there exactly once; a page that changed stops the build here."""
 import pathlib, re, sys
-K = pathlib.Path(__file__).resolve().parent; src, out = map(pathlib.Path, sys.argv[1:3]); out.mkdir(parents=True, exist_ok=True)
+K = pathlib.Path(__file__).resolve().parent; sys.path.insert(0, str(K.parent / 'dashboard/locks')); import apply as locks; src, out = map(pathlib.Path, sys.argv[1:3]); out.mkdir(parents=True, exist_ok=True)
 TEST = '--test' in sys.argv
 def rep(s, l, name):
     for a, b in l:
@@ -11,17 +11,19 @@ def rep(s, l, name):
     return s
 pages = {}
 # ---------- dashboard
-d = (src / 'dashboard.html').read_text()
+d = locks.dash((src / 'dashboard.html').read_text())
 pages['dashboard'] = rep(d, [
  # one key: the same road the free version takes, without its locks and offers
  ("const FREE=LIVE&&Array.isArray(window.DGU_FREE)", "const KIT=window.DGU_KIT,FREE=KIT?[KIT.key]:LIVE&&Array.isArray(window.DGU_FREE)"),
  ("const setting=k=>{if(!LIVE||window.DGU_FREE)return null;", "const setting=k=>{if(!LIVE||KIT||window.DGU_FREE)return null;"),
  ("const moreKeys=()=>FREE&&!guest?", "const moreKeys=()=>FREE&&!KIT&&!guest?"),
  ("copy:!LIVE?'test':FREE?'free':'paid'", "copy:!LIVE?'test':KIT?'kit':FREE?'free':'paid'"),
- ("const V={view:'growth',mix:'',", "const V={view:'growth',mix:KIT&&KIT.kinds.length<2?KIT.kinds[0]:'',"),
+ ("const V={st:false,view:'growth',mix:'',", "const V={st:false,view:'growth',mix:KIT&&KIT.kinds.length<2?KIT.kinds[0]:'',"),
  ("if(V.view!=='growth'||V.mix||V.gk||V.step){V.view='growth';V.mix=V.gk='';", "if(V.view!=='growth'||V.mix&&!(KIT&&KIT.kinds.length<2)||V.gk||V.step){V.view='growth';V.mix=KIT&&KIT.kinds.length<2?KIT.kinds[0]:'';V.gk='';"),
  ("V.step=0;V.gk=V.mix='';V.view='growth';busy=false;", "V.step=0;V.gk='';V.mix=KIT&&KIT.kinds.length<2?KIT.kinds[0]:'';V.view='growth';busy=false;"),
- ('''mix=`<div class="pick"><div class="tog" role="group" aria-label="Chord kind">''', '''mix=KIT&&KIT.kinds.length<2?'':`<div class="pick"><div class="tog" role="group" aria-label="Chord kind">'''),
+ # the big letter beside the diamond is only a letter: nothing to pick
+ ("kt=!K.length?'':`<div class=\"kp\">", "kt=KIT?`<div class=\"kpb k1 kitk\" role=\"img\" aria-label=\"Key of ${said(KIT.key)}\"><span>${acc(KIT.key)}</span></div>`:!K.length?'':`<div class=\"kp\">"),
+ ('''${kt}<div class="tog tgb" role="group" aria-label="Chords in the score">''', '''${kt}<div class="tog tgb" role="group" aria-label="Chords in the score"${KIT&&KIT.kinds.length<2?' hidden':''}>'''),
  ("const BOARDS='/diamonds-leaderboard-test',", "const BOARDS=KIT&&!KIT.leaderboards?'':'/diamonds-leaderboard-test',"),
  ("const e=$('#place');if(!e)return;", "const e=$('#place');if(!e||!BOARDS)return;"),
  ("function cheer(){if(quiet())return;", "function cheer(){if(quiet()||!BOARDS)return;"),
@@ -30,18 +32,21 @@ pages['dashboard'] = rep(d, [
  ("profOn=()=>!!PF&&", "profOn=()=>!!PF&&(!KIT||KIT.tabs.includes('profile'))&&"),
  ("supOn=()=>!!PF&&", "supOn=()=>!!PF&&(!KIT||KIT.tabs.includes('support'))&&"),
  ("${LOGO}<span>Dashboard</span>", "${LOGO}<span>${KIT?`Key of ${acc(KIT.key)}`:'Dashboard'}</span>"),
- ("(LIVE||FREE?'':'https://www.dontgiveup.pro/diamonds#example'),free:FREE})", "(LIVE||FREE?'':'https://www.dontgiveup.pro/diamonds#example'),free:FREE,kit:KIT})"),
+ ("web(setting('DGU_ROADMAP')||''),free:FREE})", "KIT?'':web(setting('DGU_ROADMAP')||''),free:FREE,kit:KIT})"),
  ("so your score grows with every key and chord you play.", "so your score grows with every ${KIT?'chord':'key and chord'} you play."),
  # the chords themselves, with diagrams, right under the four scores and also before the first score
- ("function growth(){\n  if(!A.length)return `", '''// the key's own chords: diagram, number, name and the best score so far. A click opens the big diagram
+ ("function growth(){\n  if(!A.length)return `", '''// the Key Workout in the kit's key (CJ's PDF Design project, Jan 1 2027): /diamonds-key-workout opens in this key only for a kit buyer
+const kitWork=()=>!KIT||!KIT.keyWorkout?'':`<section class="next kitw"><div><h2>Key Workout</h2><p>Practice the notes, chords and numbers in the key of ${acc(KIT.key)} for 10, 20 or 30 minutes.</p></div><a class="go" href="/diamonds-key-workout?key=${KIT.key}" target="_top">START</a></section>`;
+// the key's own chords: diagram, number, name and the best score so far. A click opens the big diagram
 const kitRow=()=>!KIT||!KIT.chordRow||!CHORDS?'':KIT.kinds.filter(k=>!V.mix||k===V.mix).map(kind=>{const names=kind==='open'?NOTES[KIT.key].split(' '):[[0,5],[3,1],[4,2]].map(p=>p.map(i=>NOTES[KIT.key].split(' ')[i]).join(' ')),C=chordsFor(KIT.key,kind);
   return `<section class="kitc"><h2>${kind==='open'?'Open Chords':'Triads'} in ${acc(KIT.key)}</h2><div class="kitg${kind==='open'?'':' tri'}">${names.map((n,i)=>{const c=C.find(c=>c.n===n);return `<button type="button" data-kc="${i}" data-kk="${kind}" aria-label="${esc(n.replace(/ /g,' or ').replace(/#/g,' sharp').replace('/',' over '))}, ${c?c.v+' percent':'not played yet'}. See it up close"><i>${(kind==='open'?NUM:TNUM)[i].replace(/ +/,'<u></u>')}</i><b>${chord(n)}</b>${dguChords.pic(KIT.key,kind,i)}<em>${c?`<span style="color:${col(c.v)}">${c.v}%</span>`:'Not yet'}</em></button>`}).join('')}</div></section>`}).join('');
 document.addEventListener('click',e=>{const b=e.target.closest('[data-kc]');if(!b||form)return;e.stopPropagation();dguChords.big(KIT.key,b.dataset.kk,+b.dataset.kc,b)},true);
 function growth(){
   if(!A.length)return `'''),
- ("</a></div><section id=\"place\"></section>${extras()}`;", "</a></div>${kitRow()}<section id=\"place\"></section>${extras()}`;"),
- ("${cards()}${nextUp()}<section id=\"place\"></section>${moreKeys()}${extras()}`;\n", "${cards()}${nextUp()}${kitRow()}<section id=\"place\"></section>${moreKeys()}${extras()}`;\n"),
- ("${cards()}${nextUp()}<section id=\"place\"></section>${moreKeys()}${extras()}`}", "${cards()}${nextUp()}${kitRow()}<section id=\"place\"></section>${moreKeys()}${extras()}`}"),
+ ("</a></div><section id=\"place\"></section>${extras()}`;", "</a></div>${kitRow()}${kitWork()}<section id=\"place\"></section>${extras()}`;"),
+ # once there is a score: the chords and the Key Workout stand under the closed Stats
+ ("</section>${stats(`<div class=\"side\"><div class=\"sel\"><h2>${title}</h2><p>No score yet</p></div></div>`)}`;", "</section>${stats(`<div class=\"side\"><div class=\"sel\"><h2>${title}</h2><p>No score yet</p></div></div>`)}${kitRow()}${kitWork()}`;"),
+ ("your best score of the week.</p>':''}\n  </div>`)}`}", "your best score of the week.</p>':''}\n  </div>`)}${kitRow()}${kitWork()}`}"),
  # set-up: one question at most, the name. An account that has a name already (the purchase) is asked nothing
  ("?'<button data-info>Your Profile</button>'", "?`<button data-info>${KIT?'Your Name':'Your Profile'}</button>`"),
  ("window.dguIntake.open({el:$('#app'),profile:OWN||undefined,", "window.dguIntake.open({el:$('#app'),kit:KIT,profile:OWN||undefined,"),
@@ -52,12 +57,12 @@ function growth(){
  ("a.free.forEach(k => a.keys.includes(k) || a.keys.push(k));", "a.free.forEach(k => a.keys.includes(k) || a.keys.push(k)); if (kit) a.keys = [kit.key];"),
  ("p = quick ? { keys: all, ...more, at: now }", "p = kit ? { ...profile, keys: [kit.key], at: now } : quick ? { keys: all, ...more, at: now }"),
  ("if (!quick && !account && (tidy(a.email) || c))", "if (!quick && !account && (kit || tidy(a.email) || c))"),
- ("name: { q: () => 'What is your name?',", "name: { q: () => 'What is your name?', sub: a => a.kit ? `Your Starter Kit is all in the key of ${letter(a.kit)}.` : '',"),
- ("signed: !!account, skip:", "signed: !!account, kit: kit && kit.key, skip:"),
+ ("name: { q: () => 'What is your name?',", "name: { q: () => 'What is your name?', sub: a => a.kit ? `Your ${a.kitName} is all in the key of ${letter(a.kit)}.` : '',"),
+ ("signed: !!account, skip:", "signed: !!account, kit: kit && kit.key, kitName: kit && kit.name, skip:"),
  ("${at === ORDER.length - 1 ? 'Done' : 'Next'}", "${at === ORDER.length - 1 && !kit ? 'Done' : 'Next'}"),
  ("const first = tidy(a.name).split(' ')[0], title = first ?", "const first = tidy(a.name).split(' ')[0], title = kit ? '' : first ?"),
  # chords.js: only this key, worship style, no key row, no locks
- ("const V = { kind: 'open', style: 'worship', key: '', set: '' }; let el = null, L = [], PDF = '', FREE = null, P = null;", "const V = { kind: 'open', style: 'worship', key: '', set: '' }; let el = null, L = [], PDF = '', FREE = null, P = null, KIT = null;"),
+ ("const V = { kind: 'open', style: 'worship', key: '', set: '' }; let el = null, L = [], PDF = '', ROAD = '', FREE = null, P = null;", "const V = { kind: 'open', style: 'worship', key: '', set: '' }; let el = null, L = [], PDF = '', ROAD = '', FREE = null, P = null, KIT = null;"),
  ('''`<div class="cd"><div class="mid">${tog('kind', [['open', 'Open Chords'], ['triad', 'Triads']])}${tog('style', [['worship', 'Worship Style'], ['standard', 'Standard']])}</div>''', '''`<div class="cd">${KIT ? KIT.kinds.length < 2 ? '' : `<div class="mid">${tog('kind', [['open', 'Open Chords'], ['triad', 'Triads']])}</div>` : `<div class="mid">${tog('kind', [['open', 'Open Chords'], ['triad', 'Triads']])}${tog('style', [['worship', 'Worship Style'], ['standard', 'Standard']])}</div>`}'''),
  ('''<div class="kt" role="group" aria-label="Key">${KEYS.map(''', '''<div class="kt" role="group" aria-label="Key"${KIT ? ' hidden' : ''}>${(KIT ? [] : KEYS).map('''),
  ("const all = w ? K.t : K.d; if (!all[V.set]) V.set = ''; cap = 'Choose a set of strings';", "const all = KIT ? K.t.slice(0, 1) : w ? K.t : K.d; if (KIT) V.set = '0'; if (!all[V.set]) V.set = ''; cap = KIT ? '' : 'Choose a set of strings';"),
@@ -69,16 +74,15 @@ function growth(){
   window.dguChords = { open, close, data: DATA, pic, big };'''),
  ("function open(e, o) { close();", "function open(e, o) { close(); KIT = o.kit || null; if (KIT) { V.style = 'worship'; if (KIT.kinds.length < 2) V.kind = KIT.kinds[0]; }"),
  # tour.js
- ("Pick a key at the top, then click any of these four cards. Its details open", "' + (window.DGU_KIT ? 'Click' : 'Pick a key at the top, then click') + ' any of these four cards. Its details open"),
  ("t: 'Every chord diagram, in all 12 keys. Click one to see it up close.'", "t: window.DGU_KIT ? 'Every chord diagram in your key. Click one to see it up close.' : 'Every chord diagram, in all 12 keys. Click one to see it up close.'"),
  ("    { el: '#tabs [data-view=growth]',", "    ...(window.DGU_KIT ? [{ el: '.kitg button', side: 'right', h: 'Your chords', t: 'These are the chords you\\u2019re learning. Click one to see it up close. Your best score shows under each one.' }] : []),\n    { el: '#tabs [data-view=growth]',"),
 ], 'dashboard')
 s = pages['dashboard']; i = s.index('</style>')
-pages['dashboard'] = s[:i] + '''.kitc{margin-top:56px}.kitc+.kitc{margin-top:52px}.kitc h2{margin:0 0 20px;text-align:center;font-size:30px;line-height:1.25}.kitg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.4vw,18px);max-width:960px;margin:0 auto}.kitg.tri{grid-template-columns:repeat(3,minmax(0,1fr));max-width:760px}.kitg button{display:flex;flex-direction:column;align-items:center;min-width:0;padding:16px 8px 16px;border-radius:16px;background:var(--card);text-align:center}.kitg button:hover{background:#2a2a2a}.kitg i{font:normal 600 16px/1.3 var(--body);color:var(--brand)}.kitg i u{display:inline-block;width:2.4em}.kitg b{font-size:28px;line-height:1.25;font-weight:600;white-space:nowrap}.kitg svg{display:block;overflow:visible;width:100%;max-width:150px;margin-top:8px}.kitg em{margin-top:12px;font:normal 17px/1.3 var(--body);color:var(--muted)}.kitg em span{font-size:24px;font-weight:600}@media(max-width:620px){.kitg{grid-template-columns:repeat(2,minmax(0,1fr))}.kitg.tri b{font-size:21px}.kitg.tri{gap:8px}.kitg.tri button{padding:14px 2px}.kitg.tri .two{margin-left:.4em}.kitg.tri i u{width:1.4em}.kitc h2{font-size:26px}}
+pages['dashboard'] = s[:i] + '''.kitk{margin-bottom:0;cursor:default}.kitw{max-width:960px;margin:56px auto 0}.kitc{margin-top:56px}.kitc+.kitc{margin-top:52px}.kitc h2{margin:0 0 20px;text-align:center;font-size:30px;line-height:1.25}.kitg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.4vw,18px);max-width:960px;margin:0 auto}.kitg.tri{grid-template-columns:repeat(3,minmax(0,1fr));max-width:760px}.kitg button{display:flex;flex-direction:column;align-items:center;min-width:0;padding:16px 8px 16px;border-radius:16px;background:var(--card);text-align:center}.kitg button:hover{background:#2a2a2a}.kitg i{font:normal 600 16px/1.3 var(--body);color:var(--brand)}.kitg i u{display:inline-block;width:2.4em}.kitg b{font-size:28px;line-height:1.25;font-weight:600;white-space:nowrap}.kitg svg{display:block;overflow:visible;width:100%;max-width:150px;margin-top:8px}.kitg em{margin-top:12px;font:normal 17px/1.3 var(--body);color:var(--muted)}.kitg em span{font-size:24px;font-weight:600}@media(max-width:620px){.kitg{grid-template-columns:repeat(2,minmax(0,1fr))}.kitg.tri b{font-size:21px}.kitg.tri{gap:8px}.kitg.tri button{padding:14px 2px}.kitg.tri .two{margin-left:.4em}.kitg.tri i u{width:1.4em}.kitc h2{font-size:26px}}
 ''' + s[i:]
 # ---------- Steps 1-4: the same lines in all four
 for n in '1234':
-    s = (src / f'step{n}.html').read_text()
+    s = locks.step((src / f'step{n}.html').read_text(), n)
     m = s.count("live().findIndex(s => s.id === 'key')"); assert m in (3, 4), (n, m); s = s.replace("live().findIndex(s => s.id === 'key')", "live().findIndex(s => s.id === KQ)")
     l = [
      ("let l = null; try { l = window.DGU_FREE || window.parent.DGU_FREE; } catch (e) {}", "let l = KIT ? [KIT.key] : null; if (!l) try { l = window.DGU_FREE || window.parent.DGU_FREE; } catch (e) {}"),
@@ -98,6 +102,7 @@ for k, v in pages.items():
     head = '<script>' + (K / 'kit.js').read_text() + (K / 'test-head.js').read_text() * TEST + '</script>'
     if TEST:
         P = '/starter-kit-test'
+        v = v.replace('/diamonds-key-workout?key=', P + '?s=kw&key=')
         for a, b in (('/diamonds-dashboard-test', P), ('/diamonds-pitch-test', P + '?s=1'), ('/diamonds-speed-test', P + '?s=2'), ('/numbers-play-along-rhythm', P + '?s=3'), ('/diamonds-memory-test', P + '?s=4')): v = v.replace(a, b)
         v = v.replace("LINK[s-1]+(q?'?'+q:'')", "LINK[s-1]+(q?'&'+q:'')").replace("+ (k && i < 5 ? '?dgu-key='", "+ (k && i < 5 ? '&dgu-key='").replace("(k?'?dgu-key='+k", "(k?'&dgu-key='+k") # those addresses have a ? already
     i = re.search(r'<head[^>]*>|<!doctype html>', v, re.I).end(); v = v[:i] + head + v[i:]

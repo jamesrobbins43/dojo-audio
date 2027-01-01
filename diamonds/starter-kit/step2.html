@@ -1,9 +1,11 @@
-<!DOCTYPE html><script>/* WORSHIP GUITAR STARTER KIT (CJ Dec 31 2026): what is in the kit's dashboard and steps. CJ is still deciding: change it HERE, run build.py, push. Nothing else has to change. */
+<!DOCTYPE html><script>/* RHYTHM GUITAR STARTER KIT (CJ Dec 31 2026, this name since Jan 1 2027): what is in the kit's dashboard and steps. CJ is still deciding: change it HERE, run build.py, push. Nothing else has to change. */
 window.DGU_KIT = {
+  name: 'Rhythm Guitar Starter Kit',                   // (CJ) the name students read
   key: 'G',                                           // (CJ) one key, nobody is asked for it
   kinds: ['open', 'triad'],                           // (Claude) ['open'] = only Open Chords, then "Which chords?" is not asked either
   tabs: ['growth', 'chords', 'videos', 'support'],    // (Claude) also possible: 'profile' (church, band, gear)
   chordRow: true,                                     // (Claude) the chords of the key with their diagrams on the first tab
+  keyWorkout: true,                                   // (CJ) the Key Workout, in this key only
   leaderboards: false                                 // (Claude) the daily audition there is in every key
 };
 // TEST PAGE ONLY. Everything done here stays in this browser, under its own names: no server, no real scores, and a real sign-in on the same website is never touched.
@@ -182,10 +184,10 @@ html body{font-family:var(--font)!important}html body *{font-family:inherit!impo
 #tuT{min-height:23px;margin-top:4px!important}#tuT:empty{display:none}#tuW{font:19px/1.3 var(--body)!important;min-height:25px;margin-top:12px}#tuW b{margin-right:.35em}
 .mt{position:relative;height:10px;border-radius:9px;background:#34302b;margin:20px 0 0}.mt .mid0{position:absolute;left:50%;top:-8px;width:3px;height:26px;margin-left:-1.5px;border-radius:3px;background:#8a8178}.mt b{position:absolute;top:50%;left:50%;width:24px;height:24px;margin:-12px;border-radius:50%;background:var(--warn);opacity:0;transition:left .15s linear}
 .mt.ok b,.mt.near b,.mt.far b{opacity:1}.mt.ok b{background:var(--brand)}.mt.far b{background:var(--bad)}.mt.ok .mid0{background:var(--brand)}.mt.ok~#tuW b{color:var(--brand);margin:0}
-.sts{display:flex;justify-content:center;gap:4px;margin:14px 0 14px}.sts button{background:none;border:0;border-radius:12px;padding:8px 0 5px;width:52px;display:flex;flex-direction:column;align-items:center;gap:7px;color:var(--muted)}.sts u{display:block;height:62px;border-radius:3px;background:#6b6359}.sts span{font-size:18px;font-weight:600;line-height:1}.sts em{height:14px;font:600 14px/14px var(--body)!important;font-style:normal}
+.sts{display:flex;justify-content:center;gap:4px;margin:14px 0 14px}#tuN{height:74px;font-size:66px;font-weight:600;line-height:74px;margin:4px 0 2px}#tuN,.mt b,.fn{transition:opacity .4s}#tune.idle #tuN{opacity:.45}#tune.idle .mt b{opacity:.3}#tune.idle .fn{opacity:.3}.mt s{position:absolute;left:40.6%;width:18.8%;top:0;bottom:0;border-radius:9px;background:#5a534a}.mt.ok s{background:rgba(24,206,251,.45)}#tune .mt b{transition:left .45s ease-out}.fn{display:flex;align-items:center;gap:12px;margin:16px 0 20px;color:var(--muted);opacity:.4;transition:opacity .3s}.fn.on{opacity:1}.fn span{width:38px;text-align:left;font:600 15px/1 var(--body)}.fn::after{content:"";width:38px}.fn div{position:relative;flex:1;height:4px;border-radius:4px;background:#34302b}.fn i{position:absolute;left:50%;top:-5px;width:2px;height:14px;margin-left:-1px;background:#8a8178}.fn b{position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px;border-radius:50%;background:#8a8178;transition:left .12s linear}.fn.on b{background:var(--warn)}.fn.on.ok b{background:var(--brand)}.sts div{background:none;border:0;border-radius:12px;padding:8px 0 5px;width:52px;display:flex;flex-direction:column;align-items:center;gap:7px;color:var(--muted)}.sts u{display:block;height:62px;border-radius:3px;background:#6b6359}.sts span{font-size:18px;font-weight:600;line-height:1}.sts em{height:14px;font:600 14px/14px var(--body)!important;font-style:normal}
 .sts .off em::before{content:'';display:block;width:8px;height:8px;margin-top:3px;border-radius:50%;background:var(--warn)}.sts .ok em::before{content:'';display:block;width:6px;height:11px;margin-top:-1px;border:solid var(--brand);border-width:0 2.6px 2.6px 0;transform:rotate(42deg)}.sts .on{background:#2b2b2b;color:var(--fg)}.sts .on u{background:var(--brand)}
 #tune .cp{margin:0 0 12px;font-size:15px!important}#tune .go{background:var(--brand);color:#001218;border:0;border-radius:999px;padding:10px 30px;font:600 16px var(--body)!important}
-@media (max-height:600px){#tune{padding-top:56px;padding-bottom:10px}#tune .tb{padding:12px 24px 14px}.sts u{height:44px}.mt{margin-top:14px}.sts{margin:8px 0 10px}}
+@media (max-height:600px){#tune{padding-top:56px;padding-bottom:10px}#tune .tb{padding:12px 24px 14px}.sts u{height:44px}.mt{margin-top:14px}.sts{margin:8px 0 10px}#tuN{height:54px;font-size:48px;line-height:54px;margin:0}.fn{margin:12px 0 12px}}
 /* the Tuner button (CJ Dec 29) */
 #tnr{position:absolute;z-index:2;left:18px;bottom:62px;display:flex;align-items:center;gap:4px;background:none;border:0;border-radius:12px;padding:11px 12px;font:600 14.5px var(--body)!important;color:#978e82;transition:background .15s,color .15s}#tnr:hover{background:#1c1c1c;color:var(--fg)}
 #tool:has(#fin[hidden]) #tnr.au,#tool:has(.yay:not([hidden])) #tnr,#tool:has(#fin:not([hidden]) .tn) #tnr{display:none}#tool:has(#fin:not([hidden])) #tnr{left:auto;right:18px;bottom:22px}
@@ -204,6 +206,10 @@ html body{font-family:var(--font)!important}html body *{font-family:inherit!impo
 @media (min-width:1200px){body .wk-fix{top:18px}}/* level with the names */
 @keyframes wkpulse{0%{box-shadow:0 0 0 0 rgba(24,206,251,.36);transform:none}5%{transform:scale(1.035)}20%{box-shadow:0 0 0 11px rgba(24,206,251,0);transform:none}100%{box-shadow:0 0 0 0 rgba(24,206,251,0)}}
 @media (prefers-reduced-motion:reduce){.wk-fix .wk-d{animation:none}}
+/* CJ Dec 31, 10:33 PM ET: "Can you put the interface icon in the top left, aligned with the top row?": level with the diamond and the step names; the key's chords move to the left edge. On phones the whole bar stands a little to the right, so the icon has its own place */
+#ico{position:absolute;z-index:4;left:18px;top:3px}#pop{top:52px}.tl{min-height:42px}
+@media (min-width:820px) and (max-width:1099px){.tl .keyis{position:relative;left:auto;top:auto}#tool .tl .ksh{top:auto;bottom:calc(100% + 1px);left:4px}}@media (min-width:601px) and (max-width:819px){#tool .tl .ksh{left:4px}}
+@media (min-width:601px) and (max-width:720px){#step{left:68px}}@media (max-width:600px){#ico{left:3px;top:9px;padding:9px 6px}#ico svg{width:26px;height:20.5px}#step{left:30px}.top .tog{grid-column:2;grid-row:1}.top #over{grid-column:3;grid-row:1}}@media (max-width:376px){#ico{left:2px;padding:10px 5px}#ico svg{width:23px;height:18px}#step{left:20px}}
 /* the Demo button (walk.js) sits bottom right on phones; in a low window it covered Tuner, All chords or a key there, so it shows on the first question only (the one without Back) */
 @media (max-width:1199px) and (max-height:700px){body:has(#qs .back) .wk-fix{display:none}}
 /* one line of chords */
@@ -291,7 +297,8 @@ html body :is(#step a,.kc i,.ksh,.kk){font-family:var(--body)!important}
 </script>
 <main id="qs"></main>
 <main id="tool" hidden><div id="glow" aria-hidden="true"></div>
- <div class="top"><div class="tl"><button type="button" id="ico" aria-label="Interface"></button><div class="keyis"></div></div>
+ <button type="button" id="ico" aria-label="Interface"></button>
+ <div class="top"><div class="tl"><div class="keyis"></div></div>
   <div class="tog" id="tog" role="group" aria-label="Mode"><button type="button" data-m="practice">Practice</button><button type="button" data-m="record">Audition</button></div><button type="button" id="over" aria-label="Start Over"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 1 0 1.8-4.1M2.2 1.6v3.2h3.2"/></svg><span>Start Over</span></button><div id="row" role="group" aria-label="Chords" hidden></div></div>
  <div id="stage">
   <div class="mid"><div class="keyis up" aria-hidden="true"></div><button type="button" id="name"></button><div id="capo"></div><div id="board"></div><div id="clock" role="timer" aria-live="off"></div><div id="say" aria-live="polite"></div><button type="button" id="tap">I played it</button></div>
@@ -365,61 +372,71 @@ html body :is(#step a,.kc i,.ksh,.kk){font-family:var(--body)!important}
   window.dguStudent = { who, get, put, load, store, addr, head, append, flush, lock, NOTES, named, PLAYS, counts, total, partOf, week, bestOf, rounds, plays };
   flush().catch(() => {});
 })();
+/* DIAMONDS: every step is open for PRACTICE; its AUDITION opens once the step before it is passed (CJ Dec 31, 10:36 PM ET: "It should only let me use practice mode. So don't show the tabs locked, show audition mode locked". Before that: CJ Dec 31 2026: "they can only get to the next stage once they hit a certain level on the previous stage ... it's like multiple tests in one"; "Let's make 70 passing, 70%").
+   ONE rule for the dashboard, Steps 1-4 and the rhythm tool (stage 5). Needs save.js (window.dguStudent) before it.
+     await dguStages.load()              reads the signed-in student's scores
+     dguStages.open(5, 'C', 'open')      is the Audition of this stage open in this key, with Open Chords ('open') or Triads ('triad')? Leave out the last or both = in any of them. Rhythm (5) needs all four steps passed on that same path
+     dguStages.unlocked(5)               everything that is open there: [{key: 'C', kind: 'open'}], empty = nothing (then there is no Rhythm tab)
+     dguStages.ask(2, {key, kind, link}) the window that says what opens it; link(step, key, kind) gives the address of a step
+   LIVE since Dec 31 2026 (CJ, 4:34 PM ET: "We'll lock everything"). TO CHANGE THE PASSING SCORE: change PASS below and build the launch copies again; every text reads it from here. */
+(function () {
+  if (window.dguStages) return;
+  const PASS = 70;                                     // CJ: the passing score, the ONLY place it is written
+  const NAMES = ['Pitch', 'Speed', 'Timing', 'Memory', 'Rhythm']; // CJ
+  const RULE = Object.assign({
+    // CJ Dec 31, 3:24 PM ET: "it's all key based. It's not overall totals ... they're in the key of C for open chords ... pass all 4 points ... their rhythm tab should show up ... only going to have open chords in the key of C ... if they went next to triads in the key of C and passed that, then the triad side of the key of C gets unlocked"
+    perKey: true,       // (CJ) each key has its own path; false = passing in one key opens the next step in all keys
+    perKind: true,      // (CJ) Open Chords and Triads each have their own path; false = either one opens both
+    rhythm: false       // true = the score screen after Memory talks about the rhythm tools; only the test page (members see nothing about Rhythm yet)
+  }, window.DGU_STAGES || {});
+  // no student here (the page where members record a tool problem, /diamonds-help, switches save.js off): nothing is locked
+  if (!window.dguStudent) { const no = () => false, yes = () => true, later = async () => {}; window.dguStages = { PASS, NAMES, RULE, load: later, open: yes, passed: no, unlocked: () => [], ask: no, scored: later, LOCK: () => '', css: no, ready: no }; return; }
+  const D = window.dguStudent, KINDS = ['open', 'triad'], kn = k => k === 'triad' ? 'triad' : k ? 'open' : null;
+  let R = null, H = null, id = null; // R = the auditions, null = not known (then nothing is locked: a bad connection never locks anybody out)
+  const use = (rounds, head) => { const w = D.who(); id = w && w.id; H = head || {};
+    R = (rounds || []).filter(x => x && x.mode === 'audition' && x.step >= 1 && x.step <= 4 && isFinite(x.total)).map(x => ({ step: x.step, key: x.key, kind: x.kind === 'triad' ? 'triad' : 'open', part: D.partOf(x), t: x.t || Date.parse(x.at), v: Math.max(0, Math.min(100, Math.round(+x.total))) })); return api; };
+  async function load() { const w = D.who(); if (!w) { R = H = null; return api; }
+    try { await Promise.race([D.flush().catch(() => {}), new Promise(r => setTimeout(r, 4000))]); const h = await D.head(w), l = await D.rounds(w, h); use(l, h); } catch (e) { if (id !== w.id) R = null; } return api; }
+  // the scores of one step on one path; without a key or a kind that means all of them together
+  const of = (n, key, kind) => R.filter(x => x.step === n && (!RULE.perKey || x.key === key) && (!RULE.perKind || x.kind === kind));
+  // The best this student ever had there, so what opened once stays open. Pitch and Speed: the best Audition (Triads: any one shape). Timing and Memory: the number on the dashboard, all play-alongs together, with the best score of each and 0 for the ones not done.
+  function best(n, key, kind) {
+    const l = of(n, key, kn(kind)); if (!l.length) return null; if (n < 3) return Math.max(...l.map(x => x.v));
+    const by = {}; l.forEach(x => { const k = x.key + '|' + x.kind; (by[k] = by[k] || {})[x.part] = Math.max((by[k] || {})[x.part] || 0, x.v); });
+    return Math.max(...Object.entries(by).map(([k, b]) => D.total(k.split('|')[1], b)));
+  }
+  const left = (n, key, kind) => { if (n < 3) return 0; const l = R ? of(n, key, kn(kind)) : []; return D.PLAYS.filter(p => D.counts(kn(kind), p, null) && !l.some(x => x.part === p)).length; };
+  const ok1 = (n, key, kind) => { const b = best(n, key, kind); return b != null && b >= PASS; };
+  const open1 = (n, key, kind) => n === 5 ? [1, 2, 3, 4].every(i => ok1(i, key, kind)) : n <= 1 || (ok1(n - 1, key, kind) && open1(n - 1, key, kind));
+  const any = (f, n, key, kind) => { if (!R) return true; const ks = key ? [key] : Object.keys(D.NOTES), ds = kind ? [kn(kind)] : KINDS; return ks.some(k => ds.some(d => f(n, k, d))); };
+  const open = (n, key, kind) => any(open1, n, key, kind), passed = (n, key, kind) => !!R && any(ok1, n, key, kind);
+  // which step they have to pass now to get closer to stage n
+  const unlocked = n => R ? Object.keys(D.NOTES).flatMap(key => KINDS.filter(k => open1(n, key, k)).map(kind => ({ key, kind }))) : [];
+  const need = (n, key, kind) => { if (n === 5) return [1, 2, 3, 4].find(i => !ok1(i, key, kind)) || 4; for (let i = 1; i < n; i++) if (!(ok1(i, key, kind) && open1(i, key, kind)) && !open1(i + 1, key, kind)) return i; return n - 1; };
+  // without a kind (the dashboard's Total): the path they are furthest on
+  const path = (n, key, kind) => kn(kind) || (key && R && need(n, key, 'triad') > need(n, key, 'open') ? 'triad' : 'open');
+
+  const keyH = k => k ? k[0] + (k[1] === 'b' ? '<span class="acc">\u266d</span>' : '') : '', kindN = k => k === 'triad' ? 'Triads' : 'Open Chords', where = (key, kind) => key ? ` in ${keyH(key)} with ${kindN(kind)}` : '';
+  const said = (n, key, kind) => { const b = R ? best(n, key, kind) : null; return b == null ? '' : ` You\u2019re at ${b}%.`; };
+  const css = () => { if (document.getElementById('dgsl-css')) return; const s = document.createElement('style'); s.id = 'dgsl-css';
+    s.textContent = `.dgsl{width:min(500px,calc(100vw - 32px));max-height:calc(100dvh - 32px);box-sizing:border-box;margin:auto;padding:38px 28px 22px;border:0;border-radius:24px;background:#1f1f1f;color:#f1ebe2;text-align:center;overflow:auto;box-shadow:0 20px 80px rgba(0,0,0,.7)}.dgsl::backdrop{background:rgba(8,8,8,.82)}.dgsl>svg{display:block;width:44px;height:50px;margin:0 auto 18px;color:#18CEFB}.dgsl h2{margin:0;font-size:30px;line-height:1.2;font-weight:700;text-wrap:balance;outline:none}.dgsl p{margin:14px 0 0;font:20px/1.5 var(--body);color:#d8d0c4;text-wrap:balance}.dgsl .r{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:26px}.dgsl .g{display:inline-block;box-sizing:border-box;min-width:210px;padding:14px 30px;border:0;border-radius:999px;background:#18CEFB;color:#001218;font:700 19px/1.2 var(--body);text-decoration:none;cursor:pointer}.dgsl .l{background:none;border:0;padding:10px 16px;min-height:44px;color:#b3a99c;font:17px/1.3 var(--body);cursor:pointer}.dgsl .l:hover{color:#f1ebe2}.dgsl :focus-visible{outline:3px solid #18CEFB;outline-offset:3px}.dgsl h2:focus-visible{outline:none}
+.dgop{margin:14px auto 0;font:19px/1.45 var(--body)!important;color:#d8d0c4;text-align:center;text-wrap:balance}.dgop b{color:#18CEFB;font:inherit;font-weight:700}.dgop a{color:#18CEFB;font-weight:700;white-space:nowrap}.dgop a:hover{color:#f1ebe2}#tog .dgsv{display:inline-block;width:10px;height:12px;margin-left:6px;vertical-align:-1px;opacity:.9}`; document.head.append(s); };
+  const LOCK = c => `<svg${c ? ` class="${c}"` : ''} viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="8" width="12" height="8.5" rx="2"/><path d="M4.8 8V5.2a3.2 3.2 0 0 1 6.4 0V8"/></svg>`;
+  function ask(n, o) { o = o || {}; css(); const key = o.key || null, kind = path(n, key, o.kind), i = key && R ? need(n, key, kind) : (() => { const z = n - 1; for (let j = 1; j < z; j++) if (!open(j + 1, null, o.kind)) return j; return z; })(), N = NAMES[i - 1], old = document.querySelector('.dgsl'); if (old) old.close();
+    const e = document.createElement('dialog'); e.className = 'dgsl'; e.setAttribute('aria-labelledby', 'dgsl-h'); const href = o.link ? o.link(i, key, kind) : '', site = /^https?:/.test(href);
+    // CJ: one short line that says what opens it
+    e.innerHTML = `${LOCK()}<h2 id="dgsl-h" tabindex="-1">${n > 4 ? 'Rhythm Isn\u2019t Open Yet' : NAMES[n - 1] + ' Audition Is Locked'}</h2><p>${i + 1 < n ? 'Auditions open in order. Next' : 'To open it'}, get ${PASS}% in ${N}${where(key, kind)}.${key ? said(i, key, kind) : ''}</p><div class="r">${href ? `<a class="g" href="${href}" target="${site ? '_blank' : '_top'}">Go to ${N}</a>` : ''}<button type="button" class="l" data-x>${n > 4 ? 'Close' : 'Keep Practicing'}</button></div>`;
+    const focus = () => e.querySelector('h2').focus({ preventScroll: true });
+    e.addEventListener('close', () => e.remove()); e.addEventListener('click', v => { v.stopPropagation(); if (v.target === e || v.target.closest('[data-x]')) e.close(); });
+    document.body.append(e); e.showModal(); focus(); }
+  // Steps 1-4: one line on the score screen, right after an Audition was saved: what just opened, or what is still missing
+  async function scored(n, key, kind, link, put) { if (n > 3 && !RULE.rhythm) return void await load(); const was = R ? open(n + 1, key, kind) : true; await load(); if (!R || n > 4) return; const now = open(n + 1, key, kind), p = document.createElement('p'); css(); p.className = 'dgop'; if (was && now) return; const b = best(n, key, kind), l = left(n, key, kind);
+    p.setAttribute('role', 'status'); p.innerHTML = now ? `<b>You passed ${NAMES[n - 1]}!</b> ${n > 3 ? '' : `The ${NAMES[n]} Audition is open.`} <a href="${link(n + 1, key, kind)}" target="_top">${n > 3 ? 'Open your rhythm tools' : 'Go to ' + NAMES[n]}</a>` : `${PASS}% opens ${n > 3 ? NAMES[n] : 'the ' + NAMES[n] + ' Audition'}.` + (n < 3 ? '' : ` ${NAMES[n - 1]} is at ${b}%${l ? `, with ${l === 1 ? 'one play-along' : l + ' play-alongs'} to go` : ''}.`); put(p); return now; }
+  const api = window.dguStages = { PASS, NAMES, RULE, use, load, open, unlocked, passed, best, left, need, path, ask, scored, LOCK, css, ready: () => !!R };
+})();
 
 </script>
-<script>/* DIAMONDS: walkthrough videos (CJ Dec 29 2026: "a row of walkthrough videos just like i have rows of videos on the DGU home page"; "Also add a small Demo button for the Dashboard, and Steps 1-4").
-   The SAME file goes into the dashboard and Steps 1-4. What there is to see comes from ONE list, so a new video needs no change to any page:
-   dojo-audio, branch claude/diamonds-videos, diamonds/videos/list.json: [{"page":"pitch","title":"...","src":"https://...","pic":"https://..."}], in the order of the row.
-   src = .mp4, YouTube or Vimeo. page = the page whose Demo button plays it (dashboard, pitch, speed, timing, memory; also intro, interface, leaderboard for other places); none = only in the row. No src = not shown anywhere.
-   No list, no connection or no video for a page = no row, no button.
-   dguWalk.row(el) puts the row in el (the same row each time, so a video in it survives a redraw); dguWalk.demo(page,el) puts the button in el; dguWalk.busy() = a video is playing. */
-(function(){
-  if(window.dguWalk)return;
-  // in two parts on purpose: launch/make-launch.py freezes whole addresses to one commit, and this list has to stay the newest
-  var LIST=window.DGU_WALK_LIST||'https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/'+'claude'+'/diamonds-videos/diamonds/videos/list.json';
-  var CSS='.wk{margin:44px 0 0}.wk h2{margin:0 0 22px;text-align:center;font-size:32px;line-height:1.25}.wk-r{display:flex;flex-wrap:wrap;justify-content:center;gap:24px}.wk-c{position:relative;flex:0 0 calc((100% - 48px)/3);box-sizing:border-box;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#0e1010}.wk-r .wk-c:after{content:"";position:absolute;inset:0;width:auto;height:auto;border:1px solid #333;border-radius:12px;pointer-events:none}'
-  +'.wk-c>*{position:absolute;inset:0;display:block;width:100%;height:100%;border:0;padding:0;margin:0;background:none;color:#fff;border-radius:0}.wk-c video,.wk-p video{background:#000}.wk-c button{cursor:pointer;overflow:hidden;border-radius:12px}.wk-c img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}.wk-c button:hover img{transform:scale(1.05)}.wk-c button:focus-visible{outline:3px solid #18CEFB;outline-offset:-3px}'
-  +'.wk-c i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(24,206,251,.95);box-shadow:0 6px 30px rgba(24,206,251,.45)}.wk-c i:before{content:"";position:absolute;left:21px;top:16px;border-left:15px solid #04222c;border-top:10px solid transparent;border-bottom:10px solid transparent}'
-  +'.wk-c b{position:absolute;left:0;right:0;bottom:14px;padding:0 16px;font-size:24px;line-height:1.2;text-align:center}'
-  +'@media(max-width:767px){.wk{margin-top:36px}.wk h2{font-size:27px;margin-bottom:16px}.wk-r{flex-wrap:nowrap;justify-content:flex-start;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:none}.wk-r::-webkit-scrollbar{display:none}.wk-c{flex-basis:84%;scroll-snap-align:start}.wk-c:only-child{flex-basis:100%}}'
-  +'.wk-d{flex:none;display:inline-flex;align-items:center;gap:8px;box-sizing:border-box;min-height:44px;padding:0 16px;border:0;border-radius:999px;background:#2c2c2c;color:#f1ebe2;font:600 16px/1 avenir-next-lt-pro,"Avenir Next",Avenir,"Nunito Sans",sans-serif!important;letter-spacing:0;cursor:pointer;white-space:nowrap}.wk-d:hover{background:#3a3a3a}.wk-d:focus-visible{outline:3px solid #18CEFB;outline-offset:2px}.wk-d svg{width:10px;height:12px;fill:#18CEFB}'
-  // on Steps 1-4: top right beside the step names; where there is no room for that, bottom right
-  +'.wk-fix{position:fixed;z-index:4;right:28px;top:12px}@media(max-width:1199px){.wk-fix{top:auto;right:16px;bottom:16px}}body:has(#tool:not([hidden])) .wk-fix{display:none}'
-  +'.wk-p{box-sizing:border-box;width:min(1120px,calc(100vw - 32px),calc((100dvh - 120px)*16/9));max-width:none;max-height:none;padding:0;border:0;background:none;color:#f1ebe2;overflow:visible}.wk-p::backdrop{background:rgba(8,8,8,.88)}.wk-p .wk-c{width:100%;box-shadow:0 20px 80px rgba(0,0,0,.8)}.wk-x{display:grid;place-items:center;width:44px;height:44px;margin:0 0 8px auto;padding:0;border:0;border-radius:50%;background:#2c2c2c;color:#f1ebe2;cursor:pointer}.wk-x:hover{background:#3a3a3a}.wk-x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}'
-  +'@media(prefers-reduced-motion:reduce){.wk-c img{transition:none}.wk-c button:hover img{transform:none}}';
-  var all=[],row=null,box=null,here=null;
-  function mk(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h)e.innerHTML=h;return e}
-  function safe(u){return typeof u==='string'&&(/^https:\/\//.test(u)||window.DGU_WALK_LIST&&/^[\w./-]+$/.test(u))?u:''}
-  function yt(u){var m=/^https:\/\/(?:www\.|m\.)?(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|live\/|shorts\/)|youtu\.be\/)([\w-]{11})/.exec(u);return m&&m[1]}
-  function player(v){var y=yt(v.src),m=/^https:\/\/(?:www\.|player\.)?vimeo\.com\/(?:video\/)?(\d+)(?:\/(\w+)|\?(?:.*&)?h=(\w+))?/.exec(v.src),e;
-    if(y||m){e=mk('iframe');e.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';e.allowFullscreen=true;e.referrerPolicy='strict-origin-when-cross-origin';e.src=y?'https://www.youtube-nocookie.com/embed/'+y+'?autoplay=1&rel=0&playsinline=1':'https://player.vimeo.com/video/'+m[1]+'?autoplay=1'+(m[2]||m[3]?'&h='+(m[2]||m[3]):'')}
-    else{e=mk('video');e.controls=e.autoplay=e.playsInline=true;e.preload='auto';if(v.pic)e.poster=v.pic;var alt=v.alt;e.onerror=function(){if(alt){e.src=alt;alt='';e.play().catch(function(){})}};e.src=v.src}
-    e.setAttribute('aria-label',v.title);return e}
-  function stop(){if(!row)return;row.querySelectorAll('.wk-c').forEach(function(c){if(c._b){var m=c.querySelector('video');if(m)m.pause();c.replaceChildren(c._b);c._b=null}})} // one at a time
-  function card(v){var c=mk('div','wk-c'),b=mk('button'),y=yt(v.src),p=v.pic||(y?'https://i.ytimg.com/vi/'+y+'/maxresdefault.jpg':'');b.type='button';b.setAttribute('aria-label','Watch '+v.title);
-    if(p){var g=mk('img');g.alt='';g.loading='lazy';g.src=p;g.onerror=function(){g.remove();name()};b.append(g)}else name();
-    function name(){var t=mk('b');t.textContent=v.title;b.append(t)}
-    b.append(mk('i'));b.onclick=function(e){e.stopPropagation();stop();c._b=b;var m=player(v);c.replaceChildren(m);m.focus()};c.append(b);return c}
-  function open(v){stop();var d=mk('dialog','wk-p'),x=mk('button','wk-x','<svg viewBox="0 0 18 18" aria-hidden="true"><path d="m3 3 12 12M15 3 3 15"/></svg>'),c=mk('div','wk-c'),m=player(v),from=document.activeElement;d.setAttribute('aria-label',v.title);x.type='button';x.setAttribute('aria-label','Close');
-    c.append(m);d.append(x,c);document.body.append(d);box=d;x.onclick=function(e){e.stopPropagation();d.close()};d.onclick=function(e){if(e.target===d)d.close()};
-    // Space and the arrows belong to the video, not to the tool behind it
-    d.addEventListener('keydown',function(e){e.stopPropagation()});d.onclose=function(){box=null;if(m.pause)m.pause();d.remove();if(from&&from.isConnected)from.focus({preventScroll:true})};d.showModal();m.focus()}
-  function paintRow(el){if(!el||!all.length){if(el)el.replaceChildren();return}
-    if(!row){row=mk('section','wk');row.setAttribute('aria-label','Walkthrough videos');var h=mk('h2');h.textContent='Walkthroughs';var r=mk('div','wk-r');all.forEach(function(v){r.append(card(v))});row.append(h,r)}
-    if(row.parentElement===el)return;if(row.querySelector('iframe'))stop(); // a moved YouTube player would start over
-    var m=row.querySelector('video'),on=m&&!m.paused&&!m.ended;el.replaceChildren(row);if(on)m.play().catch(function(){})}
-  function paintDemo(page,el){if(!el)return;var v=all.find(function(x){return x.page===page});if(!v){el.replaceChildren();return}if(el.querySelector('.wk-d'))return;
-    var b=mk('button','wk-d','<svg viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1.2v11.6a.8.8 0 0 0 1.2.7l9.3-5.8a.8.8 0 0 0 0-1.4L2.2.5A.8.8 0 0 0 1 1.2z"/></svg>');b.type='button';b.append('Demo');b.setAttribute('aria-haspopup','dialog');b.onclick=function(e){e.stopPropagation();open(v)};el.replaceChildren(b)}
-  var todo={};
-  function draw(){if(todo.row)paintRow(todo.row);if(todo.demo)paintDemo(todo.demo[0],todo.demo[1])}
-  window.dguWalk={row:function(el){todo.row=el;paintRow(el)},demo:function(p,el){if(!el){el=here||(here=document.body.appendChild(mk('div','wk-fix')))}todo.demo=[p,el];paintDemo(p,el)},
-    busy:function(){if(box)return true;if(!row||!row.isConnected)return false;var m=row.querySelector('video');return m?!m.paused&&!m.ended:!!row.querySelector('iframe')},stop:stop,
-    // Dec 30: list() = every video there is; play(page) opens that page's video in the pop-up (false = there is none yet); window gets the event 'dguwalk' once the list is in
-    list:function(){return all.slice()},play:function(p){var v=all.find(function(x){return x.page===p});if(v)open(v);return !!v}};
-  var s=mk('style');s.textContent=CSS;document.head.append(s);
-  fetch(LIST).then(function(r){return r.ok?r.json():[]}).then(function(l){all=(Array.isArray(l)?l:[]).filter(function(v){return v&&v.title&&safe(v.src)}).map(function(v){return {page:v.page||'',title:String(v.title),src:safe(v.src),alt:safe(v.alt),pic:safe(v.pic)}});draw();window.dispatchEvent(new Event('dguwalk'))}).catch(function(){});
-})();
-</script><script>dguWalk.demo('speed')</script><style id="onebg">
+<style id="onebg">
 /* the chords of a score on ONE background (CJ Dec 30, 6:41 + 6:59 PM): numbers a quiet gray, background only as tall as the chords, Lowest + Highest as small cards over its bottom edge. Take this block out to get the separate boxes back */
 #fin .line{background:#1f1f1f;border-radius:22px}#fin .line li{background:none;border-radius:16px;position:relative}#fin .line li.now{background:#333}#fin .line .mk{box-shadow:none}#fin .line .no{color:#8d857a}
 #fin .line .tag{background:#333;border-radius:10px;padding:5px 14px 6px;line-height:1.15!important;box-shadow:0 6px 18px rgba(0,0,0,.55);white-space:nowrap}
@@ -473,7 +490,59 @@ window.dguTips = (() => {
   return { L, open, link, line, pitch, speed, timing, memory };
 })();
 </script>
-<script>
+<script>/* DIAMONDS: walkthrough videos (CJ Dec 29 2026: "a row of walkthrough videos just like i have rows of videos on the DGU home page"; "Also add a small Demo button for the Dashboard, and Steps 1-4").
+   The SAME file goes into the dashboard and Steps 1-4. What there is to see comes from ONE list, so a new video needs no change to any page:
+   dojo-audio, branch claude/diamonds-videos, diamonds/videos/list.json: [{"page":"pitch","title":"...","src":"https://...","pic":"https://..."}], in the order of the row.
+   src = .mp4, YouTube or Vimeo. page = the page whose Demo button plays it (dashboard, pitch, speed, timing, memory; also intro, interface, leaderboard for other places); none = only in the row. No src = not shown anywhere.
+   No list, no connection or no video for a page = no row, no button.
+   dguWalk.row(el) puts the row in el (the same row each time, so a video in it survives a redraw); dguWalk.demo(page,el) puts the button in el; dguWalk.busy() = a video is playing. */
+(function(){
+  if(window.dguWalk)return;
+  // in two parts on purpose: launch/make-launch.py freezes whole addresses to one commit, and this list has to stay the newest
+  var LIST=window.DGU_WALK_LIST||'https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/'+'claude'+'/diamonds-videos/diamonds/videos/list.json';
+  var CSS='.wk{margin:44px 0 0}.wk h2{margin:0 0 22px;text-align:center;font-size:32px;line-height:1.25}.wk-r{display:flex;flex-wrap:wrap;justify-content:center;gap:24px}.wk-c{position:relative;flex:0 0 calc((100% - 48px)/3);box-sizing:border-box;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#0e1010}.wk-r .wk-c:after{content:"";position:absolute;inset:0;width:auto;height:auto;border:1px solid #333;border-radius:12px;pointer-events:none}'
+  +'.wk-c>*{position:absolute;inset:0;display:block;width:100%;height:100%;border:0;padding:0;margin:0;background:none;color:#fff;border-radius:0}.wk-c video,.wk-p video{background:#000}.wk-c button{cursor:pointer;overflow:hidden;border-radius:12px}.wk-c img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}.wk-c button:hover img{transform:scale(1.05)}.wk-c button:focus-visible{outline:3px solid #18CEFB;outline-offset:-3px}'
+  +'.wk-c i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(24,206,251,.95);box-shadow:0 6px 30px rgba(24,206,251,.45)}.wk-c i:before{content:"";position:absolute;left:21px;top:16px;border-left:15px solid #04222c;border-top:10px solid transparent;border-bottom:10px solid transparent}'
+  +'.wk-c b{position:absolute;left:0;right:0;bottom:14px;padding:0 16px;font-size:24px;line-height:1.2;text-align:center}'
+  +'@media(max-width:767px){.wk{margin-top:36px}.wk h2{font-size:27px;margin-bottom:16px}.wk-r{flex-wrap:nowrap;justify-content:flex-start;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:none}.wk-r::-webkit-scrollbar{display:none}.wk-c{flex-basis:84%;scroll-snap-align:start}.wk-c:only-child{flex-basis:100%}}'
+  +'.wk-d{flex:none;display:inline-flex;align-items:center;gap:8px;box-sizing:border-box;min-height:44px;padding:0 16px;border:0;border-radius:999px;background:#2c2c2c;color:#f1ebe2;font:600 16px/1 avenir-next-lt-pro,"Avenir Next",Avenir,"Nunito Sans",sans-serif!important;letter-spacing:0;cursor:pointer;white-space:nowrap}.wk-d:hover{background:#3a3a3a}.wk-d:focus-visible{outline:3px solid #18CEFB;outline-offset:2px}.wk-d svg{width:10px;height:12px;fill:#18CEFB}'
+  // on Steps 1-4: top right beside the step names; where there is no room for that, bottom right
+  +'.wk-fix{position:fixed;z-index:4;right:28px;top:12px}@media(max-width:1199px){.wk-fix{top:auto;right:16px;bottom:16px}}body:has(#tool:not([hidden])) .wk-fix{display:none}'
+  +'.wk-p{box-sizing:border-box;width:min(1120px,calc(100vw - 32px),calc((100dvh - 120px)*16/9));max-width:none;max-height:none;padding:0;border:0;background:none;color:#f1ebe2;overflow:visible}.wk-p::backdrop{background:rgba(8,8,8,.88)}.wk-p .wk-c{width:100%;box-shadow:0 20px 80px rgba(0,0,0,.8)}.wk-x{display:grid;place-items:center;width:44px;height:44px;margin:0 0 8px auto;padding:0;border:0;border-radius:50%;background:#2c2c2c;color:#f1ebe2;cursor:pointer}.wk-x:hover{background:#3a3a3a}.wk-x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}'
+  +'@media(prefers-reduced-motion:reduce){.wk-c img{transition:none}.wk-c button:hover img{transform:none}}';
+  var all=[],row=null,box=null,here=null;
+  function mk(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h)e.innerHTML=h;return e}
+  function safe(u){return typeof u==='string'&&(/^https:\/\//.test(u)||window.DGU_WALK_LIST&&/^[\w./-]+$/.test(u))?u:''}
+  function yt(u){var m=/^https:\/\/(?:www\.|m\.)?(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|live\/|shorts\/)|youtu\.be\/)([\w-]{11})/.exec(u);return m&&m[1]}
+  function player(v){var y=yt(v.src),m=/^https:\/\/(?:www\.|player\.)?vimeo\.com\/(?:video\/)?(\d+)(?:\/(\w+)|\?(?:.*&)?h=(\w+))?/.exec(v.src),e;
+    if(y||m){e=mk('iframe');e.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';e.allowFullscreen=true;e.referrerPolicy='strict-origin-when-cross-origin';e.src=y?'https://www.youtube-nocookie.com/embed/'+y+'?autoplay=1&rel=0&playsinline=1':'https://player.vimeo.com/video/'+m[1]+'?autoplay=1'+(m[2]||m[3]?'&h='+(m[2]||m[3]):'')}
+    else{e=mk('video');e.controls=e.autoplay=e.playsInline=true;e.preload='auto';if(v.pic)e.poster=v.pic;var alt=v.alt;e.onerror=function(){if(alt){e.src=alt;alt='';e.play().catch(function(){})}};e.src=v.src}
+    e.setAttribute('aria-label',v.title);return e}
+  function stop(){if(!row)return;row.querySelectorAll('.wk-c').forEach(function(c){if(c._b){var m=c.querySelector('video');if(m)m.pause();c.replaceChildren(c._b);c._b=null}})} // one at a time
+  function card(v){var c=mk('div','wk-c'),b=mk('button'),y=yt(v.src),p=v.pic||(y?'https://i.ytimg.com/vi/'+y+'/maxresdefault.jpg':'');b.type='button';b.setAttribute('aria-label','Watch '+v.title);
+    if(p){var g=mk('img');g.alt='';g.loading='lazy';g.src=p;g.onerror=function(){g.remove();name()};b.append(g)}else name();
+    function name(){var t=mk('b');t.textContent=v.title;b.append(t)}
+    b.append(mk('i'));b.onclick=function(e){e.stopPropagation();stop();c._b=b;var m=player(v);c.replaceChildren(m);m.focus()};c.append(b);return c}
+  function open(v){stop();var d=mk('dialog','wk-p'),x=mk('button','wk-x','<svg viewBox="0 0 18 18" aria-hidden="true"><path d="m3 3 12 12M15 3 3 15"/></svg>'),c=mk('div','wk-c'),m=player(v),from=document.activeElement;d.setAttribute('aria-label',v.title);x.type='button';x.setAttribute('aria-label','Close');
+    c.append(m);d.append(x,c);document.body.append(d);box=d;x.onclick=function(e){e.stopPropagation();d.close()};d.onclick=function(e){if(e.target===d)d.close()};
+    // Space and the arrows belong to the video, not to the tool behind it
+    d.addEventListener('keydown',function(e){e.stopPropagation()});d.onclose=function(){box=null;if(m.pause)m.pause();d.remove();if(from&&from.isConnected)from.focus({preventScroll:true})};d.showModal();m.focus()}
+  function paintRow(el){if(!el||!all.length){if(el)el.replaceChildren();return}
+    if(!row){row=mk('section','wk');row.setAttribute('aria-label','Walkthrough videos');var h=mk('h2');h.textContent='Walkthroughs';var r=mk('div','wk-r');all.forEach(function(v){r.append(card(v))});row.append(h,r)}
+    if(row.parentElement===el)return;if(row.querySelector('iframe'))stop(); // a moved YouTube player would start over
+    var m=row.querySelector('video'),on=m&&!m.paused&&!m.ended;el.replaceChildren(row);if(on)m.play().catch(function(){})}
+  function paintDemo(page,el){if(!el)return;var v=all.find(function(x){return x.page===page});if(!v){el.replaceChildren();return}if(el.querySelector('.wk-d'))return;
+    var b=mk('button','wk-d','<svg viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1.2v11.6a.8.8 0 0 0 1.2.7l9.3-5.8a.8.8 0 0 0 0-1.4L2.2.5A.8.8 0 0 0 1 1.2z"/></svg>');b.type='button';b.append('Demo');b.setAttribute('aria-haspopup','dialog');b.onclick=function(e){e.stopPropagation();open(v)};el.replaceChildren(b)}
+  var todo={};
+  function draw(){if(todo.row)paintRow(todo.row);if(todo.demo)paintDemo(todo.demo[0],todo.demo[1])}
+  window.dguWalk={row:function(el){todo.row=el;paintRow(el)},demo:function(p,el){if(!el){el=here||(here=document.body.appendChild(mk('div','wk-fix')))}todo.demo=[p,el];paintDemo(p,el)},
+    busy:function(){if(box)return true;if(!row||!row.isConnected)return false;var m=row.querySelector('video');return m?!m.paused&&!m.ended:!!row.querySelector('iframe')},stop:stop,
+    // Dec 30: list() = every video there is; play(page) opens that page's video in the pop-up (false = there is none yet); window gets the event 'dguwalk' once the list is in
+    list:function(){return all.slice()},play:function(p){var v=all.find(function(x){return x.page===p});if(v)open(v);return !!v}};
+  var s=mk('style');s.textContent=CSS;document.head.append(s);
+  fetch(LIST).then(function(r){return r.ok?r.json():[]}).then(function(l){all=(Array.isArray(l)?l:[]).filter(function(v){return v&&v.title&&safe(v.src)}).map(function(v){return {page:v.page||'',title:String(v.title),src:safe(v.src),alt:safe(v.alt),pic:safe(v.pic)}});draw();window.dispatchEvent(new Event('dguwalk'))}).catch(function(){});
+})();
+</script><script>dguWalk.demo('speed')</script><script>
 (() => {
 const $ = id => document.getElementById(id);
 const placeStatus = () => {};
@@ -1200,7 +1269,15 @@ const FREE = (() => { let l = KIT ? [KIT.key] : null; if (!l) try { l = window.D
 if (locked(P.key)) { P.key = FREE[0]; P.i = 0; P.picks = []; seen = false; } // another key remembered on this device
 if (KIT && !KIT.kinds.includes(P.sec === 'triad' ? 'triad' : 'open')) { P.sec = KIT.kinds[0] === 'triad' ? 'triad' : 'anchor'; P.i = 0; P.picks = []; }
 const LOCK = '<svg class="lock" viewBox="0 0 16 18" width="13" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="8" width="12" height="8.5" rx="2"/><path d="M4.8 8V5.2a3.2 3.2 0 0 1 6.4 0V8"/></svg>';
+// every step is open for Practice; its Audition opens once the step before it is passed: stages.js holds the rule (CJ Dec 31 2026)
+const STG = window.dguStages, kd = sec => sec === 'triad' ? 'triad' : 'open', audShut = (k = P.key, sec = P.sec) => !nomicNow /* no interface = no scores, so their play-along is practice and never locked */ && !STG.open(STEP, KEYS[k], kd(sec));
+const stepLink = (i, k, d) => { let u = null; try { u = window.parent.DGU_STEPS; } catch (e) {} return (SITE ? '' : 'https://www.dontgiveup.pro') + (i > 4 ? '/starter-kit-test' : (u && u[i]) || PAGES[i - 1][1]) + (k && i < 5 ? '&dgu-key=' + k + '&dgu-kind=' + d : ''); };
+// the padlock on the Audition side of the switch
+function audLock() { STG.css(); const b = $('tog').querySelector('[data-m=record]'), x = audShut(), o = b.querySelector('.dgsv'); b.toggleAttribute('data-sl', x); if (x) b.setAttribute('aria-label', 'Audition, locked'); else b.removeAttribute('aria-label'); if (x && !o) b.insertAdjacentHTML('beforeend', STG.LOCK('dgsv')); if (!x && o) o.remove(); }
+const audAsk = (k = P.key, sec = P.sec) => STG.ask(STEP, { key: KEYS[k], kind: kd(sec), link: stepLink });
 // the four steps, across the top
+/* CJ Dec 31 2026, 10:32 PM ET: "In the settings, don't ask practice or [audition] in the settings. They can do that once they're in the tool": every start from the questions opens in Practice; true asks again */
+const ASKMODE = false;
 const STEP = 2, PAGES = [['PITCH', '/starter-kit-test?s=1'], ['SPEED', '/starter-kit-test?s=2'], ['TIMING', '/starter-kit-test?s=3'], ['MEMORY', '/starter-kit-test?s=4']]; // CJ Dec 26: Step 4 is Memory now (was Tone);
 { let u = null; try { u = window.parent.DGU_STEPS; } catch (e) {} // the page may name other addresses
   $('step').innerHTML = PAGES.map(([n, p], i) => i + 1 === STEP ? `<a aria-current="page">Step ${i + 1} <b>${n}</b></a>` : `<a href="${SITE ? '' : 'https://www.dontgiveup.pro'}${(u && u[i + 1]) || p}" target="${SITE ? '_top' : '_blank'}" rel="noopener">Step ${i + 1} <small>${n}</small></a>`).join('');
@@ -1239,6 +1316,19 @@ let ac = null, stream = null, proc = null, src = null, devs = [], micMsg = '';
 const clean = t => t.replace(/^Default - /, '').replace(/\s*\([0-9a-f]{4}:[0-9a-f]{4}\)\s*$/i, '');
 const isMic = t => /built-?in|realtek|macbook|imac|internal|webcam|camera|microphone array|iphone|airpods|headset/i.test(t);
 async function findDevs() { try { devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput' && d.label && d.deviceId && d.deviceId !== 'default' && d.deviceId !== 'communications'); } catch (e) { devs = []; } }
+/* What the guitar sounds like, 2048 samples at a time. The old listener (ScriptProcessor) loses sound whenever the page is busy; an audio worklet loses nothing, the blocks only come a little late.
+   late = how many ms late this block came, so a strum's time stays right. No worklet in this browser: the old way. (Jan 1 2027) */
+let late = 0;
+const EARW = "registerProcessor('dgu-ear',class extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(2048);this.n=0}process(i){const c=i[0]&&i[0][0];if(!c)return true;this.b.set(c,this.n);this.n+=c.length;if(this.n>=2048){this.port.postMessage([currentTime+c.length/sampleRate,this.b],[this.b.buffer]);this.b=new Float32Array(2048);this.n=0}return true}})";
+function ear(c, from, fn) {
+  const o = { n: null, off: false, onaudioprocess: fn, disconnect() { o.off = true; if (o.n) o.n.disconnect(); } }, mute = c.createGain(); mute.gain.value = 0; mute.connect(c.destination);
+  const old = () => { const n = o.n = c.createScriptProcessor(2048, 1, 1); from.connect(n); n.connect(mute); n.onaudioprocess = e => { late = 0; if (o.onaudioprocess) o.onaudioprocess(new Float32Array(e.inputBuffer.getChannelData(0))); }; };
+  if (!c.audioWorklet || typeof AudioWorkletNode === 'undefined') { old(); return o; }
+  if (!c.dguEar) c.dguEar = c.audioWorklet.addModule(URL.createObjectURL(new Blob([EARW], { type: 'application/javascript' })));
+  c.dguEar.then(() => { if (o.off) return; const n = new AudioWorkletNode(c, 'dgu-ear', { channelCount: 1, channelCountMode: 'explicit' }); let base = null; from.connect(n); n.connect(mute); o.n = n;
+    n.port.onmessage = e => { const gap = performance.now() - e.data[0] * 1000; base = base == null ? gap : Math.min(base + .01, gap); late = gap - base; if (o.onaudioprocess && !o.off) o.onaudioprocess(e.data[1]); }; }).catch(() => { if (!o.off && !o.n) old(); });
+  return o;
+}
 function closeMic() { if (proc) { proc.onaudioprocess = null; try { proc.disconnect(); src.disconnect(); } catch (e) {} } if (stream) stream.getTracks().forEach(t => t.stop()); stream = proc = src = null; H.on = false; }
 async function openMic(id) {
   closeMic(); micMsg = '';
@@ -1249,8 +1339,7 @@ async function openMic(id) {
     stream = s; await findDevs(); const got = s.getAudioTracks()[0]; mic = (got.getSettings && got.getSettings().deviceId) || id || ''; nomic = false;
     const d = devs.find(d => clean(d.label) === clean(got.label)); if (d) mic = d.deviceId;
   } catch (e) { stream = null; micMsg = e && e.name === 'NotFoundError' ? 'No input was found. Plug your guitar in, then try again.' : 'Your browser is not letting this page listen. Allow the microphone, then try again.'; return false; }
-  src = ac.createMediaStreamSource(stream); proc = ac.createScriptProcessor(2048, 1, 1); const mute = ac.createGain(); mute.gain.value = 0;
-  src.connect(proc); proc.connect(mute); mute.connect(ac.destination); proc.onaudioprocess = e => block(new Float32Array(e.inputBuffer.getChannelData(0)));
+  src = ac.createMediaStreamSource(stream); proc = ear(ac, src, block);
   H.cal = 0; H.prev = []; return true;
 }
 const devName = () => { const d = devs.find(d => d.deviceId === mic); return d ? clean(d.label) : 'Default input'; };
@@ -1296,6 +1385,7 @@ const plainName = i => { const c = listFor(P.sec)[i]; return (c.pair || [c.name]
 const FREELY = 'No scores are sent.'; // last line of the Practice intro; the same words in all four steps
 function keep(o) {
   if (P.mode !== 'record') return;
+  if (!nomicNow && window.dguStudent && window.dguStudent.who()) setTimeout(() => STG.scored(STEP, plain(KEYS[P.key]), kd(P.sec), stepLink, p => { const d = $('fin').querySelector('.dash'); d ? d.before(p) : $('fin').append(p); }).then(audLock), 0);
   try { if (!nomicNow && window.dguSave && window.dguSave({ step: STEP, mode: 'audition', kind: P.sec === 'triad' ? 'triad' : 'open', key: plain(KEYS[P.key]), shape: P.sec === 'triad' ? INVS_W[P.inv][0] : null, sec: null, ...o }))
     $('fin').insertAdjacentHTML('beforeend', '<a class="dash" href="/starter-kit-test" target="_top"><svg viewBox="0 0 20 14" width="16" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7H2M7.5 1.5 2 7l5.5 5.5"/></svg>Dashboard</a>'); } catch (e) {} // CJ Dec 30: "Remove the diamond icon on the little dashboard button on the bottom"
 }
@@ -1342,7 +1432,7 @@ const STEPS = [
   { id: 'inv', q: 'Which shape?', when: () => false, opts: () => [] }, // never asked anymore; the Daily Audition's build (mkdaily.py) looks this entry up by its id
   { id: 'mic', q: 'Where is your guitar plugged in?', cls: 'big', when: () => !stream && !nomicNow, opts: () => micOpts(46) },
   // CJ Dec 26: Practice or Audition is chosen before the chords. Practice = pick the chords to work on, Audition = the whole key
-  { id: 'mode', q: 'Practice or Audition?', cls: 'big', when: () => !nomicNow, opts: () => [['practice', 'Practice', 'Work on your chords', PIC2.practice], ['record', 'Audition', tri() ? 'Every chord 3 times, scored' : 'Every chord twice, scored', PIC2.record]] },
+  { id: 'mode', q: 'Practice or Audition?', cls: 'big', when: () => ASKMODE && !nomicNow, opts: () => [['practice', 'Practice', 'Work on your chords', PIC2.practice], ['record', 'Audition', tri() ? 'Every chord 3 times, scored' : 'Every chord twice, scored', PIC2.record]] },
   { id: 'min', q: 'How long do you want to practice?', cls: 'mins', when: () => nomicNow ? STEP === 2 : A.mode !== 'record', opts: () => MINS.map(m => [m, minTxt(m), '', PIE(m)]) }
 ];
 const PIC2 = { practice: `<svg viewBox="0 0 48 40" width="58" fill="none" stroke="#18CEFB" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M37 20a13 13 0 1 1-4-9.4M37 5v7h-7"/></svg>`,
@@ -1362,7 +1452,7 @@ const live = () => STEPS.filter(s => !s.when || s.when()), val = v => typeof v =
 const KEYBTN = ONEK ? '' : `<button type="button" class="nxs ck">${KIT ? 'Change chords' : 'Change key'}</button>`;
 function changeKey() { ask(KQ); swap = A.done = true; }
 function ask(id) {
-  swap = false; stop(); which = false; $('pop').hidden = true; Object.assign(A, { done: false, sec: P.sec, key: P.key, i: P.i, min: mins, mode: P.mode, picks: id === 'sec' ? [] : P.picks.slice() });
+  swap = false; stop(); which = false; $('pop').hidden = true; Object.assign(A, { done: false, sec: P.sec, key: P.key, i: P.i, min: mins, mode: ASKMODE || id !== 'sec' ? P.mode : 'practice', picks: id === 'sec' ? [] : P.picks.slice() });
   at = Math.max(0, live().findIndex(s => s.id === id)); $('tool').hidden = true; $('qs').hidden = false; draw();
 }
 /* CJ Dec 27: "put a very small 1 through 7 key numbers, and then show with every chord, so if it's the 1 and 6 minor, highlight those key areas so there's a visual of where in the key these chords are placed",
@@ -1434,10 +1524,11 @@ $('qs').addEventListener('click', async e => {
   if (e.target.closest('.go')) { if (live()[at].id !== 'min') A.i = A.picks[0]; at++; return at < live().length ? draw() : finish(); }
   const b = e.target.closest('.qo'); if (!b) return; const s = live()[at], v = b.dataset.v;
   if (s.id === 'key' && locked(v)) { window.open((SITE ? '' : 'https://www.dontgiveup.pro') + '/diamonds', SITE ? '_top' : '_blank'); return; }
+  if (s.id === 'mode' && v === 'record' && audShut(A.key, A.sec)) return audAsk(A.key, A.sec);
   if (s.id === 'mic') { busy = true; await pickMic(v); busy = false; keepInput(); return (stream || nomicNow) && (A.done || at >= live().length) ? finish() : draw(); }
   if (s.id === 'fx') { fxOff = true; try { sessionStorage.setItem('dgu-fx', 'off'); } catch (e) {} return finish(); }
   if (s.id === 'i') { A.picks = [0, 1, 2, 3, 4, 5, 6, 7].filter(i => A.picks.includes(i) !== (i === +v)); return picked(); } // several chords, kept in key order
-  const n = /^\d+$/.test(v) ? +v : v; if (n !== A[s.id] && s.id !== 'min') { A.i = 0; if (s.id === 'sec' || s.id === 'key') A.picks = []; } A[s.id] = n; if (s.id === 'key') share(A.key, A.sec); at++; if (s.id === 'sec' && goKey != null) { A.key = goKey; goKey = null; share(A.key, A.sec); at++; } at < live().length && !swap ? draw() : finish();
+  const n = /^\d+$/.test(v) ? +v : v; if (n !== A[s.id] && s.id !== 'min') { A.i = 0; if (s.id === 'sec' || s.id === 'key') A.picks = []; } A[s.id] = n; if (s.id === 'sec' && !ASKMODE) A.mode = 'practice'; if (s.id === 'key') share(A.key, A.sec); at++; if (s.id === 'sec' && goKey != null) { A.key = goKey; goKey = null; share(A.key, A.sec); at++; } at < live().length && !swap ? draw() : finish();
 });
 async function granted() { try { return (await navigator.permissions.query({ name: 'microphone' })).state === 'granted'; } catch (e) { return false; } }
 async function pickMic(v) {
@@ -1511,7 +1602,7 @@ function tooSoft() { // true: let it go by
     if (H.one || STEP === 2) say(m); else askStrum(m); }
   return true;
 }
-function begin(d, low) { H.base = low; H.br = H.rms <= low * 1.8; H.top = H.rms; H.was = added(H.top); H.gave = H.faint = false; H.at = performance.now() - 1000 * d.length / ac.sampleRate; H.old = H.one ? H.past.slice(0, -1) : null; H.rec = H.pre.concat([d]); H.len = H.rec.reduce((a, b) => a + b.length, 0); H.sure = false; H.n = 0; H.hum = []; H.peak = 0; H.last = d; }
+function begin(d, low) { H.base = low; H.br = H.rms <= low * 1.8; H.top = H.rms; H.was = added(H.top); H.gave = H.faint = false; H.at = performance.now() - (typeof late === 'number' ? late : 0) - 1000 * d.length / ac.sampleRate; H.old = H.one ? H.past.slice(0, -1) : null; H.rec = H.pre.concat([d]); H.len = H.rec.reduce((a, b) => a + b.length, 0); H.sure = false; H.n = 0; H.hum = []; H.peak = 0; H.last = d; }
 /* CJ Dec 25: nothing on the chord moves until it really is a strum. A tap dies away at once, noise has no pitch, hum repeats exactly at 60 or 50 times a second.
    Takes about a tenth of a second. What isn't a strum is not counted or scored either. */
 function sureStrum(d, rms, sr) {
@@ -1722,7 +1813,7 @@ function stop() { loud = 0; H.on = false; H.rec = null; H.cb = null; H.max = HEA
 function watch(t, c) { $('clock').innerHTML = secs(t) + '<small>sec</small>'; $('clock').style.color = c || ''; }
 function chrome() {
   spellKey(P.key); keyLine();
-  document.querySelectorAll('#tog [data-m]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === P.mode))); $('tog').hidden = nomicNow;
+  document.querySelectorAll('#tog [data-m]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === P.mode))); $('tog').hidden = nomicNow; audLock();
   $('ico').innerHTML = PIC.box(28) + `<span class="tip">${esc(nomicNow ? 'No interface' : devName())}</span>`; $('ico').classList.toggle('off', nomicNow);
 }
 const shuffled = l => { const a = [...l]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -1735,6 +1826,7 @@ function deal() { // every chord once in a random order, then again; never the s
 const TIMES = () => P.sec === 'triad' ? 3 : 2;
 function mixed() { const l = listFor(P.sec).flatMap((c, i) => [i, i, i]); let a; do a = shuffled(l); while (a.some((x, k) => x === a[k - 1])); return a; }
 function start() {
+  if (P.mode === 'record' && audShut()) { P.mode = 'practice'; if (typeof home === 'number') P.i = home; }
   stop(); chrome(); $('fin').hidden = true; $('stage').hidden = false; $('board').innerHTML = ''; $('name').innerHTML = P.sec === 'triad' ? '<span class="two"><i>&nbsp;</i>&nbsp;</span>' : '&nbsp;'; $('capo').hidden = true; $('left').hidden = true; $('tap').hidden = true; watch(0, '#5d554b'); glow('var(--brand)'); say('');
   const rec = P.mode === 'record', how = nomicNow ? 'Tap or press Space as you strum.' : 'Strum it as fast as you can.';
   $('intro').innerHTML = rec ? `<b>Audition</b><span>Every chord comes up ${TIMES() === 3 ? '3 times' : 'twice'}.<br>Strum it as fast as you can.</span>` : `<b>Practice</b><span>A chord comes up. ${how}<br>How many can you play in ${minTxt(mins)}?${nomicNow ? '' : '<br>' + FREELY}</span>`;
@@ -1807,7 +1899,7 @@ $('fin').addEventListener('click', e => { if (e.target.closest('.ck')) return ch
   if (e.target.closest('.go')) return start(); });
 $('over').onclick = () => { $('over').blur(); start(); }; // the same round again, from the beginning
 $('sets').onclick = () => { only = null; ask('sec'); };
-$('tog').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b || b.dataset.m === P.mode) return; P.mode = b.dataset.m; if (P.mode === 'record') only = null; b.blur(); start(); });
+$('tog').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b || b.dataset.m === P.mode) return; if (b.dataset.m === 'record' && audShut()) { b.blur(); return audAsk(); } P.mode = b.dataset.m; if (P.mode === 'record') only = null; b.blur(); start(); });
 let home = 0;
 // interface icon: a small pop-up over the tool
 function popUp() { stop(); $('pop').innerHTML = `<h3>${which ? 'Which interface?' : want ? 'Where is your guitar plugged in?' : 'Input'}</h3>` + micOpts(26).filter(o => !want || o[0] !== 'none').map(([v, l, d, pic]) => `<button type="button" data-v="${esc(v)}" class="${v === micWas() ? 'was' : ''}">${pic}<span>${esc(l)}</span></button>`).join('') + (micMsg ? `<p class="msg" style="margin-top:16px">${micMsg}</p>` : ''); $('pop').hidden = false; $('ico').classList.add('on'); }
@@ -1847,6 +1939,7 @@ function asked() {
   }
   opening = reconnect();
 })();
+STG.load().then(() => { audLock(); if (!$('tool').hidden && P.mode === 'record' && audShut()) start(); });
 
 })();
 </script></body></html>
