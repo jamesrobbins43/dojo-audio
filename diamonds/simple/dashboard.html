@@ -1292,7 +1292,7 @@ function player(u){let m=/^https:\/\/(?:www\.|m\.)?(?:youtube(?:-nocookie)?\.com
   return /\.(mp4|m4v|webm|mov)(\?|#|$)/i.test(u)?{file:u}:null}
 const PLAYI='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z"/></svg>';
 // what each demo shows, in words (CJ Dec 30: "a descriptive title"); a video without a line here keeps its title from the list
-const VNM={intro:'What the Diamonds Are and How the Course Works',dashboard:'A Tour of Your Dashboard',pitch:'Pitch: Play Clean, In-Tune Chords',interface:'What You Need to Connect Your Guitar',speed:'Speed: Play Each Chord Faster',timing:'Timing: Change Chords on the Beat',memory:'Memory: Play Without Chord Diagrams',leaderboard:'How the Leaderboards Work'};
+const VNM={intro:'Diamonds and the Low-High Strategy',dashboard:'A Tour of Your Dashboard',pitch:'Pitch: Play Clean, In-Tune Chords',interface:'What You Need to Connect Your Guitar',speed:'Speed: Play Each Chord Faster',timing:'Timing: Change Chords on the Beat',memory:'Memory: Play Without Chord Diagrams',leaderboard:'How the Leaderboards Work'};
 const VIC={intro:LOGO,dashboard:'<svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#4a4a4a" d="M32 2l30 30-30 30L2 32z"/><path fill="#18CEFB" fill-opacity=".38" stroke="#18CEFB" stroke-width="2.6" stroke-linejoin="round" d="M32 8l22 24-22 27-19-27z"/></svg>',pitch:SICO[0],speed:SICO[1],timing:SICO[2],memory:SICO[3],
   interface:'<svg viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><rect x="1.500" y="4.500" width="29" height="15" rx="3.500"/><g stroke="#18CEFB"><circle cx="9" cy="12" r="3.600"/><circle cx="9" cy="12" r=".8" fill="#18CEFB"/><circle cx="19.500" cy="12" r="3.600"/><circle cx="19.500" cy="12" r=".8" fill="#18CEFB"/><path d="M26.500 9v6"/></g></svg>',
   leaderboard:CUP.replace('<svg','<svg style="color:#18CEFB"')};
@@ -1425,7 +1425,7 @@ function abClick(b){const k=b.dataset.ab,o=b.dataset.o,on=b.getAttribute('aria-p
   b.setAttribute('aria-pressed',on);keep(500)}
 // Support tab (CJ Dec 29: "I just want as much feedback and knowledge about problems as possible. We can always remove it in the future"). To remove it: supOn=()=>false.
 // Goes to dgu-mail /support, which knows name and email from the sign-in. The tab shows only when /me says support:true. On the test page nothing is sent.
-const UK='dgu-support',supOn=()=>!!PF&&(!LIVE||!!(ME&&ME.support===true)),VER='9138d967';
+const UK='dgu-support',supOn=()=>!!PF&&(!LIVE||!!(ME&&ME.support===true)),VER='95a20975';
 let SU={},suS=''; // SU = what is being written {who,kind,text,id}; kind = which of the two choices is open, kept on this device until it is sent; suS = '', busy, sent or the words of an error
 const readSup=()=>{if(SU.who===S.id)return;const c=D.get(UK);SU=c&&c.who===S.id&&c.text?{...c,kind:'question'}:{who:S.id,kind:'problem',text:''};suS=''},keepSup=()=>D.put(UK,SU.text.trim()?SU:null);
 // CJ Dec 31: "I want to be able to have them easily record their guitar into a tool and then send it to me": the four tools with a recorder, page /diamonds-help (project folder tool-help/)
