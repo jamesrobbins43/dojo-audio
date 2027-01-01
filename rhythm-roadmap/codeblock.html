@@ -1,0 +1,149 @@
+<!-- Rhythm Roadmap page (/rhythm-roadmap). Made by rhythm-roadmap-page/build.py from src.html -->
+<style>
+.fluid-engine:has(#dgu-rr){display:block!important}
+.fe-block:has(#dgu-rr){width:100%!important}
+body:has(#dgu-rr) #footer-sections{display:none!important}
+html:has(#dgu-rr),body:has(#dgu-rr){background:#000!important}
+.page-section:has(#dgu-rr){min-height:0!important;padding-left:0!important;padding-right:0!important;padding-bottom:0!important}
+.page-section:has(#dgu-rr) .content-wrapper{padding:0!important;max-width:none!important;width:100%!important}
+.page-section:has(#dgu-rr) .content{width:100%!important}
+.page-section:has(#dgu-rr) .section-background{background:#000!important}
+.sqs-block-code:has(#dgu-rr),.sqs-block-code:has(#dgu-rr) .sqs-block-content{padding:0!important}
+</style>
+<style>
+#dgu-rr,#dgu-rr *{box-sizing:border-box;min-width:0}
+#dgu-rr{--h:"brandon-grotesque",Outfit,sans-serif;--b:"avenir-next-lt-pro","Avenir Next",Avenir,"Nunito Sans",sans-serif;--blue:#18cefb;--gap:clamp(76px,9vw,136px);background:#000;color:#d6e3e8;font:19px/1.7 var(--b);overflow-x:clip}
+#dgu-rr h1,#dgu-rr h2,#dgu-rr h3{font-family:var(--h);color:#fff;margin:0;text-wrap:balance;hyphens:none;overflow-wrap:normal}
+#dgu-rr h1,#dgu-rr h2{font-weight:900;text-transform:uppercase;letter-spacing:.03em;word-spacing:.07em;line-height:1.06}
+#dgu-rr h1{font-size:clamp(42px,5.6vw,76px);line-height:.98}
+#dgu-rr h2{font-size:clamp(30px,3.3vw,44px)}
+#dgu-rr h3{font-size:22px;font-weight:700;line-height:1.25;letter-spacing:.005em;text-transform:none}
+#dgu-rr p{margin:0;letter-spacing:-.01em}#dgu-rr h2+p{margin-top:22px}
+#dgu-rr img{display:block;width:100%;height:auto}
+#dgu-rr ul,#dgu-rr ol{list-style:none;margin:0;padding:0}
+#dgu-rr .w{max-width:1240px;margin:0 auto;padding-inline:28px}
+#dgu-rr section{padding-top:var(--gap);scroll-margin-top:0}
+#dgu-rr .btn{display:inline-block;background:#5bc8f5;color:#04161d;font:700 16px/1.2 var(--h);letter-spacing:.05em;text-transform:uppercase;text-decoration:none;border-radius:999px;padding:14px 32px;text-align:center}
+#dgu-rr .btn:hover{background:#8edbfb}#dgu-rr :focus-visible{outline:3px solid #fff;outline-offset:3px}
+#dgu-rr .two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(36px,6vw,88px);align-items:center}
+#dgu-rr .lead{max-width:38em}#dgu-rr .mid{text-align:center}#dgu-rr .mid .lead{margin-inline:auto;text-wrap:balance}
+/* pieces of the PDF look like paper lying on the black page; they fade out at the bottom because they are only samples */
+#dgu-rr .pg{background:#fff;border-radius:6px;overflow:hidden;box-shadow:0 18px 44px #000a}
+#dgu-rr .cut img{-webkit-mask-image:linear-gradient(#000 74%,#0000);mask-image:linear-gradient(#000 74%,#0000)}#dgu-rr .pg.cut{background:linear-gradient(#fff 74%,#fff0);box-shadow:none}
+/* header */
+#dgu-rr .hero{position:relative;background:linear-gradient(#0000 50%,#000),radial-gradient(80% 110% at 72% 40%,#123544 0%,#0b1216 60%)}
+#dgu-rr .hero .w{display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:center;padding-block:92px 40px}
+#dgu-rr .hero p{font-size:clamp(20px,1.9vw,25px);line-height:1.5;color:#fff;margin-top:26px;max-width:22em;text-wrap:balance}#dgu-rr .hero .btn{margin-top:44px}
+#dgu-rr .fan{position:relative;width:min(100%,520px);justify-self:center;aspect-ratio:1/.92}
+#dgu-rr .fan .pg{position:absolute}#dgu-rr .fan .c{left:24%;top:0;width:54%;z-index:2;border-radius:5px;box-shadow:0 24px 60px #000d,0 0 0 1px #ffffff26}
+#dgu-rr .fan .l,#dgu-rr .fan .r{width:62%;top:19%;z-index:1;filter:brightness(.8)}#dgu-rr .fan .l{left:-4%;transform:rotate(-9deg)}#dgu-rr .fan .r{right:-6%;top:26%;transform:rotate(9deg)}
+/* the route: five parts, numbered as in the PDF */
+#dgu-rr .route{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:56px;position:relative}
+#dgu-rr .route:before{content:"";position:absolute;left:10%;right:10%;top:22px;height:3px;background:#14505f}
+#dgu-rr .route a{position:relative;display:grid;justify-items:center;gap:18px;padding:0 12px;text-align:center;text-decoration:none;color:#fff;font:700 20px/1.3 var(--h);text-wrap:balance}
+#dgu-rr .route b{display:grid;place-items:center;width:46px;height:46px;border-radius:9px;background:var(--blue);color:#04161d;font:700 23px/1 var(--h);box-shadow:0 0 0 10px #000}
+#dgu-rr .route a:hover{color:var(--blue)}
+/* bands */
+#dgu-rr .band{background:#081922;padding-block:clamp(72px,7.5vw,112px);margin-top:var(--gap)}
+/* key chart */
+#dgu-rr .keys{display:grid;grid-template-columns:repeat(12,1fr);gap:8px;margin:48px auto 0;max-width:900px}
+#dgu-rr .keys button{appearance:none;border:0;border-radius:9px;background:#1b262b;color:#fff;font:700 21px/1 var(--h)!important;letter-spacing:0!important;text-transform:none!important;height:52px;padding:0;cursor:pointer}
+#dgu-rr .keys button:hover{background:#29414b}#dgu-rr .keys button[aria-pressed=true]{background:var(--blue);color:#04161d}
+@font-face{font-family:'DGU Acc RR';src:url(data:font/woff2;base64,d09GMgABAAAAAAGEAAoAAAAAAwQAAAE7AAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmAAPAqBGIENATYCJAMMCwgABCAFYAczG0ECAIbgaT/avL97Ks0Ea2LS1DUkQoPGlYJYSNYhnVju+PYe/5L0wWIPe7D4hdpiD7QtL40goLhvLCgGpRiGYrpdig/xTIlM3RyY3WXE4RFH0++hATyKDFAnCpHQTEM4GwWlJRRdbHgYOPnz1c+XAgAJlKIcIzAWkEFIcs5lZZlGo6Qm95VVlVam71UPXdv2Pa5XPlhVVU3md8RO+/Q/6zd1z4o9Yy6tv37k0Zv3oxd+vHNk+ZLls7Y4N2HRhBsrFq04/nHX1/Wc39E6EAjmt3yq31o34195Sr/h16Zb42TO8P/4mzYhKUAwIo4hQvwVRKZ4Rrx9I4Y0CySNMigEyyZxDmUoJgplyiSRK4RatXIUTeuCxas75+7c+ZfqFxZYbLVOc+200wq77XXaIdudUMAqEUWkvP1acl4AAA==) format('woff2');font-weight:100 900;unicode-range:U+266D,U+266F}
+/* same flat and sharp as on the dashboard: raised, close, never touching the letter; the site script writes sizes, so they are fixed here */#dgu-rr .fl{font-family:"DGU Acc RR",sans-serif!important;font-size:.7em!important;position:relative;top:-.34em;margin-left:.09em;line-height:0;letter-spacing:0!important}
+#dgu-rr .seven{display:grid;grid-template-columns:repeat(7,1fr);max-width:900px;margin:38px auto 0;text-align:center}
+#dgu-rr .seven li{font:700 clamp(21px,3.2vw,38px)/1.2 var(--h);color:#fff}#dgu-rr .seven i{display:block;font:400 17px/1.4 var(--b);color:#a9bcc4;margin-bottom:4px}#dgu-rr .seven li:first-child{color:var(--blue)}
+#dgu-rr .list{display:grid;gap:28px}#dgu-rr .list p{margin-top:4px}
+/* diamonds */
+#dgu-rr .dia{display:block;width:auto;height:104px;margin:0 auto 34px}
+#dgu-rr .four{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;margin:52px 0 56px}#dgu-rr .four svg{width:52px;height:52px;margin:0 auto 14px;display:block;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#dgu-rr .four p{margin-top:6px;font-size:18px;line-height:1.55;text-wrap:balance}
+/* charts */
+#dgu-rr .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:44px 28px;margin-top:68px}#dgu-rr .tiles h3{margin-top:18px;font-size:20px}#dgu-rr .tiles .pg{aspect-ratio:1.43}
+/* rhythm: one measure; the light runs over it once */
+#dgu-rr .tg{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border:1px solid #3b4a50;border-radius:999px}
+#dgu-rr .tg button{appearance:none;border:0;background:none;color:#d6e3e8;border-radius:999px;padding:10px 20px;font:700 17px/1.2 var(--b)!important;letter-spacing:0!important;text-transform:none!important;cursor:pointer}#dgu-rr .tg button:hover{color:#fff}#dgu-rr .tg button[aria-pressed=true]{background:var(--blue);color:#04161d}
+#dgu-rr .ms{display:block;width:100%;max-width:980px;height:auto;margin:44px auto 0;overflow:visible}
+#dgu-rr .ms text{font:700 19px var(--h);text-anchor:middle;fill:#d6e3e8}#dgu-rr .ms circle{fill:#000;stroke:#5f7f8b;stroke-width:2.5;transition:fill .12s}#dgu-rr .ms .d circle{fill:var(--blue);stroke:var(--blue)}#dgu-rr .ms .d text{fill:#04161d}
+#dgu-rr .ms g{transform-box:fill-box;transform-origin:center;transition:transform .35s ease-out}#dgu-rr .ms g.on{transform:scale(1.32);transition-duration:.04s}
+/* tunings */
+#dgu-rr .tun{display:grid;gap:0}#dgu-rr .tun li{display:grid;grid-template-columns:1fr auto;gap:20px;align-items:baseline;padding:19px 0;border-top:1px solid #ffffff2b}#dgu-rr .tun li:first-child{border-top:0}
+#dgu-rr .tun li>span{display:grid;grid-template-columns:repeat(6,1.7em);text-align:center;font:700 22px/1.2 var(--h);color:#a9bcc4}#dgu-rr .tun u{text-decoration:none;color:var(--blue)}
+/* facts */
+#dgu-rr .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:36px;margin-top:52px}#dgu-rr .facts b{display:block;font:900 clamp(50px,6vw,80px)/1 var(--h);color:var(--blue)}#dgu-rr .facts p{margin:14px auto 0;max-width:15em;line-height:1.5;text-wrap:balance}
+/* everything */
+#dgu-rr .all{grid-template-columns:minmax(0,380px) 1fr;max-width:1000px;margin-inline:auto}
+#dgu-rr .all ul{margin-top:34px;display:grid;gap:16px;color:#fff}#dgu-rr .all li{position:relative;padding-left:38px;line-height:1.45}
+#dgu-rr .all li:before{content:"";position:absolute;left:0;top:-.1em;width:20px;height:26px;background:var(--blue);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 78.99 100.63'%3E%3Cpath d='m17.89,85.25c8.91-16.22,19.3-31.02,28.4-46.41,1.04-.17.63.87,1.24.89.56-.14.94-.61.82-1.08-.58-2.23.8-3.83,1.81-5.46,1.88-3.03,3.83-5.89,6.89-8.13,1.85-1.36,4.07-3.68,3.54-6.9-.13-.8.16-1.92,1.58-1.5.81.24,1.36-.31,1.54-.92.43-1.48,1.48-1.85,2.91-1.74-.35-.73-.97-1.17-.7-2.12,1.15,1.01,1.3.16,1.72-.76,1.15-2.54,2.38-5.07,5.29-5.92,1.17.77.1,1.97,1.06,2.7.91-.65,1.87-1.33,3.2-2.28-.67,1.78.03,3.61-1.93,4.58-.5.25-.17.99-.02,1.58.35,1.38-1.11,2.9-2.58,2.78.68,2.83-.3,5.39-2.2,7.17-2.83,2.66-3.6,6.46-5.86,9.38-1.05,1.36-1.64,3.02-3.12,4.11-1.12.83-.92,2.44-1.51,3.58-1.59,3.08-3.24,6.13-5.02,9.1-4.97,8.26-10.18,16.38-14.98,24.74-3.78,6.58-7.01,13.47-10.64,20.14-1.45,2.66-3.03,5.31-6.03,6.71-4.55,2.13-10.39,1.21-14.03-2.26-2.28-2.17-3.77-4.8-4.8-7.72-1.37-3.9-2.77-7.8-4-11.74-1.37-4.38.12-7.46,5.79-7,6.24.51,7.98,4.94,9.58,9.74.49,1.46.59,3.06,2.05,4.75ZM70.26,9.7c-.68.21-.79.47-.73.81.05.25.22.43.49.38.37-.08.5-.35.42-.69-.05-.22-.17-.43-.19-.49Z m75.63,0c.84.7.78,1.25.38,2-1.08-.52-1.19-1.07-.38-2Z m78.85,5.23c.23.6.19.96-.25,1.14-.09.04-.34-.07-.38-.16-.18-.48.12-.72.63-.98Z m58.92,20.93c-.19.38-.26.82-.81.79.02-.52.12-.93.81-.79Z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 78.99 100.63'%3E%3Cpath d='m17.89,85.25c8.91-16.22,19.3-31.02,28.4-46.41,1.04-.17.63.87,1.24.89.56-.14.94-.61.82-1.08-.58-2.23.8-3.83,1.81-5.46,1.88-3.03,3.83-5.89,6.89-8.13,1.85-1.36,4.07-3.68,3.54-6.9-.13-.8.16-1.92,1.58-1.5.81.24,1.36-.31,1.54-.92.43-1.48,1.48-1.85,2.91-1.74-.35-.73-.97-1.17-.7-2.12,1.15,1.01,1.3.16,1.72-.76,1.15-2.54,2.38-5.07,5.29-5.92,1.17.77.1,1.97,1.06,2.7.91-.65,1.87-1.33,3.2-2.28-.67,1.78.03,3.61-1.93,4.58-.5.25-.17.99-.02,1.58.35,1.38-1.11,2.9-2.58,2.78.68,2.83-.3,5.39-2.2,7.17-2.83,2.66-3.6,6.46-5.86,9.38-1.05,1.36-1.64,3.02-3.12,4.11-1.12.83-.92,2.44-1.51,3.58-1.59,3.08-3.24,6.13-5.02,9.1-4.97,8.26-10.18,16.38-14.98,24.74-3.78,6.58-7.01,13.47-10.64,20.14-1.45,2.66-3.03,5.31-6.03,6.71-4.55,2.13-10.39,1.21-14.03-2.26-2.28-2.17-3.77-4.8-4.8-7.72-1.37-3.9-2.77-7.8-4-11.74-1.37-4.38.12-7.46,5.79-7,6.24.51,7.98,4.94,9.58,9.74.49,1.46.59,3.06,2.05,4.75ZM70.26,9.7c-.68.21-.79.47-.73.81.05.25.22.43.49.38.37-.08.5-.35.42-.69-.05-.22-.17-.43-.19-.49Z m75.63,0c.84.7.78,1.25.38,2-1.08-.52-1.19-1.07-.38-2Z m78.85,5.23c.23.6.19.96-.25,1.14-.09.04-.34-.07-.38-.16-.18-.48.12-.72.63-.98Z m58.92,20.93c-.19.38-.26.82-.81.79.02-.52.12-.93.81-.79Z'/%3E%3C/svg%3E") center/contain no-repeat}
+#dgu-rr .end{padding-bottom:var(--gap)}
+@media(max-width:900px){
+ #dgu-rr .hero .w,#dgu-rr .two{grid-template-columns:minmax(0,1fr)}#dgu-rr .hero .w{padding-block:56px 48px;gap:60px;text-align:center}#dgu-rr .hero p{margin-inline:auto}#dgu-rr .fan{width:min(84%,440px)}
+ #dgu-rr .tiles{grid-template-columns:1fr 1fr}#dgu-rr .four{grid-template-columns:1fr 1fr;gap:40px 24px}
+ #dgu-rr .all .pg{max-width:300px}#dgu-rr .aud .pg,#dgu-rr .cht .pg{max-width:420px;margin-inline:auto;order:2}
+}
+@media(max-width:760px){
+ #dgu-rr .route{grid-template-columns:minmax(0,1fr);gap:26px;width:fit-content;margin-inline:auto}#dgu-rr .route:before{left:21.5px;right:auto;top:20px;bottom:20px;height:auto;width:3px}
+ #dgu-rr .route a{grid-template-columns:46px auto;justify-items:start;align-items:center;gap:20px;padding:0;text-align:left}#dgu-rr .route b{box-shadow:0 0 0 7px #000}
+ #dgu-rr .keys{grid-template-columns:repeat(6,1fr)}#dgu-rr .facts{grid-template-columns:1fr;gap:48px}
+}
+@media(max-width:600px){#dgu-rr{font-size:18px}#dgu-rr .w{padding-inline:18px}#dgu-rr h1{font-size:min(52px,13vw)}#dgu-rr h2{font-size:min(30px,7.6vw);word-spacing:.04em}#dgu-rr .tiles{gap:32px 16px}#dgu-rr .tiles h3{font-size:18px}#dgu-rr .seven{font-size:16px}#dgu-rr .seven i{font-size:16px}#dgu-rr .seven li{font-size:min(20px,5.2vw)}#dgu-rr .tg{flex-wrap:nowrap}#dgu-rr .tg button{padding:10px min(9px,2.2vw);font-size:min(16px,4.1vw)!important}#dgu-rr .ms{max-width:400px}#dgu-rr .tun li>span{grid-template-columns:repeat(6,1.35em);font-size:19px}#dgu-rr .tun li{gap:10px}}
+</style>
+<div id="dgu-rr">
+<div class="hero"><div class="w"><div><h1>Rhythm Roadmap</h1><p>Worship guitar in all 12 keys. A&nbsp;PDF download that includes The Diamonds Test course.</p><a class="btn" href="#rr-inside">See what’s inside</a></div>
+<div class="fan"><div class="pg cut l"><img src="https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/698d1c28c1c32c7503032dad6491b2a0f732a5a9/rhythm-roadmap/img/key-d.webp" width="620" height="425" alt=""></div><div class="pg c"><img src="https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/698d1c28c1c32c7503032dad6491b2a0f732a5a9/rhythm-roadmap/img/cover.webp" width="760" height="984" alt="Cover of the Rhythm Roadmap PDF"></div><div class="pg cut r"><img src="https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/698d1c28c1c32c7503032dad6491b2a0f732a5a9/rhythm-roadmap/img/capo.webp" width="620" height="433" alt=""></div></div></div></div>
+
+<section class="w mid" id="rr-inside"><h2>From your first chord to any song</h2>
+<nav class="route" aria-label="Five parts of Rhythm Roadmap"><a href="#rr-diamonds"><b>1</b>The Diamonds Test</a><a href="#rr-audition"><b>2</b>Audition Ready</a><a href="#rr-charts"><b>3</b>Charts for Any Song</a><a href="#rr-more"><b>4</b>More Ways to Play</a><a href="#rr-facts"><b>5</b>Did You Know?</a></nav></section>
+
+<section class="w" id="rr-chords"><div class="mid"><h2>Know your chords in every key</h2><p class="lead">Every key has its own chord diagrams, with the finger to use for every note. Pick a key to see its seven chords.</p>
+<div class="keys" role="group" aria-label="Pick a key"></div><ol class="seven" aria-live="polite"></ol></div>
+<div class="two" style="margin-top:clamp(56px,7vw,96px)"><div class="pg cut"><img src="https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/698d1c28c1c32c7503032dad6491b2a0f732a5a9/rhythm-roadmap/img/key-g.webp" width="820" height="562" loading="lazy" alt="Sample from the key of G: eight worship-style open chords with fingerings"></div>
+<ul class="list"><li><h3>Worship-style open chords</h3><p>Made to sound like modern worship, and easier to play and memorize.</p></li><li><h3>Worship-style triads</h3><p>Three shapes on the highest three strings, up and down the neck.</p></li><li><h3>Standard chords, too</h3><p>Regular open chords, plus triads on the D, G and B strings.</p></li><li><h3>Capo positions</h3><p>See where the capo goes and which shapes to play.</p></li></ul></div></section>
+
+<section class="band" id="rr-diamonds" style="padding-top:clamp(72px,7.5vw,112px)"><div class="w mid"><svg class="dia" viewBox="-427.55 -490.09 855.09 980.19" aria-hidden="true"><path fill="#18CEFB" d="M-15.12 -479.19A20 20 0 0 1 15.12 -479.19L188.67 -278.74A20 20 0 0 1 188.67 -252.56L15.12 -52.11A20 20 0 0 1 -15.12 -52.11L-188.67 -252.56A20 20 0 0 1 -188.67 -278.74Z"/><path fill="#0F8FBC" d="M214.88 -213.54A20 20 0 0 1 245.12 -213.54L418.67 -13.09A20 20 0 0 1 418.67 13.09L245.12 213.54A20 20 0 0 1 214.88 213.54L41.33 13.09A20 20 0 0 1 41.33 -13.09Z"/><path fill="#0B6A92" d="M-15.12 52.11A20 20 0 0 1 15.12 52.11L188.67 252.56A20 20 0 0 1 188.67 278.74L15.12 479.19A20 20 0 0 1 -15.12 479.19L-188.67 278.74A20 20 0 0 1 -188.67 252.56Z"/><path fill="#13AEDB" d="M-245.12 -213.54A20 20 0 0 1 -214.88 -213.54L-41.33 -13.09A20 20 0 0 1 -41.33 13.09L-214.88 213.54A20 20 0 0 1 -245.12 213.54L-418.67 13.09A20 20 0 0 1 -418.67 -13.09Z"/></svg><h2>The Diamonds Test course is&nbsp;included</h2><p class="lead">A diamond is a great-sounding chord, played on the chord change. Four online tools listen to your guitar and score each part of it.</p>
+<div class="four"><div><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M17 5v15a7 7 0 0 0 14 0V5M24 27v16"/><path d="M9 9c-2.5 3-2.5 8 0 11M39 9c2.5 3 2.5 8 0 11" stroke="#18CEFB"/></svg><h3>Pitch</h3><p>Play every chord in&nbsp;tune</p></div><div><svg viewBox="0 0 48 48" width="56" height="56" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="27" r="15"/><path d="M20 5h8M24 5v7"/><path d="M24 27l6-7" stroke="#18CEFB"/></svg><h3>Speed</h3><p>Find every chord faster</p></div><div><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M18 6h12l7 36H11zM14 31h20"/><path d="M24 31 35 11" stroke="#18CEFB"/></svg><h3>Timing</h3><p>Change chords on the&nbsp;beat</p></div><div><svg viewBox="0 0 48 48" width="56" height="56" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="8" width="28" height="32" rx="4"/><path d="M19.5 20a4.5 4.5 0 1 1 6.5 4c-1.5.8-2 1.700-2 3.2M24 32.5v.2" stroke="#18CEFB"/></svg><h3>Memory</h3><p>Know your chords by&nbsp;heart</p></div></div>
+<p class="lead" style="margin-bottom:36px">Your scores go to your own dashboard, so you can watch them climb.</p><a class="btn" href="/diamonds">See The Diamonds Test</a></div></section>
+
+<section class="w two aud" id="rr-audition"><div><h2>Walk into your audition prepared</h2><p>Audition Ready is 20 questions to ask your worship leader, with space to write down every answer.</p>
+<ul class="list" style="margin-top:36px"><li><h3>Your audition</h3><p>Which songs, in which key, and what to play.</p></li><li><h3>Your church</h3><p>Rehearsals, monitors, charts and how often you’d play.</p></li><li><h3>Your band</h3><p>Who’s playing, their top keys and what they need from you.</p></li><li><h3>Your gear</h3><p>Guitar, amp or modeler, and your whole signal chain.</p></li></ul></div>
+<div class="pg" style="max-width:440px;justify-self:center"><img src="https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/698d1c28c1c32c7503032dad6491b2a0f732a5a9/rhythm-roadmap/img/audition.webp" width="760" height="984" loading="lazy" alt="Cover of the Audition Ready part"></div></section>
+
+<section class="w" id="rr-charts"><div class="two cht"><div class="pg cut" style="max-width:460px;justify-self:center"><img src="https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/698d1c28c1c32c7503032dad6491b2a0f732a5a9/rhythm-roadmap/img/new-chart.webp" width="700" height="921" loading="lazy" alt="A finished song chart with the key, the capo, the energy of the song and every section in numbers"></div><div><h2>Fit any song on one sheet</h2><p>CJ’s own chart shows the key, the capo, every chord and the energy of the song at a glance.</p>
+<ul class="list" style="margin-top:36px"><li><h3>See how it works</h3><p>A finished chart, with every part explained.</p></li><li><h3>Make your own</h3><p>Blank charts to print and fill in.</p></li><li><h3>Read anyone’s chart</h3><p>Number charts, symbols and lingo in plain words.</p></li></ul></div></div>
+<div class="tiles"><div><div class="pg"><img src="https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/698d1c28c1c32c7503032dad6491b2a0f732a5a9/rhythm-roadmap/img/capo.webp" width="620" height="433" loading="lazy" alt=""></div><h3>Capo Chart</h3></div><div><div class="pg"><img src="https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/698d1c28c1c32c7503032dad6491b2a0f732a5a9/rhythm-roadmap/img/fifths.webp" width="620" height="433" loading="lazy" alt=""></div><h3>Circle of Fifths</h3></div><div><div class="pg"><img src="https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/698d1c28c1c32c7503032dad6491b2a0f732a5a9/rhythm-roadmap/img/nashville.webp" width="620" height="433" loading="lazy" alt=""></div><h3>Nashville Number System</h3></div><div><div class="pg"><img src="https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/698d1c28c1c32c7503032dad6491b2a0f732a5a9/rhythm-roadmap/img/reading.webp" width="620" height="433" loading="lazy" alt=""></div><h3>Reading a Number Chart</h3></div><div><div class="pg"><img src="https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/698d1c28c1c32c7503032dad6491b2a0f732a5a9/rhythm-roadmap/img/building.webp" width="620" height="433" loading="lazy" alt=""></div><h3>Building Chords</h3></div><div><div class="pg"><img src="https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/698d1c28c1c32c7503032dad6491b2a0f732a5a9/rhythm-roadmap/img/theory.webp" width="620" height="433" loading="lazy" alt=""></div><h3>Music Theory Cheat Sheet</h3></div><div><div class="pg"><img src="https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/698d1c28c1c32c7503032dad6491b2a0f732a5a9/rhythm-roadmap/img/key-chart.webp" width="620" height="433" loading="lazy" alt=""></div><h3>Chords of the Major Key</h3></div><div><div class="pg"><img src="https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/698d1c28c1c32c7503032dad6491b2a0f732a5a9/rhythm-roadmap/img/rhythm.webp" width="620" height="433" loading="lazy" alt=""></div><h3>Rhythm Cheat Sheet</h3></div></div></section>
+
+<!-- RHYTHM: today this tells only what the PDF has. When CJ's rhythm tools are ready, add them here, inside this section. -->
+<section class="w mid" id="rr-rhythm"><h2>Count any rhythm</h2><p class="lead" style="margin-bottom:38px">See how one measure splits into smaller notes and how to count each one out loud, in 4/4 and 6/8. You also get tips for tighter rhythm.</p>
+<div class="tg" role="group" aria-label="Kind of note"><button type="button" data-n="1">Quarter</button><button type="button" data-n="2">Eighth</button><button type="button" data-n="3">Triplet</button><button type="button" data-n="4">Sixteenth</button></div>
+<svg class="ms" viewBox="0 0 980 70" role="img" aria-label="One measure of 4/4"></svg></section>
+
+<section class="w two" id="rr-more"><div><h2>Find new sounds</h2><p>Learn movable power chords, then retune a string or two for shapes you can’t play in standard tuning. Links take you to CJ’s video lessons.</p></div>
+<ul class="tun"><li><h3>Drop D</h3><span aria-label="E A D G B D">E A D G B <u>D</u></span></li><li><h3>Drop A</h3><span>E A D G <u>A</u> E</span></li><li><h3>Drop D♭</h3><span>E A D G B <u>D♭</u></span></li><li><h3>Drop G</h3><span>E <u>G</u> D G B E</span></li></ul></section>
+
+<section class="w mid" id="rr-facts"><h2>Learn what worship songs use most</h2><p class="lead">CJ studied 231 of the most popular worship songs. Here are a few of the facts inside.</p>
+<div class="facts"><div><b>7 in 10</b><p>songs need only five chords: 1, 2m, 4, 5 and 6m</p></div><div><b>81%</b><p>of songs are in 4/4</p></div><div><b>74 BPM</b><p>is the middle tempo of songs in 4/4</p></div></div></section>
+
+<!-- OFFER: on switch day the price and the Get button go in here, under the list. Nothing is for sale yet (CJ Dec 31). -->
+<section class="band end" id="rr-all" style="padding-top:clamp(72px,7.5vw,112px);padding-bottom:clamp(72px,7.5vw,112px)"><div class="w"><div class="two all"><div class="pg" style="justify-self:center"><img src="https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/698d1c28c1c32c7503032dad6491b2a0f732a5a9/rhythm-roadmap/img/cover.webp" width="760" height="984" loading="lazy" alt="Cover of the Rhythm Roadmap PDF"></div><div><h2>Everything in Rhythm Roadmap</h2><ul><li>Open chords and triads in all 12 keys</li><li>The Diamonds Test course and your dashboard</li><li>Audition Ready, 20 questions to ask</li><li>CJ’s song chart, with blank charts to print</li><li>Capo, number, rhythm and theory charts</li><li>Power chords and four alternate tunings</li><li>Facts from 231 worship songs</li></ul></div></div></div></section>
+</div>
+<script>
+(function(){
+ var r=document.getElementById('dgu-rr');if(!r)return;
+ /* flats and sharps: small, raised, tight against the letter */
+ function f(s){return s.replace(/[♭♯]/g,'<span class="fl">$&</span>')}
+ var K={'A':'A Bm C♯m D E F♯m G♯°','B♭':'B♭ Cm Dm E♭ F Gm A°','B':'B C♯m D♯m E F♯ G♯m A♯°','C':'C Dm Em F G Am B°','D♭':'D♭ E♭m Fm G♭ A♭ B♭m C°','D':'D Em F♯m G A Bm C♯°','E♭':'E♭ Fm Gm A♭ B♭ Cm D°','E':'E F♯m G♯m A B C♯m D♯°','F':'F Gm Am B♭ C Dm E°','G♭':'G♭ A♭m B♭m B D♭ E♭m F°','G':'G Am Bm C D Em F♯°','A♭':'A♭ B♭m Cm D♭ E♭ Fm G°'},
+ N=['1','2m','3m','4','5','6m','7°'],box=r.querySelector('.keys'),out=r.querySelector('.seven');
+ function key(k){[].forEach.call(box.children,function(b){b.setAttribute('aria-pressed',b.dataset.k===k)});out.innerHTML=K[k].split(' ').map(function(c,i){return '<li><i>'+N[i]+'</i>'+f(c)+'</li>'}).join('')}
+ Object.keys(K).forEach(function(k){var b=document.createElement('button');b.type='button';b.dataset.k=k;b.innerHTML=f(k);b.setAttribute('aria-label',k.replace('♭',' flat'));b.onclick=function(){key(k)};box.appendChild(b)});key('G');
+ [].forEach.call(r.querySelectorAll('.tun h3'),function(e){e.innerHTML=f(e.innerHTML)});
+ [].forEach.call(r.querySelectorAll('.tun li>span'),function(e){e.innerHTML=e.innerHTML.replace(/<u>(.*?)<\/u>|([A-G])/g,function(m,u,l){return u?'<u>'+f(u)+'</u>':'<b style="font-weight:700">'+l+'</b>'}).replace(/ /g,'').replace(/<bstyle/g,'<b style').replace(/<spanclass/g,'<span class')});
+ /* one measure; the light runs over it twice, once per press, without sound */
+ var svg=r.querySelector('.ms'),L={1:[''],2:['','&amp;'],3:['','',''],4:['','e','&amp;','a']},T=[],still=window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+ function draw(n,play){T.forEach(clearTimeout);T=[];[].forEach.call(r.querySelectorAll('.tg button'),function(b){b.setAttribute('aria-pressed',+b.dataset.n===n)});
+  var two=window.innerWidth<=600,h='<path d="M30 35H'+(two?490:970)+(two?'M30 115H490':'')+'" stroke="#35505a" stroke-width="3"/>',i,t,x,y;svg.setAttribute('viewBox',two?'0 0 500 150':'0 0 980 70');
+  for(i=0;i<4*n;i++){t=i%n?L[n][i%n]:String(i/n+1);x=30+(two?i%(2*n):i)*235/n;y=two&&i>=2*n?115:35;h+='<g'+(i%n?'':' class="d"')+'><circle cx="'+x+'" cy="'+y+'" r="'+(i%n?16:21)+'"/><text x="'+x+'" y="'+(y+6.5)+'">'+t+'</text></g>'}
+  svg.innerHTML=h;if(!play||still)return;
+  var g=svg.querySelectorAll('g'),step=60000/74/n;for(i=0;i<8*n;i++)(function(i){T.push(setTimeout(function(){var e=g[i%(4*n)];e.classList.add('on');T.push(setTimeout(function(){e.classList.remove('on')},Math.min(150,step*.7)))},250+i*step))})(i)}
+ [].forEach.call(r.querySelectorAll('.tg button'),function(b){b.onclick=function(){draw(+b.dataset.n,true)}});draw(2,false);
+ if(window.IntersectionObserver){var o=new IntersectionObserver(function(e){if(e[0].isIntersecting){o.disconnect();draw(2,true)}},{threshold:1});o.observe(svg)}
+})();
+</script>
