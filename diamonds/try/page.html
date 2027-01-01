@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head><script>/* Brandon Text (CJ Dec 30 2026): the font code lives once, in the site's Code Injection (id dgu-bt); without it the old Adobe fonts load. Keep this first in the head: a script after a stylesheet link holds the page up */(function(){try{var s=parent.document.getElementById('dgu-bt');if(s){document.head.insertAdjacentHTML('beforeend',s.outerHTML);return}}catch(e){}document.write('<link rel="stylesheet" href="https://use.typekit.net/jtg0qjy.css">')})()</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Try The Diamonds Test</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap">
+<script>/* TRY IT (CJ Dec 31 2026, 9:38 PM ET): one very simple page with the scoring diamond; a corner opens that tool; one short, really scored test; an arrow back, and the score is on the diamond.
+   What the trial is made of stands HERE. Then run build.py and push. */
+window.DGU_TRIAL = (() => {
+  const T = {
+    key: 'G',
+    picks: [0, 3, 4],             // (Claude) which Open Chords: places in the key from 0. 0, 3, 4 = the 1, 4 and 5: G, C, D. CJ doesn't want the whole set given away, the kit sells it
+    part: 1, prog: { 3: 0, 4: 1 }, // (Claude) Timing and Memory play the "1 4 5" play-along, each its own version
+    offer: 'https://www.dontgiveup.pro/diamonds#pricing', // "Get Started" (CJ 9:39 PM): whatever is offered at the bottom of /diamonds; no prices here
+    names: ['Pitch', 'Speed', 'Timing', 'Memory'],
+    does: ['Three chords, twice each.<br>Strum once and let it ring.', 'A chord shows up.<br>Strum it as fast as you can.', 'Play along with the band.<br>Strum once on each chord change.', 'Play along with no diagrams.<br>Strum once on each chord change.']
+  };
+  // everything the tools remember here goes under its own names, so a real sign-in, real scores or the course's own settings on this device are never touched. Only the guitar input and its sync are shared: nobody connects twice
+  const PRE = 'try:', KEEP = /^dgu-(input|sync|mic|level|rhythm)$/, P = Storage.prototype, g = P.getItem, s = P.setItem, r = P.removeItem, n = k => /^dgu?-/.test(k) && !KEEP.test(k) ? PRE + k : k;
+  P.getItem = function (k) { return g.call(this, n(String(k))); }; P.setItem = function (k, v) { return s.call(this, n(String(k)), v); }; P.removeItem = function (k) { return r.call(this, n(String(k))); };
+  T.scores = () => { try { return JSON.parse(localStorage.getItem('dgu-try')) || {}; } catch (e) { return {}; } };
+  T.save = (step, o) => { try { if (!isFinite(o.total)) return; const d = T.scores(); d[step] = { v: Math.round(o.total), t: Date.now() }; localStorage.setItem('dgu-try', JSON.stringify(d)); } catch (e) {} };
+  T.go = i => { try { window.parent.dguTry(i); } catch (e) {} };
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-try],#sets'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation(); T.go(+b.dataset.try || 0); }, true);
+  return T;
+})();
+</script>
+<style>
+:root{color-scheme:dark;--fg:#f1ebe2;--soft:#d8d0c4;--brand:#18CEFB;--body:"avenir-next-lt-pro","Avenir Next",Avenir,"Nunito Sans",sans-serif}
+*{box-sizing:border-box}html,body{margin:0;background:#111;color:var(--fg);font:16px/1.45 "brandon-grotesque",Outfit,sans-serif}
+main{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(18px,3.4vh,40px);padding:24px 16px;text-align:center}
+h1{margin:0 0 10px;font-size:clamp(26px,min(4.6vh,7.2vw),40px);font-weight:700;line-height:1.15}p{margin:0;font:19px/1.5 var(--body);color:var(--soft);text-wrap:balance}
+/* the diamond: same look as the dashboard's */
+.dia{container-type:inline-size;width:100%;max-width:clamp(330px,86vh - 70px,720px)}.dg{display:grid;grid-template-columns:minmax(82px,1fr) minmax(0,60cqw) minmax(82px,1fr);align-items:center;justify-items:center;gap:14px}
+.p1{grid-area:3/2}.p2{grid-area:2/3}.p3{grid-area:1/2}.p4{grid-area:2/1}.sq{grid-area:2/2;position:relative;width:100%;aspect-ratio:1}.sq svg{display:block;width:100%;height:100%;overflow:visible}
+.pn{display:block;min-width:82px;padding:8px 8px 10px;border:0;border-radius:16px;background:none;color:inherit;font:inherit;text-align:center;cursor:pointer}.pn:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.n{display:block;font-size:clamp(18px,4.2cqw,23px);line-height:1.25;font-weight:600;color:var(--soft)}.v{display:flex;align-items:center;justify-content:center;height:clamp(38px,9cqw,52px);font-size:clamp(32px,8.6cqw,48px);line-height:1;font-weight:700}.v small{font-size:.5em;font-weight:500;align-self:flex-end;padding-bottom:.22em}
+.st{padding:8px 17px;border-radius:999px;background:var(--brand);color:#001218;font:600 16px/1 var(--body)}
+.cn{cursor:pointer}.cn path{fill:#fff;fill-opacity:0}@media(hover:hover){.cn:hover path{fill-opacity:.07}.pn:hover,.dg:has(.c1:hover) .p1,.dg:has(.c2:hover) .p2,.dg:has(.c3:hover) .p3,.dg:has(.c4:hover) .p4{background:#242424}}
+.all{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;text-shadow:0 0 5px rgba(0,0,0,.75)}.all .v{font-size:clamp(38px,11cqw,62px);height:auto}
+.cta{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px 20px}.cta p{font-size:18px}.go{padding:13px 28px;border-radius:999px;background:#2c2c2c;color:var(--fg);font:600 17px/1 var(--body);text-decoration:none}.go:hover{background:#3a3a3a}.go.on,.go.on:hover{background:var(--brand);color:#001218}.go:focus-visible{outline:3px solid var(--brand);outline-offset:3px}
+</style></head><body><main>
+<div><h1>Try The Diamonds Test</h1><p id="how"></p></div>
+<section class="dia" aria-label="Your four scores"><div class="dg" id="dg"></div></section>
+<div class="cta"><p>Ready for the whole course?</p><a class="go" id="go" target="_top">Get Started</a></div>
+</main>
+<script>
+(() => {
+  const $0 = i => document.getElementById(i);
+  const T = DGU_TRIAL, S = T.scores(), col = s => s >= 90 ? '#18CEFB' : s >= 70 ? '#4ade80' : s >= 50 ? '#e8c548' : '#ff5c5c';
+  const v = [1, 2, 3, 4].map(i => S[i] ? S[i].v : null), all = v.every(q => q != null), tot = all ? Math.round(v.reduce((a, b) => a + b, 0) / 4) : null, D4 = [[0, 1], [1, 0], [0, -1], [-1, 0]];
+  $0('go').href = T.offer; $0('go').classList.toggle('on', all); // blue once all four are done: until then the blue buttons are the tests
+  let seen = {}; try { seen = JSON.parse(localStorage.getItem('dgu-try-seen')) || {}; localStorage.setItem('dgu-try-seen', JSON.stringify(S)); } catch (e) {}
+  const was = [1, 2, 3, 4].map(i => seen[i] ? seen[i].v : 0), fresh = v.some((q, i) => q != null && q !== was[i]) || v.some((q, i) => S[i + 1] && (!seen[i + 1] || seen[i + 1].t !== S[i + 1].t)); // a new score grows from where the diamond stood
+  const tap = matchMedia('(hover:none)').matches ? 'Tap' : 'Click';
+  document.getElementById('how').innerHTML = all ? `That’s your score.<br>${tap} a corner to try for a higher one.` : v.some(q => q != null) ? `${tap} the next corner.` : `Grab your guitar.<br>${tap} a corner to start a test.`;
+  const num = q => `${q}<small>%</small>`, pn = i => `<button type="button" class="pn p${i}" data-try="${i}" aria-label="${T.names[i - 1]}${v[i - 1] == null ? ', start the test' : `, ${v[i - 1]} percent. Take it again`}"><span class="n">${T.names[i - 1]}</span>${v[i - 1] == null ? '<span class="v"><span class="st">Start</span></span>' : `<span class="v" data-i="${i - 1}" style="color:${col(v[i - 1])}">${num(v[i - 1])}</span>`}</button>`;
+  document.getElementById('dg').innerHTML = [1, 2, 3, 4].map(pn).join('') + `<div class="sq"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 0L100 50L50 100L0 50Z" fill="#262626"/><path id="f" fill="#18CEFB" fill-opacity=".2"/><path id="l" fill="none" stroke="#18CEFB" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/><g id="d"></g>${[['M50 100L75 75L50 50L25 75Z', 1], ['M100 50L75 75L50 50L75 25Z', 2], ['M50 0L75 25L50 50L25 25Z', 3], ['M0 50L25 25L50 50L25 75Z', 4]].map(([d, i]) => `<g class="cn c${i}" data-try="${i}"><path d="${d}"/></g>`).join('')}</svg>${all ? `<div class="all"><span class="n">Total</span><span class="v" style="color:${col(tot)}">${num(tot)}</span></div>` : ''}</div>`;
+  const $ = $0;
+  function put(k) { // k = 0: the scores seen last time, 1: the ones now
+    const q = v.map((x, i) => x == null ? null : was[i] + (x - was[i]) * k), xy = q.map((x, i) => D4[i].map(c => +(50 + c * (x || 0) * .5).toFixed(1)));
+    $('f').setAttribute('d', `M${xy.join('L')}Z`); $('l').setAttribute('d', q.map((x, i) => x != null && q[(i + 1) % 4] != null ? `M${xy[i]}L${xy[(i + 1) % 4]}` : x != null && q[(i + 3) % 4] == null ? `M50 50L${xy[i]}` : '').join(''));
+    $('d').innerHTML = q.map((x, i) => x == null ? '' : `<circle cx="${xy[i][0]}" cy="${xy[i][1]}" r="2.6" fill="${col(v[i])}" stroke="#111" stroke-width="2" vector-effect="non-scaling-stroke"/>`).join('');
+    document.querySelectorAll('.v[data-i]').forEach(e => { e.firstChild.nodeValue = Math.round(q[+e.dataset.i]); });
+  }
+  if (!fresh || document.hidden || matchMedia('(prefers-reduced-motion:reduce)').matches) return put(1);
+  let t0 = 0; put(0); const end = setTimeout(() => put(1), 1600), f = t => { t0 = t0 || t; const k = Math.min(1, Math.max(0, (t - t0 - 250) / 900)); put(1 - (1 - k) ** 3); if (k < 1) requestAnimationFrame(f); else clearTimeout(end); }; requestAnimationFrame(f);
+})();
+</script></body></html>
