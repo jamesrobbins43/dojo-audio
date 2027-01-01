@@ -1,0 +1,8 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rhythm course (test version)</title>
+<style>body{margin:0;height:100vh;display:grid;place-items:center;background:#111;color:#b3a99c;font:18px/1.4 system-ui,sans-serif}</style><body>Opening the newest version
+<script>
+/* One link that always opens the newest test version: asks GitHub for the branch's last commit and opens the page of exactly that commit. The branch's own address can lag minutes behind a push. */
+(async () => { const at = v => 'https://raw.githack.com/jamesrobbins43/dojo-audio/' + v + '/diamonds/rhythm-stages/rhythm-stages.html' + location.search; let v = 'claude/rhythm-stages';
+  try { const c = new AbortController(); setTimeout(() => c.abort(), 5000); const r = await fetch('https://api.github.com/repos/jamesrobbins43/dojo-audio/commits/claude/rhythm-stages', { headers: { Accept: 'application/vnd.github.sha' }, cache: 'no-store', signal: c.signal }), t = (await r.text()).trim(); if (r.ok && /^[0-9a-f]{40}$/.test(t)) v = t; } catch (e) {}
+  location.replace(at(v)); })();
+</script></body></html>

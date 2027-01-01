@@ -7,3 +7,4 @@
 - `band.py`: turns `../rhythm/band.html` (a copy of Diamonds Step 4 with a rhythm score) into the Stage 3 play-along.
 - `python3 build.py` builds everything.
 - `node tests/score.mjs <clips>` scores simulated strums; `node tests/run.cjs <out>` plays the page in Chrome with a simulated guitar.
+- `latest.html`: the one link to share. It opens the page of the newest commit on this branch.
