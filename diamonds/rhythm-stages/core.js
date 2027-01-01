@@ -9,7 +9,7 @@ const RH = (() => {
     { id: 'a123', n: '1 + 2 + 3 + 4', s: 'DDDDDDD.', g: 1 }, { id: 'a234', n: '1 2 + 3 + 4 +', s: 'D.DDDDDD', g: 1 },
     { id: 'e', n: 'Full 8th Notes', s: 'DDDDDDDD', g: 2 },
     { id: 's', n: '6/8 Down Strums', s: 'DDDDDD', g: 3 } ];
-  const COURSE = { pass: 70, stage1: 72, four: [80, 90, 100, 110, 120, 130, 140], six: [120, 130, 140], opens: 100, // 4/4 at 100 opens 6/8 and Stage 3. The 6/8 number counts 8th notes
+  const COURSE = { pass: 70, stage1: 72, four: [80, 90, 100, 110, 120, 130, 140], six: [120, 130, 140], opens: 100, // 4/4 at 100 opens 6/8. The 6/8 number counts 8th notes
     partials: { 1: 3, 2: 1, 3: 1 }, // how many of the six partial patterns open the full 8ths, per stage
     // the three play-alongs of Stage 3 (CJ): which section and track of the Diamonds play-alongs, by tempo
     plays: [{ id: '145', n: '1 4 5', part: 1, by: { 63: 0, 72: 1 } }, { id: '6m', n: '1 4 5 6m', part: 2, by: { 63: 0, 72: 1, 80: 2, 90: 3 } }, { id: '2m', n: '1 4 5 6m 2m', part: 3, by: { 63: 0, 80: 1 } }] };
