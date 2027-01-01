@@ -165,10 +165,10 @@ html body{font-family:var(--font)!important}html body *{font-family:inherit!impo
 #tuT{min-height:23px;margin-top:4px!important}#tuT:empty{display:none}#tuW{font:19px/1.3 var(--body)!important;min-height:25px;margin-top:12px}#tuW b{margin-right:.35em}
 .mt{position:relative;height:10px;border-radius:9px;background:#34302b;margin:20px 0 0}.mt .mid0{position:absolute;left:50%;top:-8px;width:3px;height:26px;margin-left:-1.5px;border-radius:3px;background:#8a8178}.mt b{position:absolute;top:50%;left:50%;width:24px;height:24px;margin:-12px;border-radius:50%;background:var(--warn);opacity:0;transition:left .15s linear}
 .mt.ok b,.mt.near b,.mt.far b{opacity:1}.mt.ok b{background:var(--brand)}.mt.far b{background:var(--bad)}.mt.ok .mid0{background:var(--brand)}.mt.ok~#tuW b{color:var(--brand);margin:0}
-.sts{display:flex;justify-content:center;gap:4px;margin:14px 0 14px}.sts button{background:none;border:0;border-radius:12px;padding:8px 0 5px;width:52px;display:flex;flex-direction:column;align-items:center;gap:7px;color:var(--muted)}.sts u{display:block;height:62px;border-radius:3px;background:#6b6359}.sts span{font-size:18px;font-weight:600;line-height:1}.sts em{height:14px;font:600 14px/14px var(--body)!important;font-style:normal}
+.sts{display:flex;justify-content:center;gap:4px;margin:14px 0 14px}#tuN{height:74px;font-size:66px;font-weight:600;line-height:74px;margin:4px 0 2px}#tuN,.mt b,.fn{transition:opacity .4s}#tune.idle #tuN{opacity:.45}#tune.idle .mt b{opacity:.3}#tune.idle .fn{opacity:.3}.mt s{position:absolute;left:40.6%;width:18.8%;top:0;bottom:0;border-radius:9px;background:#5a534a}.mt.ok s{background:rgba(24,206,251,.45)}#tune .mt b{transition:left .45s ease-out}.fn{display:flex;align-items:center;gap:12px;margin:16px 0 20px;color:var(--muted);opacity:.4;transition:opacity .3s}.fn.on{opacity:1}.fn span{width:38px;text-align:left;font:600 15px/1 var(--body)}.fn::after{content:"";width:38px}.fn div{position:relative;flex:1;height:4px;border-radius:4px;background:#34302b}.fn i{position:absolute;left:50%;top:-5px;width:2px;height:14px;margin-left:-1px;background:#8a8178}.fn b{position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px;border-radius:50%;background:#8a8178;transition:left .12s linear}.fn.on b{background:var(--warn)}.fn.on.ok b{background:var(--brand)}.sts div{background:none;border:0;border-radius:12px;padding:8px 0 5px;width:52px;display:flex;flex-direction:column;align-items:center;gap:7px;color:var(--muted)}.sts u{display:block;height:62px;border-radius:3px;background:#6b6359}.sts span{font-size:18px;font-weight:600;line-height:1}.sts em{height:14px;font:600 14px/14px var(--body)!important;font-style:normal}
 .sts .off em::before{content:'';display:block;width:8px;height:8px;margin-top:3px;border-radius:50%;background:var(--warn)}.sts .ok em::before{content:'';display:block;width:6px;height:11px;margin-top:-1px;border:solid var(--brand);border-width:0 2.6px 2.6px 0;transform:rotate(42deg)}.sts .on{background:#2b2b2b;color:var(--fg)}.sts .on u{background:var(--brand)}
 #tune .cp{margin:0 0 12px;font-size:15px!important}#tune .go{background:var(--brand);color:#001218;border:0;border-radius:999px;padding:10px 30px;font:600 16px var(--body)!important}
-@media (max-height:600px){#tune{padding-top:56px;padding-bottom:10px}#tune .tb{padding:12px 24px 14px}.sts u{height:44px}.mt{margin-top:14px}.sts{margin:8px 0 10px}}
+@media (max-height:600px){#tune{padding-top:56px;padding-bottom:10px}#tune .tb{padding:12px 24px 14px}.sts u{height:44px}.mt{margin-top:14px}.sts{margin:8px 0 10px}#tuN{height:54px;font-size:48px;line-height:54px;margin:0}.fn{margin:12px 0 12px}}
 /* the Tuner button (CJ Dec 29) */
 #tnr{position:absolute;z-index:2;left:18px;bottom:62px;display:flex;align-items:center;gap:4px;background:none;border:0;border-radius:12px;padding:11px 12px;font:600 14.5px var(--body)!important;color:#978e82;transition:background .15s,color .15s}#tnr:hover{background:#1c1c1c;color:var(--fg)}
 #tool:has(#fin[hidden]) #tnr.au,#tool:has(.yay:not([hidden])) #tnr,#tool:has(#fin:not([hidden]) .tn) #tnr{display:none}#tool:has(#fin:not([hidden])) #tnr{left:auto;right:18px;bottom:22px}
@@ -1221,6 +1221,19 @@ let ac = null, stream = null, proc = null, src = null, devs = [], micMsg = '';
 const clean = t => t.replace(/^Default - /, '').replace(/\s*\([0-9a-f]{4}:[0-9a-f]{4}\)\s*$/i, '');
 const isMic = t => /built-?in|realtek|macbook|imac|internal|webcam|camera|microphone array|iphone|airpods|headset/i.test(t);
 async function findDevs() { try { devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput' && d.label && d.deviceId && d.deviceId !== 'default' && d.deviceId !== 'communications'); } catch (e) { devs = []; } }
+/* What the guitar sounds like, 2048 samples at a time. The old listener (ScriptProcessor) loses sound whenever the page is busy; an audio worklet loses nothing, the blocks only come a little late.
+   late = how many ms late this block came, so a strum's time stays right. No worklet in this browser: the old way. (Jan 1 2027) */
+let late = 0;
+const EARW = "registerProcessor('dgu-ear',class extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(2048);this.n=0}process(i){const c=i[0]&&i[0][0];if(!c)return true;this.b.set(c,this.n);this.n+=c.length;if(this.n>=2048){this.port.postMessage([currentTime+c.length/sampleRate,this.b],[this.b.buffer]);this.b=new Float32Array(2048);this.n=0}return true}})";
+function ear(c, from, fn) {
+  const o = { n: null, off: false, onaudioprocess: fn, disconnect() { o.off = true; if (o.n) o.n.disconnect(); } }, mute = c.createGain(); mute.gain.value = 0; mute.connect(c.destination);
+  const old = () => { const n = o.n = c.createScriptProcessor(2048, 1, 1); from.connect(n); n.connect(mute); n.onaudioprocess = e => { late = 0; if (o.onaudioprocess) o.onaudioprocess(new Float32Array(e.inputBuffer.getChannelData(0))); }; };
+  if (!c.audioWorklet || typeof AudioWorkletNode === 'undefined') { old(); return o; }
+  if (!c.dguEar) c.dguEar = c.audioWorklet.addModule(URL.createObjectURL(new Blob([EARW], { type: 'application/javascript' })));
+  c.dguEar.then(() => { if (o.off) return; const n = new AudioWorkletNode(c, 'dgu-ear', { channelCount: 1, channelCountMode: 'explicit' }); let base = null; from.connect(n); n.connect(mute); o.n = n;
+    n.port.onmessage = e => { const gap = performance.now() - e.data[0] * 1000; base = base == null ? gap : Math.min(base + .01, gap); late = gap - base; if (o.onaudioprocess && !o.off) o.onaudioprocess(e.data[1]); }; }).catch(() => { if (!o.off && !o.n) old(); });
+  return o;
+}
 function closeMic() { if (proc) { proc.onaudioprocess = null; try { proc.disconnect(); src.disconnect(); } catch (e) {} } if (stream) stream.getTracks().forEach(t => t.stop()); stream = proc = src = null; H.on = false; }
 async function openMic(id) {
   closeMic(); micMsg = '';
@@ -1231,8 +1244,7 @@ async function openMic(id) {
     stream = s; await findDevs(); const got = s.getAudioTracks()[0]; mic = (got.getSettings && got.getSettings().deviceId) || id || ''; nomic = false;
     const d = devs.find(d => clean(d.label) === clean(got.label)); if (d) mic = d.deviceId;
   } catch (e) { stream = null; micMsg = e && e.name === 'NotFoundError' ? 'No input was found. Plug your guitar in, then try again.' : 'Your browser is not letting this page listen. Allow the microphone, then try again.'; return false; }
-  src = ac.createMediaStreamSource(stream); proc = ac.createScriptProcessor(2048, 1, 1); const mute = ac.createGain(); mute.gain.value = 0;
-  src.connect(proc); proc.connect(mute); mute.connect(ac.destination); proc.onaudioprocess = e => block(new Float32Array(e.inputBuffer.getChannelData(0)));
+  src = ac.createMediaStreamSource(stream); proc = ear(ac, src, block);
   H.cal = 0; H.prev = []; return true;
 }
 const devName = () => { const d = devs.find(d => d.deviceId === mic); return d ? clean(d.label) : 'Default input'; };
@@ -1494,7 +1506,7 @@ function tooSoft() { // true: let it go by
     if (H.one || STEP === 2) say(m); else askStrum(m); }
   return true;
 }
-function begin(d, low) { H.base = low; H.br = H.rms <= low * 1.8; H.top = H.rms; H.was = added(H.top); H.gave = H.faint = false; H.at = performance.now() - 1000 * d.length / ac.sampleRate; H.old = H.one ? H.past.slice(0, -1) : null; H.rec = H.pre.concat([d]); H.len = H.rec.reduce((a, b) => a + b.length, 0); H.sure = false; H.n = 0; H.hum = []; H.peak = 0; H.last = d; }
+function begin(d, low) { H.base = low; H.br = H.rms <= low * 1.8; H.top = H.rms; H.was = added(H.top); H.gave = H.faint = false; H.at = performance.now() - (typeof late === 'number' ? late : 0) - 1000 * d.length / ac.sampleRate; H.old = H.one ? H.past.slice(0, -1) : null; H.rec = H.pre.concat([d]); H.len = H.rec.reduce((a, b) => a + b.length, 0); H.sure = false; H.n = 0; H.hum = []; H.peak = 0; H.last = d; }
 /* CJ Dec 25: nothing on the chord moves until it really is a strum. A tap dies away at once, noise has no pitch, hum repeats exactly at 60 or 50 times a second.
    Takes about a tenth of a second. What isn't a strum is not counted or scored either. */
 function sureStrum(d, rms, sr) {
@@ -1849,23 +1861,39 @@ if (STEP === 1) { $('low').insertAdjacentHTML('beforebegin', `<button type="butt
 function tuneOn(list) {
   const pre = !$('qs').hidden, begin = !pre && !$('intro').hidden; if (begin) clearTimeout(introT); if (pre) st.capo = A.sec === 'triad' ? 0 : capoOf(A.key); // before the round: the capo of the key just chosen
   clearTimeout(timer); hush(); H.on = false; H.rec = null; H.live = false; loud = 0;
-  tuning = { at: performance.now(), todo: list, line: list.length ? list : [0, 1, 2, 3, 4, 5], begin, s: list[0] || 0, ok: new Set(), buf: [], n: 0, c: [], good: 0, heard: 0 };
-  $('tune').innerHTML = `<div class="tb"><h3>Tuner</h3><p id="tuT"></p><div class="mt" id="tuM"><i class="mid0"></i><b></b></div><div id="tuW" aria-live="polite"></div>
-    <div class="sts">${[0, 1, 2, 3, 4, 5].map(s => `<button type="button" data-s="${s}" aria-label="${sLabelAny(s)} string"><u style="width:${(4.4 - s * .6).toFixed(1)}px"></u><span>${'EADGBE'[s]}</span><em></em></button>`).join('')}</div>
-    ${st.capo ? `<p class="cp">${pre || begin ? 'Put' : 'Keep'} your capo on fret ${st.capo}${pre || begin ? ' first' : ''}.</p>` : ''}<button type="button" class="go" id="tuD">Done</button></div>`;
-  $('tune').hidden = false; tunePick(tuning.s); $('tuD').focus({ preventScroll: true });
+  tuning = { at: performance.now(), todo: list, line: list.length ? list : [0, 1, 2, 3, 4, 5], begin, s: list.length ? list[0] : -1, m: null, ok: new Set(), buf: [], n: 0, c: [], good: 0, was: 0, skip: 0, idle: 0 };
+  $('tune').innerHTML = `<div class="tb"><h3>Tuner</h3><div id="tuN" aria-live="polite"></div><div class="mt" id="tuM"><s></s><i class="mid0"></i><b></b></div><div id="tuW" aria-live="polite"></div><div class="fn" id="tuF"><span>Fine</span><div><i></i><b></b></div></div>
+    <div class="sts">${[0, 1, 2, 3, 4, 5].map(s => `<div data-s="${s}" aria-label="${sLabelAny(s)} string"><u style="width:${(4.4 - s * .6).toFixed(1)}px"></u><span>${'EADGBE'[s]}</span><em></em></div>`).join('')}</div>
+    <button type="button" class="go" id="tuD">Done</button></div>`;
+  $('tune').hidden = false; $('tune').classList.remove('idle'); $('tuW').textContent = list.length ? 'Pick the bright string and let it ring.' : 'Pick a string and let it ring.'; tunePaint(); $('tuD').focus({ preventScroll: true });
 }
-function tunePick(s) { const t = tuning; t.s = s; t.c = []; t.good = 0; $('tuT').textContent = 'Pick the bright string and let it ring.'; $('tuW').textContent = ''; $('tuM').className = 'mt'; tunePaint(); }
-function tunePaint() { const t = tuning; $('tune').querySelectorAll('[data-s]').forEach(b => { const s = +b.dataset.s; b.className = (s === t.s ? 'on' : '') + (t.ok.has(s) ? ' ok' : t.todo.includes(s) ? ' off' : ''); b.setAttribute('aria-pressed', String(s === t.s)); }); }
+function tunePaint() { const t = tuning; $('tune').querySelectorAll('[data-s]').forEach(b => { const s = +b.dataset.s; b.className = (s === t.s ? 'on' : '') + (t.ok.has(s) ? ' ok' : t.todo.includes(s) ? ' off' : ''); }); }
+/* It tunes to whatever note is closest and says which one (CJ Jan 1 2027), capo or not. Six strings below: the one with that open note lights up. */
 function tuneHear(d) {
-  const t = tuning, sr = ac.sampleRate, N = sr > 60000 ? 32768 : 16384; t.buf.push(d); let len = t.buf.reduce((a, b) => a + b.length, 0); while (len - t.buf[0].length >= N) len -= t.buf.shift().length;
-  let e = 0; for (const v of d) e += v * v; if (Math.sqrt(e / d.length) < .0012 || len < N || ++t.n % 2) return;
-  const x = joined(t.buf).slice(-N), f0 = coarse(x.slice(-Math.round(sr * .11)), sr); if (!f0) return;
-  const semi = s => NQ.cents(f0, NQ.mf(openNote(s))) / 100, near = [0, 1, 2, 3, 4, 5].reduce((a, s) => Math.abs(semi(s)) < Math.abs(semi(a)) ? s : a, 0);
-  if (Math.abs(semi(near)) > 2.5) return; if (near !== t.s && Math.abs(semi(t.s)) > 2.2) { t.miss = t.want === near ? (t.miss || 0) + 1 : 1; t.want = near; if (t.miss > 1) tunePick(near); return; } // another string was picked: follow it
-  t.miss = 0; const pk = NQ.peaks(NQ.spectrum(x, 0, N), sr, N, 65, 2500, 60).list, at = f => pk.reduce((b, p) => Math.abs(NQ.cents(p.f, f)) < 40 && (!b || p.d > b.d) ? p : b, null), a = at(f0), b = at(2 * f0), T = NQ.mf(openNote(t.s));
-  const ca = a ? NQ.cents(a.f, T) : null, cb = b ? NQ.cents(b.f, 2 * T) : null; if (ca == null && cb == null) return;
-  t.c.push(ca == null ? cb : cb == null || Math.abs(ca - cb) > 12 || a.d > b.d + 6 ? ca : (ca + cb) / 2); t.c = t.c.slice(-3); tuneShow(mid(t.c));
+  const t = tuning, sr = ac.sampleRate, N = sr > 60000 ? 32768 : 16384; let e = 0; for (const v of d) e += v * v; e = Math.sqrt(e / d.length);
+  if (e > .004 && e > t.was * 2.2) { t.buf = []; t.c = []; t.skip = Math.round(sr * .2 / d.length); } t.was = e; if (++t.idle === 16 && t.m != null) $('tune').classList.add('idle'); // a new pick: forget the string before and skip the first fifth of a second, a string starts sharp. Nothing readable for 0.7 s: the gauges dim instead of standing still
+  if (t.skip > 0) { t.skip--; return; }
+  t.buf.push(d); let len = t.buf.reduce((a, b) => a + b.length, 0); while (len - t.buf[0].length >= N) len -= t.buf.shift().length;
+  if (e < .0012 || len < N || ++t.n % 2) return;
+  const x = joined(t.buf).slice(-N); let f0 = coarse(x.slice(-Math.round(sr * .11)), sr); if (!f0) return; f0 = own(x, sr, N, f0);
+  const f = steady(x, sr, f0); if (f == null) return; const p = 69 + 12 * Math.log2(f / 440);
+  if (t.m == null || Math.abs(p - t.m) > .6) { const m = Math.round(p); t.miss = t.want === m ? t.miss + 1 : 1; t.want = m; if (t.m != null && t.miss < 2) return; t.m = m; t.c = []; t.slow = null; t.good = 0; t.in = false; tuneNote(); } // another note, heard twice
+  t.miss = t.idle = 0; $('tune').classList.remove('idle'); t.c.push((p - t.m) * 100); t.c = t.c.slice(-5); tuneShow(mid(t.c));
+}
+function tuneNote() { // which note, and which string that is: an open string, or one a tip asked for with this key's capo still on
+  const t = tuning, o = [0, 1, 2, 3, 4, 5].find(s => NQ.OPEN[s] === t.m), s = o != null ? o : st.capo ? t.todo.find(s => NQ.OPEN[s] + st.capo === t.m) : null; t.s = s == null ? -1 : s;
+  $('tuN').innerHTML = tight(keyHTML(SND[t.m % 12])); tunePaint();
+}
+function own(x, sr, N, f0) { // two strings ringing together repeat like one much lower note: if that note isn't really in the sound, take the one that is
+  const L = NQ.peaks(NQ.spectrum(x, 0, N), sr, N, 65, 2500, 40), at = f => L.list.reduce((m, p) => Math.abs(NQ.cents(p.f, f)) < 40 ? Math.max(m, p.d - L.max) : m, -99); if (at(f0) > -25 || at(3 * f0) > -25 && at(2 * f0) > -25) return f0; if (at(2 * f0) > -25) return 2 * f0;
+  let best = f0, top = -1; for (let n = 3; n <= 6; n++) { const f = n * f0; if (at(f) < -25) continue; const v = [1, 2, 3].reduce((a, h) => a + Math.pow(10, at(f * h) / 10), 0); if (v > top) { top = v; best = f; } } return best;
+}
+function steady(x, sr, f0) { // many short looks at the first four overtones, and the middle one counts: a tiny gap in the sound can't pull it
+  const M = Math.round(sr * .08), hop = Math.round(sr * .02), K = Math.floor((x.length - M) / hop) + 1, w = new Float32Array(M), A = new Float32Array(x.length), B = new Float32Array(x.length); let num = 0, den = 0; for (let i = 0; i < M; i++) w[i] = .5 - .5 * Math.cos(2 * Math.PI * i / M);
+  for (let h = 1; h <= 4; h++) { const f = f0 * h, W = 2 * Math.PI * f / sr, d = [], E = []; for (let i = 0; i < x.length; i++) { A[i] = x[i] * Math.cos(W * i); B[i] = -x[i] * Math.sin(W * i); }
+    let a = 0, b = 0; for (let k = 0; k < K; k++) { let r = 0, q = 0; for (let i = 0, o = k * hop; i < M; i++, o++) { r += A[o] * w[i]; q += B[o] * w[i]; } if (k) { d.push(Math.atan2(q * a - r * b, r * a + q * b) * sr / (2 * Math.PI * hop)); E.push(r * r + q * q); } a = r; b = q; }
+    const m = mid(d), near = d.filter(v => Math.abs(v - m) < f * .004); if (near.length < d.length * .5) continue; const e = mid(E) * h * h; num += e * NQ.cents((f + near.reduce((p, q) => p + q, 0) / near.length) / h, f0); den += e; }
+  return den ? f0 * Math.pow(2, num / den / 1200) : null;
 }
 function coarse(x, sr) { // about which note: how well the sound repeats itself
   const D = Math.round(sr / 12000), y = []; for (let i = 0; i + D <= x.length; i += D) { let s = 0; for (let k = 0; k < D; k++) s += x[i + k]; y.push(s / D); }
@@ -1873,16 +1901,18 @@ function coarse(x, sr) { // about which note: how well the sound repeats itself
   const M = L.filter((v, i) => i && i < L.length - 1 && v[1] >= L[i - 1][1] && v[1] > L[i + 1][1]), top = Math.max(0, ...M.map(v => v[1])); if (top < .75) return 0;
   const m = M.find(v => v[1] > top * .93), i = L.indexOf(m), [a, b, c] = [L[i - 1][1], m[1], L[i + 1][1]]; return r / (m[0] + (a - c) / (2 * (a - 2 * b + c)));
 }
+/* CJ Jan 1 2027: "a fine tuner moving, but then more of a broader tuning ... gauge that doesn't move that fast and at least tells you you're in the range". Big bar = half a note to each side, moves slowly, and the words follow it; the bright part in the middle is 10 cents to each side. Fine = only that part, as it comes. */
 function tuneShow(c) {
-  const t = tuning, ok = Math.abs(c) <= 2.5, n = Math.round(Math.abs(c)), m = $('tuM'); m.className = 'mt ' + (ok ? 'ok' : Math.abs(c) < 10 ? 'near' : 'far'); m.querySelector('b').style.left = 50 + Math.max(-46, Math.min(46, c * 1.15)) + '%';
-  $('tuW').innerHTML = ok ? '<b>In tune</b>' : `<b>${c < 0 ? 'Too low' : 'Too high'}</b> ${c < 0 ? 'Tighten' : 'Loosen'} the string${n < 10 ? ' a little' : ''}`;
-  $('tuT').textContent = ''; if (!ok) { t.good = 0; if (t.ok.delete(t.s)) tunePaint(); return; }
-  if (++t.good === 5) { t.ok.add(t.s); tunePaint(); const next = t.line.find(s => !t.ok.has(s)), me = t; if (next != null) setTimeout(() => { if (tuning === me && t.ok.has(t.s)) tunePick(next); }, 900); }
+  const t = tuning, v = t.slow = t.slow == null || Math.abs(c - t.slow) > 25 ? c : t.slow + (c - t.slow) * .16, a = Math.abs(v), ok = t.in = a <= (t.in ? 5 : 3.5), close = a <= 10, at = (x, w) => 50 + Math.max(-47, Math.min(47, x / w * 47)) + '%';
+  $('tuM').className = 'mt ' + (ok ? 'ok' : close ? 'near' : 'far'); $('tuM').querySelector('b').style.left = at(v, 50); $('tuF').className = 'fn' + (close ? ' on' : '') + (Math.abs(c) <= 3.5 ? ' ok' : ''); $('tuF').querySelector('b').style.left = at(c, 10);
+  const w = ok ? '<b>In tune</b>' : close ? `<b>Close</b> ${v < 0 ? 'Tighten' : 'Loosen'} it a tiny bit` : `<b>${v < 0 ? 'Too low' : 'Too high'}</b> ${v < 0 ? 'Tighten' : 'Loosen'} the string`; if (t.w !== w) $('tuW').innerHTML = t.w = w;
+  if (!ok) { t.good = 0; if (!close && t.ok.delete(t.s)) tunePaint(); return; }
+  if (t.s >= 0 && ++t.good === 5) { t.ok.add(t.s); tunePaint(); }
 }
 function tuneOff() { if (!tuning) return false; $('tune').hidden = true; tuning = null; H.prev = []; H.hi = []; H.past = []; H.pre = []; H.cal = 0; return true; }
 function tuneDone() { const gone = performance.now() - tuning.at, b = tuning.begin; tuneOff(); if (!$('qs').hidden || !$('fin').hidden) return; if (b) return start(); if (round) { round.end += gone; round.hold = 0; } $('tuneB').hidden = true; jump(); } // the same chord again, with the string in tune
 $('tuneB').onclick = () => tuneOn($('tuneB').dataset.t.split(',').map(Number));
-$('tune').addEventListener('click', e => { if (e.target.closest('#tuD')) return tuneDone(); const b = e.target.closest('[data-s]'); if (b) { tuning.ok.delete(+b.dataset.s); tunePick(+b.dataset.s); } });
+$('tune').addEventListener('click', e => { if (e.target.closest('#tuD')) return tuneDone(); });
 function start() {
   const w = want; want = false; stop(); chrome(); $('fin').hidden = true; $('stage').hidden = false;
   const rec = P.mode === 'record'; if (rec) { aud = []; why = []; deal(); P.i = order[0]; } else aud = null;

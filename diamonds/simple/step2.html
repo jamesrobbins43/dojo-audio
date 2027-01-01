@@ -165,10 +165,10 @@ html body{font-family:var(--font)!important}html body *{font-family:inherit!impo
 #tuT{min-height:23px;margin-top:4px!important}#tuT:empty{display:none}#tuW{font:19px/1.3 var(--body)!important;min-height:25px;margin-top:12px}#tuW b{margin-right:.35em}
 .mt{position:relative;height:10px;border-radius:9px;background:#34302b;margin:20px 0 0}.mt .mid0{position:absolute;left:50%;top:-8px;width:3px;height:26px;margin-left:-1.5px;border-radius:3px;background:#8a8178}.mt b{position:absolute;top:50%;left:50%;width:24px;height:24px;margin:-12px;border-radius:50%;background:var(--warn);opacity:0;transition:left .15s linear}
 .mt.ok b,.mt.near b,.mt.far b{opacity:1}.mt.ok b{background:var(--brand)}.mt.far b{background:var(--bad)}.mt.ok .mid0{background:var(--brand)}.mt.ok~#tuW b{color:var(--brand);margin:0}
-.sts{display:flex;justify-content:center;gap:4px;margin:14px 0 14px}.sts button{background:none;border:0;border-radius:12px;padding:8px 0 5px;width:52px;display:flex;flex-direction:column;align-items:center;gap:7px;color:var(--muted)}.sts u{display:block;height:62px;border-radius:3px;background:#6b6359}.sts span{font-size:18px;font-weight:600;line-height:1}.sts em{height:14px;font:600 14px/14px var(--body)!important;font-style:normal}
+.sts{display:flex;justify-content:center;gap:4px;margin:14px 0 14px}#tuN{height:74px;font-size:66px;font-weight:600;line-height:74px;margin:4px 0 2px}#tuN,.mt b,.fn{transition:opacity .4s}#tune.idle #tuN{opacity:.45}#tune.idle .mt b{opacity:.3}#tune.idle .fn{opacity:.3}.mt s{position:absolute;left:40.6%;width:18.8%;top:0;bottom:0;border-radius:9px;background:#5a534a}.mt.ok s{background:rgba(24,206,251,.45)}#tune .mt b{transition:left .45s ease-out}.fn{display:flex;align-items:center;gap:12px;margin:16px 0 20px;color:var(--muted);opacity:.4;transition:opacity .3s}.fn.on{opacity:1}.fn span{width:38px;text-align:left;font:600 15px/1 var(--body)}.fn::after{content:"";width:38px}.fn div{position:relative;flex:1;height:4px;border-radius:4px;background:#34302b}.fn i{position:absolute;left:50%;top:-5px;width:2px;height:14px;margin-left:-1px;background:#8a8178}.fn b{position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px;border-radius:50%;background:#8a8178;transition:left .12s linear}.fn.on b{background:var(--warn)}.fn.on.ok b{background:var(--brand)}.sts div{background:none;border:0;border-radius:12px;padding:8px 0 5px;width:52px;display:flex;flex-direction:column;align-items:center;gap:7px;color:var(--muted)}.sts u{display:block;height:62px;border-radius:3px;background:#6b6359}.sts span{font-size:18px;font-weight:600;line-height:1}.sts em{height:14px;font:600 14px/14px var(--body)!important;font-style:normal}
 .sts .off em::before{content:'';display:block;width:8px;height:8px;margin-top:3px;border-radius:50%;background:var(--warn)}.sts .ok em::before{content:'';display:block;width:6px;height:11px;margin-top:-1px;border:solid var(--brand);border-width:0 2.6px 2.6px 0;transform:rotate(42deg)}.sts .on{background:#2b2b2b;color:var(--fg)}.sts .on u{background:var(--brand)}
 #tune .cp{margin:0 0 12px;font-size:15px!important}#tune .go{background:var(--brand);color:#001218;border:0;border-radius:999px;padding:10px 30px;font:600 16px var(--body)!important}
-@media (max-height:600px){#tune{padding-top:56px;padding-bottom:10px}#tune .tb{padding:12px 24px 14px}.sts u{height:44px}.mt{margin-top:14px}.sts{margin:8px 0 10px}}
+@media (max-height:600px){#tune{padding-top:56px;padding-bottom:10px}#tune .tb{padding:12px 24px 14px}.sts u{height:44px}.mt{margin-top:14px}.sts{margin:8px 0 10px}#tuN{height:54px;font-size:48px;line-height:54px;margin:0}.fn{margin:12px 0 12px}}
 /* the Tuner button (CJ Dec 29) */
 #tnr{position:absolute;z-index:2;left:18px;bottom:62px;display:flex;align-items:center;gap:4px;background:none;border:0;border-radius:12px;padding:11px 12px;font:600 14.5px var(--body)!important;color:#978e82;transition:background .15s,color .15s}#tnr:hover{background:#1c1c1c;color:var(--fg)}
 #tool:has(#fin[hidden]) #tnr.au,#tool:has(.yay:not([hidden])) #tnr,#tool:has(#fin:not([hidden]) .tn) #tnr{display:none}#tool:has(#fin:not([hidden])) #tnr{left:auto;right:18px;bottom:22px}
@@ -1226,6 +1226,19 @@ let ac = null, stream = null, proc = null, src = null, devs = [], micMsg = '';
 const clean = t => t.replace(/^Default - /, '').replace(/\s*\([0-9a-f]{4}:[0-9a-f]{4}\)\s*$/i, '');
 const isMic = t => /built-?in|realtek|macbook|imac|internal|webcam|camera|microphone array|iphone|airpods|headset/i.test(t);
 async function findDevs() { try { devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput' && d.label && d.deviceId && d.deviceId !== 'default' && d.deviceId !== 'communications'); } catch (e) { devs = []; } }
+/* What the guitar sounds like, 2048 samples at a time. The old listener (ScriptProcessor) loses sound whenever the page is busy; an audio worklet loses nothing, the blocks only come a little late.
+   late = how many ms late this block came, so a strum's time stays right. No worklet in this browser: the old way. (Jan 1 2027) */
+let late = 0;
+const EARW = "registerProcessor('dgu-ear',class extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(2048);this.n=0}process(i){const c=i[0]&&i[0][0];if(!c)return true;this.b.set(c,this.n);this.n+=c.length;if(this.n>=2048){this.port.postMessage([currentTime+c.length/sampleRate,this.b],[this.b.buffer]);this.b=new Float32Array(2048);this.n=0}return true}})";
+function ear(c, from, fn) {
+  const o = { n: null, off: false, onaudioprocess: fn, disconnect() { o.off = true; if (o.n) o.n.disconnect(); } }, mute = c.createGain(); mute.gain.value = 0; mute.connect(c.destination);
+  const old = () => { const n = o.n = c.createScriptProcessor(2048, 1, 1); from.connect(n); n.connect(mute); n.onaudioprocess = e => { late = 0; if (o.onaudioprocess) o.onaudioprocess(new Float32Array(e.inputBuffer.getChannelData(0))); }; };
+  if (!c.audioWorklet || typeof AudioWorkletNode === 'undefined') { old(); return o; }
+  if (!c.dguEar) c.dguEar = c.audioWorklet.addModule(URL.createObjectURL(new Blob([EARW], { type: 'application/javascript' })));
+  c.dguEar.then(() => { if (o.off) return; const n = new AudioWorkletNode(c, 'dgu-ear', { channelCount: 1, channelCountMode: 'explicit' }); let base = null; from.connect(n); n.connect(mute); o.n = n;
+    n.port.onmessage = e => { const gap = performance.now() - e.data[0] * 1000; base = base == null ? gap : Math.min(base + .01, gap); late = gap - base; if (o.onaudioprocess && !o.off) o.onaudioprocess(e.data[1]); }; }).catch(() => { if (!o.off && !o.n) old(); });
+  return o;
+}
 function closeMic() { if (proc) { proc.onaudioprocess = null; try { proc.disconnect(); src.disconnect(); } catch (e) {} } if (stream) stream.getTracks().forEach(t => t.stop()); stream = proc = src = null; H.on = false; }
 async function openMic(id) {
   closeMic(); micMsg = '';
@@ -1236,8 +1249,7 @@ async function openMic(id) {
     stream = s; await findDevs(); const got = s.getAudioTracks()[0]; mic = (got.getSettings && got.getSettings().deviceId) || id || ''; nomic = false;
     const d = devs.find(d => clean(d.label) === clean(got.label)); if (d) mic = d.deviceId;
   } catch (e) { stream = null; micMsg = e && e.name === 'NotFoundError' ? 'No input was found. Plug your guitar in, then try again.' : 'Your browser is not letting this page listen. Allow the microphone, then try again.'; return false; }
-  src = ac.createMediaStreamSource(stream); proc = ac.createScriptProcessor(2048, 1, 1); const mute = ac.createGain(); mute.gain.value = 0;
-  src.connect(proc); proc.connect(mute); mute.connect(ac.destination); proc.onaudioprocess = e => block(new Float32Array(e.inputBuffer.getChannelData(0)));
+  src = ac.createMediaStreamSource(stream); proc = ear(ac, src, block);
   H.cal = 0; H.prev = []; return true;
 }
 const devName = () => { const d = devs.find(d => d.deviceId === mic); return d ? clean(d.label) : 'Default input'; };
@@ -1498,7 +1510,7 @@ function tooSoft() { // true: let it go by
     if (H.one || STEP === 2) say(m); else askStrum(m); }
   return true;
 }
-function begin(d, low) { H.base = low; H.br = H.rms <= low * 1.8; H.top = H.rms; H.was = added(H.top); H.gave = H.faint = false; H.at = performance.now() - 1000 * d.length / ac.sampleRate; H.old = H.one ? H.past.slice(0, -1) : null; H.rec = H.pre.concat([d]); H.len = H.rec.reduce((a, b) => a + b.length, 0); H.sure = false; H.n = 0; H.hum = []; H.peak = 0; H.last = d; }
+function begin(d, low) { H.base = low; H.br = H.rms <= low * 1.8; H.top = H.rms; H.was = added(H.top); H.gave = H.faint = false; H.at = performance.now() - (typeof late === 'number' ? late : 0) - 1000 * d.length / ac.sampleRate; H.old = H.one ? H.past.slice(0, -1) : null; H.rec = H.pre.concat([d]); H.len = H.rec.reduce((a, b) => a + b.length, 0); H.sure = false; H.n = 0; H.hum = []; H.peak = 0; H.last = d; }
 /* CJ Dec 25: nothing on the chord moves until it really is a strum. A tap dies away at once, noise has no pitch, hum repeats exactly at 60 or 50 times a second.
    Takes about a tenth of a second. What isn't a strum is not counted or scored either. */
 function sureStrum(d, rms, sr) {
