@@ -26,4 +26,7 @@ r("many = () => rec() && D.count() > 1;", "many = () => false;") # the track is 
 r("Practice this rhythm with the click first.'));", "Practice this rhythm with the click first.')); if (!won && low === 'Diamonds') tp.splice(0, 2, 'Your rhythm is there.', 'Now the chords: the right notes, in tune.');")
 r("</svg> Settings</button><button type=\"button\"", "</svg> Rhythms</button><button type=\"button\"")
 r('</head><body>', '<style>.rn .won{font-weight:700;margin:6px 0 14px}</style></head><body>')
+# the pick, the symbol of the course, as in app.html
+app = (R/'app.html').read_text(); i = app.index('<svg', app.index('id="home"')); logo = app[i:app.index('</svg>', i) + 6]
+assert s.count('<svg viewBox="0 0 34 26"') == 1; i = s.index('<svg viewBox="0 0 34 26"'); s = s[:i] + logo + s[s.index('</svg>', i) + 6:]
 (R/'band.html').write_text(s); print('band', len(s))
