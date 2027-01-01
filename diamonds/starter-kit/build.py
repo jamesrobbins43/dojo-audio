@@ -28,6 +28,7 @@ pages['dashboard'] = rep(d, [
  ("const e=$('#place');if(!e)return;", "const e=$('#place');if(!e||!BOARDS)return;"),
  ("function cheer(){if(quiet())return;", "function cheer(){if(quiet()||!BOARDS)return;"),
  (",vidOn=()=>!LIVE||videos().length>0;", ",vidOn=()=>(!KIT||KIT.tabs.includes('videos'))&&(!LIVE||videos().length>0);"),
+ ("return [...WV(),", "return [...WV().filter(v=>!KIT||KIT.leaderboards||v.page!=='leaderboard'),"), # no boards in the kit, so no video about them
  ("const CHORDS=!!window.dguChords;", "const CHORDS=!!window.dguChords&&(!KIT||KIT.tabs.includes('chords'));"),
  ("profOn=()=>!!PF&&", "profOn=()=>!!PF&&(!KIT||KIT.tabs.includes('profile'))&&"),
  ("supOn=()=>!!PF&&", "supOn=()=>!!PF&&(!KIT||KIT.tabs.includes('support'))&&"),
