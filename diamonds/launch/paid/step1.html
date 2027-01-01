@@ -187,6 +187,10 @@ html body{font-family:var(--font)!important}html body *{font-family:inherit!impo
 @media (min-width:1200px){body .wk-fix{top:18px}}/* level with the names */
 @keyframes wkpulse{0%{box-shadow:0 0 0 0 rgba(24,206,251,.36);transform:none}5%{transform:scale(1.035)}20%{box-shadow:0 0 0 11px rgba(24,206,251,0);transform:none}100%{box-shadow:0 0 0 0 rgba(24,206,251,0)}}
 @media (prefers-reduced-motion:reduce){.wk-fix .wk-d{animation:none}}
+/* CJ Dec 31, 10:33 PM ET: "Can you put the interface icon in the top left, aligned with the top row?": level with the diamond and the step names; the key's chords move to the left edge. On phones the whole bar stands a little to the right, so the icon has its own place */
+#ico{position:absolute;z-index:4;left:18px;top:3px}#pop{top:52px}.tl{min-height:42px}
+@media (min-width:820px) and (max-width:1099px){.tl .keyis{position:relative;left:auto;top:auto}#tool .tl .ksh{top:auto;bottom:calc(100% + 1px);left:4px}}@media (min-width:601px) and (max-width:819px){#tool .tl .ksh{left:4px}}
+@media (min-width:601px) and (max-width:720px){#step{left:68px}}@media (max-width:600px){#ico{left:3px;top:9px;padding:9px 6px}#ico svg{width:26px;height:20.5px}#step{left:30px}.top .tog{grid-column:2;grid-row:1}.top #over{grid-column:3;grid-row:1}}@media (max-width:376px){#ico{left:2px;padding:10px 5px}#ico svg{width:23px;height:18px}#step{left:20px}}
 /* the Demo button (walk.js) sits bottom right on phones; in a low window it covered Tuner, All chords or a key there, so it shows on the first question only (the one without Back) */
 @media (max-width:1199px) and (max-height:700px){body:has(#qs .back) .wk-fix{display:none}}
 /* one line of chords */
@@ -265,7 +269,8 @@ html body :is(#step a,.kc i,.ksh,.kk){font-family:var(--body)!important}
 </script>
 <main id="qs"></main>
 <main id="tool" hidden><div id="glow" aria-hidden="true"></div>
- <div class="top"><div class="tl"><button type="button" id="ico" aria-label="Interface"></button><div class="keyis"></div></div>
+ <button type="button" id="ico" aria-label="Interface"></button>
+ <div class="top"><div class="tl"><div class="keyis"></div></div>
   <div class="tog" id="tog" role="group" aria-label="Mode"><button type="button" data-m="practice">Practice</button><button type="button" data-m="record">Audition</button></div><button type="button" id="over" aria-label="Start Over"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 1 0 1.8-4.1M2.2 1.6v3.2h3.2"/></svg><span>Start Over</span></button><div id="row" role="group" aria-label="Chords" hidden></div></div>
  <div id="stage">
   <div id="three" role="group" aria-label="Chords in this section" hidden></div>
@@ -405,59 +410,7 @@ html body :is(#step a,.kc i,.ksh,.kk){font-family:var(--body)!important}
 })();
 
 </script>
-<script>/* DIAMONDS: walkthrough videos (CJ Dec 29 2026: "a row of walkthrough videos just like i have rows of videos on the DGU home page"; "Also add a small Demo button for the Dashboard, and Steps 1-4").
-   The SAME file goes into the dashboard and Steps 1-4. What there is to see comes from ONE list, so a new video needs no change to any page:
-   dojo-audio, branch claude/diamonds-videos, diamonds/videos/list.json: [{"page":"pitch","title":"...","src":"https://...","pic":"https://..."}], in the order of the row.
-   src = .mp4, YouTube or Vimeo. page = the page whose Demo button plays it (dashboard, pitch, speed, timing, memory; also intro, interface, leaderboard for other places); none = only in the row. No src = not shown anywhere.
-   No list, no connection or no video for a page = no row, no button.
-   dguWalk.row(el) puts the row in el (the same row each time, so a video in it survives a redraw); dguWalk.demo(page,el) puts the button in el; dguWalk.busy() = a video is playing. */
-(function(){
-  if(window.dguWalk)return;
-  // in two parts on purpose: launch/make-launch.py freezes whole addresses to one commit, and this list has to stay the newest
-  var LIST=window.DGU_WALK_LIST||'https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/'+'claude'+'/diamonds-videos/diamonds/videos/list.json';
-  var CSS='.wk{margin:44px 0 0}.wk h2{margin:0 0 22px;text-align:center;font-size:32px;line-height:1.25}.wk-r{display:flex;flex-wrap:wrap;justify-content:center;gap:24px}.wk-c{position:relative;flex:0 0 calc((100% - 48px)/3);box-sizing:border-box;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#0e1010}.wk-r .wk-c:after{content:"";position:absolute;inset:0;width:auto;height:auto;border:1px solid #333;border-radius:12px;pointer-events:none}'
-  +'.wk-c>*{position:absolute;inset:0;display:block;width:100%;height:100%;border:0;padding:0;margin:0;background:none;color:#fff;border-radius:0}.wk-c video,.wk-p video{background:#000}.wk-c button{cursor:pointer;overflow:hidden;border-radius:12px}.wk-c img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}.wk-c button:hover img{transform:scale(1.05)}.wk-c button:focus-visible{outline:3px solid #18CEFB;outline-offset:-3px}'
-  +'.wk-c i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(24,206,251,.95);box-shadow:0 6px 30px rgba(24,206,251,.45)}.wk-c i:before{content:"";position:absolute;left:21px;top:16px;border-left:15px solid #04222c;border-top:10px solid transparent;border-bottom:10px solid transparent}'
-  +'.wk-c b{position:absolute;left:0;right:0;bottom:14px;padding:0 16px;font-size:24px;line-height:1.2;text-align:center}'
-  +'@media(max-width:767px){.wk{margin-top:36px}.wk h2{font-size:27px;margin-bottom:16px}.wk-r{flex-wrap:nowrap;justify-content:flex-start;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:none}.wk-r::-webkit-scrollbar{display:none}.wk-c{flex-basis:84%;scroll-snap-align:start}.wk-c:only-child{flex-basis:100%}}'
-  +'.wk-d{flex:none;display:inline-flex;align-items:center;gap:8px;box-sizing:border-box;min-height:44px;padding:0 16px;border:0;border-radius:999px;background:#2c2c2c;color:#f1ebe2;font:600 16px/1 avenir-next-lt-pro,"Avenir Next",Avenir,"Nunito Sans",sans-serif!important;letter-spacing:0;cursor:pointer;white-space:nowrap}.wk-d:hover{background:#3a3a3a}.wk-d:focus-visible{outline:3px solid #18CEFB;outline-offset:2px}.wk-d svg{width:10px;height:12px;fill:#18CEFB}'
-  // on Steps 1-4: top right beside the step names; where there is no room for that, bottom right
-  +'.wk-fix{position:fixed;z-index:4;right:28px;top:12px}@media(max-width:1199px){.wk-fix{top:auto;right:16px;bottom:16px}}body:has(#tool:not([hidden])) .wk-fix{display:none}'
-  +'.wk-p{box-sizing:border-box;width:min(1120px,calc(100vw - 32px),calc((100dvh - 120px)*16/9));max-width:none;max-height:none;padding:0;border:0;background:none;color:#f1ebe2;overflow:visible}.wk-p::backdrop{background:rgba(8,8,8,.88)}.wk-p .wk-c{width:100%;box-shadow:0 20px 80px rgba(0,0,0,.8)}.wk-x{display:grid;place-items:center;width:44px;height:44px;margin:0 0 8px auto;padding:0;border:0;border-radius:50%;background:#2c2c2c;color:#f1ebe2;cursor:pointer}.wk-x:hover{background:#3a3a3a}.wk-x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}'
-  +'@media(prefers-reduced-motion:reduce){.wk-c img{transition:none}.wk-c button:hover img{transform:none}}';
-  var all=[],row=null,box=null,here=null;
-  function mk(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h)e.innerHTML=h;return e}
-  function safe(u){return typeof u==='string'&&(/^https:\/\//.test(u)||window.DGU_WALK_LIST&&/^[\w./-]+$/.test(u))?u:''}
-  function yt(u){var m=/^https:\/\/(?:www\.|m\.)?(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|live\/|shorts\/)|youtu\.be\/)([\w-]{11})/.exec(u);return m&&m[1]}
-  function player(v){var y=yt(v.src),m=/^https:\/\/(?:www\.|player\.)?vimeo\.com\/(?:video\/)?(\d+)(?:\/(\w+)|\?(?:.*&)?h=(\w+))?/.exec(v.src),e;
-    if(y||m){e=mk('iframe');e.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';e.allowFullscreen=true;e.referrerPolicy='strict-origin-when-cross-origin';e.src=y?'https://www.youtube-nocookie.com/embed/'+y+'?autoplay=1&rel=0&playsinline=1':'https://player.vimeo.com/video/'+m[1]+'?autoplay=1'+(m[2]||m[3]?'&h='+(m[2]||m[3]):'')}
-    else{e=mk('video');e.controls=e.autoplay=e.playsInline=true;e.preload='auto';if(v.pic)e.poster=v.pic;var alt=v.alt;e.onerror=function(){if(alt){e.src=alt;alt='';e.play().catch(function(){})}};e.src=v.src}
-    e.setAttribute('aria-label',v.title);return e}
-  function stop(){if(!row)return;row.querySelectorAll('.wk-c').forEach(function(c){if(c._b){var m=c.querySelector('video');if(m)m.pause();c.replaceChildren(c._b);c._b=null}})} // one at a time
-  function card(v){var c=mk('div','wk-c'),b=mk('button'),y=yt(v.src),p=v.pic||(y?'https://i.ytimg.com/vi/'+y+'/maxresdefault.jpg':'');b.type='button';b.setAttribute('aria-label','Watch '+v.title);
-    if(p){var g=mk('img');g.alt='';g.loading='lazy';g.src=p;g.onerror=function(){g.remove();name()};b.append(g)}else name();
-    function name(){var t=mk('b');t.textContent=v.title;b.append(t)}
-    b.append(mk('i'));b.onclick=function(e){e.stopPropagation();stop();c._b=b;var m=player(v);c.replaceChildren(m);m.focus()};c.append(b);return c}
-  function open(v){stop();var d=mk('dialog','wk-p'),x=mk('button','wk-x','<svg viewBox="0 0 18 18" aria-hidden="true"><path d="m3 3 12 12M15 3 3 15"/></svg>'),c=mk('div','wk-c'),m=player(v),from=document.activeElement;d.setAttribute('aria-label',v.title);x.type='button';x.setAttribute('aria-label','Close');
-    c.append(m);d.append(x,c);document.body.append(d);box=d;x.onclick=function(e){e.stopPropagation();d.close()};d.onclick=function(e){if(e.target===d)d.close()};
-    // Space and the arrows belong to the video, not to the tool behind it
-    d.addEventListener('keydown',function(e){e.stopPropagation()});d.onclose=function(){box=null;if(m.pause)m.pause();d.remove();if(from&&from.isConnected)from.focus({preventScroll:true})};d.showModal();m.focus()}
-  function paintRow(el){if(!el||!all.length){if(el)el.replaceChildren();return}
-    if(!row){row=mk('section','wk');row.setAttribute('aria-label','Walkthrough videos');var h=mk('h2');h.textContent='Walkthroughs';var r=mk('div','wk-r');all.forEach(function(v){r.append(card(v))});row.append(h,r)}
-    if(row.parentElement===el)return;if(row.querySelector('iframe'))stop(); // a moved YouTube player would start over
-    var m=row.querySelector('video'),on=m&&!m.paused&&!m.ended;el.replaceChildren(row);if(on)m.play().catch(function(){})}
-  function paintDemo(page,el){if(!el)return;var v=all.find(function(x){return x.page===page});if(!v){el.replaceChildren();return}if(el.querySelector('.wk-d'))return;
-    var b=mk('button','wk-d','<svg viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1.2v11.6a.8.8 0 0 0 1.2.7l9.3-5.8a.8.8 0 0 0 0-1.4L2.2.5A.8.8 0 0 0 1 1.2z"/></svg>');b.type='button';b.append('Demo');b.setAttribute('aria-haspopup','dialog');b.onclick=function(e){e.stopPropagation();open(v)};el.replaceChildren(b)}
-  var todo={};
-  function draw(){if(todo.row)paintRow(todo.row);if(todo.demo)paintDemo(todo.demo[0],todo.demo[1])}
-  window.dguWalk={row:function(el){todo.row=el;paintRow(el)},demo:function(p,el){if(!el){el=here||(here=document.body.appendChild(mk('div','wk-fix')))}todo.demo=[p,el];paintDemo(p,el)},
-    busy:function(){if(box)return true;if(!row||!row.isConnected)return false;var m=row.querySelector('video');return m?!m.paused&&!m.ended:!!row.querySelector('iframe')},stop:stop,
-    // Dec 30: list() = every video there is; play(page) opens that page's video in the pop-up (false = there is none yet); window gets the event 'dguwalk' once the list is in
-    list:function(){return all.slice()},play:function(p){var v=all.find(function(x){return x.page===p});if(v)open(v);return !!v}};
-  var s=mk('style');s.textContent=CSS;document.head.append(s);
-  fetch(LIST).then(function(r){return r.ok?r.json():[]}).then(function(l){all=(Array.isArray(l)?l:[]).filter(function(v){return v&&v.title&&safe(v.src)}).map(function(v){return {page:v.page||'',title:String(v.title),src:safe(v.src),alt:safe(v.alt),pic:safe(v.pic)}});draw();window.dispatchEvent(new Event('dguwalk'))}).catch(function(){});
-})();
-</script><script>dguWalk.demo('pitch')</script><style id="onebg">
+<style id="onebg">
 /* the chords of a score on ONE background (CJ Dec 30, 6:41 + 6:59 PM): numbers a quiet gray, background only as tall as the chords, Lowest + Highest as small cards over its bottom edge. Take this block out to get the separate boxes back */
 #fin .line{background:#1f1f1f;border-radius:22px}#fin .line li{background:none;border-radius:16px;position:relative}#fin .line li.now{background:#333}#fin .line .mk{box-shadow:none}#fin .line .no{color:#8d857a}
 #fin .line .tag{background:#333;border-radius:10px;padding:5px 14px 6px;line-height:1.15!important;box-shadow:0 6px 18px rgba(0,0,0,.55);white-space:nowrap}
@@ -511,7 +464,59 @@ window.dguTips = (() => {
   return { L, open, link, line, pitch, speed, timing, memory };
 })();
 </script>
-<script>
+<script>/* DIAMONDS: walkthrough videos (CJ Dec 29 2026: "a row of walkthrough videos just like i have rows of videos on the DGU home page"; "Also add a small Demo button for the Dashboard, and Steps 1-4").
+   The SAME file goes into the dashboard and Steps 1-4. What there is to see comes from ONE list, so a new video needs no change to any page:
+   dojo-audio, branch claude/diamonds-videos, diamonds/videos/list.json: [{"page":"pitch","title":"...","src":"https://...","pic":"https://..."}], in the order of the row.
+   src = .mp4, YouTube or Vimeo. page = the page whose Demo button plays it (dashboard, pitch, speed, timing, memory; also intro, interface, leaderboard for other places); none = only in the row. No src = not shown anywhere.
+   No list, no connection or no video for a page = no row, no button.
+   dguWalk.row(el) puts the row in el (the same row each time, so a video in it survives a redraw); dguWalk.demo(page,el) puts the button in el; dguWalk.busy() = a video is playing. */
+(function(){
+  if(window.dguWalk)return;
+  // in two parts on purpose: launch/make-launch.py freezes whole addresses to one commit, and this list has to stay the newest
+  var LIST=window.DGU_WALK_LIST||'https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/'+'claude'+'/diamonds-videos/diamonds/videos/list.json';
+  var CSS='.wk{margin:44px 0 0}.wk h2{margin:0 0 22px;text-align:center;font-size:32px;line-height:1.25}.wk-r{display:flex;flex-wrap:wrap;justify-content:center;gap:24px}.wk-c{position:relative;flex:0 0 calc((100% - 48px)/3);box-sizing:border-box;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#0e1010}.wk-r .wk-c:after{content:"";position:absolute;inset:0;width:auto;height:auto;border:1px solid #333;border-radius:12px;pointer-events:none}'
+  +'.wk-c>*{position:absolute;inset:0;display:block;width:100%;height:100%;border:0;padding:0;margin:0;background:none;color:#fff;border-radius:0}.wk-c video,.wk-p video{background:#000}.wk-c button{cursor:pointer;overflow:hidden;border-radius:12px}.wk-c img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}.wk-c button:hover img{transform:scale(1.05)}.wk-c button:focus-visible{outline:3px solid #18CEFB;outline-offset:-3px}'
+  +'.wk-c i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(24,206,251,.95);box-shadow:0 6px 30px rgba(24,206,251,.45)}.wk-c i:before{content:"";position:absolute;left:21px;top:16px;border-left:15px solid #04222c;border-top:10px solid transparent;border-bottom:10px solid transparent}'
+  +'.wk-c b{position:absolute;left:0;right:0;bottom:14px;padding:0 16px;font-size:24px;line-height:1.2;text-align:center}'
+  +'@media(max-width:767px){.wk{margin-top:36px}.wk h2{font-size:27px;margin-bottom:16px}.wk-r{flex-wrap:nowrap;justify-content:flex-start;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:none}.wk-r::-webkit-scrollbar{display:none}.wk-c{flex-basis:84%;scroll-snap-align:start}.wk-c:only-child{flex-basis:100%}}'
+  +'.wk-d{flex:none;display:inline-flex;align-items:center;gap:8px;box-sizing:border-box;min-height:44px;padding:0 16px;border:0;border-radius:999px;background:#2c2c2c;color:#f1ebe2;font:600 16px/1 avenir-next-lt-pro,"Avenir Next",Avenir,"Nunito Sans",sans-serif!important;letter-spacing:0;cursor:pointer;white-space:nowrap}.wk-d:hover{background:#3a3a3a}.wk-d:focus-visible{outline:3px solid #18CEFB;outline-offset:2px}.wk-d svg{width:10px;height:12px;fill:#18CEFB}'
+  // on Steps 1-4: top right beside the step names; where there is no room for that, bottom right
+  +'.wk-fix{position:fixed;z-index:4;right:28px;top:12px}@media(max-width:1199px){.wk-fix{top:auto;right:16px;bottom:16px}}body:has(#tool:not([hidden])) .wk-fix{display:none}'
+  +'.wk-p{box-sizing:border-box;width:min(1120px,calc(100vw - 32px),calc((100dvh - 120px)*16/9));max-width:none;max-height:none;padding:0;border:0;background:none;color:#f1ebe2;overflow:visible}.wk-p::backdrop{background:rgba(8,8,8,.88)}.wk-p .wk-c{width:100%;box-shadow:0 20px 80px rgba(0,0,0,.8)}.wk-x{display:grid;place-items:center;width:44px;height:44px;margin:0 0 8px auto;padding:0;border:0;border-radius:50%;background:#2c2c2c;color:#f1ebe2;cursor:pointer}.wk-x:hover{background:#3a3a3a}.wk-x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}'
+  +'@media(prefers-reduced-motion:reduce){.wk-c img{transition:none}.wk-c button:hover img{transform:none}}';
+  var all=[],row=null,box=null,here=null;
+  function mk(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h)e.innerHTML=h;return e}
+  function safe(u){return typeof u==='string'&&(/^https:\/\//.test(u)||window.DGU_WALK_LIST&&/^[\w./-]+$/.test(u))?u:''}
+  function yt(u){var m=/^https:\/\/(?:www\.|m\.)?(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|live\/|shorts\/)|youtu\.be\/)([\w-]{11})/.exec(u);return m&&m[1]}
+  function player(v){var y=yt(v.src),m=/^https:\/\/(?:www\.|player\.)?vimeo\.com\/(?:video\/)?(\d+)(?:\/(\w+)|\?(?:.*&)?h=(\w+))?/.exec(v.src),e;
+    if(y||m){e=mk('iframe');e.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';e.allowFullscreen=true;e.referrerPolicy='strict-origin-when-cross-origin';e.src=y?'https://www.youtube-nocookie.com/embed/'+y+'?autoplay=1&rel=0&playsinline=1':'https://player.vimeo.com/video/'+m[1]+'?autoplay=1'+(m[2]||m[3]?'&h='+(m[2]||m[3]):'')}
+    else{e=mk('video');e.controls=e.autoplay=e.playsInline=true;e.preload='auto';if(v.pic)e.poster=v.pic;var alt=v.alt;e.onerror=function(){if(alt){e.src=alt;alt='';e.play().catch(function(){})}};e.src=v.src}
+    e.setAttribute('aria-label',v.title);return e}
+  function stop(){if(!row)return;row.querySelectorAll('.wk-c').forEach(function(c){if(c._b){var m=c.querySelector('video');if(m)m.pause();c.replaceChildren(c._b);c._b=null}})} // one at a time
+  function card(v){var c=mk('div','wk-c'),b=mk('button'),y=yt(v.src),p=v.pic||(y?'https://i.ytimg.com/vi/'+y+'/maxresdefault.jpg':'');b.type='button';b.setAttribute('aria-label','Watch '+v.title);
+    if(p){var g=mk('img');g.alt='';g.loading='lazy';g.src=p;g.onerror=function(){g.remove();name()};b.append(g)}else name();
+    function name(){var t=mk('b');t.textContent=v.title;b.append(t)}
+    b.append(mk('i'));b.onclick=function(e){e.stopPropagation();stop();c._b=b;var m=player(v);c.replaceChildren(m);m.focus()};c.append(b);return c}
+  function open(v){stop();var d=mk('dialog','wk-p'),x=mk('button','wk-x','<svg viewBox="0 0 18 18" aria-hidden="true"><path d="m3 3 12 12M15 3 3 15"/></svg>'),c=mk('div','wk-c'),m=player(v),from=document.activeElement;d.setAttribute('aria-label',v.title);x.type='button';x.setAttribute('aria-label','Close');
+    c.append(m);d.append(x,c);document.body.append(d);box=d;x.onclick=function(e){e.stopPropagation();d.close()};d.onclick=function(e){if(e.target===d)d.close()};
+    // Space and the arrows belong to the video, not to the tool behind it
+    d.addEventListener('keydown',function(e){e.stopPropagation()});d.onclose=function(){box=null;if(m.pause)m.pause();d.remove();if(from&&from.isConnected)from.focus({preventScroll:true})};d.showModal();m.focus()}
+  function paintRow(el){if(!el||!all.length){if(el)el.replaceChildren();return}
+    if(!row){row=mk('section','wk');row.setAttribute('aria-label','Walkthrough videos');var h=mk('h2');h.textContent='Walkthroughs';var r=mk('div','wk-r');all.forEach(function(v){r.append(card(v))});row.append(h,r)}
+    if(row.parentElement===el)return;if(row.querySelector('iframe'))stop(); // a moved YouTube player would start over
+    var m=row.querySelector('video'),on=m&&!m.paused&&!m.ended;el.replaceChildren(row);if(on)m.play().catch(function(){})}
+  function paintDemo(page,el){if(!el)return;var v=all.find(function(x){return x.page===page});if(!v){el.replaceChildren();return}if(el.querySelector('.wk-d'))return;
+    var b=mk('button','wk-d','<svg viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1.2v11.6a.8.8 0 0 0 1.2.7l9.3-5.8a.8.8 0 0 0 0-1.4L2.2.5A.8.8 0 0 0 1 1.2z"/></svg>');b.type='button';b.append('Demo');b.setAttribute('aria-haspopup','dialog');b.onclick=function(e){e.stopPropagation();open(v)};el.replaceChildren(b)}
+  var todo={};
+  function draw(){if(todo.row)paintRow(todo.row);if(todo.demo)paintDemo(todo.demo[0],todo.demo[1])}
+  window.dguWalk={row:function(el){todo.row=el;paintRow(el)},demo:function(p,el){if(!el){el=here||(here=document.body.appendChild(mk('div','wk-fix')))}todo.demo=[p,el];paintDemo(p,el)},
+    busy:function(){if(box)return true;if(!row||!row.isConnected)return false;var m=row.querySelector('video');return m?!m.paused&&!m.ended:!!row.querySelector('iframe')},stop:stop,
+    // Dec 30: list() = every video there is; play(page) opens that page's video in the pop-up (false = there is none yet); window gets the event 'dguwalk' once the list is in
+    list:function(){return all.slice()},play:function(p){var v=all.find(function(x){return x.page===p});if(v)open(v);return !!v}};
+  var s=mk('style');s.textContent=CSS;document.head.append(s);
+  fetch(LIST).then(function(r){return r.ok?r.json():[]}).then(function(l){all=(Array.isArray(l)?l:[]).filter(function(v){return v&&v.title&&safe(v.src)}).map(function(v){return {page:v.page||'',title:String(v.title),src:safe(v.src),alt:safe(v.alt),pic:safe(v.pic)}});draw();window.dispatchEvent(new Event('dguwalk'))}).catch(function(){});
+})();
+</script><script>dguWalk.demo('pitch')</script><script>
 (() => {
 const $ = id => document.getElementById(id);
 const placeStatus = () => {};
@@ -1238,12 +1243,14 @@ const FREE = (() => { let l = null; try { l = window.DGU_FREE || window.parent.D
 if (locked(P.key)) { P.key = FREE[0]; P.i = 0; P.picks = []; seen = false; } // another key remembered on this device
 const LOCK = '<svg class="lock" viewBox="0 0 16 18" width="13" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="8" width="12" height="8.5" rx="2"/><path d="M4.8 8V5.2a3.2 3.2 0 0 1 6.4 0V8"/></svg>';
 // every step is open for Practice; its Audition opens once the step before it is passed: stages.js holds the rule (CJ Dec 31 2026)
-const STG = window.dguStages, kd = sec => sec === 'triad' ? 'triad' : 'open', audShut = (k = P.key, sec = P.sec) => !STG.open(STEP, KEYS[k], kd(sec));
+const STG = window.dguStages, kd = sec => sec === 'triad' ? 'triad' : 'open', audShut = (k = P.key, sec = P.sec) => !nomicNow /* no interface = no scores, so their play-along is practice and never locked */ && !STG.open(STEP, KEYS[k], kd(sec));
 const stepLink = (i, k, d) => { let u = null; try { u = window.parent.DGU_STEPS; } catch (e) {} return (SITE ? '' : 'https://www.dontgiveup.pro') + (i > 4 ? '/diamonds-dashboard' : (u && u[i]) || PAGES[i - 1][1]) + (k && i < 5 ? '?dgu-key=' + k + '&dgu-kind=' + d : ''); };
 // the padlock on the Audition side of the switch
 function audLock() { STG.css(); const b = $('tog').querySelector('[data-m=record]'), x = audShut(), o = b.querySelector('.dgsv'); b.toggleAttribute('data-sl', x); if (x) b.setAttribute('aria-label', 'Audition, locked'); else b.removeAttribute('aria-label'); if (x && !o) b.insertAdjacentHTML('beforeend', STG.LOCK('dgsv')); if (!x && o) o.remove(); }
 const audAsk = (k = P.key, sec = P.sec) => STG.ask(STEP, { key: KEYS[k], kind: kd(sec), link: stepLink });
 // the four steps, across the top
+/* CJ Dec 31 2026, 10:32 PM ET: "In the settings, don't ask practice or [audition] in the settings. They can do that once they're in the tool": every start from the questions opens in Practice; true asks again */
+const ASKMODE = false;
 const STEP = 1, PAGES = [['PITCH', '/diamonds-pitch'], ['SPEED', '/diamonds-speed'], ['TIMING', '/diamonds-timing'], ['MEMORY', '/diamonds-memory']]; // CJ Dec 26: Step 4 is Memory now (was Tone);
 { let u = null; try { u = window.parent.DGU_STEPS; } catch (e) {} // the page may name other addresses
   $('step').innerHTML = PAGES.map(([n, p], i) => i + 1 === STEP ? `<a aria-current="page">Step ${i + 1} <b>${n}</b></a>` : `<a href="${SITE ? '' : 'https://www.dontgiveup.pro'}${(u && u[i + 1]) || p}" target="${SITE ? '_top' : '_blank'}" rel="noopener">Step ${i + 1} <small>${n}</small></a>`).join('');
@@ -1386,7 +1393,7 @@ const STEPS = [
   { id: 'inv', q: 'Which shape?', when: () => false, opts: () => [] }, // never asked anymore; the Daily Audition's build (mkdaily.py) looks this entry up by its id
   { id: 'mic', q: 'Where is your guitar plugged in?', cls: 'big', when: () => !stream && !nomicNow, opts: () => micOpts(46) },
   // CJ Dec 26: Practice or Audition is chosen before the chords. Practice = pick the chords to work on, Audition = the whole key
-  { id: 'mode', q: 'Practice or Audition?', cls: 'big', when: () => !nomicNow, opts: () => [['practice', 'Practice', 'Work on your chords', PIC2.practice], ['record', 'Audition', 'Every chord twice, scored', PIC2.record]] },
+  { id: 'mode', q: 'Practice or Audition?', cls: 'big', when: () => ASKMODE && !nomicNow, opts: () => [['practice', 'Practice', 'Work on your chords', PIC2.practice], ['record', 'Audition', 'Every chord twice, scored', PIC2.record]] },
   { id: 'i', q: 'Which chords do you want to work on?', cls: 'chords', when: () => !nomicNow && !tri() && A.mode !== 'record', opts: () => as(pick0({}), chordOpts) },
   { id: 'min', q: 'How long do you want to practice?', cls: 'mins', when: () => nomicNow ? STEP === 2 : A.mode !== 'record', opts: () => MINS.map(m => [m, minTxt(m), '', PIE(m)]) }
 ];
@@ -1407,7 +1414,7 @@ const live = () => STEPS.filter(s => !s.when || s.when()), val = v => typeof v =
 const KEYBTN = '<button type="button" class="nxs ck">Change key</button>';
 function changeKey() { ask('key'); swap = A.done = true; }
 function ask(id) {
-  swap = false; stop(); which = false; $('pop').hidden = true; Object.assign(A, { done: false, sec: P.sec, key: P.key, i: P.i, min: mins, mode: P.mode, picks: id === 'sec' ? [] : P.picks.slice() });
+  swap = false; stop(); which = false; $('pop').hidden = true; Object.assign(A, { done: false, sec: P.sec, key: P.key, i: P.i, min: mins, mode: ASKMODE || id !== 'sec' ? P.mode : 'practice', picks: id === 'sec' ? [] : P.picks.slice() });
   at = Math.max(0, live().findIndex(s => s.id === id)); $('tool').hidden = true; $('qs').hidden = false; draw();
 }
 /* CJ Dec 27: "put a very small 1 through 7 key numbers, and then show with every chord, so if it's the 1 and 6 minor, highlight those key areas so there's a visual of where in the key these chords are placed",
@@ -1483,7 +1490,7 @@ $('qs').addEventListener('click', async e => {
   if (s.id === 'mic') { busy = true; await pickMic(v); busy = false; keepInput(); return (stream || nomicNow) && (A.done || at >= live().length) ? finish() : draw(); }
   if (s.id === 'fx') { fxOff = true; try { sessionStorage.setItem('dgu-fx', 'off'); } catch (e) {} return finish(); }
   if (s.id === 'i') { A.picks = [0, 1, 2, 3, 4, 5, 6, 7].filter(i => A.picks.includes(i) !== (i === +v)); return picked(); } // several chords, kept in key order
-  const n = /^\d+$/.test(v) ? +v : v; if (n !== A[s.id] && s.id !== 'min') { A.i = 0; if (s.id === 'sec' || s.id === 'key') A.picks = []; } A[s.id] = n; if (s.id === 'key') share(A.key, A.sec); at++; if (s.id === 'sec' && goKey != null) { A.key = goKey; goKey = null; share(A.key, A.sec); at++; } at < live().length && !swap ? draw() : finish();
+  const n = /^\d+$/.test(v) ? +v : v; if (n !== A[s.id] && s.id !== 'min') { A.i = 0; if (s.id === 'sec' || s.id === 'key') A.picks = []; } A[s.id] = n; if (s.id === 'sec' && !ASKMODE) A.mode = 'practice'; if (s.id === 'key') share(A.key, A.sec); at++; if (s.id === 'sec' && goKey != null) { A.key = goKey; goKey = null; share(A.key, A.sec); at++; } at < live().length && !swap ? draw() : finish();
 });
 async function granted() { try { return (await navigator.permissions.query({ name: 'microphone' })).state === 'granted'; } catch (e) { return false; } }
 async function pickMic(v) {

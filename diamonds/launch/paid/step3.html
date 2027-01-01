@@ -300,6 +300,11 @@ html body :is(#step a,#qs .opts:not(.keys,.chords) .qo b,#qs .slide .now b,#qs .
 @media (min-width:601px) and (max-height:560px){#tool.drill.wait:has(#fin[hidden]) .top{padding-bottom:49px}} /* a small window: the start screen needs the room, no checks there yet */
 /* the Demo button (walk.js): on the smallest phones "Sync your guitar" needs its place, so only the play sign stays */
 @media (max-width:374px){body:has(#qs:not([hidden]) .syncs) .wk-fix{right:8px;bottom:8px}body:has(#qs:not([hidden]) .syncs) .wk-fix .wk-d{font-size:0!important;gap:0;width:36px;min-height:36px;padding:0 0 0 2px;justify-content:center}}
+/* CJ Dec 31, 10:33 PM ET: "Can you put the interface icon in the top left, aligned with the top row?" The same numbers as in page.html of Steps 1 + 2, so nothing moves between the steps */
+#ico{position:absolute;z-index:4;left:18px;top:3px}#pop{top:52px}.tl{min-height:42px}
+@media (min-width:601px) and (max-width:720px){#step{left:68px}}
+@media (max-width:600px){#ico{left:3px;top:9px;padding:9px 6px}#ico svg{width:26px;height:20.5px}#step{left:30px}.top #hear{grid-column:1;margin-left:0!important}}
+@media (max-width:376px){#ico{left:2px;padding:10px 5px}#ico svg{width:23px;height:18px}#step{left:20px}}
 
 #bg{position:fixed;inset:0;z-index:0;background:#111;overflow:hidden}#bg i{position:absolute;inset:0;background-position:50% 50%;background-size:cover}
 /* CJ: the center must never be bright, high in contrast or busy: behind the tool the photo is blurred and darker, the outside stays sharp */
@@ -359,7 +364,8 @@ html body :is(#step a,.kc i,.ksh,.kk){font-family:var(--body)!important}
 </script>
 <main id="qs"></main>
 <main id="tool" hidden><div id="glow" aria-hidden="true"></div>
- <div class="top"><div class="tl"><button type="button" id="ico" aria-label="Interface"></button><button type="button" id="hear" class="pl" aria-label="Hear the chords" aria-pressed="false"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m11.9 12.1 4.514-4.514M20.1 2.3a1 1 0 0 0-1.4 0l-1.114 1.114A2 2 0 0 0 17 4.828v1.344a2 2 0 0 1-.586 1.414A2 2 0 0 1 17.828 7h1.344a2 2 0 0 0 1.414-.586L21.7 5.3a1 1 0 0 0 0-1.4zM6 16l2 2M8.23 9.85A3 3 0 0 1 11 8a5 5 0 0 1 5 5 3 3 0 0 1-1.85 2.77l-.92.38A2 2 0 0 0 12 18a4 4 0 0 1-4 4 6 6 0 0 1-6-6 4 4 0 0 1 4-4 2 2 0 0 0 1.85-1.23z"/></svg><span class="tip">Hear the chords</span></button><span id="shp" hidden></span><div class="keyis"></div></div>
+ <button type="button" id="ico" aria-label="Interface"></button>
+ <div class="top"><div class="tl"><button type="button" id="hear" class="pl" aria-label="Hear the chords" aria-pressed="false"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m11.9 12.1 4.514-4.514M20.1 2.3a1 1 0 0 0-1.4 0l-1.114 1.114A2 2 0 0 0 17 4.828v1.344a2 2 0 0 1-.586 1.414A2 2 0 0 1 17.828 7h1.344a2 2 0 0 0 1.414-.586L21.7 5.3a1 1 0 0 0 0-1.4zM6 16l2 2M8.23 9.85A3 3 0 0 1 11 8a5 5 0 0 1 5 5 3 3 0 0 1-1.85 2.77l-.92.38A2 2 0 0 0 12 18a4 4 0 0 1-4 4 6 6 0 0 1-6-6 4 4 0 0 1 4-4 2 2 0 0 0 1.85-1.23z"/></svg><span class="tip">Hear the chords</span></button><span id="shp" hidden></span><div class="keyis"></div></div>
   <div class="tog" id="tog" role="group" aria-label="Mode"><button type="button" data-m="practice">Practice</button><button type="button" data-m="record">Audition</button></div><button type="button" id="over" aria-label="Start Over"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 1 0 1.8-4.1M2.2 1.6v3.2h3.2"/></svg><span>Start Over</span></button><div id="row" role="group" aria-label="Chords" hidden></div></div>
  <div id="capo" class="pl" hidden></div>
  <button type="button" id="pz" hidden></button>
@@ -3839,7 +3845,7 @@ const FREE = (() => { let l = null; try { l = window.DGU_FREE || window.parent.D
 if (locked(P.key)) { P.key = FREE[0]; P.i = 0; P.picks = []; P.part = 0; seen = false; } // another key remembered on this device
 const LOCK = '<svg class="lock" viewBox="0 0 16 18" width="13" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="8" width="12" height="8.5" rx="2"/><path d="M4.8 8V5.2a3.2 3.2 0 0 1 6.4 0V8"/></svg>';
 // every step is open for Practice; its Audition opens once the step before it is passed: stages.js holds the rule (CJ Dec 31 2026)
-const STG = window.dguStages, kd = sec => sec === 'triad' ? 'triad' : 'open', audShut = (k = P.key, sec = P.sec) => !STG.open(STEP, KEYS[k], kd(sec));
+const STG = window.dguStages, kd = sec => sec === 'triad' ? 'triad' : 'open', audShut = (k = P.key, sec = P.sec) => !nomicNow /* no interface = no scores, so their play-along is practice and never locked */ && !STG.open(STEP, KEYS[k], kd(sec));
 const stepLink = (i, k, d) => { let u = null; try { u = window.parent.DGU_STEPS; } catch (e) {} return (SITE ? '' : 'https://www.dontgiveup.pro') + (i > 4 ? '/diamonds-dashboard' : (u && u[i]) || PAGES[i - 1][1]) + (k && i < 5 ? '?dgu-key=' + k + '&dgu-kind=' + d : ''); };
 // the padlock on the Audition side of the switch
 function audLock() { STG.css(); const b = $('tog').querySelector('[data-m=record]'), x = audShut(), o = b.querySelector('.dgsv'); b.toggleAttribute('data-sl', x); if (x) b.setAttribute('aria-label', 'Audition, locked'); else b.removeAttribute('aria-label'); if (x && !o) b.insertAdjacentHTML('beforeend', STG.LOCK('dgsv')); if (!x && o) o.remove(); }
@@ -3992,7 +3998,7 @@ const PIC2 = { practice: `<svg viewBox="0 0 48 40" width="58" fill="none" stroke
 const PEDALS = `<svg viewBox="0 0 150 62" width="160" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${[4, 57, 110].map(x => `<rect x="${x}" y="3" width="36" height="56" rx="5"/><circle cx="${x + 11}" cy="14" r="4"/><circle cx="${x + 25}" cy="14" r="4"/><path d="M${x + 11} 14v-3M${x + 25} 14l2-2"/><circle cx="${x + 18}" cy="29" r="2.4" stroke="#6d655c"/><circle cx="${x + 18}" cy="46" r="6"/>`).join('')}</svg>`;
 let fxOff = false; try { fxOff = sessionStorage.getItem('dgu-fx') === 'off'; } catch (e) {}
 STEPS.push({ id: 'fx', q: 'Turn off reverb, delay, and modulation', cls: 'fx', when: () => !nomicNow && !fxOff, opts: () => [['off', "They're off", '', PEDALS]] }); // CJ Dec 26: the last thing before the tool, once the input is connected
-{ const at = id => STEPS.findIndex(s => s.id === id), p = STEPS.splice(at('part'), 1)[0], md = STEPS[at('mode')], aud = () => A.mode === 'record'; p.when = aud; delete md.when; md.q = () => nomicNow ? 'Practice or Play-along?' : 'Practice or Audition?'; STEPS.splice(at('mode') + 1, 0, p,
+{ const at = id => STEPS.findIndex(s => s.id === id), p = STEPS.splice(at('part'), 1)[0], aud = () => A.mode === 'record'; p.when = aud; STEPS.splice(at('mode'), 1, p,
   { id: 'min', q: 'How long do you want to practice?', cls: 'mins', when: () => !aud(), opts: () => MINS.map(m => [m, minTxt(m), '', PIE(m)]) }); }
 // CJ Dec 29 ("Wording and fewer screens"): the very first time on a device, Step 1 skips "Practice or Audition?" and "How long?": Practice, 2 minutes. From the second time on both are asked
 let first = false; try { first = STEP === 1 && !localStorage.getItem(LS + '-min' + STEP); } catch (e) {}
@@ -4006,7 +4012,7 @@ const live = () => STEPS.filter(s => !s.when || s.when()), val = v => typeof v =
 const KEYBTN = '<button type="button" class="nxs ck">Change key</button>';
 function changeKey() { ask('key'); swap = A.done = true; }
 function ask(id) {
-  swap = false; stop(); which = false; $('pop').hidden = true; Object.assign(A, { done: false, sec: P.sec, key: P.key, i: P.i, part: P.part, min: mins, mode: P.mode, picks: id === 'sec' ? [] : P.picks.slice() });
+  swap = false; stop(); which = false; $('pop').hidden = true; Object.assign(A, { done: false, sec: P.sec, key: P.key, i: P.i, part: P.part, min: mins, mode: id === 'sec' ? 'practice' : P.mode, picks: id === 'sec' ? [] : P.picks.slice() });
   at = Math.max(0, live().findIndex(s => s.id === id)); $('tool').hidden = true; $('qs').hidden = false; draw();
 }
 /* CJ Dec 27: "put a very small 1 through 7 key numbers, and then show with every chord, so if it's the 1 and 6 minor, highlight those key areas so there's a visual of where in the key these chords are placed",
@@ -4039,8 +4045,11 @@ function drawMin(s) {
   const r = $('qs').querySelector('input'), f = () => { A.min = +r.value; r.style.setProperty('--p', (A.min - lo) / (hi - lo)); r.setAttribute('aria-valuetext', minTxt(A.min)); $('qs').querySelector('.now').innerHTML = `${PIE(A.min)}<b>${minTxt(A.min)}</b>`; };
   r.addEventListener('input', () => { const was = A.min; f(); if (A.min !== was) tap(); }); f(); scrollTo(0, 0);
 }
+function syncBtn(s) {
+  if (stream && !nomicNow && !which && ((s.id === 'sec' || s.id === 'mode' || s.id === 'part') || s.id === 'min')) $('qs').insertAdjacentHTML('beforeend', '<button type="button" class="syncs"' + (window.DGU3.CAL != null ? ' title="Sync again"' : '') + '><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="' + (synced || window.DGU3.CAL != null ? '3.2" style="color:var(--brand)' : '2') + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (synced || window.DGU3.CAL != null ? '<path d="M4.500 12.800l5 5L19.500 7"/>' : '<path d="M20 11a8 8 0 0 0-14.300-4L4 8.700M4 4v4.700h4.700M4 13a8 8 0 0 0 14.300 4l1.700-1.700M20 20v-4.700h-4.700"/>') + '</svg>' + (synced || window.DGU3.CAL != null ? 'Synced' : 'Sync your guitar') + '</button>'); synced = false;
+}
 function draw() {
-  const s = live()[at]; if (s.id === 'min') return drawMin(s);
+  const s = live()[at]; if (s.id === 'min') { drawMin(s); return syncBtn(s); }
   const was = s.id === 'mic' ? micWas() : String(A[s.id]), mine = s.id === 'key' && at > 0 && myKeys().length % 12 > 0;
   $('qs').innerHTML = `<h2>${s.id === 'mic' && which ? 'Which interface?' : val(s.q)}</h2>
     <div class="opts ${val(s.cls) || ''}">${s.opts().map(([v, l, d, pic, n]) => `<button type="button" class="qo${seen && String(v) === was ? ' was' : ''}${s.id === 'key' && locked(v) ? ' lk' : ''}" data-v="${esc(v)}"${s.id === 'key' && locked(v) ? ` aria-label="${esc(KEYS[v].replace('b', ' flat'))}, locked. See the full course"` : ''}>${s.id === 'key' && locked(v) ? LOCK : ''}${pic ? `<span class="pic">${pic}</span>` : ''}<span class="t">${n ? `<i class="num">${n}</i>` : ''}<b>${s.id === 'key' || s.id === 'i' ? tight(l) : esc(l)}</b>${d ? `<small>${esc(d).replace(/^adds /, '<span class="ad">adds</span> ').replace(/^1 4: /, '<span class="wu">1 4: </span>')}</small>` : ''}</span></button>`).join('')}</div>
@@ -4052,7 +4061,7 @@ function draw() {
     ${s.id === 'mic' && micMsg ? `<p class="msg" role="alert">${micMsg}</p>` : ''}
     ${at && s.id !== 'i' && !mine ? '<button type="button" class="back">‹ Back</button>' : ''}`;
   if (s.id === 'mic') allowed();
-  if (stream && !nomicNow && !which && (s.id === 'sec' || s.id === 'mode' || s.id === 'part')) $('qs').insertAdjacentHTML('beforeend', '<button type="button" class="syncs"' + (window.DGU3.CAL != null ? ' title="Sync again"' : '') + '><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="' + (synced || window.DGU3.CAL != null ? '3.2" style="color:var(--brand)' : '2') + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (synced || window.DGU3.CAL != null ? '<path d="M4.500 12.800l5 5L19.500 7"/>' : '<path d="M20 11a8 8 0 0 0-14.300-4L4 8.700M4 4v4.700h4.700M4 13a8 8 0 0 0 14.300 4l1.700-1.700M20 20v-4.700h-4.700"/>') + '</svg>' + (synced || window.DGU3.CAL != null ? 'Synced' : 'Sync your guitar') + '</button>'); synced = false;
+  syncBtn(s);
   if (onMic() && s.id === 'part') { const e = document.createElement('p'); e.className = 'just hpq'; e.textContent = QUIET; $('qs').querySelector('.back,.go,.ends') ? $('qs').querySelector('.opts').after(e) : $('qs').append(e); }
   if (s.id === 'part' && !nomicNow) { $('qs').querySelector('h2').insertAdjacentHTML('afterend', '<div class="r7"><p class="t7">&nbsp;</p></div>'); { const y = $('qs').querySelector('.syncs'); if (y) $('qs').querySelector('.r7').append(y); } $('qs').querySelectorAll('.qo').forEach(b => b.insertAdjacentHTML('beforeend', '<span class="p7">&nbsp;</span>')); show7(); }
   if (s.id === 'part') { const n = addNext; addNext = -1; const q = n > 0 && $('qs').querySelectorAll('.qo')[n]; if (q) q.classList.add('nx'); }
@@ -4076,6 +4085,7 @@ $('qs').addEventListener('click', async e => {
   if (e.target.closest('.syncs')) return syncFromQ();
   if (e.target.closest('.okh')) { hand = false; try { localStorage.setItem(HANDKEY, 1); } catch (e) {} return finish(); }
   if (e.target.closest('.back') && swap && live()[at].id === 'key') { swap = false; $('qs').hidden = true; $('tool').hidden = false; return scrollTo(0, 0); } // back to the results
+  if (e.target.closest('.back') && live()[at].id === 'part') return partBack();
   if (e.target.closest('.back')) { if (which) which = false; else if (nomicNow && at && live()[at - 1].id === 'key') nomicNow = false; else at--; A.done = false; micMsg = ''; return draw(); }
   if (e.target.closest('.allk')) { allKeys = !allKeys; draw(); return $('qs').querySelector('.allk').focus({ preventScroll: true }); }
   if (e.target.closest('.same')) { A.sec = P.sec; A.key = P.key; share(A.key, A.sec); busy = true; await opening; if (!stream && !nomic && await granted()) await openMic(mic); busy = false; at = live().findIndex(s => s.id === 'key') + 1; return at < live().length ? draw() : finish(); } // on to the first question after these two
@@ -4087,7 +4097,7 @@ $('qs').addEventListener('click', async e => {
   if (s.id === 'mic') { busy = true; await pickMic(v); busy = false; keepInput(); return (stream || nomicNow) && (A.done || at >= live().length) ? finish() : draw(); }
   if (s.id === 'fx') { fxOff = true; try { sessionStorage.setItem('dgu-fx', 'off'); } catch (e) {} return finish(); }
   if (s.id === 'i') { A.picks = [0, 1, 2, 3, 4, 5, 6, 7].filter(i => A.picks.includes(i) !== (i === +v)); return picked(); } // several chords, kept in key order
-  const n = /^\d+$/.test(v) ? +v : v; if (n !== A[s.id] && s.id !== 'min') { A.i = 0; if (s.id === 'sec' || s.id === 'key') A.picks = []; } A[s.id] = n; if (s.id === 'key') share(A.key, A.sec); at++; if (s.id === 'sec' && goKey != null) { A.key = goKey; goKey = null; share(A.key, A.sec); at++; } at < live().length && !swap ? draw() : finish();
+  const n = /^\d+$/.test(v) ? +v : v; if (n !== A[s.id] && s.id !== 'min') { A.i = 0; if (s.id === 'sec' || s.id === 'key') A.picks = []; } A[s.id] = n; if (s.id === 'sec') A.mode = 'practice'; if (s.id === 'key') share(A.key, A.sec); at++; if (s.id === 'sec' && goKey != null) { A.key = goKey; goKey = null; share(A.key, A.sec); at++; } at < live().length && !swap ? draw() : finish();
 });
 async function granted() { try { return (await navigator.permissions.query({ name: 'microphone' })).state === 'granted'; } catch (e) { return false; } }
 async function pickMic(v) {
@@ -4198,7 +4208,7 @@ D.on.ear = () => !!stream && !nomicNow && rec() && playing(); // on an interface
 D.on.band = v => { const s = D.S; if (!D.on.ear() || s.paused || s.cue) return; const b = s.ear = s.ear || [0, 0]; if (++b[0] > 65) b[1] += v; };
 const bandOnly = s => !!s && !!s.ear && s.ear[0] > 165 && s.ear[1] / (s.ear[0] - 65) >= .8;
 function buttons() {
-  document.querySelectorAll('#tog [data-m]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === P.mode))); $('tog').hidden = nomicNow; audLock();
+  document.querySelectorAll('#tog [data-m]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === P.mode))); $('tog').hidden = nomicNow; audLock(); $('tog').hidden = false; { const r = $('tog').querySelector('[data-m=record]'), w = nomicNow ? 'Play-along' : 'Audition'; [...r.childNodes].find(n => n.nodeType === 3).data = w; } // the first one is where dashboard/locks/apply.py puts the padlock in
   $('ico').innerHTML = PIC.box(28) + `<span class="tip">${esc(nomicNow ? 'No interface' : devName())}</span>`; $('ico').classList.toggle('off', nomicNow);
   $('hear').hidden = rec(); $('hear').setAttribute('aria-pressed', String(D.demo)); $('next').hidden = true; $('nums').setAttribute('aria-pressed', String(D.nums)); wrap3.classList.toggle('nums', D.nums && !drilling()); $('tool').classList.toggle('drill', drilling());
   const mem1 = STEP === 4 && !rec(), p = mem1 ? recall.off() : !!(D.S && D.S.paused && !D.counting); $('pause').hidden = !!window.DGU_DAILY; $('pz').hidden = !p || D.counting; if (p) $('pz').innerHTML = PAUSED; $('pause').innerHTML = p ? '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M7.500 4.8v14.400l12-7.200z"/></svg>' : '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4.200" height="14" rx="1.200"/><rect x="13.800" y="5" width="4.200" height="14" rx="1.200"/></svg>'; $('pause').setAttribute('aria-label', p ? 'Resume' : 'Pause'); $('pause').classList.toggle('on', p); capo();
@@ -4290,7 +4300,7 @@ function send(r) { // to the dashboard of a signed-in student, which knows D5 as
 }
 $('fin').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; b.blur();
   if (b.classList.contains('lb')) return D.listen(n => { const on = n != null; b.querySelector('span').textContent = on ? 'Stop' : 'Listen back'; b.querySelector('path').setAttribute('d', on ? 'M5 5h14v14H5z' : 'M6 3.500v17l14-8.500z'); $('fin').querySelectorAll('li').forEach(l => l.classList.toggle('now', on && l.dataset.n === n)); });
-  if (b.classList.contains('np')) { if (!b.dataset.p) return ask('part'); P.part = +b.dataset.p; remember(); return start(false); }
+  if (b.classList.contains('np')) { if (!b.dataset.p) { finPart = true; return ask('part'); } P.part = +b.dataset.p; remember(); return start(false); }
   if ('sync' in b.dataset) return syncOnly ? sync(true) : start(); if (b.classList.contains('go')) start(); else if (b.classList.contains('new')) start(false); });
 function pause() { if (window.DGU_DAILY) return; if (STEP === 4 && !rec()) return recall.pause(); if (!playing()) return; D.pause(); buttons(); }
 $('pz').onclick = pause;
@@ -4301,7 +4311,9 @@ $('nums').onclick = () => { D.nums = !D.nums; $('nums').blur(); buttons(); layou
 $('next').onclick = () => { $('next').blur(); start(false); };
 $('over').onclick = () => { $('over').blur(); start(); };
 $('sets').onclick = () => fromQ >= 0 ? backToQ() : ask('sec');
-$('tog').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b || b.dataset.m === P.mode) return; if (b.dataset.m === 'record' && audShut()) { b.blur(); return audAsk(); } P.mode = b.dataset.m; remember(); b.blur(); if (rec()) return ask('part'); start(); });
+$('tog').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b || b.dataset.m === P.mode) return; if (b.dataset.m === 'record' && audShut()) { b.blur(); return audAsk(); } P.mode = b.dataset.m; remember(); b.blur(); finPart = false; if (rec()) return ask('part'); start(); });
+// Back from "Which play-along?": to the score it was opened from, else to Practice
+let finPart = false; function partBack() { $('qs').hidden = true; $('tool').hidden = false; scrollTo(0, 0); if (finPart && !$('fin').hidden) return buttons(); P.mode = 'practice'; remember(); start(); }
 // ---------- the 7 play-alongs: which ones are done, their percentages, and the total of all of them ----------
 /* CJ Dec 27: "a way for them to check off which ones they've done and not done ... Give a percentage to each of these ... make the cumulative score the cumulative score of all of these 7 ... if they've never done the last 2, those are going to be zeros".
    A play-along's percentage = the best Audition of the latest week it was played (Sunday to Saturday), for this step, key and Open Chords or Triads: the same numbers as the dashboard, which gives them (save.js: dguStudent.plays).
