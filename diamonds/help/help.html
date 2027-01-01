@@ -23,7 +23,7 @@ h1{font-size:clamp(32px,6vw,44px);line-height:1.15;font-weight:700;text-wrap:bal
 #play{position:fixed;inset:0;display:flex;flex-direction:column;visibility:hidden}#play.on{visibility:visible}
 #bar{flex:none;height:60px;display:flex;align-items:center;gap:14px;padding:0 18px;background:#1a1a1a;border-bottom:1px solid #333}
 #bar .dot{width:14px;height:14px;border-radius:50%;background:var(--red);animation:bl 1.4s infinite}@keyframes bl{50%{opacity:.35}}@media(prefers-reduced-motion:reduce){#bar .dot{animation:none}}
-#bar b{white-space:nowrap}#bar time{font-variant-numeric:tabular-nums;min-width:2.6em}
+#play:not(.rec) #bar .dot{display:none}#play:not(.rec) #bar time,#play:not(.rec) #bar .lv{visibility:hidden}#play:not(.rec) #done{background:#333;color:var(--fg)}#bar b{white-space:nowrap}#bar time{font-variant-numeric:tabular-nums;min-width:2.6em}
 #bar .lv{flex:0 1 150px;height:8px;border-radius:4px;background:#3b3b3b;overflow:hidden}#bar .lv i{display:block;height:100%;width:0;background:var(--brand)}
 #bar button{margin-left:auto;background:var(--brand);color:#001218;border-radius:999px;padding:9px 28px;font-weight:700}
 #hold{flex:1;position:relative;min-height:0}#hold iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg)}
@@ -38,7 +38,7 @@ textarea,input[type=text],input[type=email]{display:block;width:100%;background:
 </style></head><body>
 <div id="tool" hidden></div>
 <main id="app"></main>
-<div id="play"><div id="bar"><i class="dot"></i><b>Recording</b><time>0:00</time><span class="lv" aria-hidden="true"><i></i></span><button type="button" id="done">Done</button></div><div id="hold"><div id="veil"></div></div></div>
+<div id="play"><div id="bar"><i class="dot"></i><b>Setup</b><time>0:00</time><span class="lv" aria-hidden="true"><i></i></span><button type="button" id="done">Can’t Start?</button></div><div id="hold"><div id="veil"></div></div></div>
 <script>
 (() => {
 'use strict';
@@ -103,7 +103,7 @@ window.DGU_TAP = {
     const r = R; r.ctxs.add(ctx); if (r.tap) { r.tap.onaudioprocess = null; try { r.tap.disconnect(); } catch (e) {} }
     const p = r.tap = ctx.createScriptProcessor(4096, 2, 1), g = ctx.createGain(); g.gain.value = 0; node.connect(p); p.connect(g); g.connect(ctx.destination); r.ctx = null;
     p.onaudioprocess = e => {
-      const L = e.inputBuffer.getChannelData(0), Q = e.inputBuffer.numberOfChannels > 1 ? e.inputBuffer.getChannelData(1) : L; let m = 0; for (let i = 0; i < L.length; i += 2) m = Math.max(m, Math.abs(L[i]), Math.abs(Q[i])); r.lvl = Math.max(m, r.lvl * .7);
+      const L = e.inputBuffer.getChannelData(0), Q = e.inputBuffer.numberOfChannels > 1 ? e.inputBuffer.getChannelData(1) : L; let m = 0; for (let i = 0; i < L.length; i += 2) m = Math.max(m, Math.abs(L[i]), Math.abs(Q[i])); r.lvl = Math.max(m, r.lvl * .7); if (!r.on) r.before = Math.max(r.before || 0, m);
       if (!r.on || r.full) return; if (!r.rate) r.rate = ctx.sampleRate; r.peak = Math.max(r.peak, m); const k = ctx.sampleRate / r.rate, N = Math.floor(L.length / k), end = ctx.currentTime;
       if (r.ctx !== ctx) { r.ctx = ctx; r.t0 = end - N / r.rate - r.n / r.rate; } // where the recording's zero is on this clock
       const late = Math.round((end - r.t0) * r.rate) - r.n - N; if (late > 3 * 4096) { r.L.push(new Int16Array(late)); r.Rr.push(new Int16Array(late)); r.n += late; } // the computer skipped a moment: keep the time right
@@ -114,20 +114,22 @@ window.DGU_TAP = {
 };
 const at = () => R && R.rate ? R.n / R.rate : 0;
 const veil = t => { $('#veil').hidden = !t; $('#veil').innerHTML = t || ''; };
+// CJ Dec 31: "It started recording while I was in the settings. I hadn't even started yet." It records only while the tool is being played: not in the questions, not on the score
+function rec(on) { const r = R; if (on && !r.on) r.ctx = null; /* a new stretch goes right behind the last one */ if (!on && r.on) { const t = at(); r.marks.forEach((m, k) => { if (m.t > t) r.marks.delete(k); }); } r.on = on; const any = on || r.n > 0; $('#play').classList.toggle('rec', on); $('#bar b').textContent = on ? 'Recording' : any ? 'Not Recording' : 'Setup'; $('#done').textContent = any ? 'Done' : 'Can’t Start?'; }
 function start() {
-  going = true; $('#play').classList.add('on'); app.hidden = true; document.body.style.overflow = 'hidden'; $('#tool').hidden = false; veil('<p>Opening the tool</p>'); R.on = true; R.began = Date.now(); let said = {}, seen = 0, clicked = '', wait = 0;
-  $('#bar time').textContent = '0:00'; wake(); if (frame.bad) { frame = null; load(); R.on = true; }
+  going = true; $('#play').classList.add('on'); app.hidden = true; document.body.style.overflow = 'hidden'; $('#tool').hidden = false; veil('<p>Opening the tool</p>'); rec(false); R.began = Date.now(); let said = {}, seen = 0, shown = 0, clicked = '', wait = 0;
+  $('#bar time').textContent = '0:00'; wake(); if (frame.bad) { frame = null; load(); }
   const say = (k, v) => { v = String(v || '').replace(/\s+/g, ' ').trim().slice(0, 240); if (said[k] === v) return; said[k] = v; if (v && R.log.length < 3000) R.log.push([+at().toFixed(2), k, v]); };
   T = setInterval(() => {
     $('#bar time').textContent = clock(at()); $('#bar .lv i').style.width = Math.min(100, Math.round(Math.sqrt(R.lvl) * 110)) + '%';
     const d = frame && frame.contentDocument, w = frame && frame.contentWindow; if (!d || !d.getElementById('qs')) return; const q = d.getElementById('qs'), tool = d.getElementById('tool'), el = i => { const e = d.getElementById(i); return e && !e.hidden ? e.textContent : ''; };
-    if (tool.hidden) { const h = q.querySelector('h2'), t = h ? h.textContent : ''; say('question', t); let b = null;
+    if (tool.hidden) { if (R.on) rec(false); shown = 0; const h = q.querySelector('h2'), t = h ? h.textContent : ''; say('question', t); let b = null;
       if (/^Which chords\?/.test(t)) b = q.querySelector(`[data-v="${kind}"]`); else if (/^Which key/.test(t)) b = q.querySelector(`[data-v="${key}"]`) || q.querySelector('.allk'); else if (/^Practice or/.test(t)) b = q.querySelector('[data-v="record"]'); else if (/^Which play-along/.test(t)) b = q.querySelector('[data-v="0"]'); else if (/reverb/.test(t)) b = q.querySelector('[data-v="off"]'); else if (/are your fingers/.test(t)) b = q.querySelector('.okh');
       if (b && !seen) { if (clicked !== t || ++wait > 12) { clicked = t; wait = 0; b.click(); } } else if (t) veil(''); return; } // the input and anything unknown: the player answers it
     veil(''); if (!seen) { seen = 1; R.log.push([+at().toFixed(2), 'tool', 'started']); setTimeout(() => { if (going && [...R.ctxs].some(c => c.state === 'suspended')) { wake(); setTimeout(() => { if (going && [...R.ctxs].every(c => c.state !== 'running') && R.ctxs.size) veil('<button type="button" class="go" id="tap">TAP TO BEGIN</button>'); }, 500); } }, 900); }
     { const c = el('name'); if (c !== said.raw) { said.raw = c; const e = d.getElementById('name'); if (c.trim()) said.chord = ''; say('chord', c && e.innerText); } } say('says', el('say')); say('left', el('left')); say('score so far', el('run'));
-    const f = d.getElementById('fin'); if (f && !f.hidden && f.textContent.trim()) R.fin = f.innerText.replace(/\s*\n+\s*/g, ' | ').slice(0, 4000);
-    const D = w.DGU3, S = D && D.S; if (S && !S.loading && D.R && D.R.S === S && R.ctx) { const now = R.ctx.currentTime; D.R.exp.forEach((e, i) => { const id = (S.hid = S.hid || Math.random()) + '.' + i, c = S.c0 + e.t - S.pos0, m = R.marks.get(id); if (!m || (c > now && !S.paused)) R.marks.set(id, { t: +(c - R.t0).toFixed(3), n: e.n, c: D.LETTER && nameOf(D, e.n) }); const k = R.marks.get(id); if (e.r) { k.r = e.r; if (e.d != null) k.d = +e.d.toFixed(3); if (e.sc != null) k.s = Math.round(e.sc); } if (e.r && D.R.ps) { const g = D.R.ps.find(g => g.ii === e.ii && Math.abs(g.a - e.t) < .06); if (g && g.r) { k.why = g.r.why; k.pitch = g.r.pc == null ? null : Math.round(g.r.pc); } } }); }
+    const f = d.getElementById('fin'); const over = !!(f && !f.hidden && f.textContent.trim()); if (over) R.fin = f.innerText.replace(/\s*\n+\s*/g, ' | ').slice(0, 4000);
+    const D = w.DGU3, S = D && D.S; if (!shown) shown = Date.now(); { const now = !over && !!(D ? S && !S.loading && !S.over : R.on || el('left') || Date.now() - shown > 8000); if (now !== R.on) rec(now); } if (S && !S.loading && D.R && D.R.S === S && R.ctx) { const now = R.ctx.currentTime; D.R.exp.forEach((e, i) => { const id = (S.hid = S.hid || Math.random()) + '.' + i, c = S.c0 + e.t - S.pos0, m = R.marks.get(id); if (!m || (c > now && !S.paused)) R.marks.set(id, { t: +(c - R.t0).toFixed(3), n: e.n, c: D.LETTER && nameOf(D, e.n) }); const k = R.marks.get(id); if (e.r) { k.r = e.r; if (e.d != null) k.d = +e.d.toFixed(3); if (e.sc != null) k.s = Math.round(e.sc); } if (e.r && D.R.ps) { const g = D.R.ps.find(g => g.ii === e.ii && Math.abs(g.a - e.t) < .06); if (g && g.r) { k.why = g.r.why; k.pitch = g.r.pc == null ? null : Math.round(g.r.pc); } } }); }
     if (R.full) finish();
   }, 100);
 }
@@ -166,7 +168,7 @@ function toggle() { const paint = () => { $('#pp').innerHTML = `<svg viewBox="0 
   if (!au) { au = new Audio(url); au.currentTime = +$('#sk').value; au.onplay = au.onpause = au.onended = () => $('#pp') && paint(); au.ontimeupdate = () => { if (!$('#sk')) return au.pause(); $('#sk').value = au.currentTime; $('#tm').textContent = clock(au.currentTime); }; } au.paused ? au.play() : au.pause(); }
 app.addEventListener('input', e => { if (e.target.id === 'sk' && au) au.currentTime = +e.target.value; if (e.target.id === 'nt') put(DRAFT, e.target.value); if (e.target.closest('#who')) $('#who').dataset.typed = 1; });
 app.addEventListener('submit', e => { e.preventDefault(); send(); });
-function report(note) { const r = R, d = device(); return { tool: TOOLS[r.step ?? step], key: KEYS[key], kind: kind === 'triad' ? 'Triads' : 'Open Chords', note, dur: +dur.toFixed(2), rate: r.rate, ch: chans(r), peak: +r.peak.toFixed(4), result: r.fin, part: r.part || null, marks: [...r.marks.values()].filter(m => m.t < dur + 1), log: r.log, errs: r.errs, input: { track: r.track, inputs: r.inputs || [], sides: r.sides || null, saved: r.input, sync: r.sync, audio: r.states }, versions, signedIn: !!token, page: (() => { try { return top.location.pathname; } catch (e) { return ''; } })(), tz: Intl.DateTimeFormat().resolvedOptions().timeZone, ...d }; }
+function report(note) { const r = R, d = device(); return { tool: TOOLS[r.step ?? step], key: KEYS[key], kind: kind === 'triad' ? 'Triads' : 'Open Chords', note, dur: +dur.toFixed(2), rate: r.rate, ch: chans(r), peak: +r.peak.toFixed(4), result: r.fin, part: r.part || null, marks: [...r.marks.values()].filter(m => m.t < dur + 1), log: r.log, errs: r.errs, input: { before: +(r.before || 0).toFixed(4), track: r.track, inputs: r.inputs || [], sides: r.sides || null, saved: r.input, sync: r.sync, audio: r.states }, versions, signedIn: !!token, page: (() => { try { return top.location.pathname; } catch (e) { return ''; } })(), tz: Intl.DateTimeFormat().resolvedOptions().timeZone, ...d }; }
 async function send() {
   const b = $('#send'), err = t => { $('.err').textContent = t; b.disabled = false; b.textContent = sent ? 'TRY AGAIN' : 'SEND TO CJ'; }, note = $('#nt').value.trim(), gr = $('#gr'), nm = $('#nm'), em = $('#em'); if (b.disabled) return;
   if (!note) { err('Please write what went wrong.'); return $('#nt').focus(); } if (!gr.value.trim()) { err('Please write your interface. If you don\u2019t have one, write None.'); return gr.focus(); } put(GEAR, JSON.stringify({ label: clean(R.track && R.track.label), gear: gr.value.trim() })); if (nm && !nm.value.trim()) { err('Please write your name.'); return nm.focus(); } if (em && !/^\S+@\S+\.\S+$/.test(em.value.trim())) { err('Please check your email address.'); return em.focus(); }
