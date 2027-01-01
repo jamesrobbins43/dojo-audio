@@ -4,9 +4,9 @@ const RH = (() => {
      Order: quarter notes, partial 8ths (combinations of "and"), full 8ths. 6/8 has only its six 8th notes. */
   const PATTERNS = [
     { id: 'q', n: 'Quarter Notes', s: 'D.D.D.D.', g: 0 },
-    { id: 'a1', n: '1 & 2 3 4', s: 'DDD.D.D.', g: 1 }, { id: 'a3', n: '1 2 3 & 4', s: 'D.D.DDD.', g: 1 },
-    { id: 'a13', n: '1 & 2 3 & 4', s: 'DDD.DDD.', g: 1 }, { id: 'a24', n: '1 2 & 3 4 &', s: 'D.DDD.DD', g: 1 },
-    { id: 'a123', n: '1 & 2 & 3 & 4', s: 'DDDDDDD.', g: 1 }, { id: 'a234', n: '1 2 & 3 & 4 &', s: 'D.DDDDDD', g: 1 },
+    { id: 'a1', n: '1 + 2 3 4', s: 'DDD.D.D.', g: 1 }, { id: 'a3', n: '1 2 3 + 4', s: 'D.D.DDD.', g: 1 },
+    { id: 'a13', n: '1 + 2 3 + 4', s: 'DDD.DDD.', g: 1 }, { id: 'a24', n: '1 2 + 3 4 +', s: 'D.DDD.DD', g: 1 },
+    { id: 'a123', n: '1 + 2 + 3 + 4', s: 'DDDDDDD.', g: 1 }, { id: 'a234', n: '1 2 + 3 + 4 +', s: 'D.DDDDDD', g: 1 },
     { id: 'e', n: 'Full 8th Notes', s: 'DDDDDDDD', g: 2 },
     { id: 's', n: '6/8 Down Strums', s: 'DDDDDD', g: 3 } ];
   const COURSE = { pass: 70, stage1: 72, four: [80, 90, 100, 110, 120, 130, 140], six: [120, 130, 140], opens: 100, // 4/4 at 100 opens 6/8 and Stage 3. The 6/8 number counts 8th notes
@@ -14,7 +14,7 @@ const RH = (() => {
     // the three play-alongs of Stage 3 (CJ): which section and track of the Diamonds play-alongs, by tempo
     plays: [{ id: '145', n: '1 4 5', part: 1, by: { 63: 0, 72: 1 } }, { id: '6m', n: '1 4 5 6m', part: 2, by: { 63: 0, 72: 1, 80: 2, 90: 3 } }, { id: '2m', n: '1 4 5 6m 2m', part: 3, by: { 63: 0, 80: 1 } }] };
   const PRACTICE_BARS = 4, AUDITION_BARS = 8;
-  const count = (i, n) => n === 6 ? String(i + 1) : n === 8 ? (i % 2 ? '&' : String(i / 2 + 1)) : i % 4 ? ['', 'e', '&', 'a'][i % 4] : String(i / 4 + 1);
+  const count = (i, n) => n === 6 ? String(i + 1) : n === 8 ? (i % 2 ? '+' : String(i / 2 + 1)) : i % 4 ? ['', 'e', '+', 'a'][i % 4] : String(i / 4 + 1);
   /* The points of one strum by how far it lands from its spot. gap = the time between the two closest strums of the rhythm: the closer the notes, the stricter.
      Full up to a tenth of the gap (never over 50 ms), 0 from three tenths on (never over 150 ms). 8th notes at 72: 42 and 125 ms, at 100: 30 and 90, at 140: 21 and 64. */
   const win = gap => [Math.min(.05, gap * .1), Math.min(.15, gap * .3)];
@@ -71,7 +71,7 @@ const RH = (() => {
   }
   // the ONE thing to work on
   function tip(r, pat) {
-    const n = pat.length, W = r.want.length, at = i => { const c = count(i, n); return /\d/.test(c) ? 'beat ' + c : 'the ' + ({ '&': '\u201cand\u201d', e: '\u201ce\u201d', a: '\u201ca\u201d' })[c] + ' of ' + (Math.floor(i / (n / 4)) + 1); };
+    const n = pat.length, W = r.want.length, at = i => { const c = count(i, n); return /\d/.test(c) ? 'beat ' + c : 'the ' + ({ '+': '\u201cand\u201d', e: '\u201ce\u201d', a: '\u201ca\u201d' })[c] + ' of ' + (Math.floor(i / (n / 4)) + 1); };
     const worst = r.spot.filter(Boolean).reduce((a, b) => b.v < a.v ? b : a);
     if (r.missed > W * .5) return ['Most of the strums were missing.', 'Listen to the rhythm first, then try it again.'];
     if (r.extra.length > W * .12 && r.extra.length >= r.missed) return ['You strummed where it should ring.', 'Leave the empty spots empty.'];
