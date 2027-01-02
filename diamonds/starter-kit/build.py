@@ -1,10 +1,16 @@
 """The Starter Kit's test copy (CJ Dec 31 2026): one key, no question about keys. Never touches the live pages.
-  python3 -I build.py <folder with dashboard.html, step1..4.html> <out folder> [--test]
+  python3 -I build.py <folder with dashboard.html, step1..4.html> <out folder> --test    the hidden test page
+  python3 -I build.py <the same folder> <out folder>/live                              the real copy for the locked page /starter-kit (sign-in, saved scores), see live/README.txt
 The five pages are the finished ones (dashboard/dashboard.html as built, steps from dojo-audio) the step locks go in first, with dashboard/locks/apply.py, the same way the live course gets them.
 What is IN the kit stands in kit.js. Every anchor below must be there exactly once; a page that changed stops the build here."""
-import pathlib, re, sys
+import pathlib, re, subprocess, sys
 K = pathlib.Path(__file__).resolve().parent; sys.path.insert(0, str(K.parent / 'dashboard/locks')); import apply as locks; src, out = map(pathlib.Path, sys.argv[1:3]); out.mkdir(parents=True, exist_ok=True)
 TEST = '--test' in sys.argv
+RAW = 'https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/'; PINS = {}
+def pin(b): # what a page loads stays at the version of today, so later work on a test page never reaches buyers by accident
+    if b not in PINS: PINS[b] = subprocess.run(['git', 'ls-remote', 'https://github.com/jamesrobbins43/dojo-audio', 'refs/heads/claude/' + b], capture_output=True, text=True, check=True).stdout.split()[0]
+    return PINS[b]
+ml = (K.parent / 'launch/make-launch.py').read_text(); ADOBE, FONT, GUARD = (eval(re.search(r'^%s = (.*)$' % n, ml, re.M)[1]) for n in ('ADOBE', 'FONT', 'GUARD'))
 def rep(s, l, name):
     for a, b in l:
         assert s.count(a) == 1, (name, s.count(a), a[:110]); s = s.replace(a, b)
@@ -33,7 +39,7 @@ pages['dashboard'] = rep(d, [
  ("profOn=()=>!!PF&&", "profOn=()=>!!PF&&(!KIT||KIT.tabs.includes('profile'))&&"),
  ("supOn=()=>!!PF&&", "supOn=()=>!!PF&&(!KIT||KIT.tabs.includes('support'))&&"),
  ("${LOGO}<span>Dashboard</span>", "${LOGO}<span>${KIT?`Key of ${acc(KIT.key)}`:'Dashboard'}</span>"),
- ("web(setting('DGU_ROADMAP')||''),free:FREE})", "KIT?'':web(setting('DGU_ROADMAP')||''),free:FREE,kit:KIT})"),
+ ("roadmap:web(setting('DGU_ROADMAP')||'')||(LIVE||FREE?'':'https://www.dontgiveup.pro/diamonds#example'),pages:web(setting('DGU_ROADMAP_PIC')||''),free:FREE})", "roadmap:KIT?'':web(setting('DGU_ROADMAP')||'')||(LIVE||FREE?'':'https://www.dontgiveup.pro/diamonds#example'),pages:KIT?'':web(setting('DGU_ROADMAP_PIC')||''),free:FREE,kit:KIT})"),
  ("so your score grows with every key and chord you play.", "so your score grows with every ${KIT?'chord':'key and chord'} you play."),
  # the chords themselves, with diagrams, right under the four scores and also before the first score
  ("function growth(){\n  if(!A.length)return `", '''// the Key Workout in the kit's key (CJ's PDF Design project, Jan 1 2027): /diamonds-key-workout opens in this key only for a kit buyer
@@ -52,18 +58,30 @@ function growth(){
  ("?'<button data-info>Your Profile</button>'", "?`<button data-info>${KIT?'Your Name':'Your Profile'}</button>`"),
  ("window.dguIntake.open({el:$('#app'),profile:OWN||undefined,", "window.dguIntake.open({el:$('#app'),kit:KIT,profile:OWN||undefined,"),
  ("Signed in${S.name||LIVE&&ME?' as '+esc(S.name||ME.email):''}", "Signed in${KIT&&!LIVE?(c=>c&&c.id===S.id&&c.name?' as '+esc(c.name):'')(D.get('dgu-contact')):S.name||LIVE&&ME?' as '+esc(S.name||ME.email):''}"),
+ ("const rhyOn=()=>{if(!S||guest)return false;", "const rhyOn=()=>{if(KIT||!S||guest)return false;"),
+ # the live copy's sign-in: a kit buyer is neither a free student (no G and C emails) nor somebody with the whole course. The locked page's own text DGU_KIT_PASS says so to the server, as kitpass -> me.kit
+ ("if(ME&&(FREE?ME.full:window.DGU_OPEN&&!ME.full))", "if(ME&&!KIT&&(FREE?ME.full:window.DGU_OPEN&&!ME.full))"),
+ ("G.open({el:$('#sign'),...(FREE?{free:true}:check", "G.open({el:$('#sign'),...(FREE&&!KIT?{free:true}:check"),
+ ("G.open({el:$('#sign'),band:true,...(FREE?{free:true}:{})", "G.open({el:$('#sign'),band:true,...(FREE&&!KIT?{free:true}:{})"),
+ ("PAID = !FREE && (() =>", "PAID = !FREE && !window.DGU_KIT && (() =>"),
+ ("PASS = PAID && own('DGU_PASS') || '';", "PASS = PAID && own('DGU_PASS') || '', KITP = window.DGU_KIT && own('DGU_KIT_PASS') || '';"),
+ ("const full = async m => { if (m && (PASS", "const full = async m => { if (KITP) { if (m && !m.kit && !m.full) try { return (await call('/me', { kitpass: KITP })).me; } catch (e) {} return m; } if (m && (PASS"),
+ ("async function member() { if (!PASS || get(TK)) return null;", "async function member() { if (!PASS && !KITP || get(TK)) return null;"),
+ ("call('/start', { email, pass: PASS })", "call('/start', { email, ...(KITP ? { kitpass: KITP } : { pass: PASS }) })"),
+ ("${bought() ? '' : `<p class=\"s-n\">${MAILS}</p>`}", "${bought() || window.DGU_KIT ? '' : `<p class=\"s-n\">${MAILS}</p>`}"),
+ ("'This is an example dashboard. New here? Type your email and we\\u2019ll set up yours for free.'", "window.DGU_KIT ? 'This is an example dashboard. Type your email to open yours.' : 'This is an example dashboard. New here? Type your email and we\\u2019ll set up yours for free.'"),
  # intake.js
  ("function open({ el, profile, account, free, onDone,", "function open({ el, kit, profile, account, free, onDone,"),
  ("ORDER = profile ? ASK :", "ORDER = kit ? ['name'] : profile ? ASK :"),
  ("a.free.forEach(k => a.keys.includes(k) || a.keys.push(k));", "a.free.forEach(k => a.keys.includes(k) || a.keys.push(k)); if (kit) a.keys = [kit.key];"),
- ("p = quick ? { keys: all, ...more, at: now }", "p = kit ? { ...profile, keys: [kit.key], at: now } : quick ? { keys: all, ...more, at: now }"),
+ ("p = quick ? { keys: all, ...more, at: now }", "p = kit ? { ...profile, keys: profile && profile.keys && profile.keys.length ? profile.keys : [kit.key], at: now } : quick ? { keys: all, ...more, at: now }"),
  ("if (!quick && !account && (tidy(a.email) || c))", "if (!quick && !account && (kit || tidy(a.email) || c))"),
  ("name: { q: () => 'What is your name?',", "name: { q: () => 'What is your name?', sub: a => a.kit ? `Your ${a.kitName} is all in the key of ${letter(a.kit)}.` : '',"),
  ("signed: !!account, skip:", "signed: !!account, kit: kit && kit.key, kitName: kit && kit.name, skip:"),
  ("${at === ORDER.length - 1 ? 'Done' : 'Next'}", "${at === ORDER.length - 1 && !kit ? 'Done' : 'Next'}"),
  ("const first = tidy(a.name).split(' ')[0], title = first ?", "const first = tidy(a.name).split(' ')[0], title = kit ? '' : first ?"),
  # chords.js: only this key, worship style, no key row, no locks
- ("const V = { kind: 'open', style: 'worship', key: '', set: '' }; let el = null, L = [], PDF = '', ROAD = '', FREE = null, P = null;", "const V = { kind: 'open', style: 'worship', key: '', set: '' }; let el = null, L = [], PDF = '', ROAD = '', FREE = null, P = null, KIT = null;"),
+ ("const V = { kind: 'open', style: 'worship', key: '', set: '' }; let el = null, L = [], ROAD = '', PAGES = '', FREE = null, P = null;", "const V = { kind: 'open', style: 'worship', key: '', set: '' }; let el = null, L = [], ROAD = '', PAGES = '', FREE = null, P = null, KIT = null;"),
  ('''`<div class="cd"><div class="mid">${tog('kind', [['open', 'Open Chords'], ['triad', 'Triads']])}${tog('style', [['worship', 'Worship Style'], ['standard', 'Standard']])}</div>''', '''`<div class="cd">${KIT ? KIT.kinds.length < 2 ? '' : `<div class="mid">${tog('kind', [['open', 'Open Chords'], ['triad', 'Triads']])}</div>` : `<div class="mid">${tog('kind', [['open', 'Open Chords'], ['triad', 'Triads']])}${tog('style', [['worship', 'Worship Style'], ['standard', 'Standard']])}</div>`}'''),
  ('''<div class="kt" role="group" aria-label="Key">${KEYS.map(''', '''<div class="kt" role="group" aria-label="Key"${KIT ? ' hidden' : ''}>${(KIT ? [] : KEYS).map('''),
  ("const all = w ? K.t : K.d; if (!all[V.set]) V.set = ''; cap = 'Choose a set of strings';", "const all = KIT ? K.t.slice(0, 1) : w ? K.t : K.d; if (KIT) V.set = '0'; if (!all[V.set]) V.set = ''; cap = KIT ? '' : 'Choose a set of strings';"),
@@ -101,11 +119,15 @@ for n in '1234':
 # ---------- what is in the kit, first in every page; then the test page's addresses and its stand-in for the server
 for k, v in pages.items():
     head = '<script>' + (K / 'kit.js').read_text() + (K / 'test-head.js').read_text() * TEST + '</script>'
-    if TEST:
-        P = '/starter-kit-test'
-        v = v.replace('/diamonds-key-workout?key=', P + '?s=kw&key=')
+    P = '/starter-kit-test' if TEST else '/starter-kit'
+    if True:
+        if TEST: v = v.replace('/diamonds-key-workout?key=', P + '?s=kw&key=')
         for a, b in (('/diamonds-dashboard-test', P), ('/diamonds-pitch-test', P + '?s=1'), ('/diamonds-speed-test', P + '?s=2'), ('/numbers-play-along-rhythm', P + '?s=3'), ('/diamonds-memory-test', P + '?s=4')): v = v.replace(a, b)
         v = v.replace("LINK[s-1]+(q?'?'+q:'')", "LINK[s-1]+(q?'&'+q:'')").replace("+ (k && i < 5 ? '?dgu-key='", "+ (k && i < 5 ? '&dgu-key='").replace("(k?'?dgu-key='+k", "(k?'&dgu-key='+k") # those addresses have a ? already
+    if not TEST: # the same things launch/make-launch.py does for the Diamonds pages
+        head = FONT + head + '<script>window.DGU_LAUNCH=true</script>' + (GUARD % P if k != 'dashboard' else ''); assert v.count(ADOBE) == 1, k; v = v.replace(ADOBE, '')
+        v = re.sub(re.escape(RAW) + r'claude/([a-z0-9-]+)/', lambda m: f'{RAW}{pin(m[1])}/', v)
+        left = re.findall(r'diamonds-[a-z-]*-test|starter-kit-test|numbers-play-along-rhythm|claude-kit-1', re.sub(r'/diamonds-leaderboard-test', '', v)); assert not left, (k, left)
     i = re.search(r'<head[^>]*>|<!doctype html>', v, re.I).end(); v = v[:i] + head + v[i:]
     (out / f'{k}.html').write_text(v)
 print('ok', {k: len(v) for k, v in pages.items()})
