@@ -1,12 +1,12 @@
 // the real dgu-mail code on a made-up database + a made-up locked /starter-kit. node live-srv.mjs <live folder> <server file> <port> ; the secret in this test is 'test-kit-secret'
-import {DatabaseSync} from 'node:sqlite'; import fs from 'fs'; import http from 'http'; import os from 'os'; import path from 'path';
+import {DatabaseSync} from 'node:sqlite'; import fs from 'fs'; import http from 'http'; import os from 'os'; import path from 'path'; import {createHash} from 'crypto';
 const [,,DIR,SRC,PORT]=process.argv,O='http://127.0.0.1:'+PORT,tmp=path.join(os.tmpdir(),'kit-m-'+PORT+'.mjs');
 fs.writeFileSync(tmp,fs.readFileSync(SRC,'utf8').replace(/import .*cloudflare:workers';/,'class WorkerEntrypoint{constructor(c,e){this.env=e}}'));
 const X=await import(tmp),db=new DatabaseSync(':memory:');
 const run=(q,a)=>{const n=[...q.matchAll(/\?(\d+)/g)];const s=db.prepare(q);if(!n.length)return[s,a];const o={};n.forEach(m=>o['?'+m[1]]=a[m[1]-1]);return[s,[o]]};
 const P=(q,a=[])=>({bind:(...b)=>P(q,b),all:async()=>{const[s,b]=run(q,a);return{results:s.all(...b)}},first:async()=>{const[s,b]=run(q,a);return s.get(...b)??null},run:async()=>{const[s,b]=run(q,a);return s.run(...b)}});
 db.exec(`CREATE TABLE scores (day TEXT, board TEXT, nkey TEXT, name TEXT, dev TEXT, score INTEGER, ts INTEGER, takes INTEGER DEFAULT 1, loc TEXT, PRIMARY KEY(day,board,nkey)); CREATE TABLE profiles (email TEXT PRIMARY KEY, data TEXT, updated TEXT)`);
-const env={DB:{prepare:q=>P(q),batch:async l=>{for(const x of l)await x.run()}},RESEND_KEY:'k',LIVE:'yes'},mails=[],log=[];
+const env={DB:{prepare:q=>P(q),batch:async l=>{for(const x of l)await x.run()}},RESEND_KEY:'k',LIVE:'yes',KIT_HASH:createHash('sha256').update('test-kit-secret').digest('hex')},mails=[],log=[];
 globalThis.fetch=async(u,o)=>{mails.push(JSON.parse(o.body));return new Response('{}')};
 const B='https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/claude/starter-kit/diamonds/starter-kit/live/',HEAD=fs.readFileSync(new URL('../live/page-header-code.html',import.meta.url),'utf8').replace(B,'/L/').replace('PUT THE SECRET TEXT HERE','test-kit-secret').replace("DGU_KIT_PDF=''","DGU_KIT_PDF='https://www.dontgiveup.pro/s/kit-test.pdf'");
 const fix=t=>t.replaceAll('https://dgu-mail.corban-robbe.workers.dev',O+'/M').replaceAll('https://dgu-board.corban-robbe.workers.dev',O);

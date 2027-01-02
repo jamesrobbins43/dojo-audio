@@ -47,7 +47,7 @@
   // the Rhythm Guitar Starter Kit: its one key, never another. Somebody with the full course never comes here
   var KIT = 7;
   function openKit() {
-    var other = key != null && key !== KIT; key = KIT; window.DOJO_KEY = [KIT, NAMES[KIT]]; window.DOJO_ONEKEY = true; window.DOJO_HOME = [window.DGU_KIT_HOME || HOME, 'Dashboard'];
+    var other = key != null && key !== KIT; key = KIT; window.DOJO_KEY = [KIT, NAMES[KIT]]; window.DOJO_ONEKEY = true; window.DOJO_HOME = [window.DGU_KIT_HOME || '/starter-kit', 'Dashboard'];
     if (!other) return open();
     say('Your Starter Kit is in the key of ' + NAMES[KIT], 'This link is for another key. Your Key Workout is ready in&nbsp;' + NAMES[KIT] + '.', '<button type="button" class="b" id="kw-kit">Open the key of ' + NAMES[KIT] + '</button>'); document.getElementById('kw-kit').onclick = open;
   }
