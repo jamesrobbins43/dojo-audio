@@ -6,7 +6,8 @@
   var d = document.getElementById('dgu-paid'), n = 0, all = [], order, email, link = { go: '', pdf: '' }, want = '', label = 'Set up my dashboard';
   if (!d) return;
   order = d.getAttribute('data-o').replace(/[^\w-]/g, '').replace(/^0+(?=\d)/, ''); email = d.getAttribute('data-e').trim();
-  function text() { return document.body.innerText; }
+  /* what was bought: from Squarespace's order data in the page (there at once), else from the visible text */
+  function text() { var m = document.documentElement.innerHTML.match(/"sku":"(?:RHYTHM-ROADMAP|STARTER-KIT)"/g); return m ? m.join(' ').replace(/RHYTHM-ROADMAP/g, 'Rhythm Roadmap').replace(/STARTER-KIT/g, 'Rhythm Guitar Starter Kit') : document.body.innerText; }
   function ours() { return /Rhythm Roadmap|Rhythm Guitar Starter Kit/i.test(text()); }
   function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x) e.textContent = x; return e; }
   /* the same message twice: as a big pop-up, and in a box on the page that stays when the pop-up is closed */
