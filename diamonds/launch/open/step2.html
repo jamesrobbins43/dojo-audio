@@ -328,7 +328,11 @@ html body :is(#step a,.kc i,.ksh,.kk){font-family:var(--body)!important}
   // The play-alongs of Steps 3 and 4 (CJ Dec 27 2026): each one has its own score, and the step's total is all 7 together, 0 for any not done yet.
   const NOTES = { C: 'C Dm Em F G Am C/E G/B', Db: 'Db Ebm Fm Gb Ab Bbm Db/F Ab/C', D: 'D Em F#m G A Bm D/F# A/C#', Eb: 'Eb Fm Gm Ab Bb Cm Eb/G Bb/D', E: 'E F#m G#m A B C#m E/G# B/D#', F: 'F Gm Am Bb C Dm F/A C/E', Gb: 'Gb Abm Bbm B Db Ebm Gb/Bb Db/F', G: 'G Am Bm C D Em G/B D/F#', Ab: 'Ab Bbm Cm Db Eb Fm Ab/C Eb/G', A: 'A Bm C#m D E F#m A/C# E/G#', Bb: 'Bb Cm Dm Eb F Gm Bb/D F/A', B: 'B C#m D#m E F# G#m B/D# F#/A#' };
   // the 4 chord in the key of G flat is called B since Dec 28 2026; rounds saved before say Cb (open) or "Cb Abm" (triads) and are read as the same chord
-  const named = x => x && x.key === 'Gb' && Array.isArray(x.chords) ? { ...x, chords: x.chords.map(c => Array.isArray(c) ? [String(c[0]).replace(/\bCb\b/g, 'B'), ...c.slice(1)] : c) } : x;
+  // Steps 1 and 2 saved the open chords of the 8 capo keys by their SHAPE until Jan 1 2027 (key of A with the G shapes: "G", "D/F#"). Any name that isn't a chord of the key = the whole round was saved that way; the same place in the key gives the real name
+  const SHAPE = { Db: 'C', Eb: 'D', F: 'E', Gb: 'E', Ab: 'G', A: 'G', Bb: 'G', B: 'G' };
+  const capo = x => { const F = SHAPE[x.key]; if (!F || x.kind === 'triad' || !(x.step <= 2)) return x; const N = NOTES[x.key].split(' '), O = NOTES[F].split(' '), n = c => String(Array.isArray(c) ? c[0] : '').replace(/5$/, '');
+    return x.chords.some(c => !N.includes(n(c))) && x.chords.every(c => O.includes(n(c))) ? { ...x, chords: x.chords.map(c => [N[O.indexOf(n(c))], ...c.slice(1)]) } : x; };
+  const named = x => x && Array.isArray(x.chords) ? capo(x.key === 'Gb' ? { ...x, chords: x.chords.map(c => Array.isArray(c) ? [String(c[0]).replace(/\bCb\b/g, 'B'), ...c.slice(1)] : c) } : x) : x;
   const PLAYS = ['1 4', '1 4 5', '+ 6m', '+ 2m', '+ 3m', '+ 1/3', '+ 5/7'];
   // CJ Dec 27: with Open Chords the first one, 1 4, is a warm-up. Not done = left out of the total (the other six decide); done = it counts like the others. Triads have no warm-up.
   // v = its score, null or undefined when not done
@@ -373,12 +377,12 @@ html body :is(#step a,.kc i,.ksh,.kk){font-family:var(--body)!important}
   // no student here (the page where members record a tool problem, /diamonds-help, switches save.js off): nothing is locked
   if (!window.dguStudent) { const no = () => false, yes = () => true, later = async () => {}; window.dguStages = { PASS, NAMES, RULE, load: later, open: yes, passed: no, unlocked: () => [], ask: no, add: no, scored: later, LOCK: () => '', css: no, ready: no }; return; }
   const D = window.dguStudent, KINDS = ['open', 'triad'], kn = k => k === 'triad' ? 'triad' : k ? 'open' : null;
-  let R = null, H = null, id = null; // R = the auditions, null = not known (then nothing is locked: a bad connection never locks anybody out)
+  let lastX = null, R = null, H = null, id = null; // R = the auditions, null = not known (then nothing is locked: a bad connection never locks anybody out)
   const use = (rounds, head) => { const w = D.who(); id = w && w.id; H = head || {};
-    R = (rounds || []).filter(x => x && x.mode === 'audition' && x.step >= 1 && x.step <= 4 && isFinite(x.total)).map(row); return api; };
+    R = rounds && rounds.filter(x => x && x.mode === 'audition' && x.step >= 1 && x.step <= 4 && isFinite(x.total)).map(row); return api; };
   const row = x => ({ step: x.step, key: x.key, kind: x.kind === 'triad' ? 'triad' : 'open', part: D.partOf(x), t: x.t || Date.parse(x.at), v: Math.max(0, Math.min(100, Math.round(+x.total))) });
   // Steps 1-4, the moment an Audition is scored: true = exactly this one passed the step in this key and chord kind (CJ Jan 1 2027: celebrate it)
-  const add = x => { if (!R) return false; const k = [x.step, x.key, x.kind === 'triad' ? 'triad' : 'open'], was = ok1(...k); R.push(row({ at: new Date().toISOString(), ...x })); return !was && ok1(...k); };
+  const add = x => { lastX = x; if (!R) return false; const k = [x.step, x.key, x.kind === 'triad' ? 'triad' : 'open'], was = ok1(...k); R.push(row({ at: new Date().toISOString(), ...x })); return !was && ok1(...k); };
   async function load() { const w = D.who(); if (!w) { R = H = null; return api; }
     try { await Promise.race([D.flush().catch(() => {}), new Promise(r => setTimeout(r, 4000))]); const h = await D.head(w), l = await D.rounds(w, h); use(l, h); } catch (e) { if (id !== w.id) R = null; } return api; }
   // the scores of one step on one path; without a key or a kind that means all of them together
@@ -387,7 +391,8 @@ html body :is(#step a,.kc i,.ksh,.kk){font-family:var(--body)!important}
   function best(n, key, kind) {
     const l = of(n, key, kn(kind)); if (!l.length) return null; if (n < 3) return Math.max(...l.map(x => x.v));
     const by = {}; l.forEach(x => { const k = x.key + '|' + x.kind; (by[k] = by[k] || {})[x.part] = Math.max((by[k] || {})[x.part] || 0, x.v); });
-    return Math.max(...Object.entries(by).map(([k, b]) => D.total(k.split('|')[1], b)));
+    // the Open Chords warm-up counts on the dashboard once it's played, so a weak one can pull that number down. It never closes what was open: the better of the two sums, with and without it
+    return Math.max(...Object.entries(by).map(([k, b]) => { const q = k.split('|')[1]; return Math.max(D.total(q, b), D.total(q, { ...b, [D.PLAYS[0]]: undefined })); }));
   }
   const left = (n, key, kind) => { if (n < 3) return 0; const l = R ? of(n, key, kn(kind)) : []; return D.PLAYS.filter(p => D.counts(kn(kind), p, null) && !l.some(x => x.part === p)).length; };
   const ok1 = (n, key, kind) => { const b = best(n, key, kind); return b != null && b >= PASS; };
@@ -416,9 +421,12 @@ html body :is(#step a,.kc i,.ksh,.kk){font-family:var(--body)!important}
     const focus = () => e.querySelector('h2').focus({ preventScroll: true });
     e.addEventListener('close', () => e.remove()); e.addEventListener('click', v => { v.stopPropagation(); if (v.target === e || v.target.closest('[data-x]')) e.close(); });
     document.body.append(e); e.showModal(); focus(); }
+  // passed, but one part of that Audition is still under the passing score: say which one (a "You passed Speed!" with the speed itself at 54)
+  const PARTS = { pitch: 'Pitch', speed: 'Speed', timing: 'Timing', notes: 'Right Notes', memory: 'Memory', clean: 'Clean Sound', sustain: 'Sustain' };
+  const weak = n => { const p = lastX && lastX.step === n && lastX.parts, l = p ? Object.entries(p).filter(([k, v]) => PARTS[k] && v != null && v < PASS).sort((a, b) => a[1] - b[1])[0] : null; return l ? ` Keep working on ${PARTS[l[0]]}, it was ${l[1]}%.` : ''; };
   // Steps 1-4: one line on the score screen, right after an Audition was saved: what just opened, or what is still missing
   async function scored(n, key, kind, link, put, fresh) { if (n > 3 && !RULE.rhythm) return void await load(); const was = fresh ? false : R ? open(n + 1, key, kind) : true; await load(); if (!R || n > 4) return; const now = open(n + 1, key, kind), p = document.createElement('p'); css(); p.className = 'dgop'; const again = was && now; if (again && (n > 3 || passed(n + 1, key, kind))) return; const b = best(n, key, kind), l = left(n, key, kind); // again: it was open before this round. A member kept playing Speed at 90% and didn't know Timing was open (CJ Jan 1, 9:23 PM), so say it until the next step is passed
-    p.setAttribute('role', 'status'); p.innerHTML = now ? `${again ? '' : `<b>You passed ${NAMES[n - 1]}!</b> `}${n > 3 ? '' : `The ${NAMES[n]} Audition is open.`} <a href="${link(n + 1, key, kind)}" target="_top">${n > 3 ? 'Open your rhythm tools' : 'Go to ' + NAMES[n]}</a>` : `${PASS}% opens ${n > 3 ? NAMES[n] : 'the ' + NAMES[n] + ' Audition'}.` + (n < 3 ? '' : ` ${NAMES[n - 1]} is at ${b}%${l ? `, with ${l === 1 ? 'one play-along' : l + ' play-alongs'} to go` : ''}.`); put(p); return now; }
+    p.setAttribute('role', 'status'); p.innerHTML = now ? `${again ? '' : `<b>You passed ${NAMES[n - 1]}!</b> `}${n > 3 ? '' : `The ${NAMES[n]} Audition is open.`}${again ? '' : weak(n)} <a href="${link(n + 1, key, kind)}" target="_top">${n > 3 ? 'Open your rhythm tools' : 'Go to ' + NAMES[n]}</a>` : `${PASS}% opens ${n > 3 ? NAMES[n] : 'the ' + NAMES[n] + ' Audition'}.` + (n < 3 ? '' : ` ${NAMES[n - 1]} is at ${b}%${l ? `, with ${l === 1 ? 'one play-along' : l + ' play-alongs'} to go` : ''}.`); put(p); return now; }
   const api = window.dguStages = { PASS, NAMES, RULE, use, load, open, unlocked, passed, best, left, need, path, ask, add, scored, LOCK, css, ready: () => !!R };
 })();
 
@@ -1375,7 +1383,7 @@ const hilo = v => { const a = Math.max(...v), b = Math.min(...v); return i => a 
 const lineUp = cells => { const l = listFor(P.sec), t = !!l[0].pair; return `<ol class="line${t ? ' tri' : ''}" style="--n:${cells.length};--w:${t ? 220 : cells.length > 5 ? 104 : 150}px">${cells.map(([i, html, tag, col]) => `<li${tag ? ` class="mk" style="--c:${col}"` : ''}>${t ? '' : `<i class="no">${NUMS[i]}</i>`}<span class="nm">${t ? tight(l[i].pair.map((n, k) => `<span class="tw"><i class="no">${PAIRN[i][k]}</i>${chordHTML(n)}</span>`).join('')) : tight(nameHTML(l[i]))}</span>${html}${tag ? `<em class="tag">${tag}</em>` : ''}</li>`).join('')}</ol>`; };
 // A signed-in student's finished round goes to their dashboard (save.js, made by the dashboard thread). Nobody signed in = nothing is sent or shown
 const plain = h => { const d = document.createElement('i'); d.innerHTML = h || ''; return d.textContent.trim().replace(/♯/g, '#').replace(/♭/g, 'b'); };
-const plainName = i => { const c = listFor(P.sec)[i]; return (c.pair || [c.name]).map(n => plain(n).replace(/^([A-G]b?)5$/, '$1')).join(' '); };
+const plainName = i => { const c = listFor(P.sec)[i]; return (c.pair || [P.sec === 'triad' ? c.name : soundName(c.name)]).map(n => plain(n).replace(/^([A-G]b?)5$/, '$1')).join(' '); };
 /* CJ Dec 29: "when they're in practice mode, no scores are sent. It's a low pressure. They can screw up as much as they want ... all the scoring from the dashboard is only from ... audition mode" */
 const FREELY = 'No scores are sent.'; // last line of the Practice intro; the same words in all four steps
 function keep(o) {
@@ -1700,8 +1708,15 @@ function hiddenTune(x, sr, r, pl) {
     if (V.some((w, t) => w != null && w < m && r.strings[t] && !r.strings[t].shared && r.strings[t].cents != null && Math.abs(r.strings[t].cents) > 5 && Math.abs(r.strings[t].cents - best[1]) < 6)) return null; // the lower string is off, and that is what sounds here: it counts once
     return best[1]; }).filter(c => c != null).map(c => Math.sign(c) * Math.max(0, Math.abs(c) - 5));
 }
-function grade(x, sr) {
+/* A guitar that is off as a whole (Jan 1 2027): a quarter of a fret sharp, the D and G strings landed on 150 and 200 Hz, were taken for mains hum and "didn't ring"; almost half a fret off, nothing was recognized at all.
+   So the listening first finds how far off the whole guitar is and listens from there; OFF is added back before the tuning is scored. Under 15 cents nothing changes. */
+function offAll(x, sr) { let g = 0; try { g = CM.sound(x, sr).g; } catch (e) {} return Math.abs(g) >= 15 ? g : 0; }
+function grade(x, sr) { // almost half a fret off can be heard as half a fret off the other way: when that reads as another chord, the other side is tried too
+  const g = offAll(x, sr), r = gradeAt(x, sr, g); if (Math.abs(g) < 35 || (r && !r.wrong)) return r; const q = gradeAt(x, sr, g - 100 * Math.sign(g)); return q && !q.wrong ? q : r;
+}
+function gradeAt(x, sr, OFF) {
   if (!rang(x, sr)) return null;
+  sr /= Math.pow(2, OFF / 1200);
   const r = analyze(x, sr), T0 = gentle().filter(s => r.strings[s] && !r.strings[s].off && ![-2, -1, 1, 2].some(k => higher(x, sr, r.strings[s].f * Math.pow(2, k / 12), -22)) && // another low note there = a wrong note, not a missed one
     (!r.strings[s].present || r.strings[s].shared || r.strings[s].half));
   if (T0.length && r.m && (r.m.wrong || r.m.note)) { // without its thumb note the chord can look like another one of the key: look again as if that note may be left out
@@ -1729,9 +1744,10 @@ function grade(x, sr) {
   const right = off.filter(s => !bad.includes(s) && !reach.includes(s)), bz = r.noise == null ? 0 : Math.max(0, Math.min(1, (r.noise + 20) / 28)) * (P.mode === 'practice' ? 7.5 : 15);
   // a string on an overtone of an added note: never worse than the other strings, its own tuning counts whenever the note isn't played
   const added = s => may.on.some(o => o[0] === s && o[2]), rest = right.filter(s => !added(s)).map(s => Math.abs(q(s).cents)), usualOff = rest.length ? rest.reduce((a, b) => a + b, 0) / rest.length : 0, beside = s => { const c = q(s).cents; return added(s) ? Math.sign(c) * Math.min(Math.abs(c), usualOff) : c; };
-  const tc = right.map(beside).concat(bent.filter(s => !bad.includes(s)).map(() => 0), alone(pl, s => !off.includes(s) && !bad.includes(s) && !reach.includes(s))), hid = STEP === 2 ? hiddenTune(x, sr, r, pl.filter(s => q(s) && q(s).present && q(s).shared && !bad.includes(s) && !reach.includes(s) && !may.on.some(o => o[0] === s && Math.abs(o[1]) > 4))) : [],
+  const tc = right.map(beside).map(c => c + OFF).concat(bent.filter(s => !bad.includes(s)).map(() => OFF), alone(pl, s => !off.includes(s) && !bad.includes(s) && !reach.includes(s))), hid = STEP === 2 ? hiddenTune(x, sr, r, pl.filter(s => q(s) && q(s).present && q(s).shared && !bad.includes(s) && !reach.includes(s) && !may.on.some(o => o[0] === s && Math.abs(o[1]) > 4))).map(c => c + OFF) : [],
     T = tc.length ? (hid.length ? Math.min(tuneOf(tc), tuneOf(tc.concat(hid))) : tuneOf(tc)) : hid.length ? tuneOf(hid) : 100 - bz;
   const nf = Math.pow(.7, bad.length) * Math.pow(.85, extra.length) * Math.pow(.92, half.length) * reach.reduce((a, s) => a * LESS(s), 1), O = wrong ? 30 : Math.max(10, clamp((PW * T + (1 - PW) * (100 - bz)) * nf));
+  if (OFF) r.strings.forEach(q => { if (q && q.cents != null) q.cents += OFF; });
   return { r, may, reach, off, sure, bz, bad, half, extra, wrong, tc, nf, O, parts: [clamp(100 * nf), clamp(T), clamp(100 - bz)] };
 }
 const mid = a => { const b = a.slice().sort((p, q) => p - q), n = b.length; return n % 2 ? b[(n - 1) / 2] : (b[n / 2 - 1] + b[n / 2]) / 2; };
@@ -1764,7 +1780,7 @@ function advise(G) {
     const E = T.map(([s, c]) => [s, c - whole]), sq = E.filter(([s, c]) => fr[s] > 0 && c > 5);
     if (sq.length > 1) add(sq.reduce((a, t) => a + lost(t[1]), 0) / T.length, 'Press lighter', 'Squeezing is pulling your notes sharp.', Object.fromEntries(sq.map(t => [t[0], 'warn'])), 'Squeezing pulled notes sharp');
     else E.forEach(([s, c]) => { if (Math.abs(c) <= 5) return; const sharp = c > 0;
-      add(lost(c) * part1(c), fr[s] > 0 && sharp ? `Press the ${str(s)} lighter` : `Tune the ${str(s)} ${sharp ? 'down' : 'up'}`, fr[s] > 0 && sharp ? 'Squeezing or bending pulls it sharp.' : `It's ${Math.abs(c) < 12 ? 'a little ' : ''}${sharp ? 'sharp' : 'flat'}.`, { [s]: 'warn' }, `${sLabel(s)} string ${Math.abs(c) < 12 ? 'a little ' : ''}${sharp ? 'sharp' : 'flat'}`); });
+      add(lost(c) * part1(c), fr[s] > 0 && sharp ? `Press the ${str(s)} lighter` : `Tune the ${str(s)} ${sharp ? 'down' : 'up'}`, fr[s] > 0 && sharp ? 'Squeezing or bending pulls it sharp.' : `It's ${Math.abs(c) < 12 ? 'a little ' : ''}${sharp ? 'sharp' : 'flat'}.`, { [s]: 'warn' }, `${fr[s] > 0 ? '' : 'Open '}${sLabel(s)} string ${Math.abs(c) < 12 ? 'a little ' : ''}${sharp ? 'sharp' : 'flat'}`); });
   }
   C.sort((a, b) => b.cost - a.cost); const best = C[0], why = C.filter(c => c.why && c.cost >= 1.5).slice(0, 1).map(c => c.why); if (th && !(best && best.cost >= FIRST)) why.splice(0, 9, tw); // always said, before tuning
   if (!best || (score >= 90 && best.cost < 1.5) || (score >= 95 && best.cost < 3 && P.sec !== 'triad')) return { score, head: 'Great sounding chord', how: th ? (thumbs().length ? "You missed the thumb note. That's fine if you can't reach it." : 'You missed the bass note.') : 'Clean and in tune.', marks: {}, why };
@@ -1881,7 +1897,7 @@ function finished() {
     const yay = praise(T), quick = C[0], last = C[C.length - 1], sum = [['Speed', C.map(c => c.s)], ['Pitch', C.map(c => c.k[1])], ['Right notes', C.map(c => c.k[0])], ['Clean sound', C.map(c => c.k[2])]];
     $('fin').innerHTML = `<div class="sum"><div class="tot" style="color:${scol(T)}">${T}<small>%</small></div><div class="tot sec">${secs(avg)}<small>sec average</small></div><div class="parts">${part('Speed', clamp(mean(C.map(c => c.s))))}${[['Pitch', 1], ['Right notes', 0], ['Clean sound', 2]].map(([n, k]) => part(n, clamp(mean(C.map(c => c.k[k]))))).join('')}${helpQ()}</div></div>
       ${lineUp(C.sort((a, b) => a.i - b.i).map(c => [c.i, `<span class="tm">${secs(c.t)} s</span>${pitchOf(c)}<span class="why">${c.s < 90 && 100 - c.s >= 100 - c.o ? 'Find it faster' : c.q.why ? tight(c.q.why) : c.o < 90 ? 'Small tuning and buzz losses' : 'Fast and clean'}</span>`, C.length < 2 ? '' : c === quick ? 'Fastest' : c === last ? 'Slowest' : '', scol(c.s)]))}${ends(KEYBTN)}`;
-    keep({ total: T, sec: +avg.toFixed(2), parts: Object.fromEntries(sum.map(([n, v]) => [{ Speed: 'speed', Pitch: 'pitch', 'Right notes': 'notes', 'Clean sound': 'clean' }[n], clamp(mean(v))])), chords: C.map(c => [plainName(c.i), c.T, +c.t.toFixed(2), c.p, plain(c.q.why)]) }); dguTips.line($('fin'), STEP, dguTips.speed(C.map(c => c.t), clamp(mean(r.map(q => q.s))), P.sec === 'triad')); celebrate(yay); return;
+    keep({ total: T, sec: +avg.toFixed(2), parts: Object.fromEntries(sum.map(([n, v]) => [{ Speed: 'speed', Pitch: 'pitch', 'Right notes': 'notes', 'Clean sound': 'clean' }[n], clamp(mean(v))])), chords: C.map(c => [plainName(c.i), c.T, +c.t.toFixed(2), c.p, c.s < 90 && 100 - c.s >= 100 - c.o ? 'Find it faster' : plain(c.q.why)]) }); dguTips.line($('fin'), STEP, dguTips.speed(C.map(c => c.t), clamp(mean(r.map(q => q.s))), P.sec === 'triad')); celebrate(yay); return;
   }
   C.forEach(c => { const g = by[c.i].filter(q => q.g); c.p = g.length ? clamp(mean(g.map(q => q.g.parts[1]))) : null; const s = mean(by[c.i].map(q => q.s)); c.T = g.length ? (s + mean(g.map(q => q.g.O))) / 2 : s; }); // CJ Dec 26: pitch is measured in Practice too, the average of every strum of that chord
   const T = clamp(mean(C.map(c => c.T))); // CJ Dec 26: one collective percentage, the same sum as in the Audition: half Speed, half how it sounded (without a mic: Speed)
