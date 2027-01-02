@@ -34,11 +34,9 @@ html:has(#dgu-rr),body:has(#dgu-rr){background:#000!important}
 #dgu-rr .hero .w{display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:center;padding-block:92px 40px}
 #dgu-rr .hero p{font-size:clamp(20px,1.9vw,25px);line-height:1.5;color:#fff;margin-top:26px;max-width:22em;text-wrap:balance}#dgu-rr .hero .btn{margin-top:44px}
 #dgu-rr .fan{position:relative;width:min(112%,640px);max-width:none;justify-self:center;aspect-ratio:640/450}
-/* Squarespace gives everything in a block a 0.9 s transition while the page appears; it made the pages lag behind and look mirrored */#dgu-rr .fan,#dgu-rr .fan *{transition:none!important}
+/* Squarespace gives everything in a block a 0.9 s transition while the page appears; it made the pages lag behind and look mirrored */#dgu-rr .fan,#dgu-rr .fan *{transition:none!important}#dgu-rr .fan{opacity:1!important;transform:none!important}
 /* the flipping PDF: the book lies exactly on the cover of the finished picture */
-#dgu-rr .fl{position:absolute;inset:0}#dgu-rr .fl .bk{position:absolute;left:27.8125%;top:6.2222%;width:44.375%;height:81.67%;z-index:3}
-#dgu-rr .lf{position:absolute;inset:0;transform-origin:0 50%}#dgu-rr .pf{position:absolute;inset:0;background-color:#fff;background-repeat:no-repeat;border-radius:1.7%/1.35%;overflow:hidden;box-shadow:inset 0 0 0 1px #00000014}#dgu-rr .bk>.pf,#dgu-rr .lf:nth-child(2) .pf{box-shadow:0 16px 40px #0009}#dgu-rr .bk2{transform:scaleX(-1)}#dgu-rr .pf .sh{position:absolute;inset:0;background:#000;opacity:0}
-#dgu-rr .fl .sd{position:absolute;inset:0;background-size:100% 100%;z-index:1}#dgu-rr .fl .sl{clip-path:inset(0 71% 0 0);transform-origin:36% 90%}#dgu-rr .fl .sr{clip-path:inset(0 0 0 71%);transform-origin:64% 90%}
+#dgu-rr .fan .fl{position:absolute;left:-9.375%;top:-13.3333%;width:118.75%;height:126.6667%;pointer-events:none}
 /* bands */
 #dgu-rr .band{background:#081922;padding-block:clamp(72px,7.5vw,112px);margin-top:var(--gap)}
 /* diamonds */
@@ -88,33 +86,67 @@ html:has(#dgu-rr),body:has(#dgu-rr){background:#000!important}
 <div class="hero"><div class="w"><div><h1>Rhythm Roadmap</h1><p>Worship guitar in all 12 keys. <span>70&nbsp;pages of clarity for today’s rhythm guitarist in&nbsp;worship.</span></p><a class="btn" href="#rr-inside">See what’s inside</a></div>
 <div class="fan" id="rr-fan"><img src="https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/6c5b99164ad27e63f884ad45023537c182fa82ad/rhythm-roadmap/img/fan.webp" width="1280" height="900" alt="Cover of the Rhythm Roadmap PDF with two of its pages behind it"></div>
 <script>
-/* the PDF at the top flips open fast through its pages, closes, and its two pages slide out behind the cover (CJ Jan 2, 10:50 AM). Once, when it's seen. The finished picture shows when motion is off or something doesn't load. */
+/* the PDF at the top flips open fast through its pages, closes, and its two pages slide out behind the cover (CJ Jan 2, 10:50 AM, polished 11:00 AM). Drawn on a canvas so the paper can bend. Once, when it's seen. The finished picture shows when motion is off or something doesn't load. */
 (function(){var F=document.getElementById('rr-fan');if(!F||F.dataset.on)return;F.dataset.on=1;
-if(!window.IntersectionObserver||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-var pic=F.querySelector('img'),SRC='https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/6c5b99164ad27e63f884ad45023537c182fa82ad/rhythm-roadmap/img/flip-pages.webp',N=15,el=function(c,p){var e=document.createElement('div');e.className=c;p.appendChild(e);return e},
-soft=function(k){return k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2},out=function(k){return 1-Math.pow(1-k,3)},cl=function(k){return Math.min(1,Math.max(0,k))};
-var B=el('fl',F);B.setAttribute('aria-hidden','true');
-var L=el('sd sl',B),R=el('sd sr',B),K=el('bk',B),last=el('pf',K),leaf=[],cov="url('"+pic.src+"')";
-function face(e,n){if([-1,1,14,18,25,27].indexOf(n)>=0)e.style.backgroundColor='#050a12';if(n<0){e.style.backgroundImage=cov;e.style.backgroundSize='225.352% 122.449%';e.style.backgroundPosition='50% 33.94%'}
-else{e.style.backgroundImage="url('"+SRC+"')";e.style.backgroundSize='600% 500%';e.style.backgroundPosition=(n%6*20)+'% '+(Math.floor(n/6)*25)+'%'}}
-face(last,29);last.style.visibility='hidden';
-for(var i=0;i<N;i++){var l=el('lf',K),f=el('pf',l),b=el('pf bk2',l);face(f,i?2*i-1:-1);face(b,2*i);var s1=el('sh',f),s2=el('sh',b);leaf.push({l:l,f:f,b:b,s1:s1,s2:s2});turn(i,0)}
-L.style.backgroundImage=R.style.backgroundImage=cov;
-function turn(i,a){var q=leaf[i],over=a>90;q.l.style.transform='perspective(1500px) rotateY('+(-a).toFixed(2)+'deg)';q.f.style.visibility=over?'hidden':'visible';q.b.style.visibility=over?'visible':'hidden';
-q.l.style.zIndex=over?40+i:30-i;q.s1.style.opacity=q.s2.style.opacity=(.3*Math.sin(a*Math.PI/180)).toFixed(3)}
-function slide(k){var d=100*(1-k);L.style.transform='translateX('+(d*.2).toFixed(2)+'%) rotate('+(4*(1-k)).toFixed(2)+'deg)';R.style.transform='translateX('+(-d*.2).toFixed(2)+'%) rotate('+(-4*(1-k)).toFixed(2)+'deg)';L.style.visibility=R.style.visibility=k>0?'visible':'hidden'}
-slide(0);pic.style.opacity=0;
-function end(){pic.style.opacity='';B.remove()}
-var OPEN=650,GAP=85,TURN=480,t1=OPEN*.55+(N-2)*GAP+TURN,CLOSE=t1+220,tc=CLOSE+620,DONE=tc+700;
-function play(flips){var t0;requestAnimationFrame(function go(t){t0=t0||t;var x=t-t0+(flips?0:tc);
-if(x<tc){var o=soft(cl(x/OPEN)),c=soft(cl((x-CLOSE)/600));K.style.transform='translateX('+(50*(o-c)).toFixed(2)+'%)';last.style.visibility=x>60&&x<CLOSE+560?'visible':'hidden';
-for(var i=0;i<N;i++){var a=i?soft(cl((x-OPEN*.55-(i-1)*GAP)/TURN)):o,z=soft(cl((x-CLOSE-(N-1-i)*9)/470));turn(i,180*(a-z))}}
-else{K.style.transform='';for(i=0;i<N;i++)turn(i,0);last.style.visibility='hidden';slide(out(cl((x-tc)/700)))}
-if(x<DONE)requestAnimationFrame(go);else end()})}
-var ready=0,seen=0,ok=1,gone=0;function start(){if(ready&&seen&&!gone){gone=1;setTimeout(function(){play(ok)},450)}}
-var im=new Image(),w=setTimeout(function(){ok=0;ready=1;start()},5000);im.onload=function(){clearTimeout(w);var d=im.decode?im.decode():Promise.resolve();d.then(function(){ready=1;start()},function(){ready=1;start()})};im.onerror=function(){clearTimeout(w);ok=0;ready=1;start()};im.src=SRC;
-pic.addEventListener('error',end);if(pic.complete&&!pic.naturalWidth&&pic.src)end();
-var io=new IntersectionObserver(function(e){if(e.some(function(x){return x.isIntersecting})){io.disconnect();seen=1;start()}},{threshold:.55});io.observe(F)})();
+var C=document.createElement('canvas'),g=C.getContext&&C.getContext('2d');
+if(!g||!window.IntersectionObserver||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+var pic=F.querySelector('img'),PI=Math.PI,N=15,W=284,H=367.5,X0=178,Y0=28,M=60,P=1350,S=64,S1=1,
+cl=function(k){return Math.min(1,Math.max(0,k))},sine=function(k){return .5-.5*Math.cos(PI*k)},cub=function(k){return k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2},
+back=function(k){var c=1.25;return 1+(c+1)*Math.pow(k-1,3)+c*Math.pow(k-1,2)};
+/* when each page starts to turn: the first ones slower, then fast, the last ones slower again */
+var START=[0],t=430,i;for(i=1;i<N;i++){START.push(t);t+=62+70*Math.pow(Math.abs(i-7.5)/7,2.2)}
+var COVER=780,TURN=620,CLOSE=START[N-1]+TURN*.94,BACK=640,tc=CLOSE+BACK+60,OUT=760,DONE=tc+OUT;
+C.setAttribute('aria-hidden','true');C.className='fl';F.appendChild(C);
+function size(){var w=F.clientWidth;S=w<450?44:64;S1=w/640*Math.min(2,window.devicePixelRatio||1);C.width=Math.round((640+2*M)*S1);C.height=Math.round((450+2*M)*S1)}
+var faces=[],cover,soft;
+function mk(w,h){var c=document.createElement('canvas');c.width=w;c.height=h;return c}
+function prep(sheet){var w=Math.round(W*S1),h=Math.round(H*S1);
+function one(im,x,y,a,b,dark,left){var c=mk(w,h),q=c.getContext('2d'),r=5*S1;q.beginPath();
+if(left===2){q.moveTo(r,0);q.arcTo(w,0,w,h,r);q.arcTo(w,h,0,h,r);q.arcTo(0,h,0,0,r);q.arcTo(0,0,w,0,r)}
+else if(left){q.moveTo(w,0);q.lineTo(w,h);q.arcTo(0,h,0,0,r);q.arcTo(0,0,w,0,r)}else{q.moveTo(0,0);q.arcTo(w,0,w,h,r);q.arcTo(w,h,0,h,r);q.lineTo(0,h)}
+q.closePath();q.clip();q.imageSmoothingQuality='high';q.drawImage(im,x,y,a,b,0,0,w,h);
+if(left!==2){/* the paper falls away toward the middle of the book */
+var s=q.createLinearGradient(left?w:0,0,left?w*.72:w*.28,0);s.addColorStop(0,'rgba(0,0,0,'+(dark?.5:.3)+')');s.addColorStop(.25,'rgba(0,0,0,'+(dark?.22:.1)+')');s.addColorStop(1,'rgba(0,0,0,0)');q.fillStyle=s;q.fillRect(0,0,w,h)}
+return c}
+cover=one(pic,356,56,568,735,1,2);
+if(sheet){var a=sheet.naturalWidth/6,b=sheet.naturalHeight/5;for(var n=0;n<30;n++)faces.push(one(sheet,n%6*a+.5,Math.floor(n/6)*b+.5,a-1,b-1,[1,14,18,25,27].indexOf(n)>=0,n%2?0:1))}
+soft=mk(200,200);var q=soft.getContext('2d');q.shadowColor='rgba(0,0,0,.85)';q.shadowBlur=34;q.shadowOffsetX=400;q.fillRect(-360,40,120,120)}
+function shadow(x,w,k){if(w<2)return;g.globalAlpha=k;var m=w*.3333;g.drawImage(soft,x-m,Y0-H*.3333+16,w+2*m,H*1.6667);g.globalAlpha=1}
+function flat(c,x){g.drawImage(c,x,Y0,W,H)}
+function edges(x,d,k){for(var n=Math.round(k*5);n>0;n--){g.fillStyle=n%2?'#c9ccce':'#f2f3f4';g.fillRect(d>0?x+W-4:x-n*.9,Y0+2+n*.35,4+(d>0?n*.9:0),H-4)}}
+/* one page in the air: thin upright strips along a bent sheet; its free edge trails behind */
+function leaf(f,b,sp,th,dir){var x=0,z=0,ds=W/S,bend=.95*Math.sin(th)*dir,cy=Y0+H/2,px=sp,ps=1;
+for(var n=0;n<S;n++){var s=(n+.5)/S,a=th+bend*(.42-s),co=Math.cos(a);x+=co*ds;z+=Math.sin(a)*ds;if(z<0)z=0;
+var k=P/(P-z),nx=sp+x*k,im=co>=0?f:b,iw=im.width/S,l=Math.min(px,nx),h=H*(k+ps)/2,L=Math.round((l+M)*S1)/S1-M,w=Math.round((Math.max(px,nx)+M)*S1)/S1-M-L;
+if(w>0){g.drawImage(im,(co>=0?n:S-1-n)*iw,0,iw,im.height,L,cy-h/2,w,h);
+var d=co>=0?.34*Math.pow(1-co,1.1):.2*Math.pow(1+co,1.1);if(d>.01){g.fillStyle='rgba(4,10,16,'+d.toFixed(3)+')';g.fillRect(L,cy-h/2,w,h)}}
+px=nx;ps=k}return px}
+function cast(sp,tip,k){var w=tip-sp;if(Math.abs(w)<4||k<=0)return;var q=g.createLinearGradient(sp,0,sp+w,0);q.addColorStop(0,'rgba(0,0,0,'+(.34*k).toFixed(3)+')');q.addColorStop(.8,'rgba(0,0,0,'+(.2*k).toFixed(3)+')');q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(Math.min(sp,sp+w),Y0,Math.abs(w),H)}
+function side(d,k){var r=d*(1-k);g.save();g.translate(r*-54+(d<0?250:390),400);g.rotate(r*-4.5*PI/180);g.translate(-(d<0?250:390),-400);
+if(d<0)g.drawImage(pic,0,0,356,900,0,0,178,450);else g.drawImage(pic,924,0,356,900,462,0,178,450);g.restore()}
+function frame(x){g.setTransform(S1,0,0,S1,M*S1,M*S1);g.clearRect(-M,-M,640+2*M,450+2*M);
+if(x>=tc){var k=back(cl((x-tc)/OUT));side(-1,k);side(1,k);shadow(X0,W,.9);flat(cover,X0);return}
+var o=cub(cl(x/COVER)),c=cub(cl((x-CLOSE)/BACK)),sp=X0+142*(o-c),A=[],dir=x<CLOSE?1:-1,top=-1,low=N,n;
+for(n=0;n<N;n++){var a=(n?sine(cl((x-START[n])/TURN)):o)-sine(cl((x-CLOSE-(N-1-n)*11)/(BACK-170)));A.push(PI*cl(a));if(A[n]>PI-.002)top=n;if(A[n]<.002&&low===N)low=n}
+/* the flat piles */
+var lw=A[0]>PI/2?W*-Math.cos(A[0]):0;shadow(sp-lw,lw+W,.9);
+if(A[0]>.002){edges(sp,1,(N-1-Math.max(0,top))/N);flat(low<N?faces[2*low-1]:faces[29],sp)}
+if(top>=0){edges(sp-W,-1,(top+1)/N);flat(faces[2*top],sp-W)}
+/* shadow of the pages in the air on the piles */
+var r=0,q=0;for(n=0;n<N;n++)if(A[n]>.002&&A[n]<PI-.002){var v=Math.cos(A[n]);if(v>0)r=Math.max(r,v);else q=Math.max(q,-v)}
+if(r)cast(sp,sp+W*Math.min(1,r*1.08),.9-.5*r);if(q&&top>=0)cast(sp,sp-W*Math.min(1,q*1.08),.9-.5*q);
+if(A[0]<=.002){flat(cover,sp);return}
+for(n=N-1;n>=0;n--)if(A[n]>.002&&A[n]<=PI/2)leaf(n?faces[2*n-1]:cover,faces[2*n],sp,A[n],n?dir:dir*.25);
+for(n=0;n<N;n++)if(A[n]>PI/2&&A[n]<PI-.002)leaf(n?faces[2*n-1]:cover,faces[2*n],sp,A[n],n?dir:dir*.25)}
+function end(){pic.style.opacity='';if(C.parentNode)C.parentNode.removeChild(C)}
+function play(flips){var t0;requestAnimationFrame(function go(t){if(t0===undefined)t0=t;var x=t-t0+(flips?0:tc);try{frame(Math.min(x,DONE))}catch(e){end();return}
+if(x<DONE)requestAnimationFrame(go);else{pic.style.opacity='';requestAnimationFrame(function(){requestAnimationFrame(end)})}})}
+var sheet=new Image(),have=0,seen=0,gone=0,ok=1,drawn=0;
+function first(){if(drawn||!pic.naturalWidth)return;drawn=1;size();prep();frame(0);pic.style.opacity=0}
+function go(){if(have&&seen&&drawn&&!gone){gone=1;setTimeout(function(){size();prep(ok?sheet:0);play(ok)},350)}}
+if(pic.complete)first();else pic.addEventListener('load',function(){first();go()});
+var w=setTimeout(function(){ok=0;have=1;go()},6000);sheet.onload=function(){if(have)return;clearTimeout(w);have=1;go()};sheet.onerror=function(){clearTimeout(w);ok=0;have=1;go()};sheet.src='https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/6c5b99164ad27e63f884ad45023537c182fa82ad/rhythm-roadmap/img/flip-pages.webp';
+var io=new IntersectionObserver(function(e){if(e.some(function(x){return x.isIntersecting})){io.disconnect();seen=1;go()}},{threshold:.55});io.observe(F)})();
 </script></div></div>
 
 <section class="w mid" id="rr-inside"><h2>From your first chord to any song</h2>
