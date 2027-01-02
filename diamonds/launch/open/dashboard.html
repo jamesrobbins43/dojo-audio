@@ -305,7 +305,7 @@ table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}th
     const t = get(TK), r = await fetch(API + path, { method: body ? 'POST' : 'GET', cache: 'no-store', headers: { ...(body ? { 'Content-Type': 'application/json' } : {}), ...(t ? { Authorization: 'Bearer ' + t } : {}) }, body: body && JSON.stringify(body) });
     const j = await r.json(); if (!j.ok) throw j.error || 'bad'; return j;
   }
-  const keep = me => { put('dgu-full', me.full ? '1' : null); put('dgu-student', JSON.stringify({ id: me.id, name: me.nick || me.name || 'Student' })); return me; };
+  const keep = me => { put('dgu-full', me.full ? '1' : null); put('dgu-kit', me.kit ? '1' : null); put('dgu-student', JSON.stringify({ id: me.id, name: me.nick || me.name || 'Student' })); return me; };
   // the launch copies of the locked pages tell the server this student has the full course, so the free members' G and C emails stop
   const FREE = (() => { try { return !!(window.DGU_FREE || parent.DGU_FREE); } catch (e) { return !!window.DGU_FREE; } })(), PAID = !FREE && (() => { try { return !!(window.DGU_LAUNCH || parent.DGU_LAUNCH); } catch (e) { return !!window.DGU_LAUNCH; } })();
   const own = k => { try { return window[k] || parent[k]; } catch (e) { return window[k]; } }, PASS = PAID && own('DGU_PASS') || '';
@@ -322,9 +322,9 @@ table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}th
   // the password itself never leaves this device: only this slow fingerprint of it does. The server keeps a fingerprint of that. Changing a number here locks everybody's password out
   const stretch = async (email, pw) => { const T = new TextEncoder(), k = await crypto.subtle.importKey('raw', T.encode(pw.normalize('NFKC')), 'PBKDF2', false, ['deriveBits']);
     return Array.from(new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: T.encode('dgu:' + email.trim().toLowerCase()), iterations: 310000 }, k, 256)), b => b.toString(16).padStart(2, '0')).join(''); };
-  async function me() { if (!get(TK)) return null; try { return keep(await full((await call('/me')).me)); } catch (e) { if (e !== 'signin') throw e; put(TK, null); put('dgu-student', null); put('dgu-full', null); return null; } }
+  async function me() { if (!get(TK)) return null; try { return keep(await full((await call('/me')).me)); } catch (e) { if (e !== 'signin') throw e; put(TK, null); put('dgu-student', null); put('dgu-full', null); put('dgu-kit', null); return null; } }
   const save = async x => keep((await call('/me', { ...x, dev: get('dgu-board-dev') })).me); // dev: this device's Daily Audition scores count as this student's
-  async function out() { try { await call('/signout', {}); } catch (e) {} put(TK, null); put('dgu-student', null); put('dgu-full', null); }
+  async function out() { try { await call('/signout', {}); } catch (e) {} put(TK, null); put('dgu-student', null); put('dgu-full', null); put('dgu-kit', null); }
   // the button in the email: the key sits after the #, so it is never sent to the site or anybody else
   const TOP = (() => { try { return parent !== window && parent.location.href ? parent : window; } catch (e) { return window; } })();
   const key = () => { try { return (TOP.location.hash.match(/[#&]start=([0-9a-f]{48})/) || [])[1] || ''; } catch (e) { return ''; } }, bought = () => { try { return (TOP.location.hash.match(/&paid=(now|mail)/) || [])[1] || ''; } catch (e) { return ''; } }, unkey = () => { try { TOP.history.replaceState(TOP.history.state, '', TOP.location.pathname + TOP.location.search); } catch (e) {} };
@@ -338,6 +338,8 @@ html:has(.dgs),body:has(.dgs){background:#212121!important}
 .dgs h2{margin:0;font-size:28px;line-height:1.2;font-weight:700;text-wrap:balance}.dgs p{margin:10px 0 0;font:17px/1.5 var(--b);color:#d3cbbf;text-wrap:balance}
 .dgs input{width:min(360px,100%);height:56px;margin-top:30px;border:1px solid #5a5550;border-radius:12px;background:#2d2d2d;color:#e8e1d6;font:19px var(--b);padding:0 18px;text-align:center;outline:none}
 .dgs input:focus{border-color:#18CEFB}.dgs input[aria-invalid=true]{border-color:#e8c548}.dgs input.s-c{font-size:30px;letter-spacing:.3em;padding-left:calc(18px + .3em)}
+
+.dgs .s-su label{display:block;width:min(360px,100%);margin-top:16px;text-align:left;font:600 16px/1.3 var(--b);color:#e8e1d6}.dgs .s-su label+label{margin-top:14px}.dgs .s-su label .s-i{width:100%;height:50px;margin-top:6px;text-align:left;font-size:18px}.dgs .s-su .s-l{margin-top:8px}.dgs form.s-su{zoom:1}@media(min-width:700px){.dgs form.s-su{zoom:1.1}}.dgs .s-su p.s-m{margin-top:10px}
 .dgs .s-e{color:#18CEFB;overflow-wrap:anywhere}.dgs p.s-o{margin:0 0 12px;font-weight:600;color:#18CEFB}.dgs p.s-n{font-size:15px;color:#bfb6a9;max-width:400px}.dgs p.s-m{min-height:26px;margin-top:14px;color:#e8c548}
 .dgs .s-go{margin-top:12px;background:#18CEFB;color:#001218;border:0;border-radius:999px;padding:13px 38px;font:700 17px Outfit,sans-serif;cursor:pointer}.dgs .s-go:hover{background:#6fe0fd}.dgs .s-go:disabled{opacity:.35;cursor:default}
 .dgs .s-t{color:#18CEFB;font-weight:600;white-space:nowrap;text-underline-offset:4px}.dgs .s-l{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin-top:20px}.dgs .s-l button{background:none;border:0;color:#bfb6a9;font:16px var(--b);padding:10px 12px;min-height:44px;cursor:pointer}.dgs .s-l button:hover{color:#f1ebe2}
@@ -352,7 +354,8 @@ html:has(.dgs.band),body:has(.dgs.band){background:#111!important}
   function run({ el, onDone, free, band, email: given, have = '' }, join) { // have: the email this student is already signed in with, shown above the question for the second one (CJ Dec 30)
     if (!document.getElementById('dgs-css')) { const s = document.createElement('style'); s.id = 'dgs-css'; s.textContent = CSS; document.head.appendChild(s); }
     el.innerHTML = `<div class="dgs${band ? ' band' : ''}"></div>`; const box = el.firstChild, size = () => { if (!box.isConnected) return removeEventListener('resize', size); box.style.setProperty('--z', Math.max(1, Math.min(1.4, innerWidth / 900, innerHeight / 560)).toFixed(3)); }; addEventListener('resize', size); size();
-    let email = given || '', step = !join && key() ? 'start' : 'email', busy = false, mine = null, other = false, hasPw = true, forgot = false, got = null, from = '';
+    let email = given || '', step = !join && key() ? 'start' : 'email', busy = false, mine = null, other = false, hasPw = true, forgot = false, got = null, from = '', move = null, sent = '';
+    const paid = !join && key() ? bought() : '', who = { name: '', email: '', pw: '' }; // CJ Jan 2 2027: "pay first and then open the account", with the order's name and email already filled in; they can change both
     const NOTED = '<p class="s-n" role="status">Sign in with this email first. Then we\u2019ll add your second one.</p>', MAILS = 'On days when the audition is in G or C, we\u2019ll email you, so you can get on the leaderboard. You can stop those emails anytime.';
     const inp = () => box.querySelector('.s-i'), say = (t, bad) => { box.querySelector('.s-m').textContent = t; const i = inp(); if (!i) return; i.toggleAttribute('aria-invalid', false); if (bad) { i.setAttribute('aria-invalid', 'true'); i.focus(); } };
     const links = (...l) => `<div class="s-l">${l.filter(Boolean).map(([a, t]) => `<button type="button" data-a="${a}">${t}</button>`).join('')}</div>`;
@@ -367,35 +370,54 @@ html:has(.dgs.band),body:has(.dgs.band){background:#111!important}
         `<input class="s-i" type="email" aria-label="Your email" ${band ? 'placeholder="Your email" ' : ''}autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="120" value="${esc(email)}">`, join || given ? 'Send my code' : band ? 'Log In' : 'Continue',
         join ? mine ? links(['skip', 'Skip this']) : '' : band ? '' : other ? NOTED : links(['old', 'Been here with another email?']));
       if (step === 'pass') box.innerHTML = form('<h2>Welcome back</h2>', `Type your password for ${em}.`, user() + '<input class="s-i" type="password" aria-label="Your password" placeholder="Your password" autocomplete="current-password" maxlength="200">', 'Log In', links(['forgot', 'Email me a code'], ['back', 'Use another email']));
-      if (step === 'code') box.innerHTML = form('<h2>Check your email</h2>', `We sent 6 numbers to ${em}.`, '<input class="s-i s-c" type="text" inputmode="numeric" autocomplete="one-time-code" aria-label="Your code" maxlength="7">', join ? 'Continue' : 'Log In', links(['new', 'Get a new code'], ['back', 'Use another email']));
+      if (step === 'code') box.innerHTML = form('<h2>Check your email</h2>', `We sent 6 numbers to ${em}.`, '<input class="s-i s-c" type="text" inputmode="numeric" autocomplete="one-time-code" aria-label="Your code" maxlength="7">', join || move ? 'Continue' : 'Log In', links(['new', 'Get a new code'], ['back', move ? 'Change the email' : 'Use another email']));
       if (step === 'set') box.innerHTML = form(`<h2>Choose ${hasPw ? 'a new' : 'your'} password</h2>`, 'Next time, log in with your email and this password. Use 8 characters or more.', user() + '<input class="s-i" type="password" aria-label="Your new password" placeholder="Your password" autocomplete="new-password" maxlength="200">', 'Save', links(['show', 'Show password'], ['later', hasPw ? 'Keep my old one' : 'Not now']) + (free && !hasPw && !(mine && mine.full) ? `<p class="s-n">${MAILS}</p>` : ''));
+      if (step === 'setup') { box.innerHTML = `<form novalidate class="s-su"><h2>Set up your account</h2><p>This comes from your order. Change anything you like, then choose a password.</p>
+<label>Name<input class="s-i" data-f="name" type="text" autocomplete="name" maxlength="80" value="${esc(who.name)}"></label><label>Email<input class="s-i" data-f="email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="120" value="${esc(who.email)}"></label><label>Password<input class="s-i" data-f="pw" type="password" autocomplete="new-password" maxlength="200" placeholder="8 characters or more" value="${esc(who.pw)}"></label>
+<p class="s-m" role="alert"></p><button class="s-go">Open my dashboard</button>${links(['show', 'Show password'], ['later', 'Not now'])}</form>`; return fld(who.name ? 'pw' : 'name').focus({ preventScroll: true }); }
       if (!(band && first)) inp().focus({ preventScroll: true }); // the card on the example doesn't open a phone's keyboard by itself
     };
+    const fld = f => box.querySelector(`[data-f=${f}]`), bad = (f, t) => { say(t); fld(f).setAttribute('aria-invalid', 'true'); fld(f).focus(); };
+    // one screen after paying. A changed email gets a code first, so nobody ends up with a password for an address that isn't theirs
+    const setup = async () => {
+      who.name = fld('name').value.trim(); who.email = fld('email').value.trim(); who.pw = fld('pw').value;
+      if (!who.name) return bad('name', 'Please type your name.');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$/.test(who.email)) return bad('email', SAY.email);
+      if (who.pw.length < 8) return bad('pw', SAY.short);
+      if (!window.DGU_KIT) put('dgu-new', JSON.stringify(mine.id)); // the name is known now, but the dashboard still asks for the band's keys
+      mine = await save({ name: who.name });
+      if (who.email.toLowerCase() === mine.email.toLowerCase()) { email = mine.email; await call('/password', { email, key: await stretch(email, who.pw) }); return done(); }
+      if (sent !== who.email) { try { await call('/signin', { email: who.email }); } catch (e) { if (e !== 'wait') throw e; } sent = who.email; }
+      move = true; email = who.email; step = 'code'; draw(); };
     const work = async f => { if (busy) return; busy = true; const b = box.querySelector('.s-go'); b.disabled = true; try { await f(); } catch (e) { say(SAY[e] || 'No connection. Please try again.', ['email', 'code', 'password', 'short'].includes(e)); } busy = false; b.disabled = false; };
     // the same person under another email (bought Diamonds with one, joined the Dojo with another): they press the small link, sign in with this email first, then type the other one
     const finish = async m => {
+      if (paid && m.confirmed && !hasPw) { mine = m; who.name = who.name || m.name || ''; who.email = m.email; step = 'setup'; return draw(); }
       if (!join && m.confirmed && (!hasPw || forgot)) { mine = m; step = 'set'; return draw(); }
       if (other && !join) { mine = m; join = true; have = email; email = ''; step = 'email'; return draw(); } if (onDone) await onDone(m); };
     const done = () => { hasPw = true; forgot = false; return finish(mine); };
     // free scores that may be theirs. Asked, because someone else may have typed this email.
     const offer = r => { step = 'found'; got = r; mine = r.me; const f = r.found; box.innerHTML = `<form novalidate><h2>${f.nick ? `Are you ${esc(f.nick)}?` : 'Is this yours?'}</h2><p>${f.here ? 'Someone used the free program on this device' : 'Someone started the free program with this email'} on ${new Date(f.at).toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}. If that was you, we\u2019ll bring your scores along.</p><p class="s-m" role="alert"></p><button class="s-go">Yes, that\u2019s me</button><div class="s-l"><button type="button" data-a="not">No, that\u2019s not me</button></div></form>`; };
-    const after = async (r, was) => { if ('pw' in r) hasPw = r.pw; if (r.found) { from = r.found.here ? was : ''; return offer(r); } await finish(r.me); };
+    const after = async (r, was) => { if ('pw' in r) hasPw = r.pw; if (r.buyer) who.name = r.buyer; if (r.found) { from = r.found.here ? was : ''; return offer(r); } await finish(r.me); };
     const send = async pw => { const r = await call('/signin', { email, ...(pw ? { pw: true } : {}) }); return !!r.pw; };
     box.addEventListener('submit', e => { e.preventDefault(); const f = inp(), v = f ? step === 'pass' || step === 'set' ? f.value : f.value.trim() : ''; work(async () => {
       if (step === 'start') { const was = get(TK); try { const r = await call('/verify', { key: key() }); unkey(); put(TK, r.token); r.me = keep(await full(r.me)); email = r.me.email; return await after(r, was); } catch (e) { if (e !== 'used') throw e; unkey(); step = 'email'; draw(); say(SAY.used); return; } }
       if (step === 'found') { const j = await call('/claim', { u: got.found.u, yes: true, ...(from ? { from } : {}) }); return await finish(keep(await full(j.me))); }
+      if (step === 'setup') return await setup();
       if (step === 'email') { if (!/^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$/.test(v)) { email = v; throw 'email'; } email = v; step = await send(!join && !given) ? 'pass' : 'code'; return draw(); }
       if (step === 'pass') { if (!v) throw 'password'; const r = await call('/login', { email, key: await stretch(email, v) }); put(TK, r.token); return await finish(keep(await full(r.me))); }
       if (step === 'set') { if (v.length < 8) throw 'short'; await call('/password', { email, key: await stretch(email, v) }); return await done(); }
       if (v.replace(/\D/g, '').length !== 6) throw 'code';
+      if (move) { const r = await call('/verify', { email, code: v.replace(/\D/g, ''), link: true, main: true }); if (r.token) put(TK, r.token); mine = keep(r.me); await call('/password', { email, key: await stretch(email, who.pw) }); return await done(); }
       const was = get(TK), r = await call('/verify', { email, code: v.replace(/\D/g, ''), ...(free ? { free: true } : {}), ...(join ? { link: true } : {}) }); if (r.token) put(TK, r.token); r.me = keep(await full(r.me)); await after(r, was);
     }); });
     box.addEventListener('input', () => { say(''); const i = box.querySelector('.s-c'); if (i && i.value.replace(/\D/g, '').length === 6) box.querySelector('form').requestSubmit(); });
     box.addEventListener('click', e => { const b = e.target.closest('[data-a]'), a = b && b.dataset.a; if (!a || busy) return;
       if (a === 'old') { other = true; b.parentNode.outerHTML = NOTED; return inp().focus({ preventScroll: true }); }
-      if (a === 'show') { const i = inp(), on = i.type === 'password'; i.type = on ? 'text' : 'password'; b.textContent = on ? 'Hide password' : 'Show password'; return i.focus(); }
+      if (a === 'show') { const i = fld('pw') || inp(), on = i.type === 'password'; i.type = on ? 'text' : 'password'; b.textContent = on ? 'Hide password' : 'Show password'; return i.focus(); }
       if (a === 'later') return work(done);
       if (a === 'skip') return work(async () => { if (onDone) await onDone(mine); });
+      if (a === 'back' && move) { move = null; step = 'setup'; return draw(); }
       if (a === 'back') { step = 'email'; forgot = false; return draw(); }
       if (a === 'forgot') return work(async () => { try { await send(); } catch (e) { if (e !== 'wait') throw e; } forgot = true; step = 'code'; draw(); });
       if (a === 'not') return work(async () => { await call('/claim', { u: got.found.u, yes: false }); await after({ ...got, found: null }); });
@@ -1539,7 +1561,7 @@ function abClick(b){const k=b.dataset.ab,o=b.dataset.o,on=b.getAttribute('aria-p
   b.setAttribute('aria-pressed',on);keep(500)}
 // Support tab (CJ Dec 29: "I just want as much feedback and knowledge about problems as possible. We can always remove it in the future"). To remove it: supOn=()=>false.
 // Goes to dgu-mail /support, which knows name and email from the sign-in. The tab shows only when /me says support:true. On the test page nothing is sent.
-const UK='dgu-support',supOn=()=>!!PF&&(!LIVE||!!(ME&&ME.support===true)),VER='5d312083';
+const UK='dgu-support',supOn=()=>!!PF&&(!LIVE||!!(ME&&ME.support===true)),VER='abfc2f24';
 let SU={},suS=''; // SU = what is being written {who,kind,text,id}; kind = which of the two choices is open, kept on this device until it is sent; suS = '', busy, sent or the words of an error
 const readSup=()=>{if(SU.who===S.id)return;const c=D.get(UK);SU=c&&c.who===S.id&&c.text?{...c,kind:'question'}:{who:S.id,kind:'problem',text:''};suS=''},keepSup=()=>D.put(UK,SU.text.trim()?SU:null);
 // CJ Dec 31: "I want to be able to have them easily record their guitar into a tool and then send it to me": the four tools with a recorder, page /diamonds-help (project folder tool-help/)
@@ -1582,7 +1604,7 @@ window.addEventListener('resize',()=>tidyX());if(document.fonts&&document.fonts.
 // RHYTHM TAB (CJ Jan 2 2027: "Add a tab in the dashboard for rhythm for everyone in the full dashboard ... it's going to say coming February 1st"). Full dashboard only: not in the free version, not in the Starter Kit.
 // The pick is the score graphic of CJ's Rhythm Tools project (dojo-audio claude/rhythm-stages, rhythm-stages.html: PICK and the places of the three steps). No scores in it until the tool opens. When it opens: change coming() and openRhythm().
 // The older first look with made-up scores (Dec 31) only opens with ?rhythm=preview, until that browser tab is closed (?rhythm=off ends it sooner). Its file is only fetched then.
-const RHF='https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/e4853068a231e9507af9a027938f177ad83086c7/diamonds/simple/rhythm-tab.js',RHK='dgu-rhythm-look';let rhyOld=false;
+const RHF='https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/c760dae3adc3de2815a5a0a074fe7f7b1a7d75a5/diamonds/simple/rhythm-tab.js',RHK='dgu-rhythm-look';let rhyOld=false;
 try{const q=new URLSearchParams((parent!==window?parent:window).location.search).get('rhythm');rhyOld=q==='preview';if(rhyOld)sessionStorage.setItem(RHK,'1');if(q==='off')sessionStorage.removeItem(RHK);rhyOld=rhyOld||sessionStorage.getItem(RHK)==='1'}catch(e){}
 const rhyOn=()=>{if(!S||guest)return false;return rhyOld||!!PF&&!FREE&&!WKEYS};
 let rhyGet=null;
@@ -1591,7 +1613,7 @@ const coming=()=>`<section class="rhy" aria-label="Rhythm, coming February 1st">
 // WORKOUTS TAB (CJ Jan 1 2027, 9:11 PM: "We need to add a tab on the starter kit and for the regular full Diamonds dashboard for workouts"). Not in the free version. The tool is workouts.js (dashboard/workouts/), fetched only when the tab is opened.
 // The address opens it: ?view=workouts, and ?view=workouts&key=Ab for one key (same spelling as /diamonds-key-workout: C Db D Eb E F Gb G Ab A Bb B). It waits for the sign-in
 const WKEYS=null; // the Starter Kit puts its one key here: ['G']
-const WOF='https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/e4853068a231e9507af9a027938f177ad83086c7/diamonds/simple/workouts.js';
+const WOF='https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/c760dae3adc3de2815a5a0a074fe7f7b1a7d75a5/diamonds/simple/workouts.js';
 let WANT='',wkKey='';try{const q=new URLSearchParams((parent!==window?parent:window).location.search);if(q.get('view')==='workouts'){WANT='workouts';wkKey=q.get('key')||''}}catch(e){}
 const wkOn=()=>!!S&&!!PF&&!FREE;let wkGet=null;
 async function openWork(){const show=()=>{const el=$('#workouts');if(el&&window.dguWorkout)dguWorkout.open(el,{keys:WKEYS,key:wkKey})};if(window.dguWorkout)return show();
@@ -1620,6 +1642,8 @@ const sift=()=>{ST.use(noLoad?null:ALL,H);AA=ALL.map(clean).filter(x=>x&&x.mode=
 async function signedIn(){if(!LIVE){S=D.who();return true}
   try{ME=await G.me();S=ME&&D.who()}catch(e){S=D.who();if(ME&&(!S||S.id!==ME.id))ME=null;if(!S){PF=null;ALL=[];sift();$('#test').hidden=true;$('#app').innerHTML='<div id="in"><p>No connection. Check your internet and try again.</p><button class="go" data-again>Try again</button></div>';return false}}
   // CJ Dec 30, 8:27 PM: one address for everybody. The copy that loads there (full or free) is picked before the sign-in is known, so once it doesn't fit, load again. At most once in 20 seconds
+  // the $7 Starter Kit has its own dashboard. Free students of before keep this one too (CJ Jan 2 2027: pay first, then the account)
+  if(ME&&ME.kit&&!ME.full&&!ME.free&&!window.DGU_KIT){try{(parent!==window?parent:window).location.replace('/starter-kit');return false}catch(e){}}
   if(ME&&(FREE?ME.full:window.DGU_OPEN&&!ME.full)){let was=0;try{was=+sessionStorage['dgu-again']||0;sessionStorage['dgu-again']=Date.now()}catch(e){was=Date.now()}if(Date.now()-was>2e4){try{(parent!==window?parent:window).location.reload();return false}catch(e){}}}
   // a DOJO member or buyer who is logged in on the website: straight in on every device, no second login (CJ Dec 30, 8:37 and 8:41 PM). Not after "Sign out" or "Use another email" on this page: then the login shows
   if(!S&&!asked){const m=await G.member().catch(()=>null);if(m){ME=m;S=D.who()}}
@@ -1639,7 +1663,7 @@ async function load(){if(guest){guest=false;S=null;PF=OWN=null;ALL=[];sift();$('
   try{await D.flush().catch(()=>{});H=await D.head(S);PF=okPF(H.profile);OWN=PF;ALL=await D.rounds(S,H);err='';noLoad=false;D.put('dgu-dash-copy',{id:S.id,g:H.g,r:ALL,pf:PF})}
   catch(e){const c=D.get('dgu-dash-copy');ALL=c&&c.id===S.id?c.r:q();PF=OWN=c&&c.id===S.id?okPF(c.pf):null;noLoad=!ALL.length;err=noLoad?'':'Your newest scores could not load. Showing the ones saved on this device.'}
   // CJ Dec 30: "they shouldn't be asked these questions again when they're on a different computer". Somebody the sign-in account or their scores already know goes to the dashboard, also when the public record has no keys: it is put back like a skipped question
-  if(!PF&&!err&&!noLoad&&(ALL.length||ME&&(ME.nick||ME.name||Object.keys(ME.about||{}).length)))PF=OWN={skip:true,keys:[],...(ME&&ME.nick?{nick:ME.nick}:{})};
+  if(!PF&&!err&&!noLoad&&(ALL.length||ME&&(ME.nick||ME.name&&D.get('dgu-new')!==S.id||Object.keys(ME.about||{}).length)))PF=OWN={skip:true,keys:[],...(ME&&ME.nick?{nick:ME.nick}:{})};
   if(FREE&&PF)PF={...PF,keys:FREE}; // the free pages count only the free keys; the saved answers and scores stay whole for when they buy
   useKeys();sift();readAbout();if(!err&&!noLoad)keepSkip();
   findPlaces();if(PF){S={id:S.id,name:PF.nick||'',keys:OWN.keys};D.put('dgu-student',S)}else if(!err&&!noLoad&&(!LIVE||ME))return info();else if(!err&&!noLoad)err='Your account could not load. Check your connection and reload the page.';
