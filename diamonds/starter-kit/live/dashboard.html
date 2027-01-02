@@ -992,7 +992,6 @@ window.dguTips = (() => {
     // these two only once there are scores: before that, neither is on the page
     { el: '.stb', side: 'above', h: 'Stats', t: 'Click here to see every score up close: what you\u2019ve done, what\u2019s left, and your best score for each chord.' },
     { el: '.kpb', side: 'below', h: 'Your Keys', t: 'See your score in all of your keys, or pick just one. You can change your keys here too.' },
-    ...(window.DGU_KIT ? [{ el: '.kitg button', side: 'right', h: 'Your chords', t: 'These are the chords you\u2019re learning. Click one to see it up close. Your best score shows under each one.' }] : []),
     { el: '#tabs [data-view=growth]', side: 'below', h: 'Score', t: 'Your scores for every skill show up here. See how much you\u2019ve improved since day one.' },
     { el: '#tabs [data-view=chords]', side: 'below', h: 'Chords', t: window.DGU_KIT ? 'Every chord diagram in your key. Click one to see it up close.' : 'Every chord diagram, in all 12 keys. Click one to see it up close.', free: 'The chord diagrams for the keys of G and C. Click one to see it up close.' },
     { el: '#tabs [data-view=notes]', side: 'below', h: 'Notes', t: 'Your practice journal. Write down what you worked on and what to come back to.' },
