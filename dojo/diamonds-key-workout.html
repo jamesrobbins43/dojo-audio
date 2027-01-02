@@ -39,7 +39,7 @@ const lenGet=()=>{ try{ const v=JSON.parse(localStorage.getItem('dgwo:len')); re
 const lenDraw=()=>{ const l=lenGet(); root.querySelectorAll('#kLen button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.len===l))); };
 $('kLen').addEventListener('click',e=>{ const b=e.target.closest('[data-len]'); if(!b) return; const n=+b.dataset.len; try{ localStorage.setItem('dgwo:len',JSON.stringify(n)); }catch(er){} lenDraw(); try{ const w=$('frame').contentWindow; if(w&&w.__kwSetLen) w.__kwSetLen(n); }catch(er){} });
 
-$('keys').innerHTML=KEYS.map((n,k)=>`<button type="button" data-key="${k}"aria-pressed="false" aria-label="${n.replace('♭',' flat')} major">${keyHTML(n)}</button>`).join('');
+$('keys').innerHTML=KEYS.map((n,k)=>window.DOJO_ONEKEY&&k!==window.DOJO_KEY[0]?'':`<button type="button" data-key="${k}"aria-pressed="false" aria-label="${n.replace('♭',' flat')} major">${keyHTML(n)}</button>`).join('');
 $('tabs').innerHTML=TOOLS.map(([id,t])=>`<button type="button" role="tab" data-tab="${id}" aria-selected="false">${t}</button>`).join('');
 
 // once the time is used up, the other keys dim and picking one shows the two price options under the keys (no pop-up)

@@ -427,7 +427,7 @@ html:not(.kwt-run) :is(#plan,#lenpick){visibility:hidden}@media (max-width:640px
   window.DOJO_TOOLS['dgu-key-workout-page'] = {
     name: 'Key Workout', line: window.DOJO_KEY ? 'Feel at home in the key of ' + window.DOJO_KEY[1] + '.' : 'Feel at home in any key.', keep: 1,
     state: r => { if (!r.querySelector('#offer') || r.querySelector('#offer').hidden) { const d = KW(r); if (d && !r.querySelector('#work').hidden) { if (!d.getElementById('run').hidden) { kwPending = 0; return 'play'; } if (!d.getElementById('final').hidden) return 'done'; } return kwPending && Date.now() - kwPending < 15000 ? 'play' : 'ask'; } kwPending = 0; return 'done'; },
-    steps: [{ ...KEY(), when: () => kwKey == null },
+    steps: [{ ...KEY(), when: () => kwKey == null && !window.DOJO_ONEKEY /* a Starter Kit has one key */ },
       // Members Home has 10, 20 and 30 minute links: coming from there with a length picked, it isn't asked again (Settings asks)
       { id: 'len', q: 'How long do you want to practice?', cls: 'big', when: () => !kwLink, opts: [[10, '10 minutes', '', PIC.watch(1 / 3)], [20, '20 minutes', '', PIC.watch(2 / 3)], [30, '30 minutes', '', PIC.watch(1)]] },
       { id: 'lvl', q: 'Which level?', cls: 'big', opts: [['b', 'Beginner', 'Slower, a few notes'], ['i', 'Intermediate', 'A little faster'], ['p', 'Pro', 'Fast, the whole neck']] },
@@ -435,7 +435,7 @@ html:not(.kwt-run) :is(#plan,#lenpick){visibility:hidden}@media (max-width:640px
       { id: 'mode', q: 'How will you find the notes?', cls: 'big', opts: [['prac', 'On the screen', 'Tap each note', PIC.practice()], ['rec', 'On my guitar', 'It listens as you play', PIC.audition()]], just: 'Five short parts, then one score.' }],
     apply() {}, mic: { set() {}, failed: () => '' },
     start(r, A) {
-      if (kwLink) delete A.len; kwLink = false; if (kwKey != null) A.key = kwKey; kwKey = null; kwPending = Date.now(); click(r, `#keys [data-key="${A.key}"]`); if (!r.querySelector('#offer') || r.querySelector('#offer').hidden) { const old = KW(r), t0 = Date.now(); (function go() {
+      if (kwLink) delete A.len; kwLink = false; if (kwKey != null) A.key = kwKey; if (!window.DOJO_ONEKEY) kwKey = null; kwPending = Date.now(); click(r, `#keys [data-key="${A.key}"]`); if (!r.querySelector('#offer') || r.querySelector('#offer').hidden) { const old = KW(r), t0 = Date.now(); (function go() {
         const d = KW(r); if (!kwPending) return; if (!d || (d === old && Date.now() - t0 < 1500) || d.readyState !== 'complete') { if (Date.now() - t0 < 14000) setTimeout(go, 80); return; }
         for (const s of [`#lenSeg [data-len="${A.len}"]`, `#lvSeg [data-lv="${A.lvl}"]`, `#parts [data-str="${A.str}"]`, `#inSeg [data-in="${A.mode === 'rec' ? 'mic' : 'tap'}"]`, '#goBtn']) { const b = d.querySelector(s); if (b) b.click(); }
       })(); }
