@@ -1,52 +1,68 @@
-<!-- DGU after paying (CJ Jan 2 2027: "They need clear directions on what to do now", "It needs to be immediate"). Goes in Settings > Code Injection > ORDER CONFIRMATION / ORDER STATUS PAGE. Only when the Rhythm Roadmap or the Rhythm Guitar Starter Kit was bought (pay first, then the account): the steps and the button are there at once; the key for the button comes from the email server as soon as it sees the paid order in Squarespace, usually within seconds. TRAP: {orderId} is "02184", Squarespace's order list says "2184". Squarespace's own "Create an account" is hidden here: it isn't the next step. -->
+<!-- DGU after paying (CJ Jan 2 2027: "They need clear directions on what to do now", "It needs to be immediate"). Goes in Settings > Code Injection > ORDER CONFIRMATION / ORDER STATUS PAGE. Only when the Rhythm Roadmap or the Rhythm Guitar Starter Kit was bought (pay first, then the account): a pop-up and a box with the PDF, the dashboard and their email are there at once; what the two buttons open comes from the email server as soon as it sees the paid order in Squarespace, usually within seconds. TRAP: {orderId} is "02184", Squarespace's order list says "2184". Squarespace's own "Create an account" is hidden here: it isn't the next step. -->
 <div id="dgu-paid" data-o="{orderId}" data-e="{customerEmailAddress}" hidden></div>
 <script>
 (function () {
   var A = 'https://dgu-mail.corban-robbe.workers.dev/bought', D = 'https://www.dontgiveup.pro/diamonds-free', K = 'https://www.dontgiveup.pro/starter-kit';
-  var d = document.getElementById('dgu-paid'), n = 0, box, h, ol, p, a, order, email, go = '', want = false;
+  var d = document.getElementById('dgu-paid'), n = 0, all = [], order, email, link = { go: '', pdf: '' }, want = '', label = 'Set up my dashboard';
   if (!d) return;
   order = d.getAttribute('data-o').replace(/[^\w-]/g, '').replace(/^0+(?=\d)/, ''); email = d.getAttribute('data-e').trim();
-  function ours() { return /Rhythm Roadmap|Rhythm Guitar Starter Kit/i.test(document.body.innerText); }
-  function draw() {
-    var s = document.createElement('style');
-    s.textContent = '#dgu-pb { box-sizing: border-box; width: calc(100% - 32px); max-width: 600px; margin: 28px auto; padding: 38px 28px; border-radius: 14px; background: radial-gradient(90% 120% at 25% 20%, #123544 0%, #0b1216 65%); color: #fff; text-align: center; font-family: "Brandon Text", brandon-grotesque, "Avenir Next", Arial, sans-serif }' +
-      '#dgu-pb h2 { margin: 0; color: #fff; font-size: 30px; line-height: 1.2; font-weight: 700; letter-spacing: 0; text-transform: none; font-family: inherit }' +
-      '#dgu-pb ol { display: inline-block; margin: 22px 0 0; padding: 0 0 0 26px; text-align: left; color: #fff; font-size: 20px; line-height: 1.5; font-family: inherit; list-style: decimal }' +
-      '#dgu-pb li { margin: 0 0 8px; padding-left: 6px; color: #fff; font-size: 20px }' +
-      '#dgu-pb p { margin: 20px 0 0; color: #d6e3e8; font-size: 17px; line-height: 1.6; font-family: inherit; overflow-wrap: anywhere }' +
-      '#dgu-pb a { display: inline-block; box-sizing: border-box; min-width: 270px; margin-top: 20px; padding: 18px 38px; border-radius: 999px; background: #18cefb; color: #06141a; font-size: 20px; line-height: 1.2; font-weight: 700; text-decoration: none; cursor: pointer; font-family: inherit }' +
-      '#dgu-pb a[aria-busy=true] { opacity: .75; cursor: default }';
-    box = document.createElement('div'); box.id = 'dgu-pb'; box.setAttribute('role', 'status');
-    h = document.createElement('h2'); ol = document.createElement('ol'); a = document.createElement('a'); p = document.createElement('p'); a.setAttribute('role', 'button'); a.href = '#';
-    a.addEventListener('click', function (e) { if (go) return; e.preventDefault(); want = true; a.setAttribute('aria-busy', 'true'); a.textContent = 'Opening\u2026'; });
-    box.append(h, ol, a, p); document.head.append(s); document.body.prepend(box);
-    h.textContent = 'You\u2019re in. Here\u2019s what to do now:';
-    steps(['Press the blue button.', 'Check your name and email.', 'Choose a password.'], 'Set up my account');
-    p.textContent = 'We\u2019re also sending this button to ' + email + '.';
+  function text() { return document.body.innerText; }
+  function ours() { return /Rhythm Roadmap|Rhythm Guitar Starter Kit/i.test(text()); }
+  function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x) e.textContent = x; return e; }
+  /* the same message twice: as a big pop-up, and in a box on the page that stays when the pop-up is closed */
+  function fill(box, kit) {
+    var b = el('div', 'b'), pdf = el('a', 'pdf', 'Download the PDF'), go = el('a', 'go', label), note = el('p', 's', 'Not there in a few minutes? Look in your spam folder.');
+    [[pdf, 'pdf'], [go, 'go']].forEach(function (x) { x[0].href = '#'; x[0].setAttribute('role', 'button');
+      x[0].addEventListener('click', function (e) { if (link[x[1]]) return; e.preventDefault(); want = x[1]; x[0].setAttribute('aria-busy', 'true'); x[0].textContent = 'One moment\u2026'; }); });
+    pdf.target = '_blank'; pdf.rel = 'noreferrer'; b.append(pdf, go);
+    box.append(el('h2', '', 'You\u2019re in'), el('p', 'r', 'Your ' + (kit ? 'Starter Kit' : 'Rhythm Roadmap') + ' PDF and your dashboard are ready.'), b, el('h3', '', 'Go to your inbox'), el('p', '', 'We also sent both to:'), el('p', 'e', email), note);
+    all.push({ pdf: pdf, go: go, note: note });
   }
-  function steps(l, b) { ol.textContent = ''; l.forEach(function (t) { var x = document.createElement('li'); x.textContent = t; ol.append(x); }); if (!want) a.textContent = b; }
-  function ready(link) { go = link; a.href = link; a.removeAttribute('aria-busy'); if (want) location.href = link; }
+  function draw() {
+    var s = el('style'), kit = !/Rhythm Roadmap/i.test(text()), box = el('div', 'dgu-pb'), pop = el('dialog', 'dgu-pb'), x = el('button', 'x', '\u00d7');
+    s.textContent = '.dgu-pb, .dgu-pb * { box-sizing: border-box; font-family: "Brandon Text", brandon-grotesque, "Avenir Next", Arial, sans-serif; letter-spacing: 0; text-transform: none }' +
+      '.dgu-pb { position: relative; width: calc(100% - 32px); max-width: 680px; margin: 28px auto; padding: 44px 32px 36px; border: 0; border-radius: 18px; background: radial-gradient(90% 120% at 25% 20%, #123544 0%, #0b1216 65%); color: #fff; text-align: center }' +
+      'dialog.dgu-pb { position: fixed; inset: 0; margin: auto; width: min(720px, calc(100vw - 28px)); max-width: none; height: fit-content; max-height: calc(100dvh - 24px); overflow: auto; padding: clamp(40px, 7vh, 64px) 32px clamp(28px, 5vh, 48px); box-shadow: 0 24px 80px #000a }' +
+      'dialog.dgu-pb::backdrop { background: #000c }' +
+      '.dgu-pb h2 { margin: 0; color: #fff; font-size: clamp(38px, 7vw, 54px); line-height: 1.1; font-weight: 700 }' +
+      '.dgu-pb h3 { margin: 34px 0 0; padding-top: 28px; border-top: 1px solid #ffffff26; color: #fff; font-size: 28px; line-height: 1.2; font-weight: 700 }' +
+      '.dgu-pb p { margin: 8px 0 0; color: #d6e3e8; font-size: 19px; line-height: 1.5 }' +
+      '.dgu-pb .r { margin-top: 16px; color: #fff; font-size: 22px; line-height: 1.4 }' +
+      '.dgu-pb .e { margin-top: 2px; color: #18cefb; font-size: 23px; font-weight: 700; overflow-wrap: anywhere }' +
+      '.dgu-pb .s { margin-top: 14px; color: #a9bcc4; font-size: 16px }' +
+      '.dgu-pb .b { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 26px }' +
+      '.dgu-pb .b a { flex: 1 1 240px; max-width: 320px; padding: 18px 20px; border: 2px solid #18cefb; border-radius: 999px; background: #18cefb; color: #06141a; font-size: 20px; line-height: 1.2; font-weight: 700; text-decoration: none; cursor: pointer }' +
+      '.dgu-pb .b .pdf { background: none; color: #18cefb }' +
+      '.dgu-pb a[aria-busy=true] { opacity: .7 }' +
+      '.dgu-pb .x { position: absolute; top: 10px; right: 12px; width: 48px; height: 48px; padding: 0; border: 0; background: none; color: #fff; font-size: 36px; line-height: 48px; cursor: pointer }';
+    x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.addEventListener('click', function () { pop.close(); });
+    fill(box, kit); pop.append(x); fill(pop, kit); pop.setAttribute('aria-label', 'You\u2019re in');
+    pop.addEventListener('click', function (e) { if (e.target === pop) { var r = pop.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) pop.close(); } });
+    document.head.append(s); document.body.prepend(box); document.body.append(pop); try { pop.showModal(); pop.querySelector('.go').focus({ preventScroll: true }); pop.scrollTop = 0; } catch (e) { pop.remove(); }
+  }
+  function ready(k, url) { if (!url || link[k]) return; link[k] = url;
+    all.forEach(function (x) { x[k].href = url; x[k].removeAttribute('aria-busy'); x[k].textContent = k === 'go' ? label : 'Download the PDF'; });
+    if (want === k) { want = ''; if (k === 'go') location.href = url; else if (!window.open(url, '_blank', 'noreferrer')) { /* blocked or not told: the button works now */ } } }
+  function say(t) { all.forEach(function (x) { x.note.textContent = t; }); }
   function keep(v) { try { if (v) localStorage.setItem('dgu-order-' + order, v); return localStorage.getItem('dgu-order-' + order) || ''; } catch (e) { return ''; } }
-  /* not there yet: the steps and the button stay, it goes on looking */
+  /* not there yet: the message and the buttons stay, it goes on looking */
   function later() {
-    if (n === 20) p.textContent = 'Your payment went through. Opening your account is taking a little longer than usual. You can wait here, or use the same button in the email we\u2019re sending to ' + email + '. If it\u2019s not there in 15 minutes, look in your spam folder or write to cj@dontgiveup.pro.';
+    if (n === 20) say('Your payment went through. It\u2019s just taking a little longer than usual: wait here, or use the email. Not there in 15 minutes? Look in your spam folder, or write to cj@dontgiveup.pro.');
     if (n < 90) setTimeout(ask, n < 12 ? 1500 : n < 30 ? 4000 : 15000);
   }
   function ask() {
     n++;
     fetch(A, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ order: order, email: email }) }).then(function (r) { return r.json(); }).then(function (j) {
       if (!j.ok) return later();
-      var home = j.kit ? K : D;
-      if (j.key) { var l = home + '#start=' + j.key + '&paid=now'; keep(l); return ready(l); }
-      if (keep() && !j.known) return ready(keep()); /* the page opened a second time */
-      if (j.sent) { want = false; steps(['Open the email we sent to ' + email + '.', 'Press the button in it.', 'Check your name and choose a password.'], 'Log in'); p.textContent = 'No email? Look in your spam folder, or write to cj@dontgiveup.pro. Already chose a password? Just log in.'; return ready(home); }
-      var was = want; want = false; steps(['Press the blue button.', 'Log in with ' + email + '.'], 'Open my dashboard'); want = was;
-      p.textContent = 'You already had a dashboard with this email, so what you bought is open in there now. We also sent you an email with a button that opens it.'; ready(home);
+      var home = j.kit ? K : D; ready('pdf', j.pdf);
+      if (j.key) return ready('go', keep(home + '#start=' + j.key + '&paid=now'));
+      if (j.sent && keep()) return ready('go', keep()); /* the page opened a second time */
+      label = 'Open my dashboard'; say(j.sent ? 'To set up your dashboard, press the button in that email. Not there? Look in your spam folder.' : 'You already have a dashboard with this email. Just log in.'); ready('go', home);
     }).catch(later);
   }
   /* Squarespace's own account button looks like the next step, but isn't */
   function hide() {
-    [].forEach.call(document.querySelectorAll('a, button'), function (x) { if (!x.closest('#dgu-pb') && /^\s*create an account\s*$/i.test(x.textContent)) x.style.setProperty('display', 'none', 'important'); });
+    [].forEach.call(document.querySelectorAll('a, button'), function (x) { if (!x.closest('.dgu-pb') && /^\s*create an account\s*$/i.test(x.textContent)) x.style.setProperty('display', 'none', 'important'); });
     [].forEach.call(document.querySelectorAll('p, span, div'), function (x) { if (!x.children.length && /^\s*You can view and manage your orders with an account\.?\s*$/i.test(x.textContent)) x.style.setProperty('display', 'none', 'important'); });
   }
   var looks = 0;
