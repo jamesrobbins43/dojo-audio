@@ -442,7 +442,9 @@ html:not(.kwt-run) :is(#plan,#lenpick){visibility:hidden}@media (max-width:640px
     },
     init(r) {
       const f = r.querySelector('#frame'), z = () => { const d = KW(r), p = KWP(r), has = s => p && p.querySelector(s); if (d) d.documentElement.style.setProperty('--z', innerWidth < 700 ? 1 : Math.max(.5, Math.min(2, innerWidth / 900, innerHeight / ((innerHeight < 480 ? 90 : 0) + (has('#row') ? 720 : has('#card') ? 690 : has('#scale') ? 640 : 600)))).toFixed(3)); };
-      const dress = () => { const d = KW(r); if (!d || d.getElementById('dojo-kw')) return; const s = d.createElement('style'); s.id = 'dojo-kw'; s.textContent = KWT; d.head.appendChild(s); z(); };
+      const dress = () => { const d = KW(r); if (!d || d.getElementById('dojo-kw')) return; const s = d.createElement('style'); s.id = 'dojo-kw'; s.textContent = KWT; d.head.appendChild(s); z();
+        // a part that is over shows only the workout's own Next button, not its own "Go again" under it (disabled = hidden here, and the space bar skips it)
+        const a = d.getElementById('after'), over = () => { const b = !a.hidden && kwBtn(r, 'nextBtn'); if (b) b.disabled = true; }; if (a) { new MutationObserver(over).observe(a, { attributes: true, attributeFilter: ['hidden'] }); over(); } };
       f.addEventListener('load', dress); addEventListener('resize', z); dress();
       const fix = window.DGUWOFIX; window.DGUWOFIX = t => (fix ? fix(t) : t)
         .split('function coach(host,el,text,below){').join('function coach(host,el,text,below){clearTimeout(coach.t);if(text&&!coach.k)coach.t=setTimeout(function(){coach.k=1;try{coach(host,el,text,below)}finally{coach.k=0}},350);')
@@ -450,6 +452,7 @@ html:not(.kwt-run) :is(#plan,#lenpick){visibility:hidden}@media (max-width:640px
         .split('#e09a3e').join('#18CEFB').split('#f2b25c').join('#18CEFB').replace(/<\/head>|^/, m => `<script>(function(){var c=${JSON.stringify(KWCSS).replace(/</g, '\\x3c')},n=0;function add(r){var s=document.createElement('style');s.textContent=c;r.appendChild(s)}add(document.head);document.addEventListener('DOMContentLoaded',function(){add(document.head)});(function g(){var h=document.getElementById('dgu-find-the-note');if(h&&h.shadowRoot&&h.shadowRoot.querySelector('.wrap'))add(h.shadowRoot);else if(++n<200)setTimeout(g,20)})()})()<\/script>${m}`);
       setInterval(() => { z(); // Find the Note listens to the input picked in the questions, without its own Connect step
         const p = KWP(r), g = p && p.querySelector('#go'), rp = p && p.querySelector('#rp'); if (!g || !rp || !p.querySelector('.w-rec')) return;
+        try { const k = f.contentDocument.getElementById('frame').contentWindow.KWWO; if (k && k.tap) return; } catch (e) {} // "On the screen" keeps .w-rec for its score, but must never open the microphone
         if (!g.dojo) { g.dojo = 1; const i = saved(), d = p.querySelector('#dev'); if (i && d) { if (![...d.options].some(o => o.value === i.id)) d.add(new Option(i.label || 'Input', i.id)); d.value = i.id; d.dispatchEvent(new Event('change')); } g.click(); return; }
         rp.classList.toggle('dojo-bad', !!KWM.failed(p));
       }, 300);
