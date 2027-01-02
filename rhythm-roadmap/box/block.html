@@ -32,7 +32,8 @@ html body .dgu-rs a.rs-btn.rs-btn:hover{opacity:.85}.dgu-rs a:focus-visible{outl
   function go(){
     if(page==='courses'){if(document.readyState!=='loading')courses();return}
     if(document.querySelector('.dgu-rs'))return;
-    var a=[].slice.call(document.querySelectorAll('.page-section '+PDF))[0];if(!a)return;
+    var a=document.querySelector('.page-section '+PDF)||(page==='bb-firm'&&document.querySelector('.fe-block-yui_3_17_2_1_1752964546789_2943')); /* hidden product = empty block there, no link */
+    if(!a)return;
     var sec=a.closest('.page-section'),fe=a.closest('.fluid-engine'),mine=a.closest('.fe-block');if(!fe||!mine)return;
     var all=[].slice.call(fe.children).filter(function(b){return b.classList.contains('fe-block')});
     if(page!=='drop-g-tuning'&&page!=='bb-firm'){ /* the whole section is the Simple Chords box */
