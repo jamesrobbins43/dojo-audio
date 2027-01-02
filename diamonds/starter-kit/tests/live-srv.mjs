@@ -8,7 +8,7 @@ const P=(q,a=[])=>({bind:(...b)=>P(q,b),all:async()=>{const[s,b]=run(q,a);return
 db.exec(`CREATE TABLE scores (day TEXT, board TEXT, nkey TEXT, name TEXT, dev TEXT, score INTEGER, ts INTEGER, takes INTEGER DEFAULT 1, loc TEXT, PRIMARY KEY(day,board,nkey)); CREATE TABLE profiles (email TEXT PRIMARY KEY, data TEXT, updated TEXT)`);
 const env={DB:{prepare:q=>P(q),batch:async l=>{for(const x of l)await x.run()}},RESEND_KEY:'k',LIVE:'yes'},mails=[],log=[];
 globalThis.fetch=async(u,o)=>{mails.push(JSON.parse(o.body));return new Response('{}')};
-const B='https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/claude/starter-kit/diamonds/starter-kit/live/',HEAD=fs.readFileSync(new URL('../live/page-header-code.html',import.meta.url),'utf8').replace(B,'/L/').replace('PUT THE SECRET TEXT HERE','test-kit-secret');
+const B='https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/claude/starter-kit/diamonds/starter-kit/live/',HEAD=fs.readFileSync(new URL('../live/page-header-code.html',import.meta.url),'utf8').replace(B,'/L/').replace('PUT THE SECRET TEXT HERE','test-kit-secret').replace("DGU_KIT_PDF=''","DGU_KIT_PDF='https://www.dontgiveup.pro/s/kit-test.pdf'");
 const fix=t=>t.replaceAll('https://dgu-mail.corban-robbe.workers.dev',O+'/M').replaceAll('https://dgu-board.corban-robbe.workers.dev',O);
 http.createServer(async(q,r)=>{const u=new URL(q.url,O),p=u.pathname,ck=Object.fromEntries((q.headers.cookie||'').split('; ').filter(Boolean).map(c=>c.split('='))),out=(s,b,t='application/json')=>{r.writeHead(s,{'content-type':t+';charset=utf-8','access-control-allow-origin':'*','access-control-allow-headers':'*'});r.end(typeof b==='string'?b:JSON.stringify(b))};
  let body='';for await(const c of q)body+=c;try{

@@ -3,7 +3,7 @@
   python3 -I build.py <the same folder> <out folder>/live                              the real copy for the locked page /starter-kit (sign-in, saved scores), see live/README.txt
 The five pages are the finished ones (dashboard/dashboard.html as built, steps from dojo-audio) the step locks go in first, with dashboard/locks/apply.py, the same way the live course gets them.
 What is IN the kit stands in kit.js. Every anchor below must be there exactly once; a page that changed stops the build here."""
-import pathlib, re, subprocess, sys
+import base64, pathlib, re, subprocess, sys
 K = pathlib.Path(__file__).resolve().parent; sys.path.insert(0, str(K.parent / 'dashboard/locks')); import apply as locks; src, out = map(pathlib.Path, sys.argv[1:3]); out.mkdir(parents=True, exist_ok=True)
 TEST = '--test' in sys.argv
 RAW = 'https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/'; PINS = {}
@@ -39,7 +39,7 @@ pages['dashboard'] = rep(d, [
  ("profOn=()=>!!PF&&", "profOn=()=>!!PF&&(!KIT||KIT.tabs.includes('profile'))&&"),
  ("supOn=()=>!!PF&&", "supOn=()=>!!PF&&(!KIT||KIT.tabs.includes('support'))&&"),
  ("${LOGO}<span>Dashboard</span>", "${LOGO}<span>${KIT?`Key of ${acc(KIT.key)}`:'Dashboard'}</span>"),
- ("roadmap:web(setting('DGU_ROADMAP')||'')||(LIVE||FREE?'':'https://www.dontgiveup.pro/diamonds#example'),pages:web(setting('DGU_ROADMAP_PIC')||''),free:FREE})", "roadmap:KIT?'':web(setting('DGU_ROADMAP')||'')||(LIVE||FREE?'':'https://www.dontgiveup.pro/diamonds#example'),pages:KIT?'':web(setting('DGU_ROADMAP_PIC')||''),free:FREE,kit:KIT})"),
+ ("roadmap:web(setting('DGU_ROADMAP')||'')||(LIVE||FREE?'':'https://www.dontgiveup.pro/diamonds#example'),pages:web(setting('DGU_ROADMAP_PIC')||''),free:FREE})", "roadmap:KIT?'':web(setting('DGU_ROADMAP')||'')||(LIVE||FREE?'':'https://www.dontgiveup.pro/diamonds#example'),pages:KIT?'':web(setting('DGU_ROADMAP_PIC')||''),free:FREE,kit:KIT,kitPdf:KIT?web((()=>{let v=window.DGU_KIT_PDF;try{if(!v&&parent!==window)v=parent.DGU_KIT_PDF}catch(e){}return v||''})()):''})"),
  ("so your score grows with every key and chord you play.", "so your score grows with every ${KIT?'chord':'key and chord'} you play."),
  # the chords themselves, with diagrams, right under the four scores and also before the first score
  ("function growth(){\n  if(!A.length)return `", '''// the Key Workout in the kit's key (CJ's PDF Design project, Jan 1 2027): /diamonds-key-workout opens in this key only for a kit buyer
@@ -81,7 +81,7 @@ function growth(){
  ("${at === ORDER.length - 1 ? 'Done' : 'Next'}", "${at === ORDER.length - 1 && !kit ? 'Done' : 'Next'}"),
  ("const first = tidy(a.name).split(' ')[0], title = first ?", "const first = tidy(a.name).split(' ')[0], title = kit ? '' : first ?"),
  # chords.js: only this key, worship style, no key row, no locks
- ("const V = { kind: 'open', style: 'worship', key: '', set: '' }; let el = null, L = [], ROAD = '', PAGES = '', FREE = null, P = null;", "const V = { kind: 'open', style: 'worship', key: '', set: '' }; let el = null, L = [], ROAD = '', PAGES = '', FREE = null, P = null, KIT = null;"),
+ ("const V = { kind: 'open', style: 'worship', key: '', set: '' }; let el = null, L = [], ROAD = '', PAGES = '', FREE = null, P = null;", "const V = { kind: 'open', style: 'worship', key: '', set: '' }; let el = null, L = [], ROAD = '', PAGES = '', FREE = null, P = null, KIT = null, KPDF = '';"),
  ('''`<div class="cd"><div class="mid">${tog('kind', [['open', 'Open Chords'], ['triad', 'Triads']])}${tog('style', [['worship', 'Worship Style'], ['standard', 'Standard']])}</div>''', '''`<div class="cd">${KIT ? KIT.kinds.length < 2 ? '' : `<div class="mid">${tog('kind', [['open', 'Open Chords'], ['triad', 'Triads']])}</div>` : `<div class="mid">${tog('kind', [['open', 'Open Chords'], ['triad', 'Triads']])}${tog('style', [['worship', 'Worship Style'], ['standard', 'Standard']])}</div>`}'''),
  ('''<div class="kt" role="group" aria-label="Key">${KEYS.map(''', '''<div class="kt" role="group" aria-label="Key"${KIT ? ' hidden' : ''}>${(KIT ? [] : KEYS).map('''),
  ("const all = w ? K.t : K.d; if (!all[V.set]) V.set = ''; cap = 'Choose a set of strings';", "const all = KIT ? K.t.slice(0, 1) : w ? K.t : K.d; if (KIT) V.set = '0'; if (!all[V.set]) V.set = ''; cap = KIT ? '' : 'Choose a set of strings';"),
@@ -91,7 +91,11 @@ function growth(){
   const pic = (key, kind, i) => dia(kitL(key, kind)[i]);
   function big(key, kind, i, from) { if (el) close(); let s = document.getElementById('cd-css'); if (!s) { s = document.createElement('style'); s.id = 'cd-css'; s.textContent = CSS; document.head.append(s); } el = document.createElement('div'); el.className = 'cd'; document.body.append(el); el.addEventListener('click', click); L = kitL(key, kind); show(i); const me = el; D.addEventListener('close', () => { if (el === me) { D = null; el = null; } me.remove(); if (from && from.isConnected) from.focus({ preventScroll: true }); }); }
   window.dguChords = { open, close, data: DATA, pic, big };'''),
- ("function open(e, o) { close();", "function open(e, o) { close(); KIT = o.kit || null; if (KIT) { V.style = 'worship'; if (KIT.kinds.length < 2) V.kind = KIT.kinds[0]; }"),
+ ("function open(e, o) { close();", "function open(e, o) { close(); KIT = o.kit || null; KPDF = KIT && o.kitPdf || ''; if (KIT) { V.style = 'worship'; if (KIT.kinds.length < 2) V.kind = KIT.kinds[0]; }"),
+ # the kit's own PDF at the bottom of the Chords tab (CJ Jan 1 2027, 8:53 PM). A paid file: its address stands only on the locked page (DGU_KIT_PDF), never here; this public file has only the cover. Without the address: no card, except on the test page
+ ("${T || A || O ? legend(T, A, O) : ''}${pdf()}</div>`;", "${T || A || O ? legend(T, A, O) : ''}${KIT ? kitPdf() : pdf()}</div>`;"),
+ ("  const pdf = () => isWeb() ?", """  const KITPIC = 'data:image/webp;base64,%s', kitPdf = () => { const c = `<img class="cv" src="${KITPIC}" width="480" height="621" alt="">`, t = esc(KIT.name), a = `href="${esc(KPDF)}" target="_blank" rel="noopener noreferrer"`; return KPDF ? `<section class="cd-d kpdf"><a class="im" ${a} tabindex="-1" aria-hidden="true">${c}</a><div><h2>${t}</h2><a class="go" ${a} aria-label="Download the ${t}">Download</a></div></section>` : window.DGU_LAUNCH ? '' : `<section class="cd-d kpdf"><div class="im">${c}</div><div><h2>${t}</h2><button type="button" class="go" onclick="this.textContent='Works in the real kit'">Download</button></div></section>`; };
+  const pdf = () => isWeb() ?""" % base64.b64encode((K / 'cover/cover.webp').read_bytes()).decode()),
  # tour.js
  ("t: 'Every chord diagram, in all 12 keys. Click one to see it up close.'", "t: window.DGU_KIT ? 'Every chord diagram in your key. Click one to see it up close.' : 'Every chord diagram, in all 12 keys. Click one to see it up close.'"),
 ], 'dashboard')

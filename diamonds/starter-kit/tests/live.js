@@ -15,6 +15,7 @@ await sql('SELECT 1 AS x');await j('/M/me').catch(()=>{});
  ok('dashboard: no test buttons, no locks or offers',await f(p).locator('[data-ask],.lkd,.more').count()===0);{const t=(await f(p).locator('#tabs button').evaluateAll(l=>l.map(x=>x.dataset.view))).join();ok('tabs',t==='growth,chords,videos,support',t)}
  ok('Key Workout link is the real page',await f(p).locator('.kitw .go').getAttribute('href')==='/diamonds-key-workout?key=G');await p.screenshot({path:PIC+`/${W}-live-2-dashboard.png`});
  ok('the dashboard fills the window',(await p.locator('iframe').boundingBox()).y===0,await p.locator('iframe').boundingBox());
+ await f(p).locator('[data-view=chords]').click();await wait(p,'.kpdf');ok('the kit PDF on the Chords tab',/\/s\/kit-test\.pdf$/.test(await f(p).locator('.kpdf .go').getAttribute('href')));ok('no Roadmap card',await f(p).locator('.cd-d').count()===1);await f(p).locator('.kpdf').scrollIntoViewIfNeeded();await p.waitForTimeout(400);await p.screenshot({path:PIC+`/${W}-live-4-pdf.png`});
  // steps
  for(const n of [1,2,3,4]){await p.goto(U);await wait(p,'#play a[aria-label^=Step]');await f(p).locator(`#play a[aria-label^="Step ${n}"]`).click();await p.waitForURL('**/starter-kit?s='+n+'*');await wait(p,'#qs h2');ok('step '+n+' opens, no key question',!/key/i.test(await f(p).locator('#qs h2').innerText()))}
  // a score saved by the step's own save code comes back in the dashboard, on this and on another device
