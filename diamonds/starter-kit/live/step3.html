@@ -8,7 +8,7 @@ window.DGU_KIT = {
   keyWorkout: false,                                  // the card for the Dojo's Key Workout on the first tab: off since the Workouts tab is there
   leaderboards: false                                 // (Claude) the daily audition there is in every key
 };
-</script><script>window.DGU_LAUNCH=true</script><script>try{if(parent===top&&!localStorage.getItem('dgu-token')){sessionStorage['dgu-kit-step']=top.location.search;top.location.replace('/starter-kit')}}catch(e){}</script>
+</script><script>window.DGU_LAUNCH=true</script><script>try{if(parent===top&&!(localStorage.getItem('dgu-token')&&(localStorage.getItem('dgu-kit')||localStorage.getItem('dgu-full')))){sessionStorage['dgu-kit-step']=top.location.search;top.location.replace('/starter-kit')}}catch(e){}</script>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Step 3: Timing</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap">

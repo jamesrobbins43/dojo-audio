@@ -17,7 +17,7 @@ def rep(s, l, name):
     return s
 pages = {}
 # a step opened without being signed in: first the dashboard, which signs the buyer in, then back to this step (kitStep)
-KGUARD = "<script>try{if(parent===top&&!localStorage.getItem('dgu-token')){sessionStorage['dgu-kit-step']=top.location.search;top.location.replace('/starter-kit')}}catch(e){}</script>"
+KGUARD = "<script>try{if(parent===top&&!(localStorage.getItem('dgu-token')&&(localStorage.getItem('dgu-kit')||localStorage.getItem('dgu-full')))){sessionStorage['dgu-kit-step']=top.location.search;top.location.replace('/starter-kit')}}catch(e){}</script>"
 # ---------- dashboard
 d = locks.dash((src / 'dashboard.html').read_text())
 pages['dashboard'] = rep(d, [
@@ -41,7 +41,7 @@ pages['dashboard'] = rep(d, [
  ("profOn=()=>!!PF&&", "profOn=()=>!!PF&&(!KIT||KIT.tabs.includes('profile'))&&"),
  ("supOn=()=>!!PF&&", "supOn=()=>!!PF&&(!KIT||KIT.tabs.includes('support'))&&"),
  ("${LOGO}<span>Dashboard</span>", "${LOGO}<span>${KIT?`Key of ${acc(KIT.key)}`:'Dashboard'}</span>"),
- ("roadmap:web(setting('DGU_ROADMAP')||'')||(LIVE||FREE?'':'https://www.dontgiveup.pro/diamonds#example'),pages:web(setting('DGU_ROADMAP_PIC')||''),free:FREE})", "roadmap:KIT?'':web(setting('DGU_ROADMAP')||'')||(LIVE||FREE?'':'https://www.dontgiveup.pro/diamonds#example'),pages:KIT?'':web(setting('DGU_ROADMAP_PIC')||''),free:FREE,kit:KIT,kitPdf:KIT?web((()=>{let v=window.DGU_KIT_PDF;try{if(!v&&parent!==window)v=parent.DGU_KIT_PDF}catch(e){}return v||''})()):''})"),
+ ("roadmap:web(setting('DGU_ROADMAP')||'')||(LIVE||FREE?'':'https://www.dontgiveup.pro/diamonds#example'),pages:web(setting('DGU_ROADMAP_PIC')||''),free:FREE})", "roadmap:KIT?'':web(setting('DGU_ROADMAP')||'')||(LIVE||FREE?'':'https://www.dontgiveup.pro/diamonds#example'),pages:KIT?'':web(setting('DGU_ROADMAP_PIC')||''),free:FREE,kit:KIT,kitPdf:KIT?web((()=>{let v=window.DGU_KIT_PDF;try{if(!v&&parent!==window)v=parent.DGU_KIT_PDF}catch(e){}return v||ME&&ME.extras&&ME.extras.DGU_KIT_PDF||''})()):''})"),
  ("so your score grows with every key and chord you play.", "so your score grows with every ${KIT?'chord':'key and chord'} you play."),
  # the Workouts tab, in the kit's key. Its tool stays at the version the dashboard came with (KIT_DASH, set by update.sh)
  ("const WKEYS=null;", "const WKEYS=KIT?[KIT.key]:null;"),
@@ -49,7 +49,7 @@ pages['dashboard'] = rep(d, [
  ("const WOF='https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/claude/diamonds-dashboard/", "const WOF='https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/" + os.environ['KIT_DASH'] + "/"),
  # a link from the PDF wins over the walkthrough, which then waits for the next visit. A step opened before the sign-in (GUARD below) is opened once the sign-in and the name are done
  ("if(WANT&&PF&&!(due&&due.id===S.id)){", "if(KIT&&LIVE&&PF&&kitStep())return;if(WANT&&PF&&(KIT||!(due&&due.id===S.id))){"),
- ("const okPF=p=>", "const kitStep=()=>{let w='';try{if(!G.token())return false;w=sessionStorage['dgu-kit-step']||'';sessionStorage.removeItem('dgu-kit-step')}catch(e){}if(!/^\\?s=[1-4](&|$)/.test(w))return false;(parent!==window?parent:window).location.replace('/starter-kit'+w);return true};\nconst okPF=p=>"),
+ ("const okPF=p=>", "const kitStep=()=>{let w='';try{if(!G.token()||!localStorage.getItem('dgu-kit')&&!localStorage.getItem('dgu-full'))return false;w=sessionStorage['dgu-kit-step']||'';sessionStorage.removeItem('dgu-kit-step')}catch(e){}if(!/^\\?s=[1-4](&|$)/.test(w))return false;(parent!==window?parent:window).location.replace('/starter-kit'+w);return true};\nconst okPF=p=>"),
  # the chords themselves, with diagrams, right under the four scores and also before the first score
  ("function growth(){\n  if(!A.length)return `", '''// the Key Workout in the kit's key (CJ's PDF Design project, Jan 1 2027): /diamonds-key-workout opens in this key only for a kit buyer
 const kitWork=()=>!KIT||!KIT.keyWorkout?'':`<section class="next kitw"><div><h2>Key Workout</h2><p>Practice the notes, chords and numbers in the key of ${acc(KIT.key)} for 10, 20 or 30 minutes.</p></div><a class="go" href="/diamonds-key-workout?key=${KIT.key}" target="_top">START</a></section>`;
@@ -70,6 +70,9 @@ function growth(){
  ("const rhyOn=()=>{if(!S||guest)return false;", "const rhyOn=()=>{if(KIT||!S||guest)return false;"),
  # the live copy's sign-in: a kit buyer is neither a free student (no G and C emails) nor somebody with the whole course. The locked page's own text DGU_KIT_PASS says so to the server, as kitpass -> me.kit
  ("if(ME&&(FREE?ME.full:window.DGU_OPEN&&!ME.full))", "if(ME&&!KIT&&(FREE?ME.full:window.DGU_OPEN&&!ME.full))"),
+ # CJ Jan 2 2027, pay first: /starter-kit is a public page with its own login. Only somebody who bought the kit (me.kit, set by the paid order) or has the whole course gets in
+ ("  if(!S&&!asked){const m=await G.member()", '''  if(KIT&&ME&&!ME.kit&&!ME.full){PF=null;PL=[];ALL=[];sift();form=true;$('#test').hidden=true;closeCoach();$('#app').innerHTML=`<div id="in" style="max-width:560px;margin:0 auto;text-align:center"><h2>This login doesn\u2019t have the Starter Kit</h2><p>You\u2019re signed in as ${esc(ME.email)}. Did you buy it with another email? Then log in with that one.</p><button class="go" data-kitother>Use another email</button><p><a href="/rhythm-roadmap" target="_top" style="color:var(--brand)">See the Starter Kit</a></p></div>`;$('[data-kitother]').onclick=async()=>{await G.out();form=false;ME=S=null;asked=true;load()};return false}
+  if(!S&&!asked){const m=await G.member()'''),
  ("G.open({el:$('#sign'),...(FREE?{free:true}:check", "G.open({el:$('#sign'),...(FREE&&!KIT?{free:true}:check"),
  ("G.open({el:$('#sign'),band:true,...(FREE?{free:true}:{})", "G.open({el:$('#sign'),band:true,...(FREE&&!KIT?{free:true}:{})"),
  ("PAID = !FREE && (() =>", "PAID = !FREE && !window.DGU_KIT && (() =>"),
@@ -78,7 +81,7 @@ function growth(){
  ("async function member() { if (!PASS || get(TK)) return null;", "async function member() { if (!PASS && !KITP || get(TK)) return null;"),
  ("call('/start', { email, pass: PASS })", "call('/start', { email, ...(KITP ? { kitpass: KITP } : { pass: PASS }) })"),
  ("${bought() ? '' : `<p class=\"s-n\">${MAILS}</p>`}", "${bought() || window.DGU_KIT ? '' : `<p class=\"s-n\">${MAILS}</p>`}"),
- ("'This is an example dashboard. New here? Type your email and we\\u2019ll set up yours for free.'", "window.DGU_KIT ? 'This is an example dashboard. Type your email to open yours.' : 'This is an example dashboard. New here? Type your email and we\\u2019ll set up yours for free.'"),
+ ("(PAID && !own('DGU_OPEN') ? 'Type your email to open yours.'", "(window.DGU_KIT || PAID && !own('DGU_OPEN') ? 'Type your email to open yours.'"), # no trial link in the kit, also not on the test page (dashboard 32e3c79 and newer)
  # intake.js
  ("function open({ el, profile, account, free, onDone,", "function open({ el, kit, profile, account, free, onDone,"),
  ("ORDER = profile ? ASK :", "ORDER = kit ? ['name'] : profile ? ASK :"),

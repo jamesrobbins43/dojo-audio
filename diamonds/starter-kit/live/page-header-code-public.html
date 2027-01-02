@@ -1,0 +1,33 @@
+<!-- RHYTHM GUITAR STARTER KIT, the real dashboard. Page Settings > Advanced > Page Header Code Injection of the PUBLIC page /starter-kit (CJ Jan 2 2027: pay first, then the account). The dashboard has its own login; the server says who bought the kit and sends the PDF's address, so nothing secret stands here. ?s=1 to 4 = a step, nothing = the dashboard. Loads from jamesrobbins43/dojo-audio, branch claude/starter-kit, diamonds/starter-kit/live/ -->
+<style>
+html[data-dgu-tool] footer,html[data-dgu-tool] #footer-sections,html[data-dgu-tool] #dgu-vol{display:none!important}
+html[data-dgu-full] header,html[data-dgu-full] #header,html[data-dgu-full] .header-announcement-bar-wrapper{display:none!important}
+html[data-dgu-tool],html[data-dgu-tool] body,html[data-dgu-tool] #siteWrapper,html[data-dgu-tool] main,html[data-dgu-tool] #page,html[data-dgu-tool] #page section,html[data-dgu-tool] #page .section-background{background:#111!important}
+html[data-dgu-tool],html[data-dgu-tool] body{overflow:hidden!important}
+</style>
+<script>
+(function(){
+  if(window.__dguSimple) return; window.__dguSimple=1;
+  // the tools add their own "?dgu-key=" to the address
+  var q=location.search.replace(/\?/g,'&').replace(/^&/,'?'); if(q!==location.search) history.replaceState(null,'',location.pathname+q+location.hash);
+  var s=new URLSearchParams(location.search).get('s'), file=/^[1-4]$/.test(s||'')?'step'+s:'dashboard';
+  function go(){
+  var root=document.documentElement; root.setAttribute('data-dgu-tool','');
+  var f=document.createElement('iframe'); f.title='Rhythm Guitar Starter Kit'; f.setAttribute('allow','microphone; autoplay');
+  f.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;border:0;background:#111;z-index:9';
+  // the tool fills the window under the site header; while playing, the header steps aside
+  function fit(){ var h=document.querySelector('header,#header'), b=h&&getComputedStyle(h).display!=='none'?Math.max(0,Math.round(h.getBoundingClientRect().bottom)):0; f.style.top=b+'px'; f.style.height='calc(100% - '+b+'px)'; }
+  fetch('https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/claude/starter-kit/diamonds/starter-kit/live/'+file+'.html').then(function(r){ if(!r.ok) throw r.status; return r.text(); }).then(function(t){ f.srcdoc=t; })
+    .catch(function(){ f.srcdoc='<body style="background:#111;color:#b3a99c;font:16px system-ui;text-align:center;padding:60px 20px">This page could not load. Check your connection and reload.</body>'; });
+  f.addEventListener('load',function(){ try{ var t=f.contentDocument.getElementById('tool'); if(!t) return;
+      var full=function(){ root.toggleAttribute('data-dgu-full',!t.hidden); fit(); }; full();
+      new MutationObserver(full).observe(t,{attributes:true,attributeFilter:['hidden']}); }catch(e){} });
+  document.body.appendChild(f); window.scrollTo(0,0); fit(); setTimeout(fit,300); setTimeout(fit,1500); window.addEventListener('resize',fit);
+  // while the page is being edited in Squarespace, the tool steps out of the way
+  new MutationObserver(function(x,o){ if(document.body.classList.contains('sqs-edit-mode-active')){ o.disconnect(); f.remove(); root.removeAttribute('data-dgu-tool'); root.removeAttribute('data-dgu-full'); window.__dguSimple=0; } }).observe(document.body,{attributes:true,attributeFilter:['class']});
+  // Space never scrolls the page behind the tool
+  window.addEventListener('keydown',function(e){ if(e.code==='Space'&&e.target===document.body) e.preventDefault(); },true);
+  }
+  document.body?go():document.addEventListener('DOMContentLoaded',go);
+})();
+</script>
