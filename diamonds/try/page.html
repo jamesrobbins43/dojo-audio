@@ -36,7 +36,10 @@ h1{margin:0 0 10px;font-size:clamp(26px,min(4.6vh,7.2vw),40px);font-weight:700;l
 .cn{cursor:pointer}.cn path{fill:#fff;fill-opacity:0}@media(hover:hover){.cn:hover path{fill-opacity:.07}.pn:hover,.dg:has(.c1:hover) .p1,.dg:has(.c2:hover) .p2,.dg:has(.c3:hover) .p3,.dg:has(.c4:hover) .p4{background:#242424}}
 .all{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;text-shadow:0 0 5px rgba(0,0,0,.75)}.all .v{font-size:clamp(38px,11cqw,62px);height:auto}
 .cta{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px 20px}.cta p{font-size:18px}.go{padding:13px 28px;border-radius:999px;background:#2c2c2c;color:var(--fg);font:600 17px/1 var(--body);text-decoration:none}.go:hover{background:#3a3a3a}.go.on,.go.on:hover{background:var(--brand);color:#001218}.go:focus-visible{outline:3px solid var(--brand);outline-offset:3px}
-</style></head><body><main>
+/* the worship photo (CJ Jan 1 2027), one of the course tools' own; darker in the middle, so the diamond and the words stay easy to read */
+#bg{position:fixed;inset:0;z-index:0;background:#111;overflow:hidden}#bg i{position:absolute;inset:0;background:url(https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/ece82ec758ac8d43482b31ddcda95c72fcfb1c6a/diamonds/simple/bg/15-worship-hands.jpg) 50% 50%/cover;opacity:.6}
+#bg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 75% 80% at 50% 50%,rgba(8,10,12,.82) 0,rgba(8,10,12,.78) 35%,rgba(8,10,12,.5) 65%,rgba(8,10,12,.2) 88%,rgba(8,10,12,.1) 100%)}main{position:relative;z-index:1}
+</style></head><body><div id="bg" aria-hidden="true"><i></i></div><main>
 <div><h1>Try The Diamonds Test</h1><p id="how"></p></div>
 <section class="dia" aria-label="Your four scores"><div class="dg" id="dg"></div></section>
 <div class="cta"><p>Ready for the whole course?</p><a class="go" id="go" target="_top">Get Started</a></div>
