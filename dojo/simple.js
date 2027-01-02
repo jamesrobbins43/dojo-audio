@@ -233,13 +233,15 @@ html[data-dojo],html[data-dojo] body{overflow:hidden!important}
   // the guitar answered: the tool's own result, one card for each question
   const heard = r => { const c = [...r.querySelectorAll('#res .cd')].map(d => ({ n: d.querySelector('.nm').firstChild.textContent.trim(), x: d.querySelector('.nm span').textContent, sc: num(d, '.sc'), why: d.querySelector('.why').textContent })), ov = r.querySelector('#res .ov'), b = {};
     r.querySelectorAll('#res .bar').forEach(x => { b[x.querySelector('span').textContent] = +x.querySelector('b').textContent; }); return { c, v: ov ? parseInt(ov.lastChild.textContent, 10) || 0 : 0, b, none: c.filter(x => /^No (note|chord) heard/.test(x.why)).length }; };
+  // a round on one string names it: "Low E string" (CJ Jan 2)
+  const oneString = (r, A) => { const b = (A.str || []).length === 1 && r.querySelector(`#strPick [data-str="${A.str[0]}"]`); return b ? b.title.replace(/ string$/, '') + ' string' : ''; };
   function endNote(r, A) {
     const res = r.querySelector('#res');
     if (res && !res.hidden) {
       const h = heard(r), n = h.c.length || 1, low = uniq(h.c.filter(x => x.sc < 70).sort((a, b) => a.sc - b.sc).map(x => x.n)).slice(0, 4), right = h.c.filter(x => x.sc && !/^(No note|Played|Right note, wrong)/.test(x.why)).length, again = '#again', one = low[0];
       if (h.none > n / 2) return { say: UNHEARD(h.none + ' of ' + n + ' notes'), again };
       if (h.b.Notes >= 80 && h.b.Pitch < 65) return { say: pick([['You knew where they were.', `${right} of ${n} notes were right. They just ran a little out of tune, so tune up and go again.`], ['Right notes, tired strings.', `You found ${right} of ${n}. A quick tune-up will make them sound as good as you played them.`]]), again };
-      if (h.v >= 90) return { say: pick([['You know right where to go.', `${right} of ${n} notes, on a real guitar, without a hint.`], ['That’s what it sounds like when you know the neck.', `${right} of ${n} notes landed.`]]), again, work: low, step: 1 };
+      if (h.v >= 90) return { say: pick([['You know right where to go.', `${right} of ${n} notes, on a real guitar, without a hint.`], [`Sounds like you know the ${oneString(r, A) || 'neck'}.`, `${right} of ${n} notes landed.`]]), again, work: low, step: 1 };
       if (h.v >= 65) return { say: pick([['Your hands are learning the map.', `You landed ${right} of ${n}.${one ? ` ${one} took the most searching, so give it a little extra time.` : ''}`], ['More of the neck is yours now.', `${right} of ${n} notes were right.${one ? ` Next round, watch for ${one}.` : ''}`]]), again, work: low };
       return { say: pick([['This is the slow part. Stay with it.', `You landed ${right} of ${n}. Say the note out loud, find it, then play it. Fast comes later.`], ['Every player you admire did this part too.', `You landed ${right} of ${n} so far.${one ? ` Start with ${one}, and let the rest wait.` : ''}`]]), again, work: low, step: -1 };
     }
