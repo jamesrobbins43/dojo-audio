@@ -33,7 +33,11 @@ html:has(#dgu-rr),body:has(#dgu-rr){background:#000!important}
 #dgu-rr .hero{position:relative;background:linear-gradient(#0000 50%,#000),radial-gradient(80% 110% at 72% 40%,#123544 0%,#0b1216 60%)}
 #dgu-rr .hero .w{display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:center;padding-block:92px 40px}
 #dgu-rr .hero p{font-size:clamp(20px,1.9vw,25px);line-height:1.5;color:#fff;margin-top:26px;max-width:22em;text-wrap:balance}#dgu-rr .hero .btn{margin-top:44px}
-#dgu-rr .fan{display:block;width:min(112%,640px);max-width:none;height:auto;justify-self:center}
+#dgu-rr .fan{position:relative;width:min(112%,640px);max-width:none;justify-self:center;aspect-ratio:640/450}
+/* the flipping PDF: the book lies exactly on the cover of the finished picture */
+#dgu-rr .fl{position:absolute;inset:0}#dgu-rr .fl .bk{position:absolute;left:27.8125%;top:6.2222%;width:44.375%;height:81.67%;z-index:3}
+#dgu-rr .lf{position:absolute;inset:0;transform-origin:0 50%}#dgu-rr .pf{position:absolute;inset:0;background-color:#fff;background-repeat:no-repeat;border-radius:1.7%/1.35%;overflow:hidden;box-shadow:inset 0 0 0 1px #00000014}#dgu-rr .bk>.pf,#dgu-rr .lf:nth-child(2) .pf{box-shadow:0 16px 40px #0009}#dgu-rr .bk2{transform:scaleX(-1)}#dgu-rr .pf .sh{position:absolute;inset:0;background:#000;opacity:0}
+#dgu-rr .fl .sd{position:absolute;inset:0;background-size:100% 100%;z-index:1}#dgu-rr .fl .sl{clip-path:inset(0 71% 0 0);transform-origin:36% 90%}#dgu-rr .fl .sr{clip-path:inset(0 0 0 71%);transform-origin:64% 90%}
 /* bands */
 #dgu-rr .band{background:#081922;padding-block:clamp(72px,7.5vw,112px);margin-top:var(--gap)}
 /* diamonds */
@@ -81,15 +85,44 @@ html:has(#dgu-rr),body:has(#dgu-rr){background:#000!important}
 </style>
 <div id="dgu-rr">
 <div class="hero"><div class="w"><div><h1>Rhythm Roadmap</h1><p>Worship guitar in all 12 keys. <span>70&nbsp;pages of clarity for today’s rhythm guitarist in&nbsp;worship.</span></p><a class="btn" href="#rr-inside">See what’s inside</a></div>
-<img class="fan" src="https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/d30f39d7eaff4e74aa5f979743138154405990cb/rhythm-roadmap/img/fan.webp" width="1280" height="900" alt="Cover of the Rhythm Roadmap PDF with two of its pages behind it"></div></div>
+<div class="fan" id="rr-fan"><img src="https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/6c5b99164ad27e63f884ad45023537c182fa82ad/rhythm-roadmap/img/fan.webp" width="1280" height="900" alt="Cover of the Rhythm Roadmap PDF with two of its pages behind it"></div>
+<script>
+/* the PDF at the top flips open fast through its pages, closes, and its two pages slide out behind the cover (CJ Jan 2, 10:50 AM). Once, when it's seen. The finished picture shows when motion is off or something doesn't load. */
+(function(){var F=document.getElementById('rr-fan');if(!F||F.dataset.on)return;F.dataset.on=1;
+if(!window.IntersectionObserver||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+var pic=F.querySelector('img'),SRC='https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/6c5b99164ad27e63f884ad45023537c182fa82ad/rhythm-roadmap/img/flip-pages.webp',N=15,el=function(c,p){var e=document.createElement('div');e.className=c;p.appendChild(e);return e},
+soft=function(k){return k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2},out=function(k){return 1-Math.pow(1-k,3)},cl=function(k){return Math.min(1,Math.max(0,k))};
+var B=el('fl',F);B.setAttribute('aria-hidden','true');
+var L=el('sd sl',B),R=el('sd sr',B),K=el('bk',B),last=el('pf',K),leaf=[],cov="url('"+pic.src+"')";
+function face(e,n){if([-1,1,14,18,25,27].indexOf(n)>=0)e.style.backgroundColor='#050a12';if(n<0){e.style.backgroundImage=cov;e.style.backgroundSize='225.352% 122.449%';e.style.backgroundPosition='50% 33.94%'}
+else{e.style.backgroundImage="url('"+SRC+"')";e.style.backgroundSize='600% 500%';e.style.backgroundPosition=(n%6*20)+'% '+(Math.floor(n/6)*25)+'%'}}
+face(last,29);last.style.visibility='hidden';
+for(var i=0;i<N;i++){var l=el('lf',K),f=el('pf',l),b=el('pf bk2',l);face(f,i?2*i-1:-1);face(b,2*i);var s1=el('sh',f),s2=el('sh',b);leaf.push({l:l,f:f,b:b,s1:s1,s2:s2});turn(i,0)}
+L.style.backgroundImage=R.style.backgroundImage=cov;
+function turn(i,a){var q=leaf[i],over=a>90;q.l.style.transform='perspective(1500px) rotateY('+(-a).toFixed(2)+'deg)';q.f.style.visibility=over?'hidden':'visible';q.b.style.visibility=over?'visible':'hidden';
+q.l.style.zIndex=over?40+i:30-i;q.s1.style.opacity=q.s2.style.opacity=(.3*Math.sin(a*Math.PI/180)).toFixed(3)}
+function slide(k){var d=100*(1-k);L.style.transform='translateX('+(d*.2).toFixed(2)+'%) rotate('+(4*(1-k)).toFixed(2)+'deg)';R.style.transform='translateX('+(-d*.2).toFixed(2)+'%) rotate('+(-4*(1-k)).toFixed(2)+'deg)';L.style.visibility=R.style.visibility=k>0?'visible':'hidden'}
+slide(0);pic.style.opacity=0;
+function end(){pic.style.opacity='';B.remove()}
+var OPEN=650,GAP=85,TURN=480,t1=OPEN*.55+(N-2)*GAP+TURN,CLOSE=t1+220,tc=CLOSE+620,DONE=tc+700;
+function play(flips){var t0;requestAnimationFrame(function go(t){t0=t0||t;var x=t-t0+(flips?0:tc);
+if(x<tc){var o=soft(cl(x/OPEN)),c=soft(cl((x-CLOSE)/600));K.style.transform='translateX('+(50*(o-c)).toFixed(2)+'%)';last.style.visibility=x>60&&x<CLOSE+560?'visible':'hidden';
+for(var i=0;i<N;i++){var a=i?soft(cl((x-OPEN*.55-(i-1)*GAP)/TURN)):o,z=soft(cl((x-CLOSE-(N-1-i)*9)/470));turn(i,180*(a-z))}}
+else{K.style.transform='';for(i=0;i<N;i++)turn(i,0);last.style.visibility='hidden';slide(out(cl((x-tc)/700)))}
+if(x<DONE)requestAnimationFrame(go);else end()})}
+var ready=0,seen=0,ok=1,gone=0;function start(){if(ready&&seen&&!gone){gone=1;setTimeout(function(){play(ok)},450)}}
+var im=new Image(),w=setTimeout(function(){ok=0;ready=1;start()},5000);im.onload=function(){clearTimeout(w);var d=im.decode?im.decode():Promise.resolve();d.then(function(){ready=1;start()},function(){ready=1;start()})};im.onerror=function(){clearTimeout(w);ok=0;ready=1;start()};im.src=SRC;
+pic.addEventListener('error',end);if(pic.complete&&!pic.naturalWidth&&pic.src)end();
+var io=new IntersectionObserver(function(e){if(e.some(function(x){return x.isIntersecting})){io.disconnect();seen=1;start()}},{threshold:.55});io.observe(F)})();
+</script></div></div>
 
 <section class="w mid" id="rr-inside"><h2>From your first chord to any song</h2>
-<div class="covers"><div><img src="https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/d30f39d7eaff4e74aa5f979743138154405990cb/rhythm-roadmap/img/cover-diamonds.webp" width="760" height="984" loading="lazy" alt="Cover of The Diamonds Course"><h3>All 12 keys</h3><ul><li>Worship style open&nbsp;chords</li><li>Worship style triads</li><li>Plus power chords and alternate tunings</li></ul></div>
-<div><img src="https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/d30f39d7eaff4e74aa5f979743138154405990cb/rhythm-roadmap/img/cover-charts.webp" width="760" height="984" loading="lazy" alt="Cover of Better Charts for Worship"><h3>Chart any song</h3><ul><li>CJ’s New Chart</li><li>Capo Chart</li><li>Nashville Numbers Cheat&nbsp;Sheets</li></ul></div>
-<div><img src="https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/d30f39d7eaff4e74aa5f979743138154405990cb/rhythm-roadmap/img/cover-theory.webp" width="760" height="984" loading="lazy" alt="Cover of Music Theory Cheat Sheets"><h3>Understand the music</h3><ul><li>Circle of Fifths</li><li>Building Chords</li><li>Rhythm Cheat Sheet</li></ul></div>
-<div><img src="https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/d30f39d7eaff4e74aa5f979743138154405990cb/rhythm-roadmap/img/cover-audition.webp" width="760" height="984" loading="lazy" alt="Cover of the Audition Ready Checklist"><h3>Prepare for your audition</h3><p>20&nbsp;questions for you and your worship leader to prepare for the big&nbsp;day</p></div></div>
+<div class="covers"><div><img src="https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/6c5b99164ad27e63f884ad45023537c182fa82ad/rhythm-roadmap/img/cover-diamonds.webp" width="760" height="984" loading="lazy" alt="Cover of The Diamonds Course"><h3>All 12 keys</h3><ul><li>Worship style open&nbsp;chords</li><li>Worship style triads</li><li>Plus power chords and alternate tunings</li></ul></div>
+<div><img src="https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/6c5b99164ad27e63f884ad45023537c182fa82ad/rhythm-roadmap/img/cover-charts.webp" width="760" height="984" loading="lazy" alt="Cover of Better Charts for Worship"><h3>Chart any song</h3><ul><li>CJ’s New Chart</li><li>Capo Chart</li><li>Nashville Numbers Cheat&nbsp;Sheets</li></ul></div>
+<div><img src="https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/6c5b99164ad27e63f884ad45023537c182fa82ad/rhythm-roadmap/img/cover-theory.webp" width="760" height="984" loading="lazy" alt="Cover of Music Theory Cheat Sheets"><h3>Understand the music</h3><ul><li>Circle of Fifths</li><li>Building Chords</li><li>Rhythm Cheat Sheet</li></ul></div>
+<div><img src="https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/6c5b99164ad27e63f884ad45023537c182fa82ad/rhythm-roadmap/img/cover-audition.webp" width="760" height="984" loading="lazy" alt="Cover of the Audition Ready Checklist"><h3>Prepare for your audition</h3><p>20&nbsp;questions for you and your worship leader to prepare for the big&nbsp;day</p></div></div>
 <p class="total">70 pages in total</p>
-<picture class="pages"><source media="(max-width:700px)" srcset="https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/d30f39d7eaff4e74aa5f979743138154405990cb/rhythm-roadmap/img/pages-phone.webp" width="1017" height="1272"><img src="https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/d30f39d7eaff4e74aa5f979743138154405990cb/rhythm-roadmap/img/pages.webp" width="1776" height="618" loading="lazy" alt="Pages from the Rhythm Roadmap PDF"></picture></section>
+<picture class="pages"><source media="(max-width:700px)" srcset="https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/6c5b99164ad27e63f884ad45023537c182fa82ad/rhythm-roadmap/img/pages-phone.webp" width="1017" height="1272"><img src="https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/6c5b99164ad27e63f884ad45023537c182fa82ad/rhythm-roadmap/img/pages.webp" width="1776" height="618" loading="lazy" alt="Pages from the Rhythm Roadmap PDF"></picture></section>
 
 <!-- CJ Jan 2, 10:53 AM: keep the diamond in a shorter section, on one side, and the dashboard below it -->
 <section class="band short" id="rr-diamonds"><div class="w side"><!-- score diamond (CJ Jan 2, 10:06 AM): same example scores as the PDF. Finished here; the script below plays it once when it's seen. -->
@@ -117,10 +150,10 @@ html:has(#dgu-rr),body:has(#dgu-rr){background:#000!important}
 <div class="card"><h3>Rhythm Roadmap</h3><div class="pr">49</div><div class="per">One time</div><a class="btn" href="/diamonds-dashboard?dgu-buy=1">Get the Roadmap</a>
 <ul><li>70-page PDF download</li><li>Chord diagrams in all 12 keys</li><li>The Diamonds Course</li><li>Monthly Rhythm Roundtable with CJ on&nbsp;Zoom</li><li>Key Workout Tools</li><li>Audition Ready Checklist</li><li>CJ’s New Chart</li><li>Capo and number charts</li><li>Theory cheat sheets</li><li>Power chords and alternate tunings</li></ul></div>
 <div class="card"><h3>DOJO Member</h3><div class="pr"><!-- DOJO PRICE: Squarespace charges this -->97</div><div class="per">Every year</div><a class="btn" href="/dojo-preview?dgu-buy=year">Join the DOJO</a>
-<ul><li class="big">Everything in Rhythm&nbsp;Roadmap</li><li>All 7 Courses</li><li>Every new course</li><li>Live Events with CJ</li><li>Workout Tools</li><li>Weekly Melody Lab</li></ul></div>
+<ul><li class="big">Everything in Rhythm&nbsp;Roadmap</li><li>All 7 Courses</li><li>Every new course</li><li>Live Events with CJ</li><li>All Workout Tools</li><li>Weekly Melody Lab</li></ul></div>
 </div>
 <p class="much">Too much?</p>
-<div class="kit"><img src="https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/d30f39d7eaff4e74aa5f979743138154405990cb/rhythm-roadmap/img/kit-cover.webp" width="560" height="725" loading="lazy" alt="Cover of the Rhythm Guitar Starter Kit, key of G"><div><h3>Rhythm Starter Kit - key of&nbsp;G</h3><p>Start with just the key of G. You get a&nbsp;PDF with CJ’s&nbsp;New&nbsp;Chart, plus your own dashboard.</p><div class="kb"><div class="pr">7</div><a class="btn" href="/starter-kit?dgu-buy=1">Get the Starter Kit</a></div></div></div></section>
+<div class="kit"><img src="https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/6c5b99164ad27e63f884ad45023537c182fa82ad/rhythm-roadmap/img/kit-cover.webp" width="560" height="725" loading="lazy" alt="Cover of the Rhythm Guitar Starter Kit, key of G"><div><h3>Rhythm Starter Kit - key of&nbsp;G</h3><p>Start with just the key of G. You get a&nbsp;PDF with CJ’s&nbsp;New&nbsp;Chart, plus your own dashboard.</p><div class="kb"><div class="pr">7</div><a class="btn" href="/starter-kit?dgu-buy=1">Get the Starter Kit</a></div></div></div></section>
 </div>
 <script>
 /* score diamond: Pitch (bottom), Speed (right), Timing (top), Memory (left), then the total; once, when it's seen. Finished picture when motion is off. */
