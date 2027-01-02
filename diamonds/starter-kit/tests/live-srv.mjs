@@ -9,6 +9,7 @@ db.exec(`CREATE TABLE scores (day TEXT, board TEXT, nkey TEXT, name TEXT, dev TE
 const env={DB:{prepare:q=>P(q),batch:async l=>{for(const x of l)await x.run()}},RESEND_KEY:'k',LIVE:'yes',KIT_HASH:createHash('sha256').update('test-kit-secret').digest('hex')},mails=[],log=[];
 globalThis.fetch=async(u,o)=>{mails.push(JSON.parse(o.body));return new Response('{}')};
 const B='https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/claude/starter-kit/diamonds/starter-kit/live/',HEAD=fs.readFileSync(new URL('../live/page-header-code.html',import.meta.url),'utf8').replace(B,'/L/').replace('PUT THE SECRET TEXT HERE','test-kit-secret').replace("DGU_KIT_PDF=''","DGU_KIT_PDF='https://www.dontgiveup.pro/s/kit-test.pdf'");
+const KEEP=fs.readFileSync(new URL('../live/keep-link.html',import.meta.url),'utf8');
 const fix=t=>t.replaceAll('https://dgu-mail.corban-robbe.workers.dev',O+'/M').replaceAll('https://dgu-board.corban-robbe.workers.dev',O);
 http.createServer(async(q,r)=>{const u=new URL(q.url,O),p=u.pathname,ck=Object.fromEntries((q.headers.cookie||'').split('; ').filter(Boolean).map(c=>c.split('='))),out=(s,b,t='application/json')=>{r.writeHead(s,{'content-type':t+';charset=utf-8','access-control-allow-origin':'*','access-control-allow-headers':'*'});r.end(typeof b==='string'?b:JSON.stringify(b))};
  let body='';for await(const c of q)body+=c;try{
@@ -21,5 +22,6 @@ http.createServer(async(q,r)=>{const u=new URL(q.url,O),p=u.pathname,ck=Object.f
  if(p.startsWith('/L/'))return out(200,fix(fs.readFileSync(path.join(DIR,p.slice(3)),'utf8')),'text/plain');
  if(p==='/api/site-users/account/profile')return ck.site?out(200,{email:decodeURIComponent(ck.site)}):out(401,{});
  if(p==='/account/frame')return out(200,'<script id="bootstrap-data">{}</script>','text/html');
- if(p==='/starter-kit')return out(200,`<!doctype html><html><head><meta name=viewport content="width=device-width">${HEAD}</head><body style="margin:0"><header style="height:70px;background:#222;color:#fff">SITE HEADER</header></body></html>`,'text/html');
+ if(p==='/starter-kit'&&ck.locked)return out(401,`<!doctype html><html><body><div id="sqs-paywall-page-root"><button>Log In</button></div>${KEEP}</body></html>`,'text/html');
+ if(p==='/starter-kit')return out(200,`<!doctype html><html><head><meta name=viewport content="width=device-width">${HEAD}</head><body style="margin:0"><header style="height:70px;background:#222;color:#fff">SITE HEADER</header>${KEEP}</body></html>`,'text/html');
  out(200,'<h1>'+p+'</h1>','text/html')}catch(e){console.log(p,e.stack);out(500,{error:String(e)})}}).listen(+PORT,()=>console.log('up'));

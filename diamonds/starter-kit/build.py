@@ -16,6 +16,8 @@ def rep(s, l, name):
         assert s.count(a) == 1, (name, s.count(a), a[:110]); s = s.replace(a, b)
     return s
 pages = {}
+# a step opened without being signed in: first the dashboard, which signs the buyer in, then back to this step (kitStep)
+KGUARD = "<script>try{if(parent===top&&!localStorage.getItem('dgu-token')){sessionStorage['dgu-kit-step']=top.location.search;top.location.replace('/starter-kit')}}catch(e){}</script>"
 # ---------- dashboard
 d = locks.dash((src / 'dashboard.html').read_text())
 pages['dashboard'] = rep(d, [
@@ -45,6 +47,9 @@ pages['dashboard'] = rep(d, [
  ("const WKEYS=null;", "const WKEYS=KIT?[KIT.key]:null;"),
  ("const wkOn=()=>!!S&&!!PF&&!FREE;", "const wkOn=()=>!!S&&!!PF&&(KIT?KIT.tabs.includes('workouts'):!FREE);"),
  ("const WOF='https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/claude/diamonds-dashboard/", "const WOF='https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/" + os.environ['KIT_DASH'] + "/"),
+ # a link from the PDF wins over the walkthrough, which then waits for the next visit. A step opened before the sign-in (GUARD below) is opened once the sign-in and the name are done
+ ("if(WANT&&PF&&!(due&&due.id===S.id)){", "if(KIT&&LIVE&&PF&&kitStep())return;if(WANT&&PF&&(KIT||!(due&&due.id===S.id))){"),
+ ("const okPF=p=>", "const kitStep=()=>{let w='';try{if(!G.token())return false;w=sessionStorage['dgu-kit-step']||'';sessionStorage.removeItem('dgu-kit-step')}catch(e){}if(!/^\\?s=[1-4](&|$)/.test(w))return false;(parent!==window?parent:window).location.replace('/starter-kit'+w);return true};\nconst okPF=p=>"),
  # the chords themselves, with diagrams, right under the four scores and also before the first score
  ("function growth(){\n  if(!A.length)return `", '''// the Key Workout in the kit's key (CJ's PDF Design project, Jan 1 2027): /diamonds-key-workout opens in this key only for a kit buyer
 const kitWork=()=>!KIT||!KIT.keyWorkout?'':`<section class="next kitw"><div><h2>Key Workout</h2><p>Practice the notes, chords and numbers in the key of ${acc(KIT.key)} for 10, 20 or 30 minutes.</p></div><a class="go" href="/diamonds-key-workout?key=${KIT.key}" target="_top">START</a></section>`;
@@ -131,7 +136,7 @@ for k, v in pages.items():
         for a, b in (('/diamonds-dashboard-test', P), ('/diamonds-pitch-test', P + '?s=1'), ('/diamonds-speed-test', P + '?s=2'), ('/numbers-play-along-rhythm', P + '?s=3'), ('/diamonds-memory-test', P + '?s=4')): v = v.replace(a, b)
         v = v.replace("LINK[s-1]+(q?'?'+q:'')", "LINK[s-1]+(q?'&'+q:'')").replace("+ (k && i < 5 ? '?dgu-key='", "+ (k && i < 5 ? '&dgu-key='").replace("(k?'?dgu-key='+k", "(k?'&dgu-key='+k") # those addresses have a ? already
     if not TEST: # the same things launch/make-launch.py does for the Diamonds pages
-        head = FONT + head + '<script>window.DGU_LAUNCH=true</script>' + (GUARD % P if k != 'dashboard' else ''); assert v.count(ADOBE) == 1, k; v = v.replace(ADOBE, '')
+        head = FONT + head + '<script>window.DGU_LAUNCH=true</script>' + (KGUARD if k != 'dashboard' else ''); assert v.count(ADOBE) == 1, k; v = v.replace(ADOBE, '')
         v = re.sub(re.escape(RAW) + r'claude/([a-z0-9-]+)/', lambda m: f'{RAW}{pin(m[1])}/', v)
         left = re.findall(r'diamonds-[a-z-]*-test|starter-kit-test|numbers-play-along-rhythm|claude-kit-1', re.sub(r'/diamonds-leaderboard-test', '', v)); assert not left, (k, left)
     i = re.search(r'<head[^>]*>|<!doctype html>', v, re.I).end(); v = v[:i] + head + v[i:]
