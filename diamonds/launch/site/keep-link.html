@@ -1,0 +1,13 @@
+<!-- DGU Starter Kit, keep the link (Jan 2 2027): the kit PDF links to /starter-kit?s=1 (Pitch) and ?view=workouts. Squarespace's login drops what stands behind the "?", so the locked page remembers it for 30 minutes and the open page goes there once. Goes in Settings > Code Injection > FOOTER, right after the "DGU Diamonds member check" block. Runs only on /starter-kit. Delete from here to "end DGU keep the link" to undo. -->
+<script>
+(function(){
+  if(!/^\/starter-kit\/?$/.test(location.pathname)||window.top!==window.self)return;
+  var K='dgu-kit-want',m=location.search.match(/[?&](s=[1-4]|view=workouts)(?=&|$)/);
+  try{
+    if(document.getElementById('sqs-paywall-page-root')){if(m)localStorage.setItem(K,JSON.stringify([m[1],Date.now()]));return}
+    var w=JSON.parse(localStorage.getItem(K)||'null');localStorage.removeItem(K);
+    if(!m&&w&&Date.now()-w[1]<18e5&&/^(s=[1-4]|view=workouts)$/.test(w[0]))location.replace('/starter-kit?'+w[0]);
+  }catch(e){}
+})();
+</script>
+<!-- end DGU keep the link -->

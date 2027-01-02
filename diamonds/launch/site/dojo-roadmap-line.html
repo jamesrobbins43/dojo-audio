@@ -1,0 +1,17 @@
+<!-- DGU Dojo plans: Rhythm Roadmap line (CJ Jan 1 2027, 10:31 PM: "add in the pricing tables for the dojo, rhythm roadmap, 70-page PDF"). One more check mark on the Lifetime and One Year cards, wherever Squarespace shows them (/dojo-preview and the locked Dojo pages). Change the words in L. Delete from here to "end DGU Roadmap line" to undo. -->
+<script>
+(function(){
+  var L='Rhythm Roadmap, 70-\u2060page\u00a0PDF'; /* \u2060 and \u00a0 keep "70-page PDF" on one line */
+  function go(last){[].forEach.call(document.querySelectorAll('.pricing-plan-block,.product-block'),function(c){
+    var t=c.querySelector('.pricing-plan-title,.product-title,h2,h3'),d=c.querySelectorAll('.pricing-plan-benefit-description');
+    if(d.length<3||!/(Lifetime|One Year) Access/i.test((t&&t.textContent)||c.textContent)||/Rhythm Roadmap/.test(c.textContent))return;
+    /* on the open page the header code first puts its own words in the 5 lines */
+    if(!last&&c.classList.contains('pricing-plan-block')&&/Live workouts/.test(c.textContent))return;
+    var x=d[1].cloneNode(false);x.textContent='\u2713 '+L;d[1].parentNode.insertBefore(x,d[1].nextSibling);
+    /* the site's font script sizes each line by itself: this one keeps the size of its neighbor */
+    var y=d[1],same=function(){if(x.style.cssText!==y.style.cssText)x.style.cssText=y.style.cssText};new MutationObserver(same).observe(x,{attributes:true,attributeFilter:['style']});new MutationObserver(same).observe(y,{attributes:true,attributeFilter:['style']})})}
+  document.addEventListener('DOMContentLoaded',function(){go()});
+  [350,950,2100,4200].forEach(function(s){setTimeout(function(){go(s===4200)},s)});
+})();
+</script>
+<!-- end DGU Roadmap line -->
