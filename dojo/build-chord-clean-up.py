@@ -10,7 +10,7 @@ def r(a, b, n=1):
     if c != n: raise SystemExit(f'{c} x {a[:90]}')
     s = s.replace(a, b)
 r("""<script>window.DGU_LAUNCH=true</script><script>try{if(parent===top&&!localStorage.getItem('dgu-token'))top.location.replace('/diamonds-dashboard')}catch(e){}</script>""",
-  "<script>/* the Dojo keeps no scores: the course's saving is switched off here */window.dguSave=function(){return false};window.dguStudent={who:function(){return null}}</script>")
+  "<script>/* the Dojo keeps no scores: the course's saving is switched off here */window.dguSave=function(){return false};window.dguStudent={who:function(){return null}};/* nothing is ever locked here */(function(){var no=function(){return false},later=function(){return Promise.resolve()};window.dguStages={PASS:70,NAMES:[],RULE:{},load:later,open:function(){return true},passed:no,unlocked:function(){return []},ask:no,add:no,scored:later,LOCK:function(){return ''},css:no,ready:no}})()</script>")
 r('<title>Step 1: Pitch</title>', '<title>Chord Clean-up</title>')
 r("const LS = 'dgu-s1-simple';", "const LS = 'dgcq-simple';")
 r("'dgu-s1-simple'", "'dgcq-simple'"); r("KEY = 'dgu-s1-photo'", "KEY = 'dgcq-photo'")
@@ -26,7 +26,36 @@ r("  $('qs').innerHTML = `<h2>${s.id === 'mic' && which", "  $('qs').innerHTML =
 r("function draw() {", """let led = false; // the impact line comes once, above the first question
 const lead = () => { if (led || at) { led = true; return ''; } led = true; return `<p class="lead">${'Make every chord ring out clean.'.split(' ').map((w, i) => `<i style="--i:${i}">${w}</i>`).join(' ')}</p>`; };
 function draw() {""")
+# no Practice or Audition anywhere in the Dojo (CJ Jan 2 2027: "We don't need a practice audition toggle for the tools in the dojo because those aren't being placed on some scoring dashboard"):
+# the tool always runs what Diamonds calls Practice
+r("const ASKMODE = false;", "const ASKMODE = false;") # the question itself is already off in the course (Dec 31); stop here if that changes
+r("$('tog').hidden = nomicNow;", "$('tog').hidden = true;")
+r("if (s.mode === 'record') P.mode = 'record';", "")
+r("P.mode = nomicNow ? 'practice' : A.mode || 'practice';", "A.mode = P.mode = 'practice';")
+r("<b>Practice</b><span>Pick each string", "<span>Pick each string")
+r("['none', 'Practice without Score', '', PIC.none(w)]", "['none', 'Not plugged in', '', PIC.none(w)]")
+r(" A Practice/Audition switch; Audition scores every chord in the key.", "")
 # G flat uses B, not C flat (CJ Dec 7)
+# the end of a round (CJ Jan 2 2027: "something more human, customized"): a title and a sentence from the round itself, and the next tool
+r("const yay = praise(t), hl", "const yay = dojoSay(C, t, c => nm(c)), hl")
+r("  $('fin').innerHTML = `<div class=\"sum\"><div class=\"tot big\">${r.length}<small>${r.length === 1 ?", "  $('fin').innerHTML = `<div class=\"dsay\"><p>${yay[0]}</p><span>${yay[1]}</span></div><div class=\"sum\"><div class=\"tot big\">${r.length}<small>${r.length === 1 ?")
+r("  celebrate(yay);\n}\n// CJ Dec 26: on to the next chord", """  $('fin').insertAdjacentHTML('beforeend', dojoNext());
+}
+function dojoNext() { let pv = false; try { pv = /^\\/dojo-preview/.test(window.top.location.pathname); } catch (e) {} return `<a class="dnext" target="_top" href="https://www.dontgiveup.pro/${pv ? 'dojo-preview-' : ''}numbers-play-along">Next: Numbers Play Along <svg viewBox="0 0 20 14" width="16" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h17M12.500 1.5 18 7l-5.500 5.5"/></svg></a>`; }
+function dojoSay(C, t, nm) { // C = the chords of the round in key order: {s: score, w: its weakest turn, with the reason}
+  const o = [...C].sort((a, b) => a.s - b.s), lo = o[0], hi = o[o.length - 1], one = C.length === 1, H = nm(hi), L = nm(lo), y = plain((lo.w.why || [])[0] || '').replace(/[.]$/, ''), same = hi.s - lo.s < 4;
+  const l = one ? (t >= 90 ? [[`That ${H} is yours.`, 'Every string rang. Now put it next to another chord.'], [`${H} sounds like a record.`, 'Remember how your hand feels right now.']]
+      : t >= 70 ? [[`Your ${H} is getting clean.`, `Almost there.${y ? ' One thing to fix: ' + y + '.' : ''}`], [`You can hear ${H} opening up.`, `${y ? 'Listen for this next time: ' + y + '.' : 'A little more pressure, right behind the fret.'}`]]
+      : [[`${H} takes time. You gave it some.`, `${y ? 'Start with this: ' + y + '. ' : ''}Fix one string at a time.`], [`Stay with ${H}.`, `${y ? 'The thing to listen for: ' + y + '. ' : ''}Slow is fine.`]])
+    : t >= 90 ? [['People would stop and listen to that.', same ? 'Every chord rang clean, and none of them fell behind.' : `${H} was the best of them, and even your lowest one, ${L}, held up.`], ['That’s what clean sounds like.', same ? 'You can trust every one of these chords.' : `${H} rang the clearest. Play a song with these.`]]
+    : t >= 70 ? [['These chords are starting to ring.', `${H} sounded the best. ${L} is the next one to clean up.`], [`Your ${H} sounds good.`, `Bring ${L} up to meet it, and the whole song gets better.`]]
+    : [['You listened to every string. That’s how they get clean.', hi.s >= 70 ? `${H} is already working. Give ${L} your next few minutes.` : `Start with just ${L}. One clean chord leads to the next.`], ['Buzz and all, this is how it gets better.', `${H} is your strongest so far. Take ${L} slowly, one string at a time.`]];
+  turn = (turn + 1) % 9240; try { localStorage.setItem(TURN, turn); } catch (e) {} return l[turn % l.length];
+}
+// CJ Dec 26: on to the next chord""")
+r(">Practice only ${two}</button>", ">Work on ${two}</button>")
+r(">Practice all chords</button>", ">All chords</button>")
+r(".nxs.allk{color", ".dsay{text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center;animation:slead .5s ease-out both}.dsay p{margin:0;font-size:32px;font-weight:700;line-height:1.15;text-wrap:balance}.dsay span{max-width:540px;font:400 18px/1.45 var(--body)!important;color:#d8d0c4;text-wrap:balance}.dnext{display:inline-flex;align-items:center;gap:9px;min-height:44px;color:#18CEFB;font:600 17px var(--body)!important;text-decoration:none}.dnext:hover{text-decoration:underline;text-underline-offset:4px}@media (max-width:640px){.dsay p{font-size:25px}.dsay span{font-size:16px}}.nxs.allk{color")
 if "SND[11] = 'Cb'" in s: s = re.sub(r"if \(k === 6\) \{[^}]*SND\[11\] = 'Cb'; \}", "/* B, not C flat, in G flat (CJ Dec 7) */", s)
 i = s.rindex('</style></head><body>') if '</style></head><body>' in s else s.rindex('</style></head>')
 s = s[:i] + """

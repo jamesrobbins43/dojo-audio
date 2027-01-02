@@ -68,6 +68,12 @@ html[data-dojo],html[data-dojo] body{overflow:hidden!important}
 :host([data-s=ask]) :is(#slow,#sright,#sover,#sico){display:none}:host([data-s=done]) :is(#sright,#sover,#sico,.sx){display:none}
 #svid{position:absolute;inset:0;z-index:20;background:rgba(0,0,0,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px}#svid div{width:min(1000px,100%,calc((100vh - 200px)*1.675));aspect-ratio:1.675;border-radius:12px;overflow:hidden;background:#111}#svid iframe{width:100%;height:100%;border:0;display:block}
 .wrap{position:absolute!important;inset:0;z-index:2;margin:0!important;max-width:none!important;width:auto!important;padding:0;background:none!important;border:0;overflow:auto;zoom:var(--zt,1);color:var(--fg)}:host([data-s=ask]) .wrap{display:none!important}
+#sendbox{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100%;width:100%;padding:0 8px}.wrap.s-own>*:not(#sendbox){display:none!important}
+:is(#dgDone,#done)>*:not(.send),#res :is(.dn-head,.res-btns,#again,#toPrac){display:none!important}
+.send{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%;max-width:640px;margin:0 auto;text-align:center;animation:slead .5s ease-out both}.send p{margin:0}.se-t{font-size:34px;font-weight:700;line-height:1.15;text-wrap:balance;color:var(--fg);font-family:var(--sf)!important}.se-s{max-width:500px;font-size:19px;line-height:1.45;color:#d8d0c4;text-wrap:balance;font-family:var(--sb)!important}
+.se-w{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}.se-w span{font-size:15px;color:var(--muted);margin-right:4px;font-family:var(--sb)!important}.se-w b{background:#1a1a1a;border-radius:10px;padding:6px 13px;font-size:18px;font-weight:600}
+.se-b{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:12px}.se-b button{min-height:44px}.se-n{display:inline-flex;align-items:center;gap:9px;min-height:44px;color:var(--brand);font-size:17px;font-weight:600;text-decoration:none}.se-n:hover{text-decoration:underline;text-underline-offset:4px}.se-n svg{transform:scaleX(-1)}
+@media (max-width:640px){.se-t{font-size:28px}.se-s{font-size:17px}}:host([data-ph]) .send{gap:8px}:host([data-ph]) .se-t{font-size:25px}:host([data-ph]) .se-s{font-size:16px;max-width:560px}:host([data-ph]) .se-b{margin-top:4px}
 @media (max-width:640px){#sdemo{top:auto;bottom:16px;right:16px}#sqi{gap:20px;padding:56px 12px 70px}#sq .lead{font-size:27px;margin-bottom:8px}#sq .first{gap:20px}
 .opts{gap:10px}.opts.big{gap:8px;width:100%;max-width:420px}.big .qo{padding:16px 8px 13px;min-width:0}.opts.keys{grid-template-columns:repeat(4,78px)}.opts.row{grid-auto-columns:minmax(0,1fr);gap:6px;max-width:420px}.opts.two{display:grid;grid-template-columns:repeat(2,minmax(0,150px))}.two .qo{min-width:0;padding:16px 10px 13px}
 #slow{left:4px;bottom:10px;gap:0}#slow .dsc{padding:12px 9px;font-size:13.5px}#sright{right:12px;bottom:10px;position:static}#spause{position:absolute;z-index:5;right:12px;bottom:10px}#scount{position:absolute;z-index:5;left:0;right:0;top:20px;text-align:center;font-size:15px;pointer-events:none}#sover{right:4px;top:8px}#sico{left:4px;top:8px}#shome{left:4px;top:8px}}
@@ -103,7 +109,7 @@ html[data-dojo],html[data-dojo] body{overflow:hidden!important}
     wrap.insertAdjacentHTML('afterend', `<button type="button" class="dsc" id="sico" aria-label="Change the input" hidden>${PIC.box(28)}</button><button type="button" class="dsc" id="sover">${AGAIN}Start Over</button>
       <div id="slow"><button type="button" class="dsc" id="sset">${ARROW}Settings</button></div><div id="sright"><span id="scount"></span><button type="button" id="spause" aria-label="Pause">${PAUSE}</button></div>`);
     host.classList.add('dojo-host'); document.body.appendChild(host); de.setAttribute('data-dojo', '');
-    const q = $('#sqi'), A = {}; let at = 0, sub = null, msg = '', busy = false, intro = true, wantMic = false, micKnown = null, waiting = 0;
+    const q = $('#sqi'), A = {}; let at = 0, sub = null, msg = '', busy = false, intro = true, swap = false, wantMic = false, micKnown = null, waiting = 0;
     if (T.mic) known().then(d => { micKnown = d; });
 
     /* size: everything grows with the window, as in Diamonds */
@@ -117,12 +123,31 @@ html[data-dojo],html[data-dojo] body{overflow:hidden!important}
 
     /* what is on screen follows the tool itself */
     const state = () => T.state ? T.state(root, wrap) : wrap.classList.contains('w-done') ? 'done' : /\b(w-play|ss-play)\b/.test(wrap.className) ? 'play' : 'ask';
-    let was = '';
+    let was = '', mem = {};
     function sync() {
       const s = state(); if (s === 'ask' && waiting) return; if (s !== 'ask') waiting = 0; if (s === was) return; was = s;
       host.setAttribute('data-s', s); de.toggleAttribute('data-dojo-full', s !== 'ask'); grow(); wrap.scrollTop = 0;
       if (s === 'ask') ask(wantMic ? 'mic' : null); else $('#sico').hidden = !(T.mic && A.mode === 'rec');
+      if (s === 'play') mem = {}; if (s !== 'done') { const b = $('#sendbox'); if (b) b.remove(); wrap.classList.remove('s-own'); }
+      if (s === 'done' && T.end) finish();
       if (T.on) T.on(s, root);
+    }
+
+    /* ---------- the end of a round (CJ Jan 2 2027: "new phrases, new responses that pertain to the result and stay encouraging, but something more human, customized") ----------
+       T.end(root, A, mem) = {say: [title, sentence], again: the tool's own (hidden) button, work: [what to work on], label, step: 1 faster / -1 slower / 0, add: [question id, value, button text]} */
+    function finish() {
+      const e = T.end(root, A, mem); let box = [$('#dgDone'), $('#done'), $('#res')].find(x => x && !x.hidden && x.innerHTML);
+      if (!box) { box = document.createElement('div'); box.id = 'sendbox'; wrap.append(box); wrap.classList.add('s-own'); } if (box.querySelector('.send')) return;
+      const L = T.times, i = L && e.step ? L[1].findIndex(v => String(v) === String(A[L[0]])) + e.step : -1, t = L && L[1][i], add = e.add || (t != null ? [L[0], t, t === L[1][0] && L[2] ? L[2] : `Try ${t} seconds`] : null);
+      const pv = /^\/dojo-preview/.test(location.pathname), N = T.next, d = document.createElement('div'); d.className = 'send'; d.setAttribute('aria-live', 'polite');
+      d.innerHTML = `<p class="se-t">${e.say[0]}</p><p class="se-s">${e.say[1]}</p>${e.work && e.work.length ? `<div class="se-w"><span>${e.label || 'Work on these'}</span>${e.work.map(w => `<b>${w}</b>`).join('')}</div>` : ''}
+        <div class="se-b"><button type="button" class="go" data-e="again">Go again</button>${add ? `<button type="button" class="nxs" data-e="add">${add[2]}</button>` : ''}${T.steps.some(q => q.id === 'key') ? '<button type="button" class="nxs" data-e="key">Change key</button>' : ''}</div>
+        ${N ? `<a class="se-n" href="${pv ? '/dojo-preview-' + N[1] : '/' + N[2]}">Next: ${N[0]} ${ARROW}</a>` : ''}`;
+      box.prepend(d);
+      d.onclick = ev => { const b = ev.target.closest('[data-e]'); if (!b) return; b.blur(); tap(); const k = b.dataset.e;
+        if (k === 'again') return press(typeof e.again === 'string' ? e.again : e.again[0]);
+        if (k === 'add') { A[add[0]] = add[1]; waiting = 1; press(B.settings); return begin(); }
+        press(B.settings); sync(); ask('key'); swap = true; };
     }
 
     /* ---------- questions ---------- */
@@ -137,7 +162,7 @@ html[data-dojo],html[data-dojo] body{overflow:hidden!important}
       q.innerHTML = first ? `<p class="lead">${words.map((w, i) => `<i style="--i:${i}">${esc(w)}</i>`).join(' ')}</p><div class="first" style="--d:${(.5 + words.length * .09).toFixed(2)}s">${body}</div>` : body;
       if (at === 0) intro = false; $('#sq').scrollTop = 0;
     }
-    function nextQ() { at++; sub = null; msg = ''; at < steps().length ? draw() : begin(); }
+    function nextQ() { if (swap) { swap = false; return begin(); } at++; sub = null; msg = ''; at < steps().length ? draw() : begin(); }
     function begin() {
       T.apply(A, root); wantMic = false; waiting = 1;
       // the tool starts by itself; if it can't open the input, say so on the input question
@@ -156,7 +181,7 @@ html[data-dojo],html[data-dojo] body{overflow:hidden!important}
     }
     q.addEventListener('click', async e => {
       const b = e.target.closest('button'); if (!b || busy || waiting) return; tap(); const s = steps()[at];
-      if (b.classList.contains('back')) { if (sub) sub = null; else at--; msg = ''; return draw(); }
+      if (b.classList.contains('back')) { swap = false; if (sub) sub = null; else at--; msg = ''; return draw(); }
       if (b.classList.contains('all')) { A[s.id] = s.multi ? val(s.opts).map(o => String(o[0])) : 'all'; return nextQ(); }
       if (b.classList.contains('go')) return nextQ();
       const v = b.dataset.v;
@@ -173,7 +198,7 @@ html[data-dojo],html[data-dojo] body{overflow:hidden!important}
     if (B.pause) $('#spause').onclick = () => press(B.pause); else $('#spause').remove();
     const extra = (B.extra || []).map(([sel, label]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'dsc sx'; b.onclick = () => press(sel); $('#slow').append(b); return [b, sel, label]; });
     function mirror() {
-      sync();
+      sync(); if (T.tick && was === 'play') T.tick(root, mem);
       const p = B.pause && get(B.pause), m = $('#spause'); if (p && m) { const r = /resume/i.test(p.textContent + (p.getAttribute('aria-label') || '')), h = r ? PLAY : PAUSE; if (m.dataset.r !== String(r)) { m.dataset.r = r; m.innerHTML = h; m.setAttribute('aria-label', r ? 'Resume' : 'Pause'); } if (m.disabled !== p.disabled) m.disabled = p.disabled; }
       const c = B.count ? String(typeof B.count === 'function' ? B.count(root) : ($(B.count) || {}).textContent || '') : ''; if ($('#scount').textContent !== c) $('#scount').textContent = c;
       extra.forEach(([b, sel, label]) => { const o = get(sel), t = o ? label(o, root) : ''; if (b.innerHTML !== t && b.dataset.t !== t) { b.innerHTML = t; b.dataset.t = t; } b.hidden = !t; });
@@ -190,11 +215,76 @@ html[data-dojo],html[data-dojo] body{overflow:hidden!important}
   /* ---------- the tools ---------- */
   const setRange = (r, sel, v, ev) => { const e = r.querySelector(sel); if (!e) return; e.value = v; e.dispatchEvent(new Event(ev || 'input', { bubbles: true })); };
   const click = (r, sel) => { const b = r.querySelector(sel); if (b) b.click(); };
-  const MODE = (p, a) => ({ id: 'mode', q: 'Practice or Audition?', cls: 'big', opts: [['prac', 'Practice', p, PIC.practice()], ['rec', 'Audition', a, PIC.audition()]] });
+  // no Practice or Audition in the Dojo (CJ Jan 2 2027: "those aren't being placed on some scoring dashboard"): the question is only how they answer. The values stay the tools' own: prac, rec
+  const GTR = line('<path d="M44 3 27.5 19.5M40.5 2.5l5 5"/><path d="M27 15.5c-3.4-2.6-7-1.6-8.6 1.4-1.2 2.3-2.6 2.7-5 3.2C7.6 21.300 5 25.500 7.300 30.500c1 2.200 2.500 3.700 4.700 4.700 5 2.300 9.200-.300 10.400-6.100.500-2.400.900-3.800 3.200-5 3-1.600 4-5.200 1.400-8.600z"/><circle cx="19" cy="23.500" r="2.600"/>', 62), TAP = line('<rect x="5" y="5" width="38" height="25" rx="3"/><path d="M17 36h14M24 30v6"/>', 62);
+  const MODE = (q, a, b) => ({ id: 'mode', q, cls: 'big', opts: [['prac', ...a, TAP], ['rec', ...b, GTR]] });
   const setMic = store => ({
     set: (r, id) => { try { localStorage.setItem(store, JSON.stringify(id)); } catch (e) {} const s = r.querySelector('#dev'); if (!s) return; if (![...s.options].some(o => o.value === id)) s.add(new Option('Input', id)); s.value = id; s.dispatchEvent(new Event('change')); },
     failed: r => { const t = (r.querySelector('#rinfo') || {}).textContent || ''; return /couldn|can.t listen|address bar/i.test(t) ? t.replace(/press Connect again/i, 'try again') : ''; }
   });
+
+  /* ---------- what it says after a round ----------
+     Everything said here comes from the round itself. Where the tool can't check the answers, it never claims they were right. Each list takes turns, so the same words don't come back right away. */
+  const pick = l => { l = l.filter(Boolean); let n = 0; try { n = (+localStorage.getItem('dojo-say') || 0) + 1; localStorage.setItem('dojo-say', n % 9240); } catch (e) {} return l[n % l.length]; };
+  const and = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + (l.length > 2 ? ',' : '') + ' and ' + l[l.length - 1];
+  const num = (r, s) => parseFloat((r.querySelector(s) || {}).textContent), uniq = l => [...new Set(l)];
+  const keyName = A => A.key === 'all' || A.key == null ? '' : NAMES[A.key], inKey = A => keyName(A) ? ' in the key of ' + keyName(A) : ' in every key';
+  const UNHEARD = k => ['Your guitar was hard to hear.', `${k} didn’t come through. Turn up a little, check the input at the top left, and go again.`];
+  // the guitar answered: the tool's own result, one card for each question
+  const heard = r => { const c = [...r.querySelectorAll('#res .cd')].map(d => ({ n: d.querySelector('.nm').firstChild.textContent.trim(), x: d.querySelector('.nm span').textContent, sc: num(d, '.sc'), why: d.querySelector('.why').textContent })), ov = r.querySelector('#res .ov'), b = {};
+    r.querySelectorAll('#res .bar').forEach(x => { b[x.querySelector('span').textContent] = +x.querySelector('b').textContent; }); return { c, v: ov ? parseInt(ov.lastChild.textContent, 10) || 0 : 0, b, none: c.filter(x => /^No (note|chord) heard/.test(x.why)).length }; };
+  function endNote(r, A) {
+    const res = r.querySelector('#res');
+    if (res && !res.hidden) {
+      const h = heard(r), n = h.c.length || 1, low = uniq(h.c.filter(x => x.sc < 70).sort((a, b) => a.sc - b.sc).map(x => x.n)).slice(0, 4), right = h.c.filter(x => x.sc && !/^(No note|Played|Right note, wrong)/.test(x.why)).length, again = '#again', one = low[0];
+      if (h.none > n / 2) return { say: UNHEARD(h.none + ' of ' + n + ' notes'), again };
+      if (h.b.Notes >= 80 && h.b.Pitch < 65) return { say: pick([['You knew where they were.', `${right} of ${n} notes were right. They just ran a little out of tune, so tune up and go again.`], ['Right notes, tired strings.', `You found ${right} of ${n}. A quick tune-up will make them sound as good as you played them.`]]), again };
+      if (h.v >= 90) return { say: pick([['You know right where to go.', `${right} of ${n} notes, on a real guitar, without a hint.`], ['That’s what it sounds like when you know the neck.', `${right} of ${n} notes landed.`]]), again, work: low, step: 1 };
+      if (h.v >= 65) return { say: pick([['Your hands are learning the map.', `You landed ${right} of ${n}.${one ? ` ${one} took the most searching, so give it a little extra time.` : ''}`], ['More of the neck is yours now.', `${right} of ${n} notes were right.${one ? ` Next round, watch for ${one}.` : ''}`]]), again, work: low };
+      return { say: pick([['This is the slow part. Stay with it.', `You landed ${right} of ${n}. Say the note out loud, find it, then play it. Fast comes later.`], ['Every player you admire did this part too.', `You landed ${right} of ${n} so far.${one ? ` Start with ${one}, and let the rest wait.` : ''}`]]), again, work: low, step: -1 };
+    }
+    const S = [...r.querySelectorAll('#done .dn-stat b')].map(b => b.textContent), m = /(\d+)\/(\d+)/.exec(S[0] || ''), again = '#dnAgain', c = /of (\d+)|all (\d+)/.exec((r.querySelector('#done .dn-s') || {}).textContent || '');
+    if (!m) return { say: pick([['You just saw ' + (c ? c[1] || c[2] : 20) + ' notes go by.', 'Next round, tap the fret before the answer shows. You’ll find out which ones you already know.'], ['Now try beating the answer.', 'Tap the fret as soon as you know it, and you’ll see which notes you already own.']]), again };
+    const right = +m[1], n = +m[2], q = right / n, streak = +S[1] || 0, avg = parseFloat(S[2]), miss = [...r.querySelectorAll('#done .dn-chips span')].filter(x => x.parentNode.classList.contains('dn-chips')).map(x => x.textContent), M = and(miss.slice(0, 3)), is = miss.length === 1;
+    if (q >= .9) return { say: pick([['These notes are yours now.', `You found ${right} of ${n} on the first try.`], streak > 9 && ['That wasn’t guessing.', `You got ${streak} in a row, and ${right} of ${n} on the first try.`], avg < 3 && ['You barely had to look.', `${right} of ${n} on the first try, in about ${avg} seconds each.`]]), again, work: miss, label: 'One more look', step: 1 };
+    if (q >= .6) return { say: pick([['It’s starting to stick.', `You found ${right} of ${n} on the first try. ${M} ${is ? 'is the one' : 'are the ones'} still hiding.`], ['You’re closer than it feels.', `${right} of ${n} came right away. Give ${M} one more pass.`], streak > 4 && ['You found a groove in there.', `${streak} in a row at one point. Now bring ${M} along with the rest.`]]), again, work: miss };
+    if (right) return { say: pick([['This is the slow part. Stay with it.', `You found ${right} of ${n} on the first try, and every miss showed you where the note lives.`], ['You just did the hard part: you stayed.', `${right} of ${n} on the first try. Pick one note, ${miss[0]}, and find it everywhere before you worry about the rest.`]]), again, work: miss.slice(0, 5), step: -1 };
+    return { say: ['Everybody’s first lap looks like this.', 'Now you’ve seen where each one is. Take your time, and use the dots as landmarks.'], again, step: -1 };
+  }
+  const stepTick = (r, mem) => { const k = count(r), no = r.querySelector('#tapCh button.no'); if (no && mem.k !== k) { mem.k = k; const m = /(half|whole) step\s*(up|down)/i.exec(r.querySelector('#ask').textContent.replace(/\s+/g, ' ')); if (m) { const t = `${m[1].toLowerCase()} steps ${m[2].toLowerCase()}`; (mem.m = mem.m || {})[t] = (mem.m[t] || 0) + 1; } } };
+  function endSteps(r, A, mem) {
+    const m = /(\d+) of (\d+)/.exec((r.querySelector('.tap-score') || {}).textContent || ''), again = '#dgAgain', right = m ? +m[1] : 0, n = m ? +m[2] : 0, W = Object.entries(mem.m || {}).sort((a, b) => b[1] - a[1]), w = W[0] && (W.length < 2 || W[0][1] > W[1][1]) ? W[0][0] : '', Cap = t => t[0].toUpperCase() + t.slice(1), q = right / n;
+    if (!n) return { say: pick([['You just watched 20 steps go by.', 'Next round, tap the note before the answer shows, and you’ll see how many you already know.'], ['Your turn now.', 'Tap your answer as soon as you see it. A wrong guess teaches you more than waiting does.']]), again, step: +A.pace > 10 ? 0 : -1 };
+    if (n < 10) return { say: [`You went for ${n} of them.`, `${right === n ? (n > 1 ? 'And you got every one.' : 'And you got it.') : `You got ${right}.`} Give yourself more time and go for all 20.`], again, step: +A.pace > 10 ? 0 : -1 };
+    if (q >= .9) return { say: pick([['You can see the next note coming.', `${right} of ${n} right${inKey(A)}.`], ['You don’t have to count frets anymore.', `${right} of ${n} right${inKey(A)}.${w ? ` Only ${w} gave you trouble.` : ''}`]]), again, step: 1 };
+    if (q >= .6) return { say: pick([['You’re getting a feel for the spacing.', `You got ${right} of ${n}.${w ? ` ${Cap(w)} tripped you up the most, so take a breath on those.` : ' Keep the ones you missed in mind and go again.'}`], ['That’s real progress.', `${right} of ${n} right.${w ? ` Your next win is ${w}.` : ' One more round will tighten it up.'}`]]), again };
+    return { say: pick([['Steps take a minute to click.', `You got ${right} of ${n}. A half step is one fret. A whole step is two. Picture it, then tap.`], ['You kept going, and that’s how this gets learned.', `${right} of ${n} so far. Remember: one fret is a half step, two frets is a whole step.`]]), again, step: -1 };
+  }
+  function endTriad(r, A) {
+    const res = r.querySelector('#res'), fast = { 30: 20, 20: 10, 10: 5 }[A.pace];
+    if (!res || res.hidden) return { say: pick([['Who got there first?', `If your fingers beat the answer most of the time, ${fast ? `you’re ready for ${fast} seconds` : 'you know these shapes'}. If not, run it again. Nobody’s counting.`], ['That’s 20 chords without leaving the neck.', `The ones you had to think about are the ones to play again.${fast ? ` When they feel easy, try ${fast} seconds.` : ''}`], ['Your hands remember more than you think.', 'Go again and try to grab each shape before you picture it.']]), again: '#nextBtn', step: 1 };
+    const h = heard(r), n = h.c.length || 1, s = [...h.c].sort((a, b) => a.sc - b.sc), L0 = uniq(s.filter(x => x.sc < 70).map(x => x.n)).slice(0, 4), best = s[s.length - 1], worst = s[0], again = '#again', B = Object.entries(h.b).sort((a, b) => a[1] - b[1])[0] || ['', 100];
+    const tip = { Notes: 'Listen for all three strings. If one is quiet, move your finger closer to the fret.', Speed: 'The shapes are there. Now trust your hand and go sooner.', Sustain: 'Let each chord ring a little longer before you move.' }[B[0]] || '';
+    let low = L0;
+    if (h.none > n / 2) return { say: UNHEARD(h.none + ' of ' + n + ' chords'), again };
+    if (h.v >= 90) return { say: pick([['Those shapes sound like yours.', `${best.n} was your best one${inKey(A)}.`], ['Clean, quick, and sure.', `You could play these anywhere on the neck. ${best.n} sounded the best.`]]), again, work: low, step: 1 };
+    if (h.v >= 65) return { say: pick([['You’re finding them.', `${best.n} sounded great. ${tip}`], ['These are coming together.', `${best.n} is solid, and ${worst.n} is next. ${tip}`]]), again, work: low };
+    if (best.sc > 50 && low.length > 1) low = low.filter(x => x !== best.n); return { say: pick([['Three strings, and still a lot to learn. That’s okay.', tip], ['Triads are awkward before they’re easy.', `${best.sc > 50 ? best.n + ' is already on its way. ' : ''}${tip}`]]), again, work: low, step: -1 };
+  }
+  function endNumber(r, A) {
+    const k = keyName(A), fast = { 20: 12, 12: 8, 8: 5 }[A.pace];
+    return { say: pick([['How many did you call before it showed?', `If it was most of them, ${k ? `the key of ${k} is` : 'these keys are'} starting to live in your head.${fast ? ` Try ${fast} seconds.` : ''}`], [`That’s 20 sets${k ? ' in the key of ' + k : ''}.`, 'The day the numbers feel obvious, every song gets easier to learn.'], ['Were you ahead of it, or behind it?', `Ahead? ${fast ? `Go to ${fast} seconds.` : 'You’ve got this key.'} Behind? Stay right here. Both are practice.`]]), again: '#dgAgain', step: 1 };
+  }
+  // the play-along or number set after this one: "+ 6m" = the same chords and the 6m
+  const nextPart = (r, A) => { const l = [...r.querySelectorAll('#parts [data-part]')], i = l.findIndex(b => b.dataset.part === String(A.part)), b = i < 0 ? null : l[i + 1]; if (!b) return null; const t = b.textContent.trim(); return ['part', b.dataset.part, /^\+/.test(t) ? 'Add ' + t.replace(/^\+\s*/, '') : 'Try ' + t, (/^\+/.test(t) ? 'add the ' : 'try ') + t.replace(/^\+\s*/, '')]; };
+  function endDrill(r, A) {
+    const add = nextPart(r, A), k = keyName(A);
+    return { say: pick([[`You just played ${k} by number.`, `When the name stops surprising you, ${add ? add[3] : 'take it to another key'}.`], ['Did your hand move before the name showed up?', `That’s the goal. ${add ? `If it did, ${add[3]}.` : 'If it did, try a new key.'} If it didn’t, one more time will help.`], ['Same numbers, any key.', `You ran them in ${k}. ${add ? `When it feels easy, ${add[3]}.` : 'You’ve seen every chord now, so pick a key you avoid.'}`]]), again: '#dgAgain', add };
+  }
+  function endPlay(r, A) {
+    const add = nextPart(r, A), k = keyName(A);
+    return { say: pick([['You and the band made it to the end.', `That’s a whole song’s worth of changes in ${k}. ${add ? `Ready for more? You could ${add[3]}.` : 'You’ve got every chord now, so try a new key.'}`], ['That’s what playing with a band feels like.', `If a change caught you off guard, go again. If not, ${add ? add[3] : 'pick a harder key'}.`], ['Start to finish, no stopping the band.', `Which change was the hardest? Play it a few times on its own, then come back to ${k}.`]]), again: '#dgAgain', add };
+  }
 
   /* Find the Note on a phone (CJ, Dec 31 2026): "There's not enough room to tap ... they select whether they're on mobile or desktop
      ... turn their screen sideways and tap on it that way", "the screen to stay fixed, just guitar neck, just the note", "a small tab ...
@@ -245,14 +335,14 @@ html[data-dojo],html[data-dojo] body{overflow:hidden!important}
   const PHONE = line('<rect x="4" y="9" width="40" height="22" rx="4.5"/><path d="M39.5 17v6"/>', 66), LAPTOP = line('<rect x="9" y="6" width="30" height="21" rx="2.5"/><path d="M3 33h42"/>', 66);
 
   window.DOJO_TOOLS['dgu-find-the-note'] = {
-    name: 'Find the Note', line: 'Know every note on the neck.', size: [900, 550], init: phoneNeck,
+    name: 'Find the Note', line: 'Know every note on the neck.', end: endNote, times: ['base', [21, 10, 6, 3], 'Try no timer'], next: ['Steps Drill', 'steps-drill', 'steps-drill'], size: [900, 550], init: phoneNeck,
     steps: [
       { id: 'dev', q: (A, r) => { asPhone(r, false); return 'Are you on a phone or a computer?'; }, cls: 'big', opts: [['phone', 'Phone', 'Turn it to the left', PHONE], ['comp', 'Computer', 'Or a tablet', LAPTOP]] },
       { id: 'inst', q: (A, r) => { asPhone(r, A.dev === 'phone'); return 'What are you playing?'; }, cls: 'big', opts: [['guitar', 'Guitar', '', PIC.neck(6)], ['bass4', '4-String Bass', '', PIC.neck(4)], ['bass5', '5-String Bass', '', PIC.neck(5)]] },
       { id: 'str', q: 'Which strings?', cls: 'row', multi: 1, all: 'All strings', opts: (A, r) => { const i = r.querySelector(`#instPick [data-inst=${A.inst}]`); if (i && i.getAttribute('aria-checked') !== 'true') i.click(); if (A.sfor !== A.inst) { A.sfor = A.inst; A.str = []; } return [...r.querySelectorAll('#strPick [data-str]')].reverse().map(b => { return [b.dataset.str, b.title.replace(' string', '')]; }); } },
       { id: 'notes', q: 'Which notes?', cls: 'two', opts: [['nat', 'Natural', 'A B C D E F G'], ['sharp', 'Sharps', 'A♯ C♯ D♯ F♯ G♯'], ['flat', 'Flats', 'B♭ D♭ E♭ G♭ A♭'], ['all', 'All 12 notes', 'The whole neck']] },
       { id: 'base', q: 'How long to find each note?', cls: 'two', opts: [[21, 'No timer', 'Take your time', PIC.watch(0)], [10, '10 seconds', '', PIC.watch(1)], [6, '6 seconds', '', PIC.watch(.6)], [3, '3 seconds', '', PIC.watch(.3)]] },
-      MODE('Tap each note', 'Play each note, scored')
+      MODE('How will you find the notes?', ['On the screen', 'Tap each note'], ['On my guitar', 'It listens as you play'])
     ],
     apply(A, r) {
       const all = () => [...r.querySelectorAll('#strPick [data-str]')], on = k => all().find(b => b.dataset.str === k).getAttribute('aria-pressed') === 'true';
@@ -347,7 +437,7 @@ html[data-dojo],html[data-dojo] body{overflow:hidden!important}
 @media (max-width:640px){.wrap.ss-play{padding:56px 10px 74px!important}.session-col,.session,#session{gap:16px!important}.howto,.fb{font-size:18px!important;min-height:49px!important}#dgReady{top:52px!important}}`;
 
   window.DOJO_TOOLS['dgu-steps-drill'] = {
-    name: 'Steps Drill', line: 'Always know where the next note is.', keep: 1, size: [820, 620], state: ssState,
+    name: 'Steps Drill', line: 'Always know where the next note is.', end: endSteps, tick: stepTick, times: ['pace', [11, 10, 6, 3], 'Try no timer'], next: ['The Triad Trainer', 'triad-trainer', 'the-triad-trainer'], keep: 1, size: [820, 620], state: ssState,
     steps: [KEY(1), TIME('How long for each note?', [[11, 'No timer', 'Take your time'], [10], [6], [3]])],
     apply(A, r) { keyMode(A, r); setRange(r, '#pace', A.pace); setRange(r, '#perRound', 20, 'change'); },
     start: r => click(r, '#nextBtn'),
@@ -360,7 +450,7 @@ html[data-dojo],html[data-dojo] body{overflow:hidden!important}
   };
 
   window.DOJO_TOOLS['dgu-number-the-chords'] = {
-    name: 'Find the Number', line: 'Hear a song as numbers. Play it in any key.', keep: 1, size: [860, 500], state: ssState,
+    name: 'Find the Number', line: 'Hear a song as numbers. Play it in any key.', end: endNumber, times: ['pace', [20, 12, 8, 5]], next: ['Numbers Drill', 'numbers-drill', 'numbers-drill'], keep: 1, size: [860, 500], state: ssState,
     steps: [KEY(1),
       { id: 'deg', q: 'Which chords?', cls: 'two', opts: [['5', '1 4 5 6m', 'The big four'], ['1,5', '+ 2m', 'Five chords'], ['1,2,5', '+ 3m', 'Six chords'], ['1,2,5,6,7,8', 'All of them', '7°, 1/3, and 5/7 too']] },
       TIME('How long for each set?', [[20], [12], [8], [5]])],
@@ -376,7 +466,7 @@ html[data-dojo],html[data-dojo] body{overflow:hidden!important}
   const setBox = (r, sel, on) => { const c = r.querySelector(sel); if (c && !c.disabled && c.checked !== on) { c.checked = on; c.dispatchEvent(new Event('change', { bubbles: true })); } };
   const CAPO = { Db: 1, Eb: 1, F: 1, Gb: 2, Ab: 1, A: 2, Bb: 3, B: 4 }, SHAPE = { Db: 'C', Eb: 'D', F: 'E', Gb: 'E', Ab: 'G', A: 'G', Bb: 'G', B: 'G' }, npaKey = r => (r.querySelector('#key') || {}).value, npaDg = r => { const t = r.querySelector('#rsShape [data-v=triad][aria-pressed=true]'); return !t || /^(G|Ab|A|Bb|B)$/.test(npaKey(r)); }; // the tool has triad shapes for these keys only
   if (!/numbers-drill/.test(location.pathname)) window.DOJO_TOOLS['dgu-numbers-play-along'] = {
-    name: 'Numbers Play Along', line: 'Land every chord change with the band.', keep: 1, size: [900, 650], state: ssState,
+    name: 'Numbers Play Along', line: 'Land every chord change with the band.', end: endPlay, next: ['Key Workout', 'key-workout', 'key-workout'], keep: 1, size: [900, 650], state: ssState,
     steps: [
       { id: 'shape', q: 'Which chords?', cls: 'big', opts: [['anchor', 'Open Chords'], ['triad', 'Triads', 'Three strings']] },
       { id: 'set', q: 'Which strings?', cls: 'two', when: A => A.shape === 'triad', opts: [['0', 'G B E'], ['1', 'D G B'], ['2', 'A D G'], ['3', 'E A D']] },
@@ -422,8 +512,19 @@ html[data-dojo],html[data-dojo] body{overflow:hidden!important}
 .kwt-run,.kwt-run body{overflow:hidden!important}.kwt-run .wrap{max-width:none!important;gap:0!important;display:block!important}.kwt-run #run{display:block!important}.kwt-run .bar{display:none!important}.panel{border:0!important;padding:0!important}
 #frame{color-scheme:dark;background:transparent!important;display:block;transform-origin:0 0;transform:scale(var(--z,1));width:calc(100vw/var(--z,1))!important;height:calc(100vh/var(--z,1))!important}
 #after:not([hidden]){position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:12px;border:0!important;padding:0!important;background:none!important}#after .go,#againBtn{background:#18CEFB!important;color:#001218!important;border-radius:999px!important;padding:12px 28px!important;font-size:17px!important}
-html:not(.kwt-run) .wrap{min-height:100vh;box-sizing:border-box;justify-content:safe center;align-items:center;padding:40px 20px 76px}.final{width:100%;max-width:640px;zoom:var(--z,1)}.acts{justify-content:center}.ov{justify-content:center;text-align:center}.ov .kwlv{text-align:center}.rows{border:0!important;background:#1f1f1f}.row{border-top:0!important}#otherBtn{border:0!important;background:#1c1c1c!important;border-radius:999px!important;padding:11px 24px!important}
+html:not(.kwt-run) .wrap{min-height:100vh;box-sizing:border-box;justify-content:safe center;align-items:center;padding:40px 20px 76px}.final{width:100%;max-width:640px;zoom:var(--z,1)}.acts{justify-content:center}.ov{justify-content:center;text-align:center}.ov .kwlv{text-align:center}.rows{border:0!important;background:#1f1f1f}.row{border-top:0!important}.kwsay{text-align:center;margin:0 auto 18px;max-width:540px}.kwsay p{margin:0 0 8px;font-size:30px;font-weight:700;line-height:1.15;text-wrap:balance}.kwsay span{font-size:18px;line-height:1.45;color:#d8d0c4;text-wrap:balance}#otherBtn{border:0!important;background:#1c1c1c!important;border-radius:999px!important;padding:11px 24px!important}
 html:not(.kwt-run) :is(#plan,#lenpick){visibility:hidden}@media (max-width:640px){#after:not([hidden]){bottom:66px}}`;
+  // CJ Jan 2 2027 ("yes to the shorter workout"): three parts, as in Diamonds and the Starter Kit: Find the Note, Find the Chord, Find the Number. The workout file itself still holds all five; here it is shortened as it loads (back = take KW3 out)
+  const KW3 = t => t.replace(/\n  \['steps-drill',[^\n]*/, '').replace(/\n  \['numbers-play-along',[^\n]*/, '').replace(/const LENGTHS=\{[^}]*\};/, 'const LENGTHS={10:[3,3,4],20:[5,7,8],30:[8,10,12]};')
+    .replace("  store.set('last:'+key+':'+lvl,{ov", () => `  (function(){ const o=PARTS.map((p,i)=>({t:p[1],s:scores[i]||0})), on=o.filter(x=>x.s), a=[...on].sort((x,y)=>y.s-x.s), hi=a[0], lo=a[a.length-1], k=KEYS[key], turn=Math.floor(Date.now()/1000)%2; let m;
+    if(!hi) m=['You showed up today.','Next time, stay with one part all the way through and see what happens.'];
+    else if(on.length<o.length) m=['You put in real time on '+k+'.',hi.t+' went the best. Play all '+o.length+' parts next time and watch this number climb.'];
+    else if(ov>=90) m=turn?['You’re at home in '+k+'.','You know the notes, the chords, and the numbers. Time to pick a key you avoid.']:[k+' is yours now.','Nothing fell behind, not even '+lo.t+'. Take this into another key.'];
+    else if(ov>=70) m=turn?[k+' is starting to feel familiar.',hi.t+' was your best part. '+(hi.s-lo.s>5?'A few extra minutes on '+lo.t+' will bring it all up.':'They’re all growing together.')]:['You can feel '+k+' coming together.',hi.s-lo.s>5?'You’re strong on '+hi.t+'. '+lo.t+' is where the next jump is.':'No weak spot today. Keep this one in your week.'];
+    else m=turn?['You stayed for the whole thing.',hi.t+' is leading the way. Tomorrow, start with '+lo.t+' while you’re fresh.']:['New keys feel strange at first.','Give '+k+' a few days in a row. '+hi.t+' is already ahead of the rest.'];
+    const d=document.createElement('div'); d.className='kwsay'; d.innerHTML='<p>'+m[0]+'</p><span>'+m[1]+'</span>'; const old=document.querySelector('.kwsay'); if(old) old.remove(); $('ov').before(d); })();
+  store.set('last:'+key+':'+lvl,{ov`);
+
   window.DOJO_TOOLS['dgu-key-workout-page'] = {
     name: 'Key Workout', line: window.DOJO_KEY ? 'Feel at home in the key of ' + window.DOJO_KEY[1] + '.' : 'Feel at home in any key.', keep: 1,
     state: r => { if (!r.querySelector('#offer') || r.querySelector('#offer').hidden) { const d = KW(r); if (d && !r.querySelector('#work').hidden) { if (!d.getElementById('run').hidden) { kwPending = 0; return 'play'; } if (!d.getElementById('final').hidden) return 'done'; } return kwPending && Date.now() - kwPending < 15000 ? 'play' : 'ask'; } kwPending = 0; return 'done'; },
@@ -431,13 +532,12 @@ html:not(.kwt-run) :is(#plan,#lenpick){visibility:hidden}@media (max-width:640px
       // Members Home has 10, 20 and 30 minute links: coming from there with a length picked, it isn't asked again (Settings asks)
       { id: 'len', q: 'How long do you want to practice?', cls: 'big', when: () => !kwLink, opts: [[10, '10 minutes', '', PIC.watch(1 / 3)], [20, '20 minutes', '', PIC.watch(2 / 3)], [30, '30 minutes', '', PIC.watch(1)]] },
       { id: 'lvl', q: 'Which level?', cls: 'big', opts: [['b', 'Beginner', 'Slower, a few notes'], ['i', 'Intermediate', 'A little faster'], ['p', 'Pro', 'Fast, the whole neck']] },
-      { id: 'str', q: 'Which string for the Steps Drill?', cls: 'row', when: A => A.lvl === 'b', opts: ['Low E', 'A', 'D', 'G', 'B', 'High E'].map((t, i) => [i, t]) },
-      { id: 'mode', q: 'How will you find the notes?', cls: 'big', opts: [['prac', 'On the screen', 'Tap each note', PIC.practice()], ['rec', 'On my guitar', 'It listens as you play', PIC.audition()]], just: 'Five short parts, then one score.' }],
+      { id: 'mode', q: 'How will you find the notes?', cls: 'big', opts: [['prac', 'On the screen', 'Tap each note', PIC.practice()], ['rec', 'On my guitar', 'It listens as you play', PIC.audition()]], just: 'Three short parts, then one score.' }],
     apply() {}, mic: { set() {}, failed: () => '' },
     start(r, A) {
       if (kwLink) delete A.len; kwLink = false; if (kwKey != null) A.key = kwKey; kwKey = null; kwPending = Date.now(); click(r, `#keys [data-key="${A.key}"]`); if (!r.querySelector('#offer') || r.querySelector('#offer').hidden) { const old = KW(r), t0 = Date.now(); (function go() {
         const d = KW(r); if (!kwPending) return; if (!d || (d === old && Date.now() - t0 < 1500) || d.readyState !== 'complete') { if (Date.now() - t0 < 14000) setTimeout(go, 80); return; }
-        for (const s of [`#lenSeg [data-len="${A.len}"]`, `#lvSeg [data-lv="${A.lvl}"]`, `#parts [data-str="${A.str}"]`, `#inSeg [data-in="${A.mode === 'rec' ? 'mic' : 'tap'}"]`, '#goBtn']) { const b = d.querySelector(s); if (b) b.click(); }
+        for (const s of [`#lenSeg [data-len="${A.len}"]`, `#lvSeg [data-lv="${A.lvl}"]`, `#inSeg [data-in="${A.mode === 'rec' ? 'mic' : 'tap'}"]`, '#goBtn']) { const b = d.querySelector(s); if (b) b.click(); }
       })(); }
     },
     init(r) {
@@ -445,6 +545,7 @@ html:not(.kwt-run) :is(#plan,#lenpick){visibility:hidden}@media (max-width:640px
       const dress = () => { const d = KW(r); if (!d || d.getElementById('dojo-kw')) return; const s = d.createElement('style'); s.id = 'dojo-kw'; s.textContent = KWT; d.head.appendChild(s); z();
         // a part that is over shows only the workout's own Next button, not its own "Go again" under it (disabled = hidden here, and the space bar skips it)
         const a = d.getElementById('after'), over = () => { const b = !a.hidden && kwBtn(r, 'nextBtn'); if (b) b.disabled = true; }; if (a) { new MutationObserver(over).observe(a, { attributes: true, attributeFilter: ['hidden'] }); over(); } };
+      const sd = Object.getOwnPropertyDescriptor(HTMLIFrameElement.prototype, 'srcdoc'); Object.defineProperty(f, 'srcdoc', { configurable: true, get() { return sd.get.call(f); }, set(v) { sd.set.call(f, KW3(String(v))); } });
       f.addEventListener('load', dress); addEventListener('resize', z); dress();
       const fix = window.DGUWOFIX; window.DGUWOFIX = t => (fix ? fix(t) : t)
         .split('function coach(host,el,text,below){').join('function coach(host,el,text,below){clearTimeout(coach.t);if(text&&!coach.k)coach.t=setTimeout(function(){coach.k=1;try{coach(host,el,text,below)}finally{coach.k=0}},350);')
@@ -473,14 +574,15 @@ html:not(.kwt-run) :is(#plan,#lenpick){visibility:hidden}@media (max-width:640px
   };
 
   window.DOJO_TOOLS['dgu-triad-trainer'] = {
-    name: 'The Triad Trainer', line: 'Play any chord, anywhere on the neck.', keep: 1, size: [820, 620], state: ssState,
+    name: 'The Triad Trainer', line: 'Play any chord, anywhere on the neck.', end: endTriad, times: ['pace', [30, 20, 10, 5]], next: ['Chord Clean-up', 'chord-clean-up', 'chord-quality-evaluator'], keep: 1, size: [820, 620],
+    state: (r, w) => { const s = ssState(r, w); return s === 'play' && /\bbrand\b/.test(r.querySelector('#qChord').className) ? 'done' : s; }, // without the guitar this tool has no end screen of its own
     steps: [
       { id: 'set', q: 'Which strings?', cls: 'two', multi: 1, all: 'All strings', opts: (A, r) => [...r.querySelectorAll('#sets [data-set]')].reverse().map(b => [b.dataset.set, b.textContent.trim().split(/\s*-\s*/).join(' ')]) },
       { id: 'q', q: 'Which chords?', cls: 'big', opts: [['maj', 'Major'], ['min', 'Minor'], ['maj,min', 'Both'], ['maj,min,dim', 'All']] },
       { id: 'inv', q: 'Which shapes?', cls: 'two', opts: [['0', 'Root position'], ['1', '1st inversion'], ['2', '2nd inversion'], ['0,1,2', 'All three']] },
       { ...KEY(1) },
       TIME('How long for each chord?', [[30], [20], [10], [5]]),
-      MODE('Find each shape', 'Play each shape, scored')],
+      MODE('How do you want to check each shape?', ['On the screen', 'See the answer'], ['On my guitar', 'It listens as you play'])],
     apply(A, r) { only(r, 'set', A.set); only(r, 'q', A.q.split(',')); only(r, 'inv', A.inv.split(',')); only(r, 'key', A.key === 'all' ? ORDER : [A.key]); setRange(r, '#pace', A.pace); setRange(r, '#perRound', 20, 'change'); const w = r.querySelector('#mode'); click(r, `#mode [data-m=${A.mode}]`); },
     start: r => click(r, '#nextBtn'),
     mic: { ...setMic('dgtt:dev'), ready: r => r.querySelector('#rp').classList.contains('on') },
@@ -492,7 +594,7 @@ html:not(.kwt-run) :is(#plan,#lenpick){visibility:hidden}@media (max-width:640px
 
   // Numbers Drill and Numbers Play Along share a host id; the Drill's page says so in its title
   if (/numbers-drill/.test(location.pathname)) window.DOJO_TOOLS['dgu-numbers-play-along'] = {
-    name: 'Numbers Drill', line: 'See a number. Play the chord.', keep: 1, size: [860, 620], state: ssState,
+    name: 'Numbers Drill', line: 'See a number. Play the chord.', end: endDrill, next: ['Numbers Play Along', 'numbers-play-along', 'numbers-play-along'], keep: 1, size: [860, 620], state: ssState,
     steps: [KEY(),
       { id: 'part', q: 'Which numbers?', cls: 'three', opts: (A, r) => [...r.querySelectorAll('#parts [data-part]')].map(b => [b.dataset.part, b.innerHTML]) }],
     apply(A, r) { setKey(r, A.key); click(r, `#parts [data-part="${A.part}"]`); },
