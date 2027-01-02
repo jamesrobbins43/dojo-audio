@@ -40,7 +40,7 @@ li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center
 #full{position:fixed;inset:0;z-index:9;background:#111}#full iframe{display:block;width:100%;height:100%;border:0}#full.off{visibility:hidden;pointer-events:none}html.playing{overflow:hidden;scrollbar-gutter:auto}
 #full p{position:absolute;inset:0;margin:0;display:grid;place-content:center;font:20px/1.5 var(--body);color:var(--soft)}#full iframe{position:relative}
 #res{margin-bottom:clamp(14px,1.9vw,24px);padding:24px 20px;text-align:center;background:rgba(17,17,17,.97);border-radius:18px}#res .lk{margin-top:14px;padding:8px 14px;min-height:40px;font:600 17px var(--body);color:var(--soft)}#res .lk:hover{color:var(--fg)}#res h2{margin:0;font-size:28px;line-height:1.25;font-weight:700;text-wrap:balance}#res p{margin:8px 0 0;font:18px/1.5 var(--body);color:var(--soft)}
-#res form{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:20px}#res input{width:min(230px,100%);height:48px;border:1px solid #444;border-radius:12px;background:#1a1a1a;color:var(--fg);font:18px var(--body);padding:0 16px;text-align:center}#res input:focus{outline:none;border-color:var(--brand)}#res .bad{color:#ff8a8a}
+#res form,#play form{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:20px}#res input,#play input{width:min(230px,100%);height:48px;border:1px solid #444;border-radius:12px;background:#1a1a1a;color:var(--fg);font:18px var(--body);padding:0 16px;text-align:center}#res input:focus,#play input:focus{outline:none;border-color:var(--brand)}#res .bad,#play .bad{color:#ff8a8a}.as.as{margin-top:20px}.as b{font-weight:700;color:var(--fg);overflow-wrap:anywhere}.as button{margin:0 0 0 6px;padding:6px 10px;min-height:40px;font:600 17px var(--body);color:var(--brand);text-decoration:underline;text-underline-offset:4px}
 .go{display:inline-block;background:var(--brand);color:#001218;border-radius:999px;padding:13px 34px;font-size:18px;font-weight:700;letter-spacing:.04em;text-decoration:none}.go:hover{background:#6fe0fd}
 .get{display:inline-block;margin-top:22px;padding:11px 22px;border:2px solid var(--brand);border-radius:999px;color:var(--brand);font-size:17px;font-weight:600;line-height:1.3;text-decoration:none;text-wrap:balance}.get:hover{background:rgba(24,206,251,.16)}
 @media(max-width:900px){.bars{gap:14px 22px;padding:14px 18px 12px}.bars>span{gap:15px}}@media(max-width:600px){.bars{grid-template-columns:repeat(2,auto);gap:14px 34px;padding:14px 20px 12px}.bars>span{font-size:21px;gap:14px}}@media(max-width:350px){.bars{gap:14px 16px;padding:14px 12px 12px}.bars>span{gap:11px}}
@@ -51,6 +51,71 @@ li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center
 @media(max-width:420px){.tog button{padding:8px 13px}.bd{padding-left:8px;padding-right:8px}}
 [data-dgs][data-dgs]{font-family:"DGU Digits","DGU Accidentals",var(--body)!important}</style></head><body>
 <div id="bg" aria-hidden="true"><i></i></div><main id="app"></main><footer id="test"></footer><div id="tool"></div>
+<script>/* DIAMONDS: saves a finished round to the signed-in student's account (localStorage 'dgu-student' = {id, name}).
+   No student signed in = does nothing. Owned by the "Design Diamonds progress dashboard" thread. Inline it in each tool. */
+(function () {
+  if (window.dguSave) return;
+  const API = 'https://dgu-board.corban-robbe.workers.dev/profile', HOST = '@students.dontgiveup.pro', Q = 'dgu-save-queue', MAX = 18000;
+  const get = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
+  const put = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  const who = () => { const s = get('dgu-student'); return s && /^[a-z0-9-]{3,30}$/.test(s.id || '') ? s : null; };
+  const addr = (id, g, n) => id + (g == null ? '' : '.' + g + '.' + n) + HOST;
+  async function load(a) { const r = await fetch(API + '?email=' + encodeURIComponent(a), { cache: 'no-store' }); if (r.status === 404) return null; if (!r.ok) throw r.status; return (await r.json()).data; }
+  async function store(a, data) { const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: a, data }) }); if (!r.ok) throw r.status; }
+  const lock = f => navigator.locks ? navigator.locks.request('dgu-save', f) : f();
+  // head = {name, g: which set of scores, n: last page}; each page = {r: [rounds]}
+  async function head(s) { return await load(addr(s.id)) || { name: s.name, g: 1, n: 0 }; }
+  async function append(s, h, list) {
+    let page = await load(addr(s.id, h.g, h.n)) || { r: [] };
+    for (const x of list) {
+      if (page.r.some(y => y.id === x.id)) continue;
+      if (JSON.stringify(page).length + JSON.stringify(x).length > MAX) { await store(addr(s.id, h.g, h.n), page); h.n++; page = { r: [] }; }
+      page.r.push(x);
+    }
+    await store(addr(s.id, h.g, h.n), page); await store(addr(s.id), h);
+  }
+  const flush = () => lock(async () => {
+    const s = who(), all = get(Q) || []; if (!s) return; const mine = all.filter(q => q.who === s.id); if (!mine.length) return;
+    await append(s, await head(s), mine.map(q => q.x)); const sent = new Set(mine.map(q => q.x.id));
+    put(Q, (get(Q) || []).filter(q => !sent.has(q.x.id)));
+  });
+  // returns true when a student is signed in (the round is kept on the device and retried until it is saved)
+  window.dguSave = x => { const s = who(); if (!s) return false; const q = get(Q) || [];
+    q.push({ who: s.id, x: { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), at: new Date().toISOString(), ...x } }); put(Q, q.slice(-200));
+    flush().catch(() => setTimeout(() => flush().catch(() => {}), 5000)); return true; };
+  // The play-alongs of Steps 3 and 4 (CJ Dec 27 2026): each one has its own score, and the step's total is all 7 together, 0 for any not done yet.
+  const NOTES = { C: 'C Dm Em F G Am C/E G/B', Db: 'Db Ebm Fm Gb Ab Bbm Db/F Ab/C', D: 'D Em F#m G A Bm D/F# A/C#', Eb: 'Eb Fm Gm Ab Bb Cm Eb/G Bb/D', E: 'E F#m G#m A B C#m E/G# B/D#', F: 'F Gm Am Bb C Dm F/A C/E', Gb: 'Gb Abm Bbm B Db Ebm Gb/Bb Db/F', G: 'G Am Bm C D Em G/B D/F#', Ab: 'Ab Bbm Cm Db Eb Fm Ab/C Eb/G', A: 'A Bm C#m D E F#m A/C# E/G#', Bb: 'Bb Cm Dm Eb F Gm Bb/D F/A', B: 'B C#m D#m E F# G#m B/D# F#/A#' };
+  // the 4 chord in the key of G flat is called B since Dec 28 2026; rounds saved before say Cb (open) or "Cb Abm" (triads) and are read as the same chord
+  // Steps 1 and 2 saved the open chords of the 8 capo keys by their SHAPE until Jan 1 2027 (key of A with the G shapes: "G", "D/F#"). Any name that isn't a chord of the key = the whole round was saved that way; the same place in the key gives the real name
+  const SHAPE = { Db: 'C', Eb: 'D', F: 'E', Gb: 'E', Ab: 'G', A: 'G', Bb: 'G', B: 'G' };
+  const capo = x => { const F = SHAPE[x.key]; if (!F || x.kind === 'triad' || !(x.step <= 2)) return x; const N = NOTES[x.key].split(' '), O = NOTES[F].split(' '), n = c => String(Array.isArray(c) ? c[0] : '').replace(/5$/, '');
+    return x.chords.some(c => !N.includes(n(c))) && x.chords.every(c => O.includes(n(c))) ? { ...x, chords: x.chords.map(c => [N[O.indexOf(n(c))], ...c.slice(1)]) } : x; };
+  const named = x => x && Array.isArray(x.chords) ? capo(x.key === 'Gb' ? { ...x, chords: x.chords.map(c => Array.isArray(c) ? [String(c[0]).replace(/\bCb\b/g, 'B'), ...c.slice(1)] : c) } : x) : x;
+  const PLAYS = ['1 4', '1 4 5', '+ 6m', '+ 2m', '+ 3m', '+ 1/3', '+ 5/7'];
+  // CJ Dec 27: with Open Chords the first one, 1 4, is a warm-up. Not done = left out of the total (the other six decide); done = it counts like the others. Triads have no warm-up.
+  // v = its score, null or undefined when not done
+  const counts = (kind, part, v) => v != null || kind === 'triad' || part !== PLAYS[0];
+  // the total of a step in one key and chord kind, from {'1 4': 92, '+ 6m': 80} (what plays() gives)
+  const total = (kind, by) => { const l = PLAYS.filter(p => counts(kind, p, by[p])); return Math.round(l.reduce((a, p) => a + (by[p] || 0), 0) / l.length); };
+  // which play-along a round was; rounds saved before Dec 27 did not say, so it is read from their chords
+  const partOf = x => { if (!x || x.step < 3) return null; if (PLAYS.includes(x.part)) return x.part; const ex = /^ex(\d)/.exec(x.id || ''); if (ex) return PLAYS[ex[1] % 7];
+    const N = (NOTES[x.key] || '').split(' '), T = [[0, 5], [3, 1], [4, 2]].map(p => p.map(i => N[i]).join(' ')), O = [0, 3, 4, 0, 1, 2, 5, 6];
+    return PLAYS[Math.max(0, ...(named(x).chords || []).map(c => { const n = String(c && c[0]); return x.kind === 'triad' ? (T.indexOf(n) === 2 ? 1 : 0) : N.includes(n) ? O[N.indexOf(n)] : 0; }))]; };
+  const week = t => { const d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - d.getDay()); return +d; };
+  // the score that counts: the best one of the latest week (l = [{t, total}], oldest first)
+  const bestOf = l => { const w = week(l[l.length - 1].t); return l.filter(x => x.t >= w).reduce((a, b) => b.total >= a.total ? b : a); };
+  async function rounds(s, h) {
+    const pages = await Promise.all(Array.from({ length: Math.min(h.n, 60) + 1 }, (_, n) => load(addr(s.id, h.g, n)))), ids = new Set();
+    return [...pages.flatMap(p => p && Array.isArray(p.r) ? p.r : []), ...(get(Q) || []).filter(q => q.who === s.id).map(q => q.x)].filter(x => x && !ids.has(x.id) && ids.add(x.id)).map(named);
+  }
+  // {'1 4': 92, '+ 6m': 80}: the score of each play-along done in this step, chord kind and key; null = nobody signed in
+  async function plays(step, kind, key) { const s = who(); if (!s) return null; const by = {};
+    (await rounds(s, await head(s))).map(x => ({ ...x, t: Date.parse(x.at) })).filter(x => x.step === step && x.mode === 'audition' && (x.kind === 'triad' ? 'triad' : 'open') === kind && x.key === key && isFinite(x.total) && !isNaN(x.t)).sort((a, b) => a.t - b.t).forEach(x => (by[partOf(x)] = by[partOf(x)] || []).push(x));
+    return Object.fromEntries(Object.entries(by).map(([p, l]) => [p, Math.max(0, Math.min(100, Math.round(bestOf(l).total)))])); }
+  window.dguStudent = { who, get, put, load, store, addr, head, append, flush, lock, NOTES, named, PLAYS, counts, total, partOf, week, bestOf, rounds, plays };
+  flush().catch(() => {});
+})();
+</script>
 <script>/* DIAMONDS: where a student stands on the leaderboards (CJ Dec 26 2026). Owned by the "Build Diamonds leaderboards page" thread. Inline it in each page that needs it.
    dguPlaces(id) -> promise of the Top 10 places, best first: [{board, place, of, score}] ([] when there are none, or on any error). The four boards (CJ Dec 27 2026):
      'day' = today's Daily Audition, of = 'Open Chords'|'Triads'. The other three come from the dashboard scores: 'overall' = Open Chords and Triads together,
@@ -132,7 +197,7 @@ const own=()=>{const m=!V.ex&&mine[V.kind];return m&&live&&m.of===live.day?m.day
 // the free version: window.DGU_FREE = ['G','C'], set by the page. Free students play the audition in every key and get on the board (CJ Dec 27 14:23 ET); in a key they don't have, a button offers its chords and opens the prices.
 const FREE=(()=>{let l=null;try{l=window.DGU_FREE||parent.DGU_FREE}catch(e){}return Array.isArray(l)&&l.length?l:null})(),LAUNCH=(()=>{try{return !!(window.DGU_LAUNCH||parent.DGU_LAUNCH)}catch(e){return false}})(),locked=a=>!!(FREE&&!FREE.includes(a.key));
 function idle(){const a=live&&live.aud,p=$('#play');if(!a){p.innerHTML=err?'':'<div class="idle"><p>Loading today\u2019s audition</p></div>';return}
-  p.innerHTML=`<div class="idle"><h3>Today\u2019s Audition</h3><p>In the key of ${acc(a.key)}, with Open Chords or Triads</p><div class="bars">${a.chords.split(' | ').map(b=>`<span${b.includes(' ')?' class="two"':''}>${b.split(' ').map(n=>`<b style="font-weight:600">${chord(NOTES[a.key].split(' ')[NUM.indexOf(n)]||n)}</b>`).join('')}</span>`).join('')}</div><button type="button" class="go" data-start>START</button>${locked(a)?'<br><a class="get" href="/diamonds#pricing" target="_top">Get the chords for the daily audition</a>':''}</div>`}
+  p.innerHTML=`<div class="idle"><h3>Today\u2019s Audition</h3><p>In the key of ${acc(a.key)}, with Open Chords or Triads</p><div class="bars">${a.chords.split(' | ').map(b=>`<span${b.includes(' ')?' class="two"':''}>${b.split(' ').map(n=>`<b style="font-weight:600">${chord(NOTES[a.key].split(' ')[NUM.indexOf(n)]||n)}</b>`).join('')}</span>`).join('')}</div><button type="button" class="go" data-start>START</button>${locked(a)?'<br><a class="get" href="/diamonds#pricing" target="_top">Get the chords for the daily audition</a>':''}<div class="nkh"></div></div>`;nameHere()}
 let page=null;const getPage=()=>page=page||fetch('https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/claude/diamonds-leaderboards/diamonds/simple/daily.html').then(r=>{if(!r.ok)throw r.status;return r.text()}).catch(e=>{page=null;throw e});
 const RES=document.createElement('div');RES.id='res';RES.hidden=true;RES.setAttribute('aria-live','polite'); // the last take's result, above the boards
 // #tool is never hidden: that tells the page around this one to keep the site's header away (CJ Dec 27)
@@ -144,7 +209,7 @@ async function start(){const a=live&&live.aud;if(!a||(F&&!$('#full').classList.c
   catch(e){shut();$('#play').innerHTML='<div class="idle"><p>The audition did not load. Check your internet, then try again.</p><button type="button" class="go" data-start style="margin-top:22px">Try again</button></div>'}}
 function close(){shut();draw();$('#play').scrollIntoView({block:'nearest'});const b=$('#play [data-start]');if(b)b.focus({preventScroll:true})}
 const dev=()=>{let d=get('dgu-board-dev','');if(!d){d=Math.random().toString(36).slice(2)+Date.now().toString(36);put('dgu-board-dev',d)}return d};
-const nick=()=>get('dgu-board-name','')||(who&&who.name&&who.name!=='Test Student'?String(who.name).slice(0,20):''); // the intake form's nickname is the name posted on the site
+const nick=()=>who&&who.name&&!/^(Test )?Student$/.test(who.name)?String(who.name).slice(0,20):get('dgu-board-name',''); // the nickname from the Profile first; the older name kept on this device only when there is none
 // testers' made-up students (id claude-…, CJ Dec 29): a finished audition shows its result, but nothing is sent, so they are never on the live board
 const FAKE=!!who&&/^claude-/.test(who.id);
 const post=(p,b)=>FAKE?Promise.resolve(p==='/score'?{ok:true,rank:99,best:b.score,score:b.score,newBest:false}:{ok:true}):fetch(API+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json()),wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -152,14 +217,14 @@ const say=(h,p,bad)=>{RES.innerHTML=`<h2>${h}</h2>${p?`<p${bad?' class="bad"':''
 async function done(score,aud){const f=F,ep=++takes,t0=Date.now(),back=g=>{if(F!==f||ep!==takes)return;land=()=>{land=null;clearTimeout(auto);g()};if(asked===ep)return land();if(stay!==ep)auto=setTimeout(land,Math.max(0,LOOK-(Date.now()-t0)))};const board=/:triads$/.test(aud)?'triads':'open',day=aud.split(':')[0],name=nick(),bk='dgu-aud-best:'+aud,had=parseInt(get(bk,''),10);let j;
   try{j=await post('/score',{name,loc:get('dgu-board-loc',''),dev:dev(),score,aud})}catch(e){return back(()=>say('Your score could not be sent','Check your internet, then play another take.',true))}
   if(!j.ok){await load();return back(()=>j.error==='old'?say('A new audition started at midnight','This take was not sent.'):say('Your score could not be sent','Play another take.',true))}
-  if(name&&!get('dgu-board-name',''))put('dgu-board-name',name);if(j.newBest||isNaN(had))put(bk,String(j.best));
+  if(j.newBest||isNaN(had))put(bk,String(j.best));
   try{const l=(JSON.parse(get('dgu-board-mine','[]'))||[]).filter(q=>q.day+q.of!==day+board).slice(-13);put('dgu-board-mine',JSON.stringify([...l,{day,of:board,score:j.best}]))}catch(e){} // for places.js
   mine[board]={of:day,day:{rank:j.rank,score:j.best,name:name||null,loc:get('dgu-board-loc','')||null}};
   let B=null;try{B=await window.dguBoards(who&&who.id)}catch(e){}
   if(F!==f||ep!==takes){if(B)live=B;return}
   back(async()=>{const top=j.rank<=10,beat=j.newBest&&!isNaN(had)&&j.score>had,pc=v=>`<span style="color:${col(v)}">${v}%</span>`;
   say(!j.newBest?`${pc(j.score)} this take. Your best today is ${pc(j.best)}`:top?`${beat?'New high score! ':''}You\u2019re #${j.rank} today with ${pc(j.best)}`:`${beat?'New high score! ':''}${pc(j.best)} puts you at #${j.rank} of ${j.players} today`,!top&&j.cutoff!=null?`The Top 10 starts at ${j.cutoff}%.`:'');
-  if(top)askName(name);V.ex=false;if(V.kind!==board){V.kind=board;}
+  if(top)askName();V.ex=false;if(V.kind!==board){V.kind=board;}
   draw();window.scrollTo(0,0);await wait(calm()?0:900);
   if(B)live=B;move(()=>draw(),j.newBest);
   const l=[...document.querySelectorAll('.bd li.me')].find(x=>x.offsetParent);if(l&&l.getBoundingClientRect().bottom>innerHeight-10)l.scrollIntoView({block:'center',behavior:calm()?'auto':'smooth'})})}
@@ -173,11 +238,24 @@ const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 function move(f,mineToo){const y=()=>new Map([...document.querySelectorAll('.bd li')].map(l=>[l.dataset.r,l.getBoundingClientRect().top])),a=y();f();if(calm())return;
   document.querySelectorAll('.bd li').forEach(l=>{const me=l.classList.contains('me'),k=a.get(l.dataset.r),to=l.getBoundingClientRect().top,from=k!=null?k:me?to+140:to+58;if(me&&mineToo&&l.dataset.r.startsWith('day|'))l.classList.add('new');
     if(from!==to)l.animate([{transform:`translateY(${from-to}px)`,opacity:k==null?0:1,zIndex:me?2:1},{transform:'none',opacity:1}],{duration:me?1100:800,easing:'cubic-bezier(.2,.8,.2,1)'})})}
-// the name and place are asked once, only after making a Top 10 (CJ Dec 3); a nickname from the intake form needs no asking
-function askName(name){const loc=get('dgu-board-loc','');if(name&&(loc||get('dgu-board-asked','')))return;const f=document.createElement('form');f.innerHTML=(name?'':'<input name="n" maxlength="20" placeholder="Nickname" aria-label="Nickname" autocomplete="off">')+'<input name="l" maxlength="30" placeholder="City, state" aria-label="City and state" autocomplete="off"><button class="go">Save</button>';RES.append(f);
-  f.onsubmit=async e=>{e.preventDefault();const v=name||f.n.value.trim(),w=abbr(f.l.value);if(v.length<2)return f.n.focus();const old=RES.querySelector('.bad');if(old)old.remove();let j={};try{j=await post('/name',{dev:dev(),name:v,loc:w})}catch(x){}
-    if(!j.ok){const p=document.createElement('p');p.className='bad';p.textContent=j.error==='name'?'Please pick a different nickname.':j.error==='loc'?'Please check the city and state.':'That did not save. Try again.';RES.append(p);return}
-    put('dgu-board-name',v);put('dgu-board-loc',w);put('dgu-board-asked','1');f.remove();Object.values(mine).forEach(m=>{m.day.name=v;m.day.loc=w||null});await load()}}
+// CJ Jan 2 2027, 12:17 PM: "when they get a prompt to put something on the leaderboard, make sure you show them it's the nickname they chose that it's going to be under": under START and after a Top 10, with Change. It is the same nickname as in the Profile and the sign-in account; changing it here changes it there. Nobody's real name is ever used by itself
+// the place is asked once, only after making a Top 10 (CJ Dec 3)
+const asLine=t=>`<p class="as">${t} <b>${esc(nick())}</b><button type="button" data-nk>Change</button></p>`;
+async function setNick(v){if(v===nick())return;if(!FAKE&&who){const t=get('dgu-token','');
+    if(t){const q=await fetch('https://dgu-mail.corban-robbe.workers.dev/me',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({nick:v})}),m=await q.json();if(!m.ok)throw m.error==='nick'?'name':'save'}
+    const d=window.dguStudent;await d.lock(async()=>{const h=await d.head(who);if(!h.profile)return;h.profile={...h.profile,nick:v};h.name=v;await d.store(d.addr(who.id),h)})}
+  if(who){who.name=v;put('dgu-student',JSON.stringify(who))}put('dgu-board-name',v)}
+function nameForm(n,l,done){const f=document.createElement('form');f.innerHTML=(n?`<input name="n" maxlength="20" placeholder="Nickname" aria-label="Nickname" autocomplete="off" value="${esc(nick())}">`:'')+(l?`<input name="l" maxlength="30" placeholder="City, state" aria-label="City and state" autocomplete="off" value="${esc(get('dgu-board-loc',''))}">`:'')+'<button class="go">Save</button>';
+  f.onsubmit=async e=>{e.preventDefault();const v=n?f.n.value.trim().replace(/\s+/g,' '):nick(),w=l?abbr(f.l.value):get('dgu-board-loc','');if(v.length<2)return f.n.focus();const old=f.querySelector('.bad'),b=f.querySelector('.go');if(old)old.remove();b.disabled=true;let bad='';
+    try{await setNick(v);const j=await post('/name',{dev:dev(),name:v,loc:w});if(!j.ok)bad=j.error||'save'}catch(x){bad=x==='name'?'name':'save'}b.disabled=false;
+    if(bad){const p=document.createElement('p');p.className='bad';p.style.flexBasis='100%';p.textContent=bad==='name'?'Please pick a different nickname.':bad==='loc'?'Please check the city and state.':'That did not save. Try again.';f.append(p);return}
+    if(l){put('dgu-board-loc',w);put('dgu-board-asked','1')}Object.values(mine).forEach(m=>{m.day.name=v;m.day.loc=w||null});done();await load()};return f}
+let NF=null; // the open nickname field under START, kept when the page draws again
+function nameHere(){const h=$('#play .nkh');if(!h||!RES.hidden&&RES.querySelector('.as,form'))return;if(!nick()&&!NF)NF=nameForm(true,false,()=>{NF=null});
+  if(NF){if(!nick())h.innerHTML='<p class="as">Pick a nickname to go on the leaderboard.</p>';h.append(NF)}else h.innerHTML=asLine('You\u2019ll be on the leaderboard as')}
+function askName(edit){RES.querySelectorAll('.as,form').forEach(x=>x.remove());const loc=get('dgu-board-loc',''),name=nick(),l=edit||!name||!(loc||get('dgu-board-asked','')),at=RES.querySelector('[data-look]');if(!at)return;
+  if(name&&!edit)at.insertAdjacentHTML('beforebegin',asLine('You\u2019re on the leaderboard as'));if(!name)at.insertAdjacentHTML('beforebegin','<p class="as">Pick a nickname to go on the leaderboard.</p>');if(l)at.before(nameForm(edit||!name,true,()=>askName()))}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-nk]');if(!b)return;e.stopPropagation();if(RES.contains(b)){askName(true);const i=RES.querySelector('[name=n]');i.focus();i.select()}else{NF=nameForm(true,false,()=>{NF=null});b.closest('.nkh').replaceChildren(NF);NF.n.focus();NF.n.select()}},true);
 var ST={alabama:'AL',alaska:'AK',arizona:'AZ',arkansas:'AR',california:'CA',colorado:'CO',connecticut:'CT',delaware:'DE',florida:'FL',georgia:'GA',hawaii:'HI',idaho:'ID',illinois:'IL',indiana:'IN',iowa:'IA',kansas:'KS',kentucky:'KY',louisiana:'LA',maine:'ME',maryland:'MD',massachusetts:'MA',michigan:'MI',minnesota:'MN',mississippi:'MS',missouri:'MO',montana:'MT',nebraska:'NE',nevada:'NV','new hampshire':'NH','new jersey':'NJ','new mexico':'NM','new york':'NY','north carolina':'NC','north dakota':'ND',ohio:'OH',oklahoma:'OK',oregon:'OR',pennsylvania:'PA','rhode island':'RI','south carolina':'SC','south dakota':'SD',tennessee:'TN',texas:'TX',utah:'UT',vermont:'VT',virginia:'VA',washington:'WA','west virginia':'WV',wisconsin:'WI',wyoming:'WY','district of columbia':'DC','puerto rico':'PR'};
 function abbr(l){l=String(l||'').replace(/\s+/g,' ').trim();var m=l.match(/^(.*?)(,\s*|\s+)?([A-Za-z.\s]+)$/);if(!l)return l;
   var parts=l.split(',');var last=parts[parts.length-1].trim().toLowerCase().replace(/\./g,'');
