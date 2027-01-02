@@ -35,6 +35,7 @@ html:has(#dgu-rr),body:has(#dgu-rr){background:#000!important}
 #dgu-rr .hero p{font-size:clamp(20px,1.9vw,25px);line-height:1.5;color:#fff;margin-top:26px;max-width:22em;text-wrap:balance}#dgu-rr .hero .btn{margin-top:44px}
 #dgu-rr .fan{position:relative;width:min(112%,640px);max-width:none;justify-self:center;aspect-ratio:640/450}
 /* Squarespace gives everything in a block a 0.9 s transition while the page appears; it made the pages lag behind and look mirrored */#dgu-rr .fan,#dgu-rr .fan *{transition:none!important}#dgu-rr .fan{opacity:1!important;transform:none!important}
+/* the same picture again above the prices, still and a little smaller (CJ Jan 2, 11:34 AM) */#dgu-rr .fan2{width:min(100%,500px);margin:0 auto 36px}
 /* the flipping PDF: the book lies exactly on the cover of the finished picture */
 #dgu-rr .fan .fl{position:absolute;left:-9.375%;top:-13.3333%;width:118.75%;height:126.6667%;pointer-events:none}
 /* bands */
@@ -190,7 +191,7 @@ var io=new IntersectionObserver(function(e){if(e.some(function(x){return x.isInt
 
 <!-- OFFER (CJ Jan 1 2027, 9:22 PM): the Roadmap, then the DOJO year with the Roadmap in it, a small line, then the $7 Starter Kit.
      The buy links open the sign-up form by themselves once the plan is open in Squarespace. No codes here: none may be used on the kit. -->
-<section class="w" id="rr-get"><h2 class="mid">Get Rhythm Roadmap</h2>
+<section class="w" id="rr-get"><img class="fan2" src="https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/aa976c661699a9be5b73ad009a2ace5a4f1fe29c/rhythm-roadmap/img/fan.webp" width="1280" height="900" loading="lazy" alt="Cover of the Rhythm Roadmap PDF with two of its pages behind it"><h2 class="mid">Get Rhythm Roadmap</h2>
 <div class="cards">
 <div class="card"><h3>Rhythm Roadmap</h3><div class="pr">49</div><div class="per">One time</div><a class="btn" href="/diamonds-dashboard?dgu-buy=1">Get the Roadmap</a>
 <ul><li>70-page PDF download</li><li>Chord diagrams in all 12 keys</li><li>The Diamonds Course</li><li>Monthly Rhythm Roundtable with CJ on&nbsp;Zoom</li><li>Key Workout Tools</li><li>Audition Ready Checklist</li><li>CJ’s New Chart</li><li>Capo and number charts</li><li>Theory cheat sheets</li><li>Power chords and alternate tunings</li></ul></div>
@@ -198,7 +199,7 @@ var io=new IntersectionObserver(function(e){if(e.some(function(x){return x.isInt
 <ul><li class="big">Everything in Rhythm&nbsp;Roadmap</li><li>All 7 Courses</li><li>Every new course</li><li>Live Events with CJ</li><li>All Workout Tools</li><li>Weekly Melody Lab</li></ul></div>
 </div>
 <p class="much">Too much?</p>
-<div class="kit"><img src="https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/aa976c661699a9be5b73ad009a2ace5a4f1fe29c/rhythm-roadmap/img/kit-cover.webp" width="560" height="725" loading="lazy" alt="Cover of the Rhythm Guitar Starter Kit, key of G"><div><h3>Rhythm Starter Kit - key of&nbsp;G</h3><p>Start with just the key of G. You get a&nbsp;PDF with CJ’s&nbsp;New&nbsp;Chart, plus your own dashboard.</p><div class="kb"><div class="pr">7</div><a class="btn" href="/starter-kit?dgu-buy=1">Get the Starter Kit</a></div></div></div></section>
+<div class="kit"><img src="https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/aa976c661699a9be5b73ad009a2ace5a4f1fe29c/rhythm-roadmap/img/kit-cover.webp" width="560" height="725" loading="lazy" alt="Cover of the Rhythm Guitar Starter Kit, key of G"><div><h3>Rhythm Starter Kit - key of&nbsp;G</h3><p>Start with just the key of G. You get a&nbsp;chord diagrams PDF with CJ’s&nbsp;New&nbsp;Chart, plus your own dashboard.</p><div class="kb"><div class="pr">7</div><a class="btn" href="/starter-kit?dgu-buy=1">Get the Starter Kit</a></div></div></div></section>
 </div>
 <script>
 /* score diamond: Pitch (bottom), Speed (right), Timing (top), Memory (left), then the total; once, when it's seen. Finished picture when motion is off. */
