@@ -328,7 +328,11 @@ html body :is(#step a,.kc i,.ksh,.kk){font-family:var(--body)!important}
   // The play-alongs of Steps 3 and 4 (CJ Dec 27 2026): each one has its own score, and the step's total is all 7 together, 0 for any not done yet.
   const NOTES = { C: 'C Dm Em F G Am C/E G/B', Db: 'Db Ebm Fm Gb Ab Bbm Db/F Ab/C', D: 'D Em F#m G A Bm D/F# A/C#', Eb: 'Eb Fm Gm Ab Bb Cm Eb/G Bb/D', E: 'E F#m G#m A B C#m E/G# B/D#', F: 'F Gm Am Bb C Dm F/A C/E', Gb: 'Gb Abm Bbm B Db Ebm Gb/Bb Db/F', G: 'G Am Bm C D Em G/B D/F#', Ab: 'Ab Bbm Cm Db Eb Fm Ab/C Eb/G', A: 'A Bm C#m D E F#m A/C# E/G#', Bb: 'Bb Cm Dm Eb F Gm Bb/D F/A', B: 'B C#m D#m E F# G#m B/D# F#/A#' };
   // the 4 chord in the key of G flat is called B since Dec 28 2026; rounds saved before say Cb (open) or "Cb Abm" (triads) and are read as the same chord
-  const named = x => x && x.key === 'Gb' && Array.isArray(x.chords) ? { ...x, chords: x.chords.map(c => Array.isArray(c) ? [String(c[0]).replace(/\bCb\b/g, 'B'), ...c.slice(1)] : c) } : x;
+  // Steps 1 and 2 saved the open chords of the 8 capo keys by their SHAPE until Jan 1 2027 (key of A with the G shapes: "G", "D/F#"). Any name that isn't a chord of the key = the whole round was saved that way; the same place in the key gives the real name
+  const SHAPE = { Db: 'C', Eb: 'D', F: 'E', Gb: 'E', Ab: 'G', A: 'G', Bb: 'G', B: 'G' };
+  const capo = x => { const F = SHAPE[x.key]; if (!F || x.kind === 'triad' || !(x.step <= 2)) return x; const N = NOTES[x.key].split(' '), O = NOTES[F].split(' '), n = c => String(Array.isArray(c) ? c[0] : '').replace(/5$/, '');
+    return x.chords.some(c => !N.includes(n(c))) && x.chords.every(c => O.includes(n(c))) ? { ...x, chords: x.chords.map(c => [N[O.indexOf(n(c))], ...c.slice(1)]) } : x; };
+  const named = x => x && Array.isArray(x.chords) ? capo(x.key === 'Gb' ? { ...x, chords: x.chords.map(c => Array.isArray(c) ? [String(c[0]).replace(/\bCb\b/g, 'B'), ...c.slice(1)] : c) } : x) : x;
   const PLAYS = ['1 4', '1 4 5', '+ 6m', '+ 2m', '+ 3m', '+ 1/3', '+ 5/7'];
   // CJ Dec 27: with Open Chords the first one, 1 4, is a warm-up. Not done = left out of the total (the other six decide); done = it counts like the others. Triads have no warm-up.
   // v = its score, null or undefined when not done
@@ -1290,7 +1294,7 @@ const hilo = v => { const a = Math.max(...v), b = Math.min(...v); return i => a 
 const lineUp = cells => { const l = listFor(P.sec), t = !!l[0].pair; return `<ol class="line${t ? ' tri' : ''}" style="--n:${cells.length};--w:${t ? 220 : cells.length > 5 ? 104 : 150}px">${cells.map(([i, html, tag, col]) => `<li${tag ? ` class="mk" style="--c:${col}"` : ''}>${t ? '' : `<i class="no">${NUMS[i]}</i>`}<span class="nm">${t ? tight(l[i].pair.map((n, k) => `<span class="tw"><i class="no">${PAIRN[i][k]}</i>${chordHTML(n)}</span>`).join('')) : tight(nameHTML(l[i]))}</span>${html}${tag ? `<em class="tag">${tag}</em>` : ''}</li>`).join('')}</ol>`; };
 // A signed-in student's finished round goes to their dashboard (save.js, made by the dashboard thread). Nobody signed in = nothing is sent or shown
 const plain = h => { const d = document.createElement('i'); d.innerHTML = h || ''; return d.textContent.trim().replace(/♯/g, '#').replace(/♭/g, 'b'); };
-const plainName = i => { const c = listFor(P.sec)[i]; return (c.pair || [c.name]).map(n => plain(n).replace(/^([A-G]b?)5$/, '$1')).join(' '); };
+const plainName = i => { const c = listFor(P.sec)[i]; return (c.pair || [P.sec === 'triad' ? c.name : soundName(c.name)]).map(n => plain(n).replace(/^([A-G]b?)5$/, '$1')).join(' '); };
 /* CJ Dec 29: "when they're in practice mode, no scores are sent. It's a low pressure. They can screw up as much as they want ... all the scoring from the dashboard is only from ... audition mode" */
 const FREELY = 'No scores are sent.'; // last line of the Practice intro; the same words in all four steps
 function keep(o) {
@@ -1611,8 +1615,15 @@ function hiddenTune(x, sr, r, pl) {
     if (V.some((w, t) => w != null && w < m && r.strings[t] && !r.strings[t].shared && r.strings[t].cents != null && Math.abs(r.strings[t].cents) > 5 && Math.abs(r.strings[t].cents - best[1]) < 6)) return null; // the lower string is off, and that is what sounds here: it counts once
     return best[1]; }).filter(c => c != null).map(c => Math.sign(c) * Math.max(0, Math.abs(c) - 5));
 }
-function grade(x, sr) {
+/* A guitar that is off as a whole (Jan 1 2027): a quarter of a fret sharp, the D and G strings landed on 150 and 200 Hz, were taken for mains hum and "didn't ring"; almost half a fret off, nothing was recognized at all.
+   So the listening first finds how far off the whole guitar is and listens from there; OFF is added back before the tuning is scored. Under 15 cents nothing changes. */
+function offAll(x, sr) { let g = 0; try { g = CM.sound(x, sr).g; } catch (e) {} return Math.abs(g) >= 15 ? g : 0; }
+function grade(x, sr) { // almost half a fret off can be heard as half a fret off the other way: when that reads as another chord, the other side is tried too
+  const g = offAll(x, sr), r = gradeAt(x, sr, g); if (Math.abs(g) < 35 || (r && !r.wrong)) return r; const q = gradeAt(x, sr, g - 100 * Math.sign(g)); return q && !q.wrong ? q : r;
+}
+function gradeAt(x, sr, OFF) {
   if (!rang(x, sr)) return null;
+  sr /= Math.pow(2, OFF / 1200);
   const r = analyze(x, sr), T0 = gentle().filter(s => r.strings[s] && !r.strings[s].off && ![-2, -1, 1, 2].some(k => higher(x, sr, r.strings[s].f * Math.pow(2, k / 12), -22)) && // another low note there = a wrong note, not a missed one
     (!r.strings[s].present || r.strings[s].shared || r.strings[s].half));
   if (T0.length && r.m && (r.m.wrong || r.m.note)) { // without its thumb note the chord can look like another one of the key: look again as if that note may be left out
@@ -1640,9 +1651,10 @@ function grade(x, sr) {
   const right = off.filter(s => !bad.includes(s) && !reach.includes(s)), bz = r.noise == null ? 0 : Math.max(0, Math.min(1, (r.noise + 20) / 28)) * (P.mode === 'practice' ? 7.5 : 15);
   // a string on an overtone of an added note: never worse than the other strings, its own tuning counts whenever the note isn't played
   const added = s => may.on.some(o => o[0] === s && o[2]), rest = right.filter(s => !added(s)).map(s => Math.abs(q(s).cents)), usualOff = rest.length ? rest.reduce((a, b) => a + b, 0) / rest.length : 0, beside = s => { const c = q(s).cents; return added(s) ? Math.sign(c) * Math.min(Math.abs(c), usualOff) : c; };
-  const tc = right.map(beside).concat(bent.filter(s => !bad.includes(s)).map(() => 0), alone(pl, s => !off.includes(s) && !bad.includes(s) && !reach.includes(s))), hid = STEP === 2 ? hiddenTune(x, sr, r, pl.filter(s => q(s) && q(s).present && q(s).shared && !bad.includes(s) && !reach.includes(s) && !may.on.some(o => o[0] === s && Math.abs(o[1]) > 4))) : [],
+  const tc = right.map(beside).map(c => c + OFF).concat(bent.filter(s => !bad.includes(s)).map(() => OFF), alone(pl, s => !off.includes(s) && !bad.includes(s) && !reach.includes(s))), hid = STEP === 2 ? hiddenTune(x, sr, r, pl.filter(s => q(s) && q(s).present && q(s).shared && !bad.includes(s) && !reach.includes(s) && !may.on.some(o => o[0] === s && Math.abs(o[1]) > 4))).map(c => c + OFF) : [],
     T = tc.length ? (hid.length ? Math.min(tuneOf(tc), tuneOf(tc.concat(hid))) : tuneOf(tc)) : hid.length ? tuneOf(hid) : 100 - bz;
   const nf = Math.pow(.7, bad.length) * Math.pow(.85, extra.length) * Math.pow(.92, half.length) * reach.reduce((a, s) => a * LESS(s), 1), O = wrong ? 30 : Math.max(10, clamp((PW * T + (1 - PW) * (100 - bz)) * nf));
+  if (OFF) r.strings.forEach(q => { if (q && q.cents != null) q.cents += OFF; });
   return { r, may, reach, off, sure, bz, bad, half, extra, wrong, tc, nf, O, parts: [clamp(100 * nf), clamp(T), clamp(100 - bz)] };
 }
 const mid = a => { const b = a.slice().sort((p, q) => p - q), n = b.length; return n % 2 ? b[(n - 1) / 2] : (b[n / 2 - 1] + b[n / 2]) / 2; };
@@ -1675,7 +1687,7 @@ function advise(G) {
     const E = T.map(([s, c]) => [s, c - whole]), sq = E.filter(([s, c]) => fr[s] > 0 && c > 5);
     if (sq.length > 1) add(sq.reduce((a, t) => a + lost(t[1]), 0) / T.length, 'Press lighter', 'Squeezing is pulling your notes sharp.', Object.fromEntries(sq.map(t => [t[0], 'warn'])), 'Squeezing pulled notes sharp');
     else E.forEach(([s, c]) => { if (Math.abs(c) <= 5) return; const sharp = c > 0;
-      add(lost(c) * part1(c), fr[s] > 0 && sharp ? `Press the ${str(s)} lighter` : `Tune the ${str(s)} ${sharp ? 'down' : 'up'}`, fr[s] > 0 && sharp ? 'Squeezing or bending pulls it sharp.' : `It's ${Math.abs(c) < 12 ? 'a little ' : ''}${sharp ? 'sharp' : 'flat'}.`, { [s]: 'warn' }, `${sLabel(s)} string ${Math.abs(c) < 12 ? 'a little ' : ''}${sharp ? 'sharp' : 'flat'}`); });
+      add(lost(c) * part1(c), fr[s] > 0 && sharp ? `Press the ${str(s)} lighter` : `Tune the ${str(s)} ${sharp ? 'down' : 'up'}`, fr[s] > 0 && sharp ? 'Squeezing or bending pulls it sharp.' : `It's ${Math.abs(c) < 12 ? 'a little ' : ''}${sharp ? 'sharp' : 'flat'}.`, { [s]: 'warn' }, `${fr[s] > 0 ? '' : 'Open '}${sLabel(s)} string ${Math.abs(c) < 12 ? 'a little ' : ''}${sharp ? 'sharp' : 'flat'}`); });
   }
   C.sort((a, b) => b.cost - a.cost); const best = C[0], why = C.filter(c => c.why && c.cost >= 1.5).slice(0, 1).map(c => c.why); if (th && !(best && best.cost >= FIRST)) why.splice(0, 9, tw); // always said, before tuning
   if (!best || (score >= 90 && best.cost < 1.5) || (score >= 95 && best.cost < 3 && P.sec !== 'triad')) return { score, head: 'Great sounding chord', how: th ? (thumbs().length ? "You missed the thumb note. That's fine if you can't reach it." : 'You missed the bass note.') : 'Clean and in tune.', marks: {}, why };
@@ -1791,7 +1803,7 @@ function finished() {
     const yay = praise(T), quick = C[0], last = C[C.length - 1], sum = [['Speed', C.map(c => c.s)], ['Pitch', C.map(c => c.k[1])], ['Right notes', C.map(c => c.k[0])], ['Clean sound', C.map(c => c.k[2])]];
     $('fin').innerHTML = `<div class="sum"><div class="tot" style="color:${scol(T)}">${T}<small>%</small></div><div class="tot sec">${secs(avg)}<small>sec average</small></div><div class="parts">${part('Speed', clamp(mean(C.map(c => c.s))))}${[['Pitch', 1], ['Right notes', 0], ['Clean sound', 2]].map(([n, k]) => part(n, clamp(mean(C.map(c => c.k[k]))))).join('')}${helpQ()}</div></div>
       ${lineUp(C.sort((a, b) => a.i - b.i).map(c => [c.i, `<span class="tm">${secs(c.t)} s</span>${pitchOf(c)}<span class="why">${c.s < 90 && 100 - c.s >= 100 - c.o ? 'Find it faster' : c.q.why ? tight(c.q.why) : c.o < 90 ? 'Small tuning and buzz losses' : 'Fast and clean'}</span>`, C.length < 2 ? '' : c === quick ? 'Fastest' : c === last ? 'Slowest' : '', scol(c.s)]))}${ends(KEYBTN)}`;
-    keep({ total: T, sec: +avg.toFixed(2), parts: Object.fromEntries(sum.map(([n, v]) => [{ Speed: 'speed', Pitch: 'pitch', 'Right notes': 'notes', 'Clean sound': 'clean' }[n], clamp(mean(v))])), chords: C.map(c => [plainName(c.i), c.T, +c.t.toFixed(2), c.p, plain(c.q.why)]) }); dguTips.line($('fin'), STEP, dguTips.speed(C.map(c => c.t), clamp(mean(r.map(q => q.s))), P.sec === 'triad')); celebrate(yay); return;
+    keep({ total: T, sec: +avg.toFixed(2), parts: Object.fromEntries(sum.map(([n, v]) => [{ Speed: 'speed', Pitch: 'pitch', 'Right notes': 'notes', 'Clean sound': 'clean' }[n], clamp(mean(v))])), chords: C.map(c => [plainName(c.i), c.T, +c.t.toFixed(2), c.p, c.s < 90 && 100 - c.s >= 100 - c.o ? 'Find it faster' : plain(c.q.why)]) }); dguTips.line($('fin'), STEP, dguTips.speed(C.map(c => c.t), clamp(mean(r.map(q => q.s))), P.sec === 'triad')); celebrate(yay); return;
   }
   C.forEach(c => { const g = by[c.i].filter(q => q.g); c.p = g.length ? clamp(mean(g.map(q => q.g.parts[1]))) : null; const s = mean(by[c.i].map(q => q.s)); c.T = g.length ? (s + mean(g.map(q => q.g.O))) / 2 : s; }); // CJ Dec 26: pitch is measured in Practice too, the average of every strum of that chord
   const T = clamp(mean(C.map(c => c.T))); // CJ Dec 26: one collective percentage, the same sum as in the Audition: half Speed, half how it sounded (without a mic: Speed)
