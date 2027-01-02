@@ -126,7 +126,7 @@ function side(d,k){var r=d*(1-k);g.save();g.translate(r*-54+(d<0?250:390),400);g
 if(d<0)g.drawImage(pic,0,0,356,900,0,0,178,450);else g.drawImage(pic,924,0,356,900,462,0,178,450);g.restore()}
 function frame(x){g.setTransform(S1,0,0,S1,M*S1,M*S1);g.clearRect(-M,-M,640+2*M,450+2*M);
 if(x>=tc){var k=back(cl((x-tc)/OUT));side(-1,k);side(1,k);shadow(X0,W,.9);flat(cover,X0);return}
-var o=cub(cl(x/COVER)),c=sine(cl((x-CLOSE)/BACK)),sp=X0+142*(o-c),A=[],dir=x<CLOSE?1:-1,top=-1,low=N,n;
+var o=cub(cl(x/COVER)),sp=X0+142*(o-sine(cl((x-CLOSE-60)/(BACK-60)))),A=[],dir=x<CLOSE?1:-1,top=-1,low=N,n;
 for(n=0;n<N;n++){var a=(n?sine(cl((x-START[n])/TURN)):o)-sine(cl((x-CLOSE-(N-1-n)*11)/(BACK-170)));A.push(PI*cl(a));if(A[n]>PI-.002)top=n;if(A[n]<.002&&low===N)low=n}
 /* the flat piles */
 var lw=A[0]>PI/2?W*-Math.cos(A[0]):0;shadow(sp-lw,lw+W,.9);
