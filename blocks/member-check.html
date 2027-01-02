@@ -1,0 +1,102 @@
+<!-- DGU Diamonds member check + paying first (CJ Jan 2 2027, 10:56 AM: "do the account opening after they pay for the thing"). Goes in Settings > Code Injection > FOOTER, on every page. Every link to /diamonds-dashboard?dgu-buy=1 (Rhythm Roadmap, $49) and /starter-kit?dgu-buy=1 (Rhythm Guitar Starter Kit, $7) puts that store product in the cart and opens the checkout: name, email, card, done. The account comes after paying: see "DGU after paying" in the order confirmation box. Whoever already has it goes to the dashboard, a logged-in DOJO member never pays (CJ Dec 27). The locked Diamonds pages are dark like the site. Before = launch/site/diamonds-member-check-before-payfirst.html. -->
+<script>
+(function(){
+  var ROAD={name:'Rhythm Roadmap',id:'6b35b6eb3a07493291c51227',sku:'RHYTHM-ROADMAP'},KIT={name:'Rhythm Guitar Starter Kit',id:'6b392013516c9940b5439514',sku:'STARTER-KIT',kit:1};
+  var MEMBER='/find-the-note',OPEN='/diamonds-free',busy=false; /* MEMBER: a page only DOJO members can open. OPEN: the dashboard with its own login */
+  function signedIn(){try{return !!window.UserAccountApi.isUserAuthenticated()}catch(e){return false}}
+  function inDojo(){return fetch(MEMBER,{credentials:'same-origin',cache:'no-store'}).then(function(r){return r.status===200})}
+  function opens(){return fetch('/diamonds-dashboard',{method:'HEAD',credentials:'same-origin',cache:'no-store'}).then(function(r){return r.status===200},function(){return false})}
+  function has(k){try{return !!(localStorage.getItem('dgu-token')&&localStorage.getItem(k))}catch(e){return false}} /* logged in to their dashboard on this device */
+  function box(title,text,buttons){
+    var old=document.querySelector('.dgu-mc');if(old)old.remove();
+    var d=document.createElement('dialog');d.className='dgu-mc';d.setAttribute('aria-label',title);
+    d.style.cssText='box-sizing:border-box;width:min(92vw,460px);padding:34px 30px;border:0;border-radius:14px;background:#0b1216;color:#fff;text-align:center;box-shadow:0 24px 70px #000c';
+    var h=document.createElement('p');h.textContent=title;h.style.cssText='margin:0;color:#fff;font:800 25px/1.25 brandon-grotesque,sans-serif';
+    var p=document.createElement('p');p.textContent=text;p.style.cssText='margin:14px 0 24px;color:#d6e3e8;font-size:18px;line-height:1.6';d.append(h,p);
+    buttons.forEach(function(b,i){var x=document.createElement('button');x.type='button';x.textContent=b[0];
+      x.style.cssText='display:block;width:100%;margin-top:12px;padding:15px 18px;border-radius:8px;cursor:pointer;font:700 17px/1.2 brandon-grotesque,sans-serif;'+(i?'background:none;color:#fff;border:1px solid #ffffff55':'background:#18cefb;color:#06141a;border:1px solid #18cefb');
+      x.addEventListener('click',function(){d.close();b[1]&&b[1]()});d.append(x)});
+    d.addEventListener('close',function(){d.remove()});document.body.append(d);d.showModal();
+  }
+  function all12(page){box('Nothing to buy','You already have all 12 keys, and the key of G is in there.',[['Open my dashboard',function(){location.href=page}],['Close']])}
+  /* in the DOJO, but the course isn't open on this account: never send them round in circles (CJ Dec 27: nobody locked out) */
+  function included(){box('Nothing to buy','The Rhythm Roadmap is included in your DOJO membership, but it isn\u2019t open on your account yet. Write to cj@dontgiveup.pro and we\u2019ll open it for you.',[['Write an email',function(){location.href='mailto:cj@dontgiveup.pro?subject=Open%20Rhythm%20Roadmap'}],['Close']])}
+  function wait(b,on){if(!b)return;if(on){if(!b.dguHtml)b.dguHtml=b.innerHTML;b.style.minWidth=b.offsetWidth+'px';b.textContent='One moment\u2026'}else if(b.dguHtml){b.innerHTML=b.dguHtml;b.dguHtml='';b.style.minWidth=''}b.style.pointerEvents=on?'none':'';b.setAttribute('aria-busy',!!on)}
+  var C='/api/commerce/shopping-cart';
+  function crumb(){return (document.cookie.match(/(?:^|; )crumb=([^;]*)/)||[])[1]||''}
+  /* Squarespace answers a wrong or missing crumb with 200 and the right one in it: then once more with that */
+  function send(u,m,b,c){return fetch(u+'?crumb='+encodeURIComponent(c||crumb()),{method:m,credentials:'same-origin',headers:b?{'Content-Type':'application/json'}:{},body:b&&JSON.stringify(b)}).then(function(r){
+    return r.json().catch(function(){return {}}).then(function(j){if(j&&j.crumbFail&&j.crumb&&!c){document.cookie='crumb='+j.crumb+';path=/;secure';return send(u,m,b,j.crumb)}if(!r.ok||j&&j.error)throw new Error('cart '+r.status)})})}
+  function pay(P){ /* exactly one of it in the cart, and not the other one left from before; then the checkout */
+    return fetch(C,{credentials:'same-origin',cache:'no-store'}).then(function(r){return r.ok?r.json():{}}).then(function(c){
+      var l=c.entries||[],O=P.kit?ROAD:KIT,mine=l.filter(function(e){return e.itemId===P.id}),out=l.filter(function(e){return e.itemId===O.id});
+      return Promise.all(out.map(function(e){return send('/api/3/commerce/cart/'+c.cartToken+'/items/'+e.id,'DELETE').catch(function(){})})).then(function(){if(mine.length)return;
+        return send(C+'/entries','POST',{itemId:P.id,sku:P.sku,quantity:1,additionalFields:'null'})})
+    }).then(function(){location.href='/commerce/goto-checkout'});
+  }
+  function buy(P,btn){
+    if(busy)return;
+    if(has('dgu-full')){if(P.kit)all12(OPEN);else location.href=OPEN;return}
+    if(P.kit&&has('dgu-kit')){location.href='/starter-kit';return}
+    busy=true;wait(btn,true);var stop=function(){busy=false;wait(btn,false)};
+    (signedIn()?opens().then(function(yes){if(yes){stop();if(P.kit)all12('/diamonds-dashboard');else location.href='/diamonds-dashboard';return true}
+      return inDojo().then(function(d){if(d){stop();P.kit?all12('/diamonds-dashboard'):included()}return d})}):Promise.resolve(false))
+      .then(function(done){if(!done)return pay(P)})
+      .catch(function(){stop();box('That didn\u2019t go through','Nothing was charged. Please check your connection and try again.',[['Close']])});
+  }
+  addEventListener('pageshow',function(e){if(!e.persisted)return;busy=false;[].forEach.call(document.querySelectorAll('[aria-busy=true]'),function(b){wait(b,false)})}); /* back from the checkout */
+  function which(path,q){return !/[?&]dgu-buy=1(&|$)/.test(q)?null:/^\/diamonds-dashboard\/?$/.test(path)?ROAD:/^\/starter-kit\/?$/.test(path)?KIT:null}
+  document.addEventListener('click',function(e){
+    if(e.button||e.metaKey||e.ctrlKey||e.shiftKey)return;
+    var a=e.target.closest&&e.target.closest('a[href*="dgu-buy=1"]');if(!a||a.hostname!==location.hostname)return;
+    var P=which(a.pathname,a.search);if(!P)return;e.preventDefault();e.stopImmediatePropagation();buy(P,a);
+  },true);
+  /* the direct link, opened by itself (an email, a new tab) */
+  var own=which(location.pathname,location.search);
+  if(own&&window.top===window){try{history.replaceState(null,'',location.pathname)}catch(e){}
+    var n=0,t=setInterval(function(){if(!window.UserAccountApi&&++n<16)return;clearInterval(t);buy(own)},250)}
+  /* the locked pages. Somebody who bought it has a login of their own at /diamonds-free (the PDF's links come here) */
+  var m=location.pathname.match(/^\/diamonds-(dashboard|pitch|speed|timing|memory|leaderboard)\/?$/),root=document.getElementById('sqs-paywall-page-root');
+  if(!m||!root)return;
+  var mine=OPEN+(m[1]==='dashboard'?'':'-'+m[1])+location.search.replace(/[?&]dgu-buy=1/,'').replace(/^&/,'?')+location.hash;
+  if(!own&&has('dgu-full')&&window.top===window){location.replace(mine);return}
+  document.documentElement.classList.add('dgu-lk','dgu-lk0');
+  var T=function(q,t){var e=root.querySelector(q);if(e)e.textContent=t};
+  T('#headline','The Diamonds Course');T('#description','In the DOJO?');
+  var d=document.createElement('div');d.className='dgu-own';d.innerHTML='<p>Bought the Rhythm Roadmap?</p><a>Open my dashboard</a>';d.lastChild.href=mine;root.append(d);
+  var a=document.createElement('a');a.href='/rhythm-roadmap';a.className='dgu-new';a.textContent='New here? See the Rhythm Roadmap';root.append(a);
+})();
+</script>
+<style>
+html.dgu-lk,html.dgu-lk body,html.dgu-lk #siteWrapper,html.dgu-lk #page{background:#000!important}
+html.dgu-lk .system-page{background:none;color:#fff;padding-top:clamp(36px,5vw,64px);padding-bottom:72px}
+html.dgu-lk #sqs-paywall-page-root{display:flex;flex-direction:column;align-items:center;text-align:center;color:#fff}
+html.dgu-lk #sqs-paywall-page-root>br{display:none}
+html.dgu-lk #headline{color:#fff!important;font-size:min(44px,9.3vw)!important;line-height:1.15;margin:0 0 34px!important}
+html.dgu-lk .product-blocks-container{order:1;margin:0!important;width:100%;display:flex;justify-content:center}
+html.dgu-lk .product-block{box-sizing:border-box;width:min(420px,100%)!important;max-width:none!important;margin:0!important;padding:36px 30px 32px!important;border:0!important;border-radius:16px!important;background:radial-gradient(90% 120% at 25% 20%,#123544 0%,#131e24 65%)!important}
+html.dgu-lk .product-block *{color:#fff}
+html.dgu-lk .product-block .pricing-plan-title,html.dgu-lk .no-pricing-options-aligner{display:none!important}
+html.dgu-lk .product-block .pricing-plan-price-billing-period,html.dgu-lk .product-block .pricing-plan-description{color:#b9cbd2!important}
+html.dgu-lk .product-block .pricing-plan-description{text-align:center!important;margin:26px 0 0!important}
+html.dgu-lk .product-block .pricing-plan-benefits-divider{border-color:#24363e!important;background:#24363e!important}
+html.dgu-lk .product-block .pricing-plan-benefit-description{text-align:left}
+html.dgu-lk .product-block .join-button{width:100%!important;background:#18CEFB!important;border:0!important;border-radius:9px!important;padding:20px 22px!important}
+html.dgu-lk .product-block .join-button *{color:#04141b!important;font-weight:700!important}
+html.dgu-lk .product-block .join-button:hover{background:#fff!important}
+html.dgu-lk .product-block .join-button:disabled{opacity:.7}
+html.dgu-lk .product-blocks-container{display:none!important}
+html.dgu-lk #description{order:3;color:#d6e3e8!important;margin:40px 0 0!important}
+html.dgu-lk .sign-in-button{order:3;margin:16px 0 0!important;background:none!important;color:#fff!important;border:2px solid #5d7c88!important;border-radius:9px!important;padding:16px 44px!important}
+html.dgu-lk .sign-in-button:hover{border-color:#fff!important}
+html.dgu-lk0 .system-page{min-height:46vh}
+html.dgu-lk0 #headline{margin-bottom:0!important}
+html.dgu-lk0 #description{margin-top:18px!important}
+html.dgu-lk0 .sign-in-button{margin-top:34px!important}
+html.dgu-lk .dgu-own{order:2;margin-top:30px;text-align:center}
+html.dgu-lk .dgu-own p{margin:0;color:#fff;font-size:20px;line-height:1.5}
+html.dgu-lk .dgu-own a{display:inline-block;margin-top:16px;background:#18CEFB;color:#04141b!important;border-radius:9px;padding:18px 36px;font-weight:700;font-size:18px;line-height:1.2;text-decoration:none}
+html.dgu-lk .dgu-own a:hover{background:#fff}
+html.dgu-lk0 .dgu-new{order:4;margin-top:26px;padding:8px;color:#d6e3e8!important;font-size:18px;text-decoration:underline;text-underline-offset:5px}
+</style>
+<!-- end Diamonds member check -->
