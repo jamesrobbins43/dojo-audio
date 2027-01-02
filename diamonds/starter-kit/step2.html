@@ -1894,12 +1894,15 @@ function strummed(x, sr) {
   const m = g.r.m, note = m && m.note && !m.note.open ? m.note : null;
   if (!m || m.wrong || note || m.ringing * 2 < m.of) { // one muted string still counts; a wrong chord or fret has to be fixed
     if (note) setMarks({ [note.s]: 'bad' });
+    if (m && m.wrong && m.wrong !== 'tuning') R.miss = { all: 1, why: m.wrong === 'chord' ? 'Sounded like ' + said(m.chord) + ' first' : 'Wrong notes first' }; else if (note && !R.miss) R.miss = { why: 'Wrong note first' }; // the first try counts, see got1
     return say(m && m.wrong ? tight(wrongSay(m)[0]) + '. Try again' : note ? `Check the ${sLabelAny(note.s)} string. Try again` : 'Try again');
   }
   got1(t, g);
 }
 function got1(t, g) {
-  const me = R, s = SPEED(t); R.t0 = null; H.cb = null; H.rec = null; $('tap').hidden = true; R.res.push({ i: P.i, t, s, g, why: g ? advise([g]).why[0] : '' }); R.i++;
+  const me = R, s = SPEED(t), miss = g && R.rec && R.miss; R.miss = null; R.t0 = null;
+  if (miss) g = { ...g, miss, O: miss.all ? Math.min(30, g.O) : Math.max(10, clamp(g.O * .7)), parts: [miss.all ? 0 : clamp(g.parts[0] * .7), g.parts[1], g.parts[2]] }; // CJ Jan 2 2027, Audition only. A wrong chord = 30, a wrong note 30% off: the same rules as everywhere (CJ Dec 25), so a wrong chord played right on the second try no longer shows Right notes 100
+  H.cb = null; H.rec = null; $('tap').hidden = true; R.res.push({ i: P.i, t, s, g, why: miss ? miss.why : g ? advise([g]).why[0] : '' }); R.i++;
   watch(t, R.rec ? scol(s) : 'var(--brand)'); glow(R.rec ? scol(s) : 'var(--brand)'); say(''); again($('clock'), 'pop1');
   timer = setTimeout(() => { if (R === me) nextChord(); }, nomicNow ? 400 : 100); // the strum itself was already heard for .9 s (as reliable as 1.6 s on CJ's takes: len.js)
 }
@@ -1918,8 +1921,8 @@ function finished() {
     const T = clamp(mean(C.map(c => c.T))), part = (n, v) => `<div><b style="color:${scol(v)}">${v}</b><span>${n}</span></div>`;
     const yay = praise(T), quick = C[0], last = C[C.length - 1], sum = [['Speed', C.map(c => c.s)], ['Pitch', C.map(c => c.k[1])], ['Right notes', C.map(c => c.k[0])], ['Clean sound', C.map(c => c.k[2])]];
     $('fin').innerHTML = `<div class="sum"><div class="tot" style="color:${scol(T)}">${T}<small>%</small></div><div class="tot sec">${secs(avg)}<small>sec average</small></div><div class="parts">${part('Speed', clamp(mean(C.map(c => c.s))))}${[['Pitch', 1], ['Right notes', 0], ['Clean sound', 2]].map(([n, k]) => part(n, clamp(mean(C.map(c => c.k[k]))))).join('')}${helpQ()}</div></div>
-      ${lineUp(C.sort((a, b) => a.i - b.i).map(c => [c.i, `<span class="tm">${secs(c.t)} s</span>${pitchOf(c)}<span class="why">${c.s < 90 && 100 - c.s >= 100 - c.o ? 'Find it faster' : c.q.why ? tight(c.q.why) : c.o < 90 ? 'Small tuning and buzz losses' : 'Fast and clean'}</span>`, C.length < 2 ? '' : c === quick ? 'Fastest' : c === last ? 'Slowest' : '', scol(c.s)]))}${ends(KEYBTN)}`;
-    keep({ total: T, sec: +avg.toFixed(2), parts: Object.fromEntries(sum.map(([n, v]) => [{ Speed: 'speed', Pitch: 'pitch', 'Right notes': 'notes', 'Clean sound': 'clean' }[n], clamp(mean(v))])), chords: C.map(c => [plainName(c.i), c.T, +c.t.toFixed(2), c.p, c.s < 90 && 100 - c.s >= 100 - c.o ? 'Find it faster' : plain(c.q.why)]) }); dguTips.line($('fin'), STEP, dguTips.speed(C.map(c => c.t), clamp(mean(r.map(q => q.s))), P.sec === 'triad')); celebrate(yay); return;
+      ${lineUp(C.sort((a, b) => a.i - b.i).map(c => [c.i, `<span class="tm">${secs(c.t)} s</span>${pitchOf(c)}<span class="why">${!c.q.g.miss && c.s < 90 && 100 - c.s >= 100 - c.o ? 'Find it faster' : c.q.why ? tight(c.q.why) : c.o < 90 ? 'Small tuning and buzz losses' : 'Fast and clean'}</span>`, C.length < 2 ? '' : c === quick ? 'Fastest' : c === last ? 'Slowest' : '', scol(c.s)]))}${ends(KEYBTN)}`;
+    keep({ total: T, sec: +avg.toFixed(2), parts: Object.fromEntries(sum.map(([n, v]) => [{ Speed: 'speed', Pitch: 'pitch', 'Right notes': 'notes', 'Clean sound': 'clean' }[n], clamp(mean(v))])), chords: C.map(c => [plainName(c.i), c.T, +c.t.toFixed(2), c.p, !c.q.g.miss && c.s < 90 && 100 - c.s >= 100 - c.o ? 'Find it faster' : plain(c.q.why)]) }); dguTips.line($('fin'), STEP, dguTips.speed(C.map(c => c.t), clamp(mean(r.map(q => q.s))), P.sec === 'triad')); celebrate(yay); return;
   }
   C.forEach(c => { const g = by[c.i].filter(q => q.g); c.p = g.length ? clamp(mean(g.map(q => q.g.parts[1]))) : null; const s = mean(by[c.i].map(q => q.s)); c.T = g.length ? (s + mean(g.map(q => q.g.O))) / 2 : s; }); // CJ Dec 26: pitch is measured in Practice too, the average of every strum of that chord
   const T = clamp(mean(C.map(c => c.T))); // CJ Dec 26: one collective percentage, the same sum as in the Audition: half Speed, half how it sounded (without a mic: Speed)
