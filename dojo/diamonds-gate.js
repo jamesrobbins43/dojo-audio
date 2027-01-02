@@ -3,7 +3,7 @@
    I can link them to the key workouts". One public address, so the same link works for a buyer and for a Dojo member:
      /diamonds-key-workout          asks the key first
      /diamonds-key-workout?key=D    opens in that key: C Db D Eb E F Gb G Ab A Bb B (also D-flat, F# and so on)
-   Starter Kit buyers (me.kit, no full course) get the key of G only, whatever key the link asks for.
+   Starter Kit buyers (me.kit, no full course) go to the workout in their own dashboard, in the key of G: /starter-kit?view=workouts
    Who gets in: this device is signed in to a dashboard with the full course ('dgu-full', the same rule as the course's own pages), or the
    website says this login may open /diamonds-dashboard (Dojo members). Anybody else sees the dashboard's own login here and stays on this page.
    The Squarespace page holds only a small loader for this file. */
@@ -25,7 +25,7 @@
     'html[data-dgu-kw],html[data-dgu-kw] body{overflow:hidden!important;background:#111!important}html[data-dgu-kw] #dgu-vol{display:none!important}#dgu-kw-gate :focus-visible{outline:3px solid #18CEFB;outline-offset:3px}';
   document.head.appendChild(st); document.documentElement.setAttribute('data-dgu-kw', '');
   var gate = document.createElement('div'); gate.id = 'dgu-kw-gate'; document.body.appendChild(gate);
-  var frame = function (inner, dojo) { gate.innerHTML = '<a class="h" href="' + window.DOJO_HOME[0] + '">← Dashboard</a><p class="kt">Key Workout' + (key == null ? '' : ': Key of ' + NAMES[key]) + '</p><div class="in">' + (inner || '') + '</div>' + (dojo ? '<p class="d">In the DOJO? <button type="button" class="l" id="kw-dojo">Log in here</button></p>' : ''); var d = document.getElementById('kw-dojo'); if (d) d.onclick = dojoLogin; };
+  var frame = function (inner, dojo) { gate.innerHTML = '<a class="h" href="' + HOME + '">← Dashboard</a><p class="kt">Key Workout' + (key == null ? '' : ': Key of ' + NAMES[key]) + '</p><div class="in">' + (inner || '') + '</div>' + (dojo ? '<p class="d">In the DOJO? <button type="button" class="l" id="kw-dojo">Log in here</button></p>' : ''); var d = document.getElementById('kw-dojo'); if (d) d.onclick = dojoLogin; };
   var say = function (h, p, b) { frame('<h2 class="x">' + h + '</h2><p class="x">' + p + '</p>' + b); };
   var get = function (u) { return fetch(u, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw r.status; return r.text(); }); };
   var part = function (f) { return get(BASE + f).catch(function () { return get(CDN + f); }); };
@@ -34,13 +34,8 @@
   // Squarespace answers 200 only when the person who is logged in on the website may open the course
   function member() { return fetch('/diamonds-dashboard', { method: 'HEAD', credentials: 'same-origin', cache: 'no-store' }).then(function (r) { return r.status === 200; }, function () { return false; }); }
 
-  // the Rhythm Guitar Starter Kit: its one key, never another. Somebody with the full course never comes here
-  var KIT = 7;
-  function openKit() {
-    var other = key != null && key !== KIT; key = KIT; window.DOJO_KEY = [KIT, NAMES[KIT]]; window.DOJO_ONEKEY = true; window.DOJO_HOME = [window.DGU_KIT_HOME || '/starter-kit', 'Dashboard'];
-    if (!other) return open();
-    say('Your Starter Kit is in the key of ' + NAMES[KIT], 'This link is for another key. Your Key Workout is ready in&nbsp;' + NAMES[KIT] + '.', '<button type="button" class="b" id="kw-kit">Open the key of ' + NAMES[KIT] + '</button>'); document.getElementById('kw-kit').onclick = open;
-  }
+  // the Rhythm Guitar Starter Kit has its own workout. Somebody with the full course or the Dojo never comes here
+  function toKit() { location.replace('/starter-kit?view=workouts'); }
 
   function open() {
     frame('<p class="d">Opening…</p>');
@@ -54,7 +49,7 @@
 
   // the dashboard's own login (signin.js), taken from the live dashboard, so a change there is a change here
   function login() {
-    var draw = function () { frame('', true); window.dguSignin.open({ el: gate.querySelector('.in'), onDone: function (me) { me && me.full ? open() : me && me.kit ? openKit() : lacks(me); } }); };
+    var draw = function () { frame('', true); window.dguSignin.open({ el: gate.querySelector('.in'), onDone: function (me) { me && me.full ? open() : me && me.kit ? toKit() : lacks(me); } }); };
     if (window.dguSignin) return draw();
     frame('<p class="d">One moment…</p>');
     get(DASH).then(function (t) {
@@ -77,7 +72,7 @@
     // signed in with the free version: they may have bought the course since
     return fetch('https://dgu-mail.corban-robbe.workers.dev/me', { cache: 'no-store', headers: { Authorization: 'Bearer ' + ls('dgu-token') } }).then(function (r) { return r.json(); }).then(function (j) {
       if (j.ok && j.me && j.me.full) { try { localStorage.setItem('dgu-full', '1'); } catch (e) {} return open(); }
-      if (j.ok && j.me && j.me.kit) return openKit();
+      if (j.ok && j.me && j.me.kit) return toKit();
       if (j.ok) return lacks(j.me); login();
     }, function () { login(); });
   });
