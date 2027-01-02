@@ -3,8 +3,8 @@ window.DGU_KIT = {
   name: 'Rhythm Guitar Starter Kit',                   // (CJ) the name students read
   key: 'G',                                           // (CJ) one key, nobody is asked for it
   kinds: ['open', 'triad'],                           // (Claude) ['open'] = only Open Chords, then "Which chords?" is not asked either
-  tabs: ['growth', 'chords', 'videos', 'support'],    // (Claude) also possible: 'profile' (church, band, gear)
+  tabs: ['growth', 'chords', 'workouts', 'videos', 'support'],    // (CJ: workouts, Jan 1) (Claude) also possible: 'profile' (church, band, gear)
   chordRow: true,                                     // (Claude) the chords of the key with their diagrams on the first tab
-  keyWorkout: true,                                   // (CJ) the Key Workout, in this key only
+  keyWorkout: false,                                  // the card for the Dojo's Key Workout on the first tab: off since the Workouts tab is there
   leaderboards: false                                 // (Claude) the daily audition there is in every key
 };

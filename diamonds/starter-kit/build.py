@@ -3,7 +3,7 @@
   python3 -I build.py <the same folder> <out folder>/live                              the real copy for the locked page /starter-kit (sign-in, saved scores), see live/README.txt
 The five pages are the finished ones (dashboard/dashboard.html as built, steps from dojo-audio) the step locks go in first, with dashboard/locks/apply.py, the same way the live course gets them.
 What is IN the kit stands in kit.js. Every anchor below must be there exactly once; a page that changed stops the build here."""
-import base64, pathlib, re, subprocess, sys
+import base64, os, pathlib, re, subprocess, sys
 K = pathlib.Path(__file__).resolve().parent; sys.path.insert(0, str(K.parent / 'dashboard/locks')); import apply as locks; src, out = map(pathlib.Path, sys.argv[1:3]); out.mkdir(parents=True, exist_ok=True)
 TEST = '--test' in sys.argv
 RAW = 'https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/'; PINS = {}
@@ -41,6 +41,10 @@ pages['dashboard'] = rep(d, [
  ("${LOGO}<span>Dashboard</span>", "${LOGO}<span>${KIT?`Key of ${acc(KIT.key)}`:'Dashboard'}</span>"),
  ("roadmap:web(setting('DGU_ROADMAP')||'')||(LIVE||FREE?'':'https://www.dontgiveup.pro/diamonds#example'),pages:web(setting('DGU_ROADMAP_PIC')||''),free:FREE})", "roadmap:KIT?'':web(setting('DGU_ROADMAP')||'')||(LIVE||FREE?'':'https://www.dontgiveup.pro/diamonds#example'),pages:KIT?'':web(setting('DGU_ROADMAP_PIC')||''),free:FREE,kit:KIT,kitPdf:KIT?web((()=>{let v=window.DGU_KIT_PDF;try{if(!v&&parent!==window)v=parent.DGU_KIT_PDF}catch(e){}return v||''})()):''})"),
  ("so your score grows with every key and chord you play.", "so your score grows with every ${KIT?'chord':'key and chord'} you play."),
+ # the Workouts tab, in the kit's key. Its tool stays at the version the dashboard came with (KIT_DASH, set by update.sh)
+ ("const WKEYS=null;", "const WKEYS=KIT?[KIT.key]:null;"),
+ ("const wkOn=()=>!!S&&!!PF&&!FREE;", "const wkOn=()=>!!S&&!!PF&&(KIT?KIT.tabs.includes('workouts'):!FREE);"),
+ ("const WOF='https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/claude/diamonds-dashboard/", "const WOF='https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/" + os.environ['KIT_DASH'] + "/"),
  # the chords themselves, with diagrams, right under the four scores and also before the first score
  ("function growth(){\n  if(!A.length)return `", '''// the Key Workout in the kit's key (CJ's PDF Design project, Jan 1 2027): /diamonds-key-workout opens in this key only for a kit buyer
 const kitWork=()=>!KIT||!KIT.keyWorkout?'':`<section class="next kitw"><div><h2>Key Workout</h2><p>Practice the notes, chords and numbers in the key of ${acc(KIT.key)} for 10, 20 or 30 minutes.</p></div><a class="go" href="/diamonds-key-workout?key=${KIT.key}" target="_top">START</a></section>`;
@@ -124,7 +128,6 @@ for k, v in pages.items():
     head = '<script>' + (K / 'kit.js').read_text() + (K / 'test-head.js').read_text() * TEST + '</script>'
     P = '/starter-kit-test' if TEST else '/starter-kit'
     if True:
-        if TEST: v = v.replace('/diamonds-key-workout?key=', P + '?s=kw&key=')
         for a, b in (('/diamonds-dashboard-test', P), ('/diamonds-pitch-test', P + '?s=1'), ('/diamonds-speed-test', P + '?s=2'), ('/numbers-play-along-rhythm', P + '?s=3'), ('/diamonds-memory-test', P + '?s=4')): v = v.replace(a, b)
         v = v.replace("LINK[s-1]+(q?'?'+q:'')", "LINK[s-1]+(q?'&'+q:'')").replace("+ (k && i < 5 ? '?dgu-key='", "+ (k && i < 5 ? '&dgu-key='").replace("(k?'?dgu-key='+k", "(k?'&dgu-key='+k") # those addresses have a ? already
     if not TEST: # the same things launch/make-launch.py does for the Diamonds pages
