@@ -330,6 +330,10 @@ window.addEventListener('dguwalk',show);show()})();</script><!-- end play button
   [['#dgu-ds .rows.cnt',[0,1,2]]].forEach(function(a){var box=document.querySelector(a[0]);if(!box)return;
     var us=all('u',box),to=us.map(function(u){return parseInt(u.textContent,10)});us.forEach(function(u){u.textContent='0%'});
     once(box,function(){us.forEach(function(u,i){run(1800,200+a[1][i]*650,function(k){u.textContent=Math.round(to[i]*ease(k))+'%'})})})});
+  /* the small diamond in The Diamonds Test band: its four scores count up once, Pitch (bottom), Speed (right), Timing (top), Memory (left) (CJ Jan 1, 7:50 PM) */
+  (function(){var box=document.querySelector('#dgu-ds .bigs');if(!box)return;
+    var bs=['.b','.r','.t','.l'].map(function(q){return box.querySelector('b'+q)}),to=bs.map(function(b){return parseInt(b.textContent,10)});bs.forEach(function(b){b.textContent='0%'});
+    once(box,function(){bs.forEach(function(b,i){run(1500,100+i*450,function(k){b.textContent=Math.round(to[i]*ease(k))+'%'})})},.8,200)})();
   /* every animation below has its own scope, so their names can't clash */
   /* check marks: drawn one after another, once; they stay checked (CJ Dec 28 13:48) */
   (function(){var ks=document.querySelector('#dgu-ds .ck3 .ks');if(!ks)return;
