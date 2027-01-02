@@ -68,6 +68,8 @@
 })();
 </script>
 <style>
+/* the two products live in the store only for the checkout: not among the used gear on /store */
+.product-list-item:has(a[href^="/store/p/rhythm-roadmap-pdf"]),.product-list-item:has(a[href^="/store/p/rhythm-guitar-starter-kit"]),a.product-list-item-link[href^="/store/p/rhythm-roadmap-pdf"],a.product-list-item-link[href^="/store/p/rhythm-guitar-starter-kit"]{display:none!important}
 html.dgu-lk,html.dgu-lk body,html.dgu-lk #siteWrapper,html.dgu-lk #page{background:#000!important}
 html.dgu-lk .system-page{background:none;color:#fff;padding-top:clamp(36px,5vw,64px);padding-bottom:72px}
 html.dgu-lk #sqs-paywall-page-root{display:flex;flex-direction:column;align-items:center;text-align:center;color:#fff}
