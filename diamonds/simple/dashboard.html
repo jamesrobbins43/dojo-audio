@@ -1326,7 +1326,7 @@ async function findPlaces(){const id=S&&S.id;if(!BOARDS||!window.dguPlaces||!id)
 const inNY=t=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric'}).formatToParts(t).map(x=>[x.type,+x.value]));return Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute)};
 // CJ Jan 2 2027: "The roundtable is the last Tuesday of every month, and I'll send the Zoom link the day before the event." The date comes by itself, here; RTIMES = the start times, Eastern, like ['7:00 PM'] (empty = only the date shows).
 // THE LINK, the day before, never in this public file: window.DGU_ROUNDTABLE={date:'2027-01-26',link:'https://...'} on the locked page or in the sign-in server's extras. It shows for that date only, so an old link never shows up a month later. Another date or other times in there win for that call (a moved call); a date that is over is ignored.
-const RTIMES=[];
+const RTIMES=['12:00 PM','7:00 PM']; // as on the events page, Members Home and the Dojo page
 const ymd=u=>new Date(u).toISOString().slice(0,10),lastTue=(y,m)=>{const e=new Date(Date.UTC(y,m+1,0));return ymd(e-((e.getUTCDay()+5)%7)*DAY)};
 function table(){const q=setting('DGU_ROUNDTABLE')||{},now=Date.now(),own=/^\d{4}-\d\d-\d\d$/.test(q.date||''),T=Array.isArray(q.times)?q.times:[q.times],times=T.filter(Boolean).length?T.filter(Boolean).map(String):RTIMES;
   if(q.date&&!own)return {date:q.date,times,link:web(q.link||''),calls:null}; // written any other way: only shown as it is
@@ -1492,7 +1492,7 @@ function abClick(b){const k=b.dataset.ab,o=b.dataset.o,on=b.getAttribute('aria-p
   b.setAttribute('aria-pressed',on);keep(500)}
 // Support tab (CJ Dec 29: "I just want as much feedback and knowledge about problems as possible. We can always remove it in the future"). To remove it: supOn=()=>false.
 // Goes to dgu-mail /support, which knows name and email from the sign-in. The tab shows only when /me says support:true. On the test page nothing is sent.
-const UK='dgu-support',supOn=()=>!!PF&&(!LIVE||!!(ME&&ME.support===true)),VER='7976f34b';
+const UK='dgu-support',supOn=()=>!!PF&&(!LIVE||!!(ME&&ME.support===true)),VER='f108bc1a';
 let SU={},suS=''; // SU = what is being written {who,kind,text,id}; kind = which of the two choices is open, kept on this device until it is sent; suS = '', busy, sent or the words of an error
 const readSup=()=>{if(SU.who===S.id)return;const c=D.get(UK);SU=c&&c.who===S.id&&c.text?{...c,kind:'question'}:{who:S.id,kind:'problem',text:''};suS=''},keepSup=()=>D.put(UK,SU.text.trim()?SU:null);
 // CJ Dec 31: "I want to be able to have them easily record their guitar into a tool and then send it to me": the four tools with a recorder, page /diamonds-help (project folder tool-help/)
