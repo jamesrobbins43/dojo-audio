@@ -1575,14 +1575,14 @@ function tidyX(){const L=[...document.querySelectorAll('.xs span')].reverse();L.
 window.addEventListener('resize',()=>tidyX());if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>tidyX());
 // RHYTHM TAB, a first look for CJ only (CJ Dec 31, 3:24 PM: "in my dashboard, add a rhythm tab so I can see what that will look like"). Made-up scores, nothing is saved to the four steps.
 // Shows for a confirmed @dontgiveup.pro account, or in a browser where the page was opened once with ?rhythm=preview (?rhythm=off takes it away). Nobody else gets the tab, and its file is only fetched when the tab is opened.
-const RHF='https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/c279140ebe632dcfc6dfb0090aa04cf684070f25/diamonds/simple/rhythm-tab.js',RHK='dgu-rhythm-preview';
+const RHF='https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/96b90c7bd9e591c8a56788652bd7936e4828cdca/diamonds/simple/rhythm-tab.js',RHK='dgu-rhythm-preview';
 try{const q=new URLSearchParams((parent!==window?parent:window).location.search).get('rhythm');if(q==='preview')localStorage.setItem(RHK,'1');if(q==='off')localStorage.removeItem(RHK)}catch(e){}
 const rhyOn=()=>{if(KIT||!S||guest)return false;try{if(localStorage.getItem(RHK)==='1')return true}catch(e){}return !!(LIVE&&ME&&ME.confirmed&&/@dontgiveup\.pro$/i.test(ME.email||''))};
 let rhyGet=null;
 // WORKOUTS TAB (CJ Jan 1 2027, 9:11 PM: "We need to add a tab on the starter kit and for the regular full Diamonds dashboard for workouts"). Not in the free version. The tool is workouts.js (dashboard/workouts/), fetched only when the tab is opened.
 // The address opens it: ?view=workouts, and ?view=workouts&key=Ab for one key (same spelling as /diamonds-key-workout: C Db D Eb E F Gb G Ab A Bb B). It waits for the sign-in
 const WKEYS=KIT?[KIT.key]:null; // the Starter Kit puts its one key here: ['G']
-const WOF='https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/c279140ebe632dcfc6dfb0090aa04cf684070f25/diamonds/simple/workouts.js';
+const WOF='https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/96b90c7bd9e591c8a56788652bd7936e4828cdca/diamonds/simple/workouts.js';
 let WANT='',wkKey='';try{const q=new URLSearchParams((parent!==window?parent:window).location.search);if(q.get('view')==='workouts'){WANT='workouts';wkKey=q.get('key')||''}}catch(e){}
 const wkOn=()=>!!S&&!!PF&&(KIT?KIT.tabs.includes('workouts'):!FREE);let wkGet=null;
 async function openWork(){const show=()=>{const el=$('#workouts');if(el&&window.dguWorkout)dguWorkout.open(el,{keys:WKEYS,key:wkKey})};if(window.dguWorkout)return show();
