@@ -39,7 +39,10 @@ html:has(#dgu-rr),body:has(#dgu-rr){background:#000!important}
 /* bands */
 #dgu-rr .band{background:#081922;padding-block:clamp(72px,7.5vw,112px);margin-top:var(--gap)}
 /* diamonds */
-#dgu-rr .dia{display:block;width:auto;height:104px;margin:0 auto 34px}
+#dgu-rr .dia{display:block;width:min(100%,500px);height:auto;margin:0 auto 44px;overflow:visible}
+#dgu-rr .dia .tiles{opacity:.3}#dgu-rr .dia .shape{fill:#18cefb;fill-opacity:.3;stroke:#18cefb;stroke-width:4;stroke-linejoin:round}#dgu-rr .dia circle{fill:#18cefb}
+#dgu-rr .dia text{font-family:var(--b);font-size:23px;fill:#d5e1e6;text-anchor:middle}#dgu-rr .dia .n{font-family:var(--h);font-weight:700;font-size:34px;fill:#fff}#dgu-rr .dia .tot .n{font-size:54px}#dgu-rr .dia .tot{transition:opacity .5s}
+@media(max-width:600px){#dgu-rr .dia text{font-size:27px}#dgu-rr .dia .n{font-size:38px}}#dgu-rr .dia .tot .n{font-size:54px}
 #dgu-rr .hero p span{display:block;text-wrap:balance}
 #dgu-rr .covers ul{display:grid;gap:8px;width:fit-content;max-width:244px;margin:12px auto 0;text-align:left;font-size:18px;line-height:1.4}#dgu-rr .covers li{position:relative;padding-left:28px}#dgu-rr .covers li:before{width:16px;height:21px;top:.05em}
 @media(max-width:600px){#dgu-rr .covers ul{font-size:16px}#dgu-rr .covers li{padding-left:24px}}
@@ -75,13 +78,19 @@ html:has(#dgu-rr),body:has(#dgu-rr){background:#000!important}
 <div class="fan"><div class="pg l"><img src="https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/ba4fee428ebb6aa110ca17f8c59ea11076726509/rhythm-roadmap/img/chords-tease.webp" width="1000" height="686" alt=""></div><div class="pg c"><img src="https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/ba4fee428ebb6aa110ca17f8c59ea11076726509/rhythm-roadmap/img/cover.webp" width="760" height="984" alt="Cover of the Rhythm Roadmap PDF"></div><div class="pg r"><img src="https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/ba4fee428ebb6aa110ca17f8c59ea11076726509/rhythm-roadmap/img/capo-tease.webp" width="1000" height="699" alt=""></div></div></div></div>
 
 <section class="w mid" id="rr-inside"><h2>From your first chord to any song</h2>
-<div class="covers"><div><img src="https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/ba4fee428ebb6aa110ca17f8c59ea11076726509/rhythm-roadmap/img/cover-diamonds.webp" width="760" height="984" loading="lazy" alt="Cover of The Diamonds Course"><h3>Know your chords</h3><ul><li>Worship style open chords in all&nbsp;12&nbsp;keys</li><li>Worship style triads in all&nbsp;12&nbsp;keys</li><li>Power chords and alternate&nbsp;tunings</li></ul></div>
+<div class="covers"><div><img src="https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/ba4fee428ebb6aa110ca17f8c59ea11076726509/rhythm-roadmap/img/cover-diamonds.webp" width="760" height="984" loading="lazy" alt="Cover of The Diamonds Course"><h3>Know your chords</h3><ul><li>Worship style open chords in all&nbsp;12&nbsp;keys</li><li>Worship style triads in all&nbsp;12&nbsp;keys</li><li>Power chords and alternate tunings</li></ul></div>
 <div><img src="https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/ba4fee428ebb6aa110ca17f8c59ea11076726509/rhythm-roadmap/img/cover-charts.webp" width="760" height="984" loading="lazy" alt="Cover of Better Charts for Worship"><h3>Chart any song</h3><ul><li>CJ’s New Chart</li><li>Capo Chart</li><li>Nashville Numbers Cheat&nbsp;Sheets</li></ul></div>
 <div><img src="https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/ba4fee428ebb6aa110ca17f8c59ea11076726509/rhythm-roadmap/img/cover-theory.webp" width="760" height="984" loading="lazy" alt="Cover of Music Theory Cheat Sheets"><h3>Understand the music</h3><ul><li>Circle of Fifths</li><li>Building Chords</li><li>Rhythm Cheat Sheet</li></ul></div>
 <div><img src="https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/ba4fee428ebb6aa110ca17f8c59ea11076726509/rhythm-roadmap/img/cover-audition.webp" width="760" height="984" loading="lazy" alt="Cover of the Audition Ready Checklist"><h3>Prepare for your audition</h3><p>20&nbsp;questions for you and your worship leader to prepare for the big&nbsp;day</p></div></div>
 <picture class="pages"><source media="(max-width:700px)" srcset="https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/ba4fee428ebb6aa110ca17f8c59ea11076726509/rhythm-roadmap/img/pages-phone.webp" width="960" height="1200"><img src="https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/ba4fee428ebb6aa110ca17f8c59ea11076726509/rhythm-roadmap/img/pages.webp" width="1776" height="990" loading="lazy" alt="Pages from the Rhythm Roadmap PDF"></picture></section>
 
-<section class="band" id="rr-diamonds"><div class="w mid"><svg class="dia" viewBox="-427.55 -490.09 855.09 980.19" aria-hidden="true"><path fill="#18CEFB" d="M-15.12 -479.19A20 20 0 0 1 15.12 -479.19L188.67 -278.74A20 20 0 0 1 188.67 -252.56L15.12 -52.11A20 20 0 0 1 -15.12 -52.11L-188.67 -252.56A20 20 0 0 1 -188.67 -278.74Z"/><path fill="#0F8FBC" d="M214.88 -213.54A20 20 0 0 1 245.12 -213.54L418.67 -13.09A20 20 0 0 1 418.67 13.09L245.12 213.54A20 20 0 0 1 214.88 213.54L41.33 13.09A20 20 0 0 1 41.33 -13.09Z"/><path fill="#0B6A92" d="M-15.12 52.11A20 20 0 0 1 15.12 52.11L188.67 252.56A20 20 0 0 1 188.67 278.74L15.12 479.19A20 20 0 0 1 -15.12 479.19L-188.67 278.74A20 20 0 0 1 -188.67 252.56Z"/><path fill="#13AEDB" d="M-245.12 -213.54A20 20 0 0 1 -214.88 -213.54L-41.33 -13.09A20 20 0 0 1 -41.33 13.09L-214.88 213.54A20 20 0 0 1 -245.12 213.54L-418.67 13.09A20 20 0 0 1 -418.67 -13.09Z"/></svg><h2>The Diamonds Course is&nbsp;included</h2><p class="lead">Play each chord, get a score, and watch it climb.</p><a class="btn" href="/diamonds">See The Diamonds Course</a></div></section>
+<section class="band" id="rr-diamonds"><div class="w mid"><!-- score diamond (CJ Jan 2, 10:06 AM): same example scores as the PDF. Finished here; the script below plays it once when it's seen. -->
+<svg class="dia" id="rr-dia" viewBox="0 0 560 476" role="img" aria-label="Example scores in The Diamonds Course: Pitch 93%, Speed 78%, Timing 77%, Memory 65%, total 78%">
+<g class="tiles" transform="translate(280 238) scale(.33)"><path fill="#18CEFB" d="M-15.12 -479.19A20 20 0 0 1 15.12 -479.19L188.67 -278.74A20 20 0 0 1 188.67 -252.56L15.12 -52.11A20 20 0 0 1 -15.12 -52.11L-188.67 -252.56A20 20 0 0 1 -188.67 -278.74Z"/><path fill="#0F8FBC" d="M214.88 -213.54A20 20 0 0 1 245.12 -213.54L418.67 -13.09A20 20 0 0 1 418.67 13.09L245.12 213.54A20 20 0 0 1 214.88 213.54L41.33 13.09A20 20 0 0 1 41.33 -13.09Z"/><path fill="#0B6A92" d="M-15.12 52.11A20 20 0 0 1 15.12 52.11L188.67 252.56A20 20 0 0 1 188.67 278.74L15.12 479.19A20 20 0 0 1 -15.12 479.19L-188.67 278.74A20 20 0 0 1 -188.67 252.56Z"/><path fill="#13AEDB" d="M-245.12 -213.54A20 20 0 0 1 -214.88 -213.54L-41.33 -13.09A20 20 0 0 1 -41.33 13.09L-214.88 213.54A20 20 0 0 1 -245.12 213.54L-418.67 13.09A20 20 0 0 1 -418.67 -13.09Z"/></g>
+<path class="shape" d="M280 388.7L390 238L280 113.3L188.3 238Z"/>
+<g class="dots"><circle cx="280" cy="388.4" r="7"/><circle cx="390.1" cy="238" r="7"/><circle cx="280" cy="113.5" r="7"/><circle cx="188.3" cy="238" r="7"/></g>
+<g class="sc"><text x="280" y="437">Pitch</text><text class="n" x="280" y="470">93%</text><text x="482" y="230">Speed</text><text class="n" x="482" y="264">78%</text><text x="280" y="22">Timing</text><text class="n" x="280" y="56">77%</text><text x="78" y="230">Memory</text><text class="n" x="78" y="264">65%</text></g>
+<g class="tot"><text x="280" y="218">Total</text><text class="n" x="280" y="268">78%</text></g></svg><h2>The Diamonds Course is&nbsp;included</h2><p class="lead">Play each chord, get a score, and watch it climb.</p><a class="btn" href="/diamonds">See The Diamonds Course</a></div></section>
 
 <!-- RHYTHM: when CJ's rhythm tools are ready, they get their own section here. -->
 
@@ -97,3 +106,19 @@ html:has(#dgu-rr),body:has(#dgu-rr){background:#000!important}
 <p class="much">Too much?</p>
 <div class="kit"><img src="https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/ba4fee428ebb6aa110ca17f8c59ea11076726509/rhythm-roadmap/img/kit-cover.webp" width="560" height="725" loading="lazy" alt="Cover of the Rhythm Guitar Starter Kit, key of G"><div><h3>Rhythm Starter Kit - key of&nbsp;G</h3><p>Start with just the key of G. You get a&nbsp;PDF with CJ’s&nbsp;New&nbsp;Chart, plus your own dashboard.</p><div class="kb"><div class="pr">7</div><a class="btn" href="/starter-kit?dgu-buy=1">Get the Starter Kit</a></div></div></div></section>
 </div>
+<script>
+/* score diamond: Pitch (bottom), Speed (right), Timing (top), Memory (left), then the total; once, when it's seen. Finished picture when motion is off. */
+(function(){var d=document.getElementById('rr-dia');if(!d||d.dataset.on)return;d.dataset.on=1;
+var V=[93,78,77,65],T=78,X=280,Y=238,A=[[0,1],[1,0],[0,-1],[-1,0]],HX=141,HY=162,
+sh=d.querySelector('.shape'),dots=d.querySelectorAll('circle'),n=d.querySelectorAll('.sc .n'),tot=d.querySelector('.tot'),tn=tot.querySelector('.n');
+function draw(k){var q=A.map(function(a,i){var f=V[i]/100*k[i];return[X+a[0]*HX*f,Y+a[1]*HY*f]});
+sh.setAttribute('d','M'+q.map(function(p){return p[0].toFixed(1)+' '+p[1].toFixed(1)}).join('L')+'Z');
+q.forEach(function(p,i){dots[i].setAttribute('cx',p[0].toFixed(1));dots[i].setAttribute('cy',p[1].toFixed(1));n[i].textContent=Math.round(V[i]*k[i])+'%'});
+tn.textContent=Math.round(T*k[4])+'%';tot.style.opacity=k[4]>0?1:0}
+draw([1,1,1,1,1]);
+if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+draw([0,0,0,0,0]);
+var o=new IntersectionObserver(function(e){if(!e.some(function(x){return x.isIntersecting}))return;o.disconnect();var t0;
+requestAnimationFrame(function f(t){t0=t0||t;var k=[0,1,2,3,4].map(function(i){var x=Math.min(1,Math.max(0,(t-t0-200-i*650)/1100));return 1-Math.pow(1-x,3)});draw(k);if(k[4]<1)requestAnimationFrame(f)})},{threshold:.6});
+o.observe(d)})();
+</script>
