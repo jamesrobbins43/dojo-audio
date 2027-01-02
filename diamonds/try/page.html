@@ -8,7 +8,7 @@ window.DGU_TRIAL = (() => {
     key: 'G',
     picks: [0, 3, 4],             // (Claude) which Open Chords: places in the key from 0. 0, 3, 4 = the 1, 4 and 5: G, C, D. CJ doesn't want the whole set given away, the kit sells it
     part: 1, prog: { 3: 0, 4: 1 }, // (Claude) Timing and Memory play the "1 4 5" play-along, each its own version
-    offer: 'https://www.dontgiveup.pro/diamonds#pricing', // "Get Started" (CJ 9:39 PM): whatever is offered at the bottom of /diamonds; no prices here
+    offer: 'https://www.dontgiveup.pro/rhythm-roadmap', // the Roadmap promo under the diamond (CJ Jan 2 2027); no prices here
     names: ['Pitch', 'Speed', 'Timing', 'Memory'],
     does: ['Three chords, twice each.<br>Strum once and let it ring.', 'A chord shows up.<br>Strum it as fast as you can.', 'Play along with the band.<br>Strum once on each chord change.', 'Play along with no diagrams.<br>Strum once on each chord change.']
   };
@@ -25,7 +25,7 @@ window.DGU_TRIAL = (() => {
 <style>
 :root{color-scheme:dark;--fg:#f1ebe2;--soft:#d8d0c4;--brand:#18CEFB;--body:"avenir-next-lt-pro","Avenir Next",Avenir,"Nunito Sans",sans-serif}
 *{box-sizing:border-box}html,body{margin:0;background:#111;color:var(--fg);font:16px/1.45 "brandon-grotesque",Outfit,sans-serif}
-main{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(18px,3.4vh,40px);padding:24px 16px;text-align:center}
+main{min-height:calc(100dvh - 72px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(18px,3.4vh,40px);padding:24px 16px;text-align:center}
 h1{margin:0 0 10px;font-size:clamp(26px,min(4.6vh,7.2vw),40px);font-weight:700;line-height:1.15}p{margin:0;font:19px/1.5 var(--body);color:var(--soft);text-wrap:balance}
 /* the diamond: same look as the dashboard's */
 .dia{container-type:inline-size;width:100%;max-width:clamp(330px,92vh - 236px,720px)}.dg{display:grid;grid-template-columns:minmax(82px,1fr) minmax(0,60cqw) minmax(82px,1fr);align-items:center;justify-items:center;gap:14px}
@@ -35,21 +35,29 @@ h1{margin:0 0 10px;font-size:clamp(26px,min(4.6vh,7.2vw),40px);font-weight:700;l
 .st{padding:8px 17px;border-radius:999px;background:var(--brand);color:#001218;font:600 16px/1 var(--body)}
 .cn{cursor:pointer}.cn path{fill:#fff;fill-opacity:0}@media(hover:hover){.cn:hover path{fill-opacity:.07}.pn:hover,.dg:has(.c1:hover) .p1,.dg:has(.c2:hover) .p2,.dg:has(.c3:hover) .p3,.dg:has(.c4:hover) .p4{background:#242424}}
 .all{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;text-shadow:0 0 5px rgba(0,0,0,.75)}.all .v{font-size:clamp(38px,11cqw,62px);height:auto}
-.cta{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px 20px}.cta p{font-size:18px}.go{padding:13px 28px;border-radius:999px;background:#2c2c2c;color:var(--fg);font:600 17px/1 var(--body);text-decoration:none}.go:hover{background:#3a3a3a}.go.on,.go.on:hover{background:var(--brand);color:#001218}.go:focus-visible{outline:3px solid var(--brand);outline-offset:3px}
+/* the Rhythm Roadmap promo (CJ Jan 2 2027, 9:28 AM: "The pitch is for the rhythm roadmap, not the diamonds course. So put a rhythm roadmap promo below this"): picture, words and look of the home page card (home-diamonds-section/roadmap-card/card.html), without its list */
+.rr{position:relative;z-index:1;padding:0 20px 56px}.rr>div{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:36px;align-items:center;max-width:980px;margin:0 auto;padding:40px 48px 44px;border-radius:16px;background:radial-gradient(80% 75% at 27% 26%,#123544 0%,#0b1216 68%)}
+.rr .art{display:block;line-height:0;margin-left:-20px}.rr img{display:block;width:100%;height:auto}
+.rr h2{margin:0 0 18px;font-size:clamp(40px,5vw,52px);font-weight:900;line-height:1;letter-spacing:.03em;text-transform:uppercase;color:#fff}.rr p{margin:0 0 28px;font-size:20px;color:#d3e0e5}
+.go{display:inline-block;padding:11px 28px;border-radius:999px;background:var(--brand);color:#04141b;font-size:17px;font-weight:700;line-height:24px;letter-spacing:.05em;text-transform:uppercase;text-decoration:none;white-space:nowrap}.go:hover{background:#fff}.rr a:focus-visible{outline:3px solid #fff;outline-offset:4px}
+@media(max-width:767px){.rr{padding:0 14px 32px}.rr>div{grid-template-columns:minmax(0,1fr);gap:16px;padding:28px 18px 36px;text-align:center}.rr .art{margin:0 -8px}.rr h2{font-size:min(46px,11.6vw);margin-bottom:12px}.rr p{font-size:19px;margin-bottom:22px}}
 /* the worship photo (CJ Jan 1 2027), one of the course tools' own; darker in the middle, so the diamond and the words stay easy to read */
 #bg{position:fixed;inset:0;z-index:0;background:#111;overflow:hidden}#bg i{position:absolute;inset:0;background:url(https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/ece82ec758ac8d43482b31ddcda95c72fcfb1c6a/diamonds/simple/bg/15-worship-hands.jpg) 50% 50%/cover;opacity:.3}
 #bg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 75% 80% at 50% 50%,rgba(8,10,12,.82) 0,rgba(8,10,12,.78) 35%,rgba(8,10,12,.5) 65%,rgba(8,10,12,.2) 88%,rgba(8,10,12,.1) 100%)}main{position:relative;z-index:1}
 </style></head><body><div id="bg" aria-hidden="true"><i></i></div><main>
 <div><h1>Try The Diamonds Course</h1><p id="how"></p></div>
 <section class="dia" aria-label="Your four scores"><div class="dg" id="dg"></div></section>
-<div class="cta"><p>Ready for the whole course?</p><a class="go" id="go" target="_top">Get Started</a></div>
 </main>
+<section class="rr" aria-label="Rhythm Roadmap"><div>
+<a class="art" data-go target="_top" aria-label="See what’s inside the Rhythm Roadmap"><img src="https://raw.githubusercontent.com/jamesrobbins43/dojo-audio/d4c13e00d65f36da21edf9b518cd8c021e0423c9/home-roadmap/rhythm-roadmap-promo.webp" width="1320" height="1080" alt="The Rhythm Roadmap cover with pages and two smaller covers: The Diamonds Course and Audition Ready Checklist"></a>
+<div><h2>Rhythm Roadmap</h2><p>Worship guitar in all 12&nbsp;keys. A&nbsp;PDF download that includes The Diamonds&nbsp;Course.</p><a class="go" data-go target="_top">See What’s Inside</a></div>
+</div></section>
 <script>
 (() => {
   const $0 = i => document.getElementById(i);
   const T = DGU_TRIAL, S = T.scores(), col = s => s >= 90 ? '#18CEFB' : s >= 70 ? '#4ade80' : s >= 50 ? '#e8c548' : '#ff5c5c';
   const v = [1, 2, 3, 4].map(i => S[i] ? S[i].v : null), all = v.every(q => q != null), tot = all ? Math.round(v.reduce((a, b) => a + b, 0) / 4) : null, D4 = [[0, 1], [1, 0], [0, -1], [-1, 0]];
-  $0('go').href = T.offer; $0('go').classList.toggle('on', all); // blue once all four are done: until then the blue buttons are the tests
+  document.querySelectorAll('[data-go]').forEach(a => { a.href = T.offer; });
   let seen = {}; try { seen = JSON.parse(localStorage.getItem('dgu-try-seen')) || {}; localStorage.setItem('dgu-try-seen', JSON.stringify(S)); } catch (e) {}
   const was = [1, 2, 3, 4].map(i => seen[i] ? seen[i].v : 0), fresh = v.some((q, i) => q != null && q !== was[i]) || v.some((q, i) => S[i + 1] && (!seen[i + 1] || seen[i + 1].t !== S[i + 1].t)); // a new score grows from where the diamond stood
   const tap = matchMedia('(hover:none)').matches ? 'Tap' : 'Click';
